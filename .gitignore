@@ -1,0 +1,12 @@
+# Secrets
+.env
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+
+# Generated data (recreate the company database with: uv run python data/seed_mini.py)
+data/*.duckdb
+# Saved conversations, preferences and logs (personal, never commit)
+data/*.db

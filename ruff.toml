@@ -1,0 +1,26 @@
+# Settings for ruff: the linter (finds problems) and formatter (fixes layout).
+# Run:   uv run ruff check .     -> list problems
+#        uv run ruff format .    -> format all files the same way (PEP 8 style)
+
+line-length = 100          # PEP 8 says 79; 100 is a common, readable choice for modern screens
+target-version = "py311"   # the oldest Python version this project supports
+
+[lint]
+# Which groups of rules to check:
+select = [
+    "E", "W",   # pycodestyle: PEP 8 layout (spacing, line length, ...)
+    "F",        # pyflakes: unused imports and variables, undefined names
+    "I",        # isort: imports in a fixed, sorted order
+    "N",        # pep8-naming: snake_case functions, CapWords classes
+    "UP",       # pyupgrade: modern Python syntax
+    "B",        # flake8-bugbear: common bug patterns
+    "SIM",      # flake8-simplify: simpler ways to write the same code
+    "BLE",      # no blind "except Exception" without a reason
+]
+
+[lint.per-file-ignores]
+# The evaluation runner must set an environment variable BEFORE importing DeepEval.
+"evaluation/run_evaluation.py" = ["E402"]
+
+[format]
+quote-style = "double"

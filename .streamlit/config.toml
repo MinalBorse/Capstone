@@ -1,0 +1,12 @@
+# Streamlit settings for InsightHub.
+# The [theme] section sets the app's colours.
+
+[theme]
+base = "light"
+primaryColor = "#2952CC"             # cobalt blue: buttons, links, focus
+backgroundColor = "#F6F7F9"          # cool light grey page
+secondaryBackgroundColor = "#E9EDF2" # sidebar, input fields
+textColor = "#1B2330"                # main text
+
+[browser]
+gatherUsageStats = false             # do not send usage statistics
