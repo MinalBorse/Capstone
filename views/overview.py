@@ -17,6 +17,7 @@ page_header(
     "Data overview",
     "Key numbers for last month, calculated directly from the database. "
     "No AI is used on this page.",
+    eyebrow="Analyse",
 )
 
 # Stop early with a clear message if there is no data yet.

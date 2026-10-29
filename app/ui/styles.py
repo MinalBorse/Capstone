@@ -1,59 +1,58 @@
 """
-styles.py - the app's look (fonts, spacing, the evidence-trail style).
+styles.py - small style touches that the Streamlit theme cannot do by itself.
 
-Streamlit already gives us a clean layout. We only add a few touches:
-  - IBM Plex Sans: a calm, technical typeface that suits a data tool
-  - IBM Plex Mono for SQL code
-  - styling for our own small HTML pieces (page header, evidence steps)
-
-The main colours are set in .streamlit/config.toml (the theme).
+Most of the look (colours, fonts, rounded corners, the dark sidebar) is set in
+.streamlit/config.toml. This file only styles OUR OWN small HTML pieces:
+the page header, the numbered evidence steps and the status pills.
 """
 
 import streamlit as st
 
-# Colours used in the CSS below (also listed in .streamlit/config.toml)
-INK = "#1B2330"  # main text
-MUTED = "#5A6577"  # secondary text
-ACCENT = "#2952CC"  # cobalt blue: buttons, step numbers
-ACCENT_SOFT = "#E4EAFB"
-LINE = "#D8DEE7"  # thin borders
+# The same colours as in .streamlit/config.toml
+INK = "#16202B"  # main text
+MUTED = "#4A5668"  # secondary text
+ACCENT = "#1F4FD1"  # cobalt blue
+ACCENT_SOFT = "#E8EEFC"  # light blue background
 
 CSS = f"""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
+/* A comfortable reading width on wide screens */
+.block-container {{ max-width: 1040px; padding-top: 2rem; }}
 
-/* Use IBM Plex Sans for the whole app. Icons keep their own font. */
-.stApp {{ font-family: 'IBM Plex Sans', system-ui, sans-serif; }}
-.stApp h1, .stApp h2, .stApp h3 {{
-    font-family: 'IBM Plex Sans', system-ui, sans-serif;
-    letter-spacing: -0.01em;
+/* Page header: a small label, a big title and one line of explanation */
+.ih-header {{ margin-bottom: 1.2rem; }}
+.ih-eyebrow {{
+    font-size: 0.78rem; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; color: {MUTED}; margin-bottom: 0.2rem;
 }}
-.stApp code, .stApp pre {{ font-family: 'IBM Plex Mono', ui-monospace, monospace; }}
+.ih-header h1 {{
+    font-size: 2rem; font-weight: 700; color: {INK};
+    margin: 0 0 0.3rem 0; padding: 0;
+}}
+.ih-header p {{ color: {MUTED}; font-size: 1rem; margin: 0; max-width: 64ch; }}
 
-/* Keep the reading width comfortable on wide screens */
-.block-container {{ max-width: 980px; padding-top: 2.2rem; }}
-
-/* Page header (our own HTML, see components.page_header) */
-.ih-header h1 {{ font-size: 2rem; font-weight: 600; color: {INK}; margin: 0 0 0.25rem 0; }}
-.ih-header p {{ color: {MUTED}; font-size: 1.02rem; margin: 0 0 1.2rem 0; max-width: 62ch; }}
-
-/* One step of the evidence trail: a numbered marker + a short label */
-.ih-step {{ display: flex; align-items: center; gap: 0.7rem; margin: 0.9rem 0 0.35rem 0; }}
+/* One step of the evidence trail: a numbered circle + a short label */
+.ih-step {{ display: flex; align-items: center; gap: 0.7rem; margin: 1rem 0 0.4rem 0; }}
 .ih-step-no {{
-    flex: none; width: 1.7rem; height: 1.7rem; border-radius: 50%;
+    flex: none; width: 1.75rem; height: 1.75rem; border-radius: 50%;
     background: {ACCENT_SOFT}; color: {ACCENT};
     display: inline-flex; align-items: center; justify-content: center;
     font-weight: 600; font-size: 0.85rem;
 }}
 .ih-step-label {{ color: {INK}; font-weight: 500; }}
 
-/* Small grey line under an answer: "6 steps, 14.2 s" */
-.ih-meta {{ color: {MUTED}; font-size: 0.85rem; margin-top: 0.4rem; }}
+/* Small status pills (used in the dark sidebar) */
+.ih-pill {{
+    display: inline-flex; align-items: center; gap: 0.45rem;
+    font-size: 0.82rem; padding: 0.25rem 0.7rem; border-radius: 999px;
+}}
+.ih-pill-ok {{ background: rgba(46, 160, 98, 0.18); color: #9BE3B9; }}
+.ih-pill-warn {{ background: rgba(245, 158, 11, 0.20); color: #FCD38D; }}
+.ih-dot {{ width: 0.5rem; height: 0.5rem; border-radius: 50%; background: currentColor; }}
 </style>
 """
 
 
 def apply_styles() -> None:
     """Add the CSS to the page. Call once, at the top of the app."""
-    # unsafe_allow_html=True lets Streamlit insert our <style> tag.
     st.markdown(CSS, unsafe_allow_html=True)

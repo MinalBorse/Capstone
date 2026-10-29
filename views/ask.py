@@ -11,19 +11,20 @@ What happens on every rerun of this page:
 
 import streamlit as st
 
-from app import memory
+from app import analytics, memory
 from app.service import ask_analyst, describe_step, load_conversation
 from app.ui.components import page_header, show_chat_message
 from app.ui.session import current_user
 
 user = current_user()  # streamlit_app.py only shows this page when signed in
 
-# Example questions shown when the chat is empty.
+# Example questions shown when the chat is empty: (icon, question).
+# They show the different kinds of questions the agent handles.
 EXAMPLE_QUESTIONS = [
-    "Why did gross margin drop last month?",
-    "Which territory had the lowest gross margin last month?",
-    "What are our top 3 products by revenue this year?",
-    "What was the average order value last month?",
+    (":material/trending_down:", "Why did gross margin drop last month?"),
+    (":material/map:", "Which territory had the lowest gross margin last month?"),
+    (":material/leaderboard:", "What are our top 3 products by revenue this year?"),
+    (":material/shopping_cart:", "What was the average order value last month?"),
 ]
 
 
@@ -163,10 +164,18 @@ with st.sidebar:
 # 3. Header and the conversation so far
 # ===========================================================================
 first_name = user.display_name.split()[0]
-page_header(
-    f"Ask your data, {first_name}",
-    "Ask about sales, margins, products and customers. Every answer shows the steps behind it.",
-)
+left, right = st.columns([3, 1], vertical_alignment="bottom")
+with left:
+    page_header(
+        f"Ask your data, {first_name}",
+        "Ask about sales, margins, products and customers. Every answer shows the steps behind it.",
+        eyebrow="AI data analyst",
+    )
+with right:
+    # How recent the data is, so nobody mistakes old numbers for today's.
+    latest = analytics.latest_order_date()
+    if latest:
+        st.badge(f"Data up to {latest:%d %b %Y}", icon=":material/event_available:", color="green")
 
 for index, saved_message in enumerate(st.session_state.chat):
     show_chat_message(saved_message)
@@ -189,11 +198,19 @@ if not question and st.session_state.pending:
     st.session_state.pending = None  # use it only once
 
 if not st.session_state.chat and not question:
-    st.markdown("##### Not sure where to start? Try one of these:")
-    columns = st.columns(2)
-    for index, example in enumerate(EXAMPLE_QUESTIONS):
-        with columns[index % 2]:  # index % 2 -> 0, 1, 0, 1: two columns
-            st.button(example, key=f"example_{index}", on_click=choose_example, args=(example,))
+    with st.container(border=True):
+        st.markdown("**Not sure where to start? Try one of these:**")
+        columns = st.columns(2)
+        for index, (icon, example) in enumerate(EXAMPLE_QUESTIONS):
+            with columns[index % 2]:  # index % 2 -> 0, 1, 0, 1: two columns
+                st.button(
+                    example,
+                    key=f"example_{index}",
+                    icon=icon,
+                    width="stretch",  # every button as wide as its column: a tidy grid
+                    on_click=choose_example,
+                    args=(example,),
+                )
 
 
 # ===========================================================================

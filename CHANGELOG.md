@@ -6,6 +6,27 @@ working MVP and was extended one step at a time.
 Format: newest version first. Each version lists what was **added**,
 **changed** or **fixed**, and why.
 
+## Version 8 (2026-10-29): a professional look
+
+The app now follows the InsightHub design mockup.
+
+**Changed**
+- Theme (`.streamlit/config.toml`): cobalt accent, light grey page, white cards, softly
+  rounded corners, IBM Plex Sans and IBM Plex Mono fonts, and a dark navy sidebar,
+  all set with Streamlit's built-in theme options instead of CSS tricks.
+- Sidebar: logo, pages in groups (Analyse, Learn, Manage), small status pills, and the
+  signed-in user's card at the bottom.
+- Ask page: a header label, a "Data up to ..." badge, example questions as a tidy grid
+  of icon buttons, and avatars in the chat.
+- Under every answer: badges for the tools used (segment comparison, metric catalog,
+  SQL), steps, time, tokens and cost.
+- Evidence trail: query results are shown as real tables, with the tool's explanation
+  and tips kept as small text.
+- Admin page: every section is a card. Sign-in page: a centred card.
+
+**Added**
+- `assets/` with the logo. 4 tests for turning tool results into tables. 91 tests.
+
 ## Version 7 (2026-10-29): a fairer, clearer evaluation
 
 Changes after reading the first 3-run evaluation report (93% of runs passed,

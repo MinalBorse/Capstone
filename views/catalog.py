@@ -14,6 +14,7 @@ page_header(
     "Metric catalog",
     "The official definitions behind every number. "
     "The AI searches this catalog when it needs a definition.",
+    eyebrow="Learn",
 )
 
 entries, _ = catalog.load_catalog()

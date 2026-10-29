@@ -18,7 +18,7 @@ from datetime import date, timedelta
 
 import pandas as pd
 
-from app.database import fetch, query_df
+from app.database import DatabaseMissingError, fetch, query_df
 
 # ---------------------------------------------------------------------------
 # Shared metric formulas (the same definitions as in the prompt)
@@ -281,8 +281,20 @@ def comparison_to_text(result: SegmentComparison) -> str:
 
 
 # ---------------------------------------------------------------------------
-# Numbers for the "Data overview" page (no AI involved)
+# Numbers for the pages (no AI involved)
 # ---------------------------------------------------------------------------
+def latest_order_date() -> date | None:
+    """The date of the most recent order, or None if there is no data yet.
+
+    Shown on the Ask page, so users know how up to date the numbers are.
+    """
+    try:
+        _, rows = fetch("SELECT MAX(order_date) FROM orders")
+    except DatabaseMissingError:
+        return None
+    return rows[0][0]
+
+
 def monthly_kpis() -> pd.DataFrame:
     """Revenue, gross margin % and discount rate for every month."""
     sql = f"""

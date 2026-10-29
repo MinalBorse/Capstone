@@ -11,7 +11,9 @@ from app.config import MAX_AGENT_STEPS, MAX_QUESTION_CHARS, MAX_RESULT_ROWS
 from app.ui.components import page_header
 
 page_header(
-    "How it works", "What InsightHub can do, how to read its answers, and what it will never do."
+    "How it works",
+    "What InsightHub can do, how to read its answers, and what it will never do.",
+    eyebrow="Learn",
 )
 
 # ---------------------------------------------------------------------------

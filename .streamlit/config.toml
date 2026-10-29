@@ -1,12 +1,37 @@
-# Streamlit settings for InsightHub.
-# The [theme] section sets the app's colours.
+# Streamlit settings for InsightHub: the look of the whole app.
+# Colours match the InsightHub design mockup.
 
-[theme]
-base = "light"
-primaryColor = "#2952CC"             # cobalt blue: buttons, links, focus
-backgroundColor = "#F6F7F9"          # cool light grey page
-secondaryBackgroundColor = "#E9EDF2" # sidebar, input fields
-textColor = "#1B2330"                # main text
+[client]
+toolbarMode = "minimal"              # hide developer menus from normal users
 
 [browser]
 gatherUsageStats = false             # do not send usage statistics
+
+# ---------------------------------------------------------------------------
+# Main area: light, calm, with one strong accent colour
+# ---------------------------------------------------------------------------
+[theme]
+base = "light"
+primaryColor = "#1F4FD1"             # cobalt blue: buttons, links, focus
+backgroundColor = "#F4F5F7"          # light grey page
+secondaryBackgroundColor = "#FFFFFF" # cards, inputs, chat bubbles
+textColor = "#16202B"                # almost black, easy to read
+borderColor = "#DDE2E9"              # thin grey borders
+showWidgetBorder = true
+baseRadius = "0.6rem"                # softly rounded corners everywhere
+# Fonts are loaded from Google Fonts: "Name:URL"
+font = "IBM Plex Sans:https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+codeFont = "IBM Plex Mono:https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap"
+headingFontWeights = [700, 600, 600, 600, 600, 600]
+dataframeHeaderBackgroundColor = "#EEF1F5"
+chartCategoricalColors = ["#1F4FD1", "#0F766E", "#B45309", "#6D28D9", "#9A3412"]
+
+# ---------------------------------------------------------------------------
+# Sidebar: dark navy, like the mockup
+# ---------------------------------------------------------------------------
+[theme.sidebar]
+backgroundColor = "#101826"
+secondaryBackgroundColor = "#1B2638"  # inputs and expanders in the sidebar
+textColor = "#E6EAF0"
+primaryColor = "#8FB0FF"              # lighter blue, readable on dark
+borderColor = "#2A3750"
