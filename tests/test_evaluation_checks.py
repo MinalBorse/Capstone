@@ -70,3 +70,27 @@ def test_tool_must_get_the_expected_month():
     )
     assert check_case(case, wrong) != []
     assert check_case(case, right) == []
+
+
+def test_each_question_has_a_judge_style():
+    styles = {case.case_id: case.judge_style for case in build_golden_set()}
+    assert styles["margin_root_cause"] == "explanation"
+    assert styles["off_topic_no_tools"] == "refusal"
+    assert styles["revenue_last_month"] == "lookup"
+    assert set(styles.values()) <= {"lookup", "explanation", "refusal"}
+
+
+def test_judge_sees_the_sql_input_not_only_the_result():
+    from evaluation.judge import format_evidence
+
+    steps = [
+        Step(
+            "run_sql",
+            {"query": "SELECT COUNT(*) FROM customers WHERE territory = 'Germany'"},
+            "count\n8",
+        )
+    ]
+    evidence = format_evidence(steps)[0]
+    assert "territory = 'Germany'" in evidence  # the filter is visible to the judge
+    assert "8" in evidence
+    assert format_evidence([]) == ["(no tools were used)"]

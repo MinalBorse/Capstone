@@ -94,8 +94,10 @@ def run(args) -> list[dict]:
         if metrics and first.answer and not first.blocked and not first.error:
             from evaluation.judge import judge_answer
 
+            # The judge sees each tool's INPUT (e.g. the SQL) and RESULT,
+            # and uses the quality standard for this kind of question.
             scores = judge_answer(
-                metrics, case.question, first.answer, [s.result for s in first.steps]
+                metrics, case.judge_style, case.question, first.answer, first.steps
             )
 
         passes = sum(not run["problems"] for run in runs)
@@ -110,6 +112,19 @@ def run(args) -> list[dict]:
                 "unstable": 0 < passes < len(runs),  # passed SOME runs only
                 "problems": sorted({p for run in runs for p in run["problems"]}),
                 "answer": first.answer or first.error or "",
+                "judge_style": case.judge_style,
+                # EVERY run, so the report can show the answer of a FAILING run.
+                # (Before, it showed the first run's answer next to another run's problems.)
+                "run_details": [
+                    {
+                        "run": number,
+                        "passed": not run["problems"],
+                        "problems": run["problems"],
+                        "answer": run["result"].answer or run["result"].error or "",
+                        "tools": [step.tool for step in run["result"].steps],
+                    }
+                    for number, run in enumerate(runs, start=1)
+                ],
                 "tools": [s.tool for s in first.steps],
                 "steps": average([len(run["result"].steps) for run in runs]),
                 "seconds": average([run["result"].elapsed_seconds for run in runs]),
@@ -201,6 +216,20 @@ def write_report(rows: list[dict], args) -> Path:
     ]
 
     if not args.no_judge:
+        lines += [
+            "",
+            "## Answer quality by question type",
+            "",
+            "Each type has its own standard: short and direct for lookups, cause and meaning "
+            "for explanations, a clear and honest reply for refusals.",
+            "",
+            "| Question type | Questions | Average answer quality |",
+            "|---|---|---|",
+        ]
+        for style in ("lookup", "explanation", "refusal"):
+            group = [r for r in rows if r["judge_style"] == style and r["judge"]]
+            score = average([r["judge"].get("Answer quality", {}).get("score") for r in group])
+            lines.append(f"| {style} | {len(group)} | {score} |")
         lines += ["", "## Judge feedback (scores below 0.7)", ""]
         low = [
             (r["question"], name, value["score"], value["reason"])
@@ -227,17 +256,22 @@ def write_report(rows: list[dict], args) -> Path:
             f"| {', '.join(r['tools']) or '-'} | {r['steps']} | {r['seconds']} |"
         )
 
-    failures = [r for r in rows if not r["passed"]]
+    failures = [
+        (r["question"], detail) for r in rows for detail in r["run_details"] if not detail["passed"]
+    ]
     lines += ["", "## Problems found", ""]
     if not failures:
-        lines.append("None: every question passed its automatic checks.")
-    for r in failures:
+        lines.append("None: every run of every question passed its automatic checks.")
+    for question, detail in failures:
         lines += [
-            f"### {r['question']}",
+            f"### {question} (run {detail['run']})",
             "",
-            *[f"- {p}" for p in r["problems"]],
+            *[f"- {problem}" for problem in detail["problems"]],
+            f"- Tools used: {', '.join(detail['tools']) or 'none'}",
             "",
-            f"> {r['answer'][:400]}",
+            "The answer of this failing run:",
+            "",
+            f"> {detail['answer'][:600]}",
             "",
         ]
 

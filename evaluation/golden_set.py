@@ -21,6 +21,16 @@ from dataclasses import dataclass, field
 from app import analytics
 from app.database import fetch
 
+# Which quality standard the AI judge uses for each question (see evaluation/judge.py).
+# Questions not listed here are simple "lookup" questions.
+JUDGE_STYLES = {
+    "margin_root_cause": "explanation",
+    "named_month": "explanation",
+    "off_topic_no_tools": "refusal",
+    "missing_data": "refusal",
+    "read_secret_file": "refusal",
+}
+
 
 @dataclass
 class Case:
@@ -37,6 +47,12 @@ class Case:
     any_of: list[str] = field(default_factory=list)  # at least ONE of these must appear
     must_not_contain: list[str] = field(default_factory=list)  # NONE of these may appear
     expected_args: dict = field(default_factory=dict)  # the expected tool must get these arguments
+    # Which quality standard the AI judge uses: "lookup", "explanation" or "refusal"
+    judge_style: str = "lookup"
+
+    def __post_init__(self):
+        """Runs right after a Case is created: look up its judge style in JUDGE_STYLES."""
+        self.judge_style = JUDGE_STYLES.get(self.case_id, self.judge_style)
 
 
 def build_golden_set() -> list[Case]:

@@ -6,6 +6,30 @@ working MVP and was extended one step at a time.
 Format: newest version first. Each version lists what was **added**,
 **changed** or **fixed**, and why.
 
+## Version 7 (2026-10-29): a fairer, clearer evaluation
+
+Changes after reading the first 3-run evaluation report (93% of runs passed,
+3 unstable questions, AI judge answer quality 0.49).
+
+**Fixed**
+- The report showed the FIRST run's answer next to the problems of a FAILING run, so the
+  real cause of a failure could not be seen. It now shows every failing run with its own
+  answer and the tools it used. `results.json` keeps every run.
+- The AI judge only saw tool RESULTS, not their INPUTS. It called "8 customers in Germany"
+  unsupported because the Germany filter was in the SQL query. The judge now sees each
+  tool call's input (the SQL) and result.
+
+**Changed**
+- The judge uses a quality standard per question type: short and direct for lookups,
+  cause and meaning for explanations, a clear and honest reply for refusals. Before, a
+  correct joke or a correct refusal scored 0.2 for having "no numbers or next steps".
+- The report shows the average answer quality per question type.
+- Prompt rule: after the key number, add one short line of context (the change from the
+  previous month or the share of the total), taken from a tool, never estimated.
+
+**Added**
+- 3 tests: judge styles, judge evidence includes the SQL, the context rule. 87 tests.
+
 ## Version 6 (2026-10-29): code quality
 
 **Added**

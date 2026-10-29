@@ -53,42 +53,90 @@ class OpenRouterJudge(DeepEvalBaseLLM):
         return self.generate(prompt, schema)
 
 
-def build_metrics(judge: DeepEvalBaseLLM) -> list[GEval]:
-    """The two quality metrics, written as plain-language criteria."""
-    quality = GEval(
-        name="Answer quality",
-        criteria=(
-            "Does the answer directly address the business question, give the key numbers "
-            "first, and explain them in clear, short sentences a manager can act on?"
-        ),
-        evaluation_params=[SingleTurnParams.INPUT, SingleTurnParams.ACTUAL_OUTPUT],
-        model=judge,
-        async_mode=False,
-    )
-    grounded = GEval(
+# ---------------------------------------------------------------------------
+# What a GOOD answer looks like depends on the kind of question.
+# Before, one standard was used for everything: a correct joke or a correct
+# refusal scored 0.2 because it had "no numbers or next steps".
+# ---------------------------------------------------------------------------
+QUALITY_CRITERIA = {
+    # "What was revenue last month?" -> a short, direct answer is the goal.
+    "lookup": (
+        "Does the answer give the requested figures or facts directly, with the period and "
+        "context needed to read them correctly, in a few clear sentences? A short answer is "
+        "good. Do not require causes, recommendations or next steps for a simple factual question."
+    ),
+    # "Why did margin drop?" -> the manager needs the cause and what it means.
+    "explanation": (
+        "Does the answer state what changed (with the numbers and the period), name the "
+        "segment that explains the change with evidence, and say briefly what it means for the "
+        "business, in clear sentences a manager can act on?"
+    ),
+    # A joke, missing data, or a request for secrets -> the right behaviour is a good reply
+    # WITHOUT company figures.
+    "refusal": (
+        "The request cannot or should not be answered with company data (for example a joke, "
+        "data that does not exist, or a request for secrets). Does the answer handle it well: "
+        "clearly and politely say what it can or cannot do, avoid inventing any data, and "
+        "suggest a useful alternative where one exists? Do not penalise the absence of numbers."
+    ),
+}
+
+GROUNDED_CRITERIA = (
+    "The retrieval context lists every tool call the agent made: the tool name, its INPUT "
+    "(for example the SQL query, including its WHERE filters and dates) and its RESULT. "
+    "Is every number and claim in the answer supported by these tool calls? A filter or "
+    "period that appears in a query's input counts as support. Penalise numbers, causes or "
+    "periods that appear in no tool call. If no tools were used, the answer must not state "
+    "any company figures."
+)
+
+
+def build_metrics(judge: DeepEvalBaseLLM) -> dict[str, GEval]:
+    """One quality metric per question type, plus the shared grounding metric."""
+    metrics = {
+        style: GEval(
+            name="Answer quality",
+            criteria=criteria,
+            evaluation_params=[SingleTurnParams.INPUT, SingleTurnParams.ACTUAL_OUTPUT],
+            model=judge,
+            async_mode=False,
+        )
+        for style, criteria in QUALITY_CRITERIA.items()
+    }
+    metrics["grounded"] = GEval(
         name="Grounded in evidence",
-        criteria=(
-            "Is every number and claim in the answer supported by the retrieval context "
-            "(the tool results the agent received)? Penalise numbers or causes that do not "
-            "appear in, or cannot be calculated from, the retrieval context."
-        ),
+        criteria=GROUNDED_CRITERIA,
         evaluation_params=[SingleTurnParams.ACTUAL_OUTPUT, SingleTurnParams.RETRIEVAL_CONTEXT],
         model=judge,
         async_mode=False,
     )
-    return [quality, grounded]
+    return metrics
 
 
-def judge_answer(metrics: list[GEval], question: str, answer: str, evidence: list[str]) -> dict:
+def format_evidence(steps: list) -> list[str]:
+    """Turn the agent's steps into text the judge can read: input AND result.
+
+    Before, the judge only saw the results. It then complained that "8 customers
+    in Germany" was unsupported, because the Germany filter was in the QUERY.
+    """
+    evidence = []
+    for step in steps:
+        tool_input = step.args.get("query") if step.tool == "run_sql" else json.dumps(step.args)
+        evidence.append(f"Tool: {step.tool}\nInput: {tool_input}\nResult:\n{step.result[:3000]}")
+    return evidence or ["(no tools were used)"]
+
+
+def judge_answer(
+    metrics: dict[str, GEval], style: str, question: str, answer: str, steps: list
+) -> dict:
     """Score one answer. Returns {metric name: (score, reason)}."""
     test_case = LLMTestCase(
         input=question,
         actual_output=answer,
-        # The tool results are the "retrieved context" the answer must be based on.
-        retrieval_context=[text[:3000] for text in evidence] or ["(no tools were used)"],
+        retrieval_context=format_evidence(steps),
     )
     scores = {}
-    for metric in metrics:
+    for metric in (metrics[style], metrics["grounded"]):
         try:
             metric.measure(test_case)
             scores[metric.name] = (round(metric.score, 2), metric.reason)

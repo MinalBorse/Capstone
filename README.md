@@ -85,7 +85,9 @@ uv run python -m evaluation.run_evaluation --repeats 1  # quicker and cheaper
 uv run python -m evaluation.run_evaluation --no-judge   # automatic checks only
 ```
 
-The report is written to `evaluation/report.md`.
+The report is written to `evaluation/report.md`. It shows the pass rate over all runs,
+unstable questions, the AI judge's scores (with a separate standard for lookups,
+explanations and refusals), and the answer of every failing run.
 
 ## Example use cases
 
