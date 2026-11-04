@@ -35,3 +35,5 @@ secondaryBackgroundColor = "#1B2638"  # inputs and expanders in the sidebar
 textColor = "#E6EAF0"
 primaryColor = "#8FB0FF"              # lighter blue, readable on dark
 borderColor = "#2A3750"
+[server]
+address = "localhost"
