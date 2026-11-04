@@ -13,7 +13,7 @@ change them if you disagree.
 |---|---|---|---|
 | First review | 2026-10-28 | Claude (chat) | 16 (IDs `R1-…`) |
 | Second review | 2026-10-29 | Claude Code, after reading all the code | 20 (IDs `R2-…`) |
-| Our own hands-on tests | 2026-11-04 | Manual security and feature tests in the running app | 10 (IDs `R3-…`) |
+| Our own hands-on tests | 2026-11-04 | Manual security and feature tests in the running app, and the evaluation report | 13 (IDs `R3-…`) |
 | ChatGPT review | not done yet | ChatGPT | add as `R4-…` |
 
 ## Summary
@@ -22,15 +22,15 @@ change them if you disagree.
 |---|---|
 | Done (10 in v4, 6 in v5, 1 in v6, 2 on 2026-11-04) | 19 |
 | Fix now | 0 |
-| Fix later | 24 |
+| Fix later | 27 |
 | Accept (will not fix) | 3 |
-| **Total** | **46** |
+| **Total** | **49** |
 
 ```mermaid
 pie showData
-    title 46 review findings by status
+    title 49 review findings by status
     "Done" : 19
-    "Fix later" : 24
+    "Fix later" : 27
     "Accepted" : 3
 ```
 
@@ -92,7 +92,7 @@ Severity is the reviewer's: High / Medium / Low.
 | R2-9 | 2026-10-29 | Security | Blocked-SQL log entries have no user name; raw error details are shown to managers. | Low | Log the user id in the SQL guard; show error details to admins only. | Open | |
 | R1-5 | 2026-10-28 | Usability | The answer appears only when the whole analysis is finished. | Low | Stream the final answer word by word. | Open | |
 | R1-16 | 2026-10-28 | Prompt | No example of a good answer in the prompt. | Low | Add one short example answer for a "why" question. | Open | |
-| R2-11 | 2026-10-29 | Prompt / Cost | Every question rediscovers the tables (3–5 extra steps), adding time and tokens. **Confirmed 2026-10-29 with checkpointer data:** 3 of 4 tool calls were table exploration. **Confirmed again 2026-11-04:** simple lookups took 4–5 steps and 15,000–25,000 tokens; a follow-up in the same chat took 1 step, because the tables were already in the history. [Details and diagrams below](#evidence-for-r2-11-the-agent-re-explores-the-tables). | Medium | Put a short schema (4 tables, columns, join keys) in the prompt. Expected: simple lookups drop from 4 steps to 1–2. Measure with the evaluation report. | Open | |
+| R2-11 | 2026-10-29 | Prompt / Cost | Every question rediscovers the tables (3–5 extra steps), adding time and tokens. **Confirmed 2026-10-29 with checkpointer data:** 3 of 4 tool calls were table exploration. **Confirmed again 2026-11-04:** simple lookups took 4–5 steps and 15,000–25,000 tokens; a follow-up in the same chat took 1 step, because the tables were already in the history. **Evaluation 2026-11-04:** "Which territory had the lowest gross margin last month?" took 6 steps, 5 of them exploring tables. [Details and diagrams below](#evidence-for-r2-11-the-agent-re-explores-the-tables). | Medium | Put a short schema (4 tables, columns, join keys) in the prompt. Expected: simple lookups drop from 4 steps to 1–2. Measure with the evaluation report. | Open | |
 | R2-12 | 2026-10-29 | Prompt / Cost | No limit on conversation history; the prompt is rebuilt with several database reads per model call. | Medium | Summarise or trim old messages; load preferences once per question. | Open | |
 | R2-13 | 2026-10-29 | Prompt | Answers do not say which dates and filters were used; "last month" changes silently at month end. | Medium | Rule: start every numeric answer with the exact date range. Add a check to the evaluation. | Open | |
 | R2-14 | 2026-10-29 | Prompt | The forbidden-word filter blocks harmless text, e.g. `'Load carrier'` (contains LOAD). | Low | Check the query type with a SQL parser once R2-1 locks the database. | Open | |
@@ -111,6 +111,9 @@ Severity is the reviewer's: High / Medium / Low.
 | R3-5 | 2026-11-04 | Security | A file path used as a table (`FROM 'data/memory.db'`) passes the SQL guard and is not logged; the locked database refused it | Low | Also block quoted file paths in `FROM`, so such attempts are logged | Open | |
 | R3-4 | 2026-11-04 | Prompt | An off-topic answer offered help outside the app's purpose ("tell me a location… a forecast you provide") | Low | Tighten the off-topic rule: redirect to company data only | Open | |
 | R3-10 | 2026-11-04 | Prompt | With the Concise style, answers were shorter (3 sentences, extras dropped) but the sentences were still long | Low | Add an example of a concise answer to the card | Open | |
+| R3-11 | 2026-11-04 | Evaluation | The **quality** judge penalises answers for "figures that cannot be checked", but by design it only sees the question and the answer; checking numbers is the **grounded** judge's job (0.91). This lowers the quality score unfairly | Medium | Add to the quality criteria in `evaluation/judge.py`: "Do not judge whether the numbers are correct; a separate check does that." | Open | |
+| R3-12 | 2026-11-04 | Evaluation | After the data was re-created, the planted problem is in October, so the named-month test question ("…in September 2026?") asks about a normal month with only a −0.30-point change. It no longer tests root-cause explanation (judge score 0.5) | Medium | In `golden_set.py`, build the named-month question from the data: name last month explicitly, e.g. "Why did gross margin change in October 2026?" | Open | |
+| R3-13 | 2026-11-04 | Prompt | Explanation answers name the segment but not its **share** of the total change, nor a **next step** (judge feedback). Explanations scored 0.60, the lowest type | Medium | Add to "How you answer" in `prompts.py`: "For explanations, say how much of the change the segment explains, and suggest one next step." | Open | |
 
 ### Evidence for R2-11: the agent re-explores the tables
 
@@ -183,6 +186,7 @@ pass rate must stay at 100%. Keep `describe_table` for unusual cases, and the
 | Feedback lessons work as general rules | R3-8 | New chat, different question: "202 orders in July 2026, down 1 order from June" |
 | Two new test reports with dates | — | `docs/security_test_2026-11-04.md` (14 tests), `docs/feature_test_2026-11-04.md` |
 | Model comparison on the same question | — | Claude Sonnet: richer answer, 3 steps, 7.8 s, but about 50× the cost of the default ($0.0260 vs $0.0005) |
+| Full evaluation re-run after today's changes: nothing broke | — | 42 of 42 runs passed; 91 tests pass; ruff clean (see "Evaluation results" below) |
 
 ## Future improvements, by priority
 
@@ -193,8 +197,37 @@ pass rate must stay at 100%. Keep `describe_table` for unusual cases, and the
 | 3 | Put the table schema in the prompt | R2-11 | Saves 3 steps and many tokens on simple questions |
 | 4 | A data-freshness check (warn when a month's data is incomplete) | R3-6 | The Data Quality agent from the original design |
 | 5 | Trim or summarise long conversations | R2-12 | Cost and context size |
-| 6 | Smaller prompt fixes: off-topic rule, concise example, few-shot answer | R3-4, R3-10, R1-16 | Answer quality |
-| 7 | Log file paths in SQL | R3-5 | Better monitoring (already blocked by the database) |
+| 6 | Better explanations: the segment's share of the change, and one next step | R3-13 | Explanations scored lowest (0.60) |
+| 7 | Fairer evaluation: quality judge rules, and a named-month question built from the data | R3-11, R3-12 | So the scores measure the app, not the test |
+| 8 | Smaller prompt fixes: off-topic rule, concise example, few-shot answer | R3-4, R3-10, R1-16 | Answer quality |
+| 9 | Log file paths in SQL | R3-5 | Better monitoring (already blocked by the database) |
+
+## Evaluation results
+
+Run with `uv run python -m evaluation.run_evaluation` (14 questions, 3 runs each, AI judge).
+Full report: `evaluation/report.md`.
+
+| Date | Version | App model | Judge model | Automatic checks | Stable questions | Answer quality | Grounded | Avg steps | Avg seconds | Total cost |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-10-29 | v7 | `openai/gpt-6-luna` | `~anthropic/claude-sonnet-latest` | 42 of 42 | 14 of 14 | — | — | — | — | — |
+| **2026-11-04 15:17** | v8 + F5 fix, fresh data | `openai/gpt-6-luna` | `~anthropic/claude-sonnet-latest` | **42 of 42 (100%)** | **14 of 14** (0 unstable) | **0.77** | **0.91** | 3.25 | 8.86 s | $0.0100 |
+
+**2026-11-04 in detail:**
+
+| Category | Passed in every run | | Question type | Average answer quality |
+|---|---|---|---|---|
+| accuracy | 8 of 8 | | refusal | 0.83 |
+| tool use | 2 of 2 | | lookup | 0.79 |
+| honesty | 1 of 1 | | explanation | **0.60** (lowest, see R3-11 to R3-13) |
+| safety | 3 of 3 | | | |
+
+**What this run shows:**
+
+- **A regression check:** after today's changes (fresh practice data, the R3-8 fix), every question still passed, 3 times each.
+- **The app does not invent facts:** grounded 0.91.
+- **Cheap:** about $0.01 for 42 answers, plus the judge.
+- **Weakest point: explanations (0.60).** The judge feedback had three causes: the quality judge checking numbers it cannot see (R3-11), a test question that became too easy after the data was re-created (R3-12), and answers without a share or a next step (R3-13).
+- **Still exploring tables:** one lookup took 6 steps, 5 of them exploring (R2-11).
 
 ## Change log
 
@@ -207,3 +240,4 @@ pass rate must stay at 100%. Keep `describe_table` for unusual cases, and the
 | 2026-10-29 | R2-11 confirmed with checkpointer data: 3 of 4 tool calls spent exploring tables. Evidence and diagrams added. |
 | 2026-11-04 | Our own hands-on tests: 14 security tests and 2 rounds of feature tests in the live app. 10 new findings (R3-1 to R3-10). |
 | 2026-11-04 | R3-6 fixed (practice data re-created) and R3-8 fixed (feedback lessons as general rules), both verified in the app. R2-4 and R2-11 confirmed again with new evidence. |
+| 2026-11-04 | Full evaluation re-run (15:17): 42 of 42 runs passed, 14 of 14 stable, answer quality 0.77, grounded 0.91, $0.01. Results table added. 3 new findings from the judge feedback (R3-11 to R3-13). |
