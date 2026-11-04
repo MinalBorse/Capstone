@@ -10,3 +10,6 @@ __pycache__/
 data/*.duckdb
 # Saved conversations, preferences and logs (personal, never commit)
 data/*.db
+
+# Personal learning notes
+lessons/
