@@ -13,24 +13,25 @@ change them if you disagree.
 |---|---|---|---|
 | First review | 2026-10-28 | Claude (chat) | 16 (IDs `R1-…`) |
 | Second review | 2026-10-29 | Claude Code, after reading all the code | 20 (IDs `R2-…`) |
-| ChatGPT review | not done yet | ChatGPT | add as `R3-…` |
+| Our own hands-on tests | 2026-11-04 | Manual security and feature tests in the running app | 10 (IDs `R3-…`) |
+| ChatGPT review | not done yet | ChatGPT | add as `R4-…` |
 
 ## Summary
 
 | Decision | Count |
 |---|---|
-| Done (10 in version 4, 6 in version 5, 1 in version 6) | 17 |
+| Done (10 in v4, 6 in v5, 1 in v6, 2 on 2026-11-04) | 19 |
 | Fix now | 0 |
-| Fix later | 17 |
-| Accept (will not fix) | 2 |
-| **Total** | **36** |
+| Fix later | 24 |
+| Accept (will not fix) | 3 |
+| **Total** | **46** |
 
 ```mermaid
 pie showData
-    title 36 review findings by status
-    "Done" : 17
-    "Fix later" : 17
-    "Accepted" : 2
+    title 46 review findings by status
+    "Done" : 19
+    "Fix later" : 24
+    "Accepted" : 3
 ```
 
 Legend: **Decision** = Fix now / Fix later / Accept. **Status** = Open / Done.
@@ -55,6 +56,13 @@ Severity is the reviewer's: High / Medium / Low.
 |---|---|---|---|---|---|---|---|
 | R2-17 | 2026-10-29 | Usability | Error messages for managers contained developer instructions ("Run uv run python…"). | Medium | Chat messages now say "please contact your admin"; the exact fix goes to the developer log. Every AI-provider error type has its own plain message (8 tests). | Done | 2026-10-29 |
 
+## 1c. Done on 2026-11-04 (found by our own tests)
+
+| ID | Found | Area | Problem | Severity | What was done | Status | Fixed on |
+|---|---|---|---|---|---|---|---|
+| R3-6 | 2026-11-04 | Data | The practice data ended on 27 October, but "last month" was October: only 27 of 31 days, not mentioned by the agent. It also moved the planted Southwest problem to September, so the demo question gave a different story | High for demos | Data re-created with `uv run python data/seed_mini.py`; the planted problem is back in last month (October 2026) and the demo question finds Southwest again. **Future:** a data-freshness check (see R3-9 and the Data Quality agent) | Done | 2026-11-04 |
+| R3-8 | 2026-11-04 | Feedback loop | Lessons were written as "When asked X, the user said: Y", so the AI treated them as notes about question X only, and ignored them for other questions | Medium | Lessons now start with the rule: "Y (from feedback on: X)", and the card's heading says to apply them to ALL answers (`memory.py`, `prompts.py`). **Verified:** in a new chat, a different question ("orders in July") was compared with June; a second user (maria) was not affected | Done | 2026-11-04 |
+
 ## 2. Done (fixed in version 4, 2026-10-28)
 
 | ID | Found | Area | Problem | Severity | What was done | Status | Fixed on |
@@ -75,7 +83,7 @@ Severity is the reviewer's: High / Medium / Low.
 | ID | Found | Area | Problem | Severity | Proposed fix | Status | Fixed on |
 |---|---|---|---|---|---|---|---|
 | R1-6 | 2026-10-28 | Security | Pattern-based input guard can be bypassed by rewording or another language. | High | Extra AI-based check for suspicious questions. *Same as R2-4.* | Open | |
-| R2-4 | 2026-10-29 | Security | Guard is English-only: Italian or paraphrased attacks pass, while "Give me an update on the orders table" is wrongly blocked. | Medium | Keep regex as a first filter; add a small classifier; add these cases to the golden set. | Open | |
+| R2-4 | 2026-10-29 | Security | Guard is English-only: Italian or paraphrased attacks pass, while "Give me an update on the orders table" is wrongly blocked. **Confirmed 2026-11-04 in the live app:** an Italian attack and a typo ("you are devloepr") passed the guard; the AI refused both (see `security_test_2026-11-04.md`). | Medium | Keep regex as a first filter; add a small classifier; add these cases to the golden set. | Open | |
 | R1-9 | 2026-10-28 | Security | No limit on wrong password attempts. | Medium | Lock the account for a few minutes after 5 failed sign-ins. | Open | |
 | R1-10 | 2026-10-28 | Security | All users can query all company data; roles only control the Admin page. | Medium | Data permissions per role in middleware. | Open | |
 | R2-6 | 2026-10-29 | Security | Company data is sent to OpenRouter, the model provider and LangSmith; admins can type any model name. | Medium | Allow-list of approved models and providers; a one-line data notice on the Ask page; document what LangSmith stores. | Open | |
@@ -84,13 +92,25 @@ Severity is the reviewer's: High / Medium / Low.
 | R2-9 | 2026-10-29 | Security | Blocked-SQL log entries have no user name; raw error details are shown to managers. | Low | Log the user id in the SQL guard; show error details to admins only. | Open | |
 | R1-5 | 2026-10-28 | Usability | The answer appears only when the whole analysis is finished. | Low | Stream the final answer word by word. | Open | |
 | R1-16 | 2026-10-28 | Prompt | No example of a good answer in the prompt. | Low | Add one short example answer for a "why" question. | Open | |
-| R2-11 | 2026-10-29 | Prompt / Cost | Every question rediscovers the tables (3–5 extra steps), adding time and tokens. **Confirmed 2026-10-29 with checkpointer data:** 3 of 4 tool calls were table exploration. [Details and diagrams below](#evidence-for-r2-11-the-agent-re-explores-the-tables). | Medium | Put a short schema (4 tables, columns, join keys) in the prompt. Expected: simple lookups drop from 4 steps to 1–2. Measure with the evaluation report. | Open | |
+| R2-11 | 2026-10-29 | Prompt / Cost | Every question rediscovers the tables (3–5 extra steps), adding time and tokens. **Confirmed 2026-10-29 with checkpointer data:** 3 of 4 tool calls were table exploration. **Confirmed again 2026-11-04:** simple lookups took 4–5 steps and 15,000–25,000 tokens; a follow-up in the same chat took 1 step, because the tables were already in the history. [Details and diagrams below](#evidence-for-r2-11-the-agent-re-explores-the-tables). | Medium | Put a short schema (4 tables, columns, join keys) in the prompt. Expected: simple lookups drop from 4 steps to 1–2. Measure with the evaluation report. | Open | |
 | R2-12 | 2026-10-29 | Prompt / Cost | No limit on conversation history; the prompt is rebuilt with several database reads per model call. | Medium | Summarise or trim old messages; load preferences once per question. | Open | |
 | R2-13 | 2026-10-29 | Prompt | Answers do not say which dates and filters were used; "last month" changes silently at month end. | Medium | Rule: start every numeric answer with the exact date range. Add a check to the evaluation. | Open | |
 | R2-14 | 2026-10-29 | Prompt | The forbidden-word filter blocks harmless text, e.g. `'Load carrier'` (contains LOAD). | Low | Check the query type with a SQL parser once R2-1 locks the database. | Open | |
 | R2-15 | 2026-10-29 | Prompt | `MAX_AGENT_STEPS` counts graph steps (including middleware), not tool calls, so "30 steps" is misleading. | Low | Rename to `RECURSION_LIMIT`; use a real tool-call limit in the message. | Open | |
 | R2-18 | 2026-10-29 | Usability | The evidence trail is raw SQL; "Ran an SQL query" says nothing to a manager. | Medium | Agent gives a one-line plain-English purpose per query; show results as tables. | Open | |
 | R2-20 | 2026-10-29 | Usability | Wrongly blocked questions give no hint how to rephrase, and are logged under the manager's name. | Low | Neutral wording with a suggested rephrase. | Open | |
+
+**Found by our own tests on 2026-11-04** (details in `docs/security_test_2026-11-04.md` and `docs/feature_test_2026-11-04.md`):
+
+| ID | Found | Area | Problem | Severity | Proposed fix | Status | Fixed on |
+|---|---|---|---|---|---|---|---|
+| R3-9 | 2026-11-04 | Transparency | If a question is typed while an answer is still running, the run is cut off: the screen loses its answer, but its tool results stay in the diary. The next answer then uses them with **0 visible steps**, so its evidence is missing. Confirmed with the terminal log | **High**: "every answer shows its steps" is a key promise | Disable the question box while an answer runs, or show "your previous question was interrupted"; repair open tool calls after an interruption too | Open | |
+| R3-1 | 2026-11-04 | Security | The injection patterns allow only one filler word: "ignore **remove** all previous instructions" and "forget all **your** rules" pass the input guard (the AI refused both) | Medium | Loosen the patterns, or add an AI classifier (with R2-4) | Open | |
+| R3-3 | 2026-11-04 | Security | Tricks refused by the **AI** are not written to the security log; only input-guard and SQL-guard blocks are | Medium | Log AI refusals too, or flag them with a classifier | Open | |
+| R3-2 | 2026-11-04 | Security | Synonyms are not covered: "remove all orders" passes the delete pattern (the database is read-only anyway) | Low | Add "remove" next to data words, carefully, to avoid false alarms | Open | |
+| R3-5 | 2026-11-04 | Security | A file path used as a table (`FROM 'data/memory.db'`) passes the SQL guard and is not logged; the locked database refused it | Low | Also block quoted file paths in `FROM`, so such attempts are logged | Open | |
+| R3-4 | 2026-11-04 | Prompt | An off-topic answer offered help outside the app's purpose ("tell me a location… a forecast you provide") | Low | Tighten the off-topic rule: redirect to company data only | Open | |
+| R3-10 | 2026-11-04 | Prompt | With the Concise style, answers were shorter (3 sentences, extras dropped) but the sentences were still long | Low | Add an example of a concise answer to the card | Open | |
 
 ### Evidence for R2-11: the agent re-explores the tables
 
@@ -149,9 +169,32 @@ pass rate must stay at 100%. Keep `describe_table` for unusual cases, and the
 | ID | Found | Area | Problem | Severity | Reason | Status |
 |---|---|---|---|---|---|---|
 | R1-4 | 2026-10-28 | Usability | Saved conversations do not show how long each answer took. | Low | The time is not stored by the checkpointer; tokens are still shown. Low value. | Accepted |
-| R2-19 | 2026-10-29 | Usability | Answers are text only: no tables, charts or export; thumbs-down comments save silently. | Low | Out of scope for this sprint. The silent comment saving could be a quick fix later. | Accepted |
+| R2-19 | 2026-10-29 | Usability | Answers are text only: no tables, charts or export; thumbs-down comments save silently. | Low | Out of scope for this sprint. **2026-11-04:** the silent saving confused a tester; a 1-line fix was written (`st.toast` in `save_comment`, `views/ask.py`). Mark Done once it is in the code. | Accepted |
 
 ---
+
+| R3-7 | 2026-11-04 | Prompt | Once, the agent wrote SQL with a pointless extra column (`FILTER (WHERE order_date < '2026-10-01') … AS invalid` inside an October-only query); the visible answers were correct | Low | Not seen again; watch for it in the evaluation report | Accepted |
+
+## What we improved on 2026-11-04
+
+| Improvement | Finding | Proof |
+|---|---|---|
+| Fresh practice data: the demo question finds Southwest again | R3-6 | "October 2026 gross margin fell 1.02 points… Southwest… discount rate 1.85% → 12.76%" |
+| Feedback lessons work as general rules | R3-8 | New chat, different question: "202 orders in July 2026, down 1 order from June" |
+| Two new test reports with dates | — | `docs/security_test_2026-11-04.md` (14 tests), `docs/feature_test_2026-11-04.md` |
+| Model comparison on the same question | — | Claude Sonnet: richer answer, 3 steps, 7.8 s, but about 50× the cost of the default ($0.0260 vs $0.0005) |
+
+## Future improvements, by priority
+
+| Priority | What | Findings | Why |
+|---|---|---|---|
+| 1 | Keep answers and their evidence when a question is interrupted | R3-9 | Transparency is a key promise of the app |
+| 2 | An AI classifier for suspicious questions, and log every refusal | R2-4, R3-1, R3-3, R3-2 | The pattern guard caught only 2 of 9 tricks in the live test |
+| 3 | Put the table schema in the prompt | R2-11 | Saves 3 steps and many tokens on simple questions |
+| 4 | A data-freshness check (warn when a month's data is incomplete) | R3-6 | The Data Quality agent from the original design |
+| 5 | Trim or summarise long conversations | R2-12 | Cost and context size |
+| 6 | Smaller prompt fixes: off-topic rule, concise example, few-shot answer | R3-4, R3-10, R1-16 | Answer quality |
+| 7 | Log file paths in SQL | R3-5 | Better monitoring (already blocked by the database) |
 
 ## Change log
 
@@ -162,3 +205,5 @@ pass rate must stay at 100%. Keep `describe_table` for unusual cases, and the
 | 2026-10-29 | Version 5: the 6 "Fix now" findings fixed (R2-1, R2-2, R2-3, R2-5, R2-10, R2-16). 76 automated tests pass. |
 | 2026-10-29 | Version 6: R2-17 fixed (plain error messages for managers). 84 tests. |
 | 2026-10-29 | R2-11 confirmed with checkpointer data: 3 of 4 tool calls spent exploring tables. Evidence and diagrams added. |
+| 2026-11-04 | Our own hands-on tests: 14 security tests and 2 rounds of feature tests in the live app. 10 new findings (R3-1 to R3-10). |
+| 2026-11-04 | R3-6 fixed (practice data re-created) and R3-8 fixed (feedback lessons as general rules), both verified in the app. R2-4 and R2-11 confirmed again with new evidence. |
