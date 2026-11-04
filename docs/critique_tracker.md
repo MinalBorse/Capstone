@@ -187,6 +187,7 @@ pass rate must stay at 100%. Keep `describe_table` for unusual cases, and the
 | Two new test reports with dates | — | `docs/security_test_2026-11-04.md` (14 tests), `docs/feature_test_2026-11-04.md` |
 | Model comparison on the same question | — | Claude Sonnet: richer answer, 3 steps, 7.8 s, but about 50× the cost of the default ($0.0260 vs $0.0005) |
 | Full evaluation re-run after today's changes: nothing broke | — | 42 of 42 runs passed; 91 tests pass; ruff clean (see "Evaluation results" below) |
+| The evaluation keeps a **dated history**: `results.json` adds each run instead of overwriting it, and the report shows a "Run history" table | — | New test `test_results_json_keeps_a_dated_history`; 92 tests pass |
 
 ## Future improvements, by priority
 
@@ -206,6 +207,7 @@ pass rate must stay at 100%. Keep `describe_table` for unusual cases, and the
 
 Run with `uv run python -m evaluation.run_evaluation` (14 questions, 3 runs each, AI judge).
 Full report: `evaluation/report.md`.
+Since 2026-11-04, every run is also kept in `evaluation/results.json` (with its date and models), and the report shows the last 10 runs.
 
 | Date | Version | App model | Judge model | Automatic checks | Stable questions | Answer quality | Grounded | Avg steps | Avg seconds | Total cost |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -241,3 +243,4 @@ Full report: `evaluation/report.md`.
 | 2026-11-04 | Our own hands-on tests: 14 security tests and 2 rounds of feature tests in the live app. 10 new findings (R3-1 to R3-10). |
 | 2026-11-04 | R3-6 fixed (practice data re-created) and R3-8 fixed (feedback lessons as general rules), both verified in the app. R2-4 and R2-11 confirmed again with new evidence. |
 | 2026-11-04 | Full evaluation re-run (15:17): 42 of 42 runs passed, 14 of 14 stable, answer quality 0.77, grounded 0.91, $0.01. Results table added. 3 new findings from the judge feedback (R3-11 to R3-13). |
+| 2026-11-04 | The evaluation now keeps a dated history in `results.json`, shown as "Run history" in the report. 92 tests. The `lessons/` folder was removed from the repository. |

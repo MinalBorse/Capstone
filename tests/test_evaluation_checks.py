@@ -94,3 +94,53 @@ def test_judge_sees_the_sql_input_not_only_the_result():
     assert "territory = 'Germany'" in evidence  # the filter is visible to the judge
     assert "8" in evidence
     assert format_evidence([]) == ["(no tools were used)"]
+
+
+def _fake_rows(passes: int) -> list[dict]:
+    """One question, three runs, as run_evaluation.run() returns it."""
+    return [
+        {
+            "case_id": "q1",
+            "category": "accuracy",
+            "question": "What was revenue last month?",
+            "runs": 3,
+            "passes": passes,
+            "passed": passes == 3,
+            "unstable": 0 < passes < 3,
+            "problems": [],
+            "answer": "1,088,953",
+            "judge_style": "lookup",
+            "run_details": [],
+            "tools": ["run_sql"],
+            "steps": 1.0,
+            "seconds": 5.0,
+            "tokens": 1000,
+            "cost_usd": 0.001,
+            "judge": {"Answer quality": {"score": 0.8, "reason": "clear"}},
+        }
+    ]
+
+
+def test_results_json_keeps_a_dated_history(tmp_path, monkeypatch):
+    """Each evaluation is ADDED to results.json, and an old one-run file is kept."""
+    import json
+    from argparse import Namespace
+    from datetime import datetime
+
+    from evaluation import run_evaluation
+
+    monkeypatch.setattr(run_evaluation, "OUTPUT_DIR", tmp_path)
+    (tmp_path / "results.json").write_text(json.dumps(_fake_rows(2)))  # the old format
+    args = Namespace(model="test/model", judge_model="test/judge", no_judge=False, repeats=3)
+
+    run_evaluation.save_history(_fake_rows(3), args, datetime(2026, 11, 4, 15, 17))
+    history = run_evaluation.save_history(_fake_rows(3), args, datetime(2026, 11, 5, 9, 0))
+
+    assert [entry["date"] for entry in history][1:] == ["2026-11-04 15:17", "2026-11-05 09:00"]
+    assert history[0]["note"].startswith("older run")  # the old file became entry 1
+    assert history[0]["summary"]["passed_runs"] == 2
+    assert history[-1]["summary"]["passed_runs"] == 3
+    saved = json.loads((tmp_path / "results.json").read_text())
+    assert len(saved["runs"]) == 3
+    table = "\n".join(run_evaluation.history_table(history))
+    assert table.index("2026-11-05 09:00") < table.index("2026-11-04 15:17")  # newest first

@@ -18,6 +18,10 @@ What it does for each question:
   3. asks an AI judge to score quality and grounding of the FIRST run -> judge.py
 Then it writes a Markdown report and a JSON file with all the details.
 
+History (2026-11-04): results.json now KEEPS every run, each with its date,
+models and headline numbers, instead of being overwritten. The report shows
+the last runs as a table, so you can see whether the app improves over time.
+
 Changed after the second AI review (R2-16, 2026-10-29): the report used to
 headline "100% passed" while the judge rated answer quality 0.49. Now the
 judge's scores sit next to the pass rate, and every question runs several times.
@@ -150,19 +154,104 @@ def average(values: list) -> float | None:
     return round(sum(values) / len(values), 2) if values else None
 
 
-def write_report(rows: list[dict], args) -> Path:
-    """Write evaluation/report.md (for people) and evaluation/results.json (all details)."""
-    (OUTPUT_DIR / "results.json").write_text(json.dumps(rows, indent=2), encoding="utf-8")
+def summarise(rows: list[dict]) -> dict:
+    """The headline numbers of one evaluation run."""
+    costs = [r["cost_usd"] for r in rows]
+    return {
+        "passed_runs": sum(r["passes"] for r in rows),
+        "total_runs": sum(r["runs"] for r in rows),
+        "stable_questions": sum(r["passed"] for r in rows),
+        "questions": len(rows),
+        "unstable_questions": sum(r["unstable"] for r in rows),
+        "answer_quality": average(
+            [r["judge"].get("Answer quality", {}).get("score") for r in rows]
+        ),
+        "grounded": average(
+            [r["judge"].get("Grounded in evidence", {}).get("score") for r in rows]
+        ),
+        "avg_steps": average([r["steps"] for r in rows]),
+        "avg_seconds": average([r["seconds"] for r in rows]),
+        "cost_usd": round(sum(costs), 4) if all(c is not None for c in costs) else None,
+    }
 
-    total_runs = sum(r["runs"] for r in rows)
-    passed_runs = sum(r["passes"] for r in rows)
-    quality = average([r["judge"].get("Answer quality", {}).get("score") for r in rows])
-    grounded = average([r["judge"].get("Grounded in evidence", {}).get("score") for r in rows])
+
+def save_history(rows: list[dict], args, when: datetime) -> list[dict]:
+    """Add this run to evaluation/results.json and return ALL runs, oldest first.
+
+    The file holds {"runs": [...]}: one entry per evaluation, with its date,
+    models, headline numbers and every question's details. An older file that
+    held only one run (a plain list) is kept as the first entry.
+    """
+    path = OUTPUT_DIR / "results.json"
+    history: list[dict] = []
+    if path.exists():
+        try:
+            saved = json.loads(path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            saved = {"runs": []}
+        if isinstance(saved, list):  # the old format: one run, no date
+            modified = datetime.fromtimestamp(path.stat().st_mtime)
+            history.append(
+                {
+                    "date": f"{modified:%Y-%m-%d %H:%M}",
+                    "note": "older run, saved before the history was added",
+                    "summary": summarise(saved),
+                    "questions": saved,
+                }
+            )
+        else:
+            history = saved.get("runs", [])
+    history.append(
+        {
+            "date": f"{when:%Y-%m-%d %H:%M}",
+            "app_model": args.model,
+            "judge_model": None if args.no_judge else args.judge_model,
+            "repeats": args.repeats,
+            "summary": summarise(rows),
+            "questions": rows,
+        }
+    )
+    path.write_text(json.dumps({"runs": history}, indent=2), encoding="utf-8")
+    return history
+
+
+def history_table(history: list[dict], last: int = 10) -> list[str]:
+    """Markdown lines: the headline numbers of the last runs, newest first."""
+    lines = [
+        "## Run history",
+        "",
+        "Every run is saved in `evaluation/results.json`, so you can see whether "
+        "changes made the app better or worse.",
+        "",
+        "| Date | App model | Checks passed | Stable | Quality | Grounded | Avg steps | Cost |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    for entry in reversed(history[-last:]):
+        s = entry["summary"]
+        model = f"`{entry['app_model']}`" if entry.get("app_model") else "—"
+        cost = "—" if s["cost_usd"] is None else f"${s['cost_usd']:.4f}"
+        lines.append(
+            f"| {entry['date']} | {model} | {s['passed_runs']} of {s['total_runs']} "
+            f"| {s['stable_questions']} of {s['questions']} | {s['answer_quality'] or '—'} "
+            f"| {s['grounded'] or '—'} | {s['avg_steps'] or '—'} | {cost} |"
+        )
+    return lines + [""]
+
+
+def write_report(rows: list[dict], args) -> Path:
+    """Write evaluation/report.md (for people) and add the run to results.json (history)."""
+    now = datetime.now()
+    history = save_history(rows, args, now)
+    summary = history[-1]["summary"]
+    total_runs = summary["total_runs"]
+    passed_runs = summary["passed_runs"]
+    quality = summary["answer_quality"]
+    grounded = summary["grounded"]
 
     lines = [
         "# InsightHub evaluation report",
         "",
-        f"- **Date:** {datetime.now():%Y-%m-%d %H:%M}",
+        f"- **Date:** {now:%Y-%m-%d %H:%M}",
         f"- **App model:** `{args.model}`",
         f"- **Judge model:** {'not used' if args.no_judge else f'`{args.judge_model}`'}",
         f"- **Questions:** {len(rows)}, each run {args.repeats} time(s)",
@@ -191,6 +280,8 @@ def write_report(rows: list[dict], args) -> Path:
                 "> **Read this first:** the facts can be right while the judge still rates the "
                 'answers below 0.7. See "Judge feedback" below for what to improve.',
             ]
+
+    lines += ["", *history_table(history)]
 
     lines += [
         "",
