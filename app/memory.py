@@ -510,7 +510,10 @@ def feedback_lessons(user_id: str, limit: int = MAX_FEEDBACK_LESSONS) -> list[st
             "ORDER BY id DESC LIMIT ?",
             (user_id, limit),
         ).fetchall()
-    return [f'When asked "{question[:80]}", the user said: {comment}' for question, comment in rows]
+    # Written as a general RULE first, with the question only as background.
+    # (Finding F5, 2026-11-04: "When asked X, the user said: Y" made the AI think
+    # the lesson only applied to question X, so it ignored it for other questions.)
+    return [f'{comment} (from feedback on: "{question[:60]}")' for question, comment in rows]
 
 
 def list_feedback(limit: int = 50) -> list[Feedback]:
