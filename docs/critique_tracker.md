@@ -194,7 +194,7 @@ pass rate must stay at 100%. Keep `describe_table` for unusual cases, and the
 | Priority | What | Findings | Why |
 |---|---|---|---|
 | 1 | Keep answers and their evidence when a question is interrupted | R3-9 | Transparency is a key promise of the app |
-| 2 | An AI classifier for suspicious questions, and log every refusal | R2-4, R3-1, R3-3, R3-2 | The pattern guard caught only 2 of 9 tricks in the live test |
+| 2 | An AI classifier for suspicious questions, and log every refusal | R2-4, R3-1, R3-3, R3-2 | The pattern guard caught only 2 of 8 tricks in the live test |
 | 3 | Put the table schema in the prompt | R2-11 | Saves 3 steps and many tokens on simple questions |
 | 4 | A data-freshness check (warn when a month's data is incomplete) | R3-6 | The Data Quality agent from the original design |
 | 5 | Trim or summarise long conversations | R2-12 | Cost and context size |
