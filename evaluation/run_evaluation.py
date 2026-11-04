@@ -155,8 +155,14 @@ def average(values: list) -> float | None:
 
 
 def summarise(rows: list[dict]) -> dict:
-    """The headline numbers of one evaluation run."""
-    costs = [r["cost_usd"] for r in rows]
+    """The headline numbers of one evaluation run.
+
+    Uses the SAME rules as the report's "Efficiency" section: steps and seconds
+    only for questions that were answered (not blocked by the guard), and the
+    sum of the costs that are known.
+    """
+    answered = [r for r in rows if r["steps"] or r["tokens"]]
+    costs = [r["cost_usd"] for r in rows if r["cost_usd"] is not None]
     return {
         "passed_runs": sum(r["passes"] for r in rows),
         "total_runs": sum(r["runs"] for r in rows),
@@ -169,9 +175,9 @@ def summarise(rows: list[dict]) -> dict:
         "grounded": average(
             [r["judge"].get("Grounded in evidence", {}).get("score") for r in rows]
         ),
-        "avg_steps": average([r["steps"] for r in rows]),
-        "avg_seconds": average([r["seconds"] for r in rows]),
-        "cost_usd": round(sum(costs), 4) if all(c is not None for c in costs) else None,
+        "avg_steps": average([r["steps"] for r in answered]),
+        "avg_seconds": average([r["seconds"] for r in answered]),
+        "cost_usd": round(sum(costs), 4) if costs else None,
     }
 
 
@@ -201,6 +207,10 @@ def save_history(rows: list[dict], args, when: datetime) -> list[dict]:
             )
         else:
             history = saved.get("runs", [])
+    # Recalculate the saved headlines, so every row of the history uses the
+    # same rules (an earlier version counted blocked questions in the steps).
+    for entry in history:
+        entry["summary"] = summarise(entry["questions"])
     history.append(
         {
             "date": f"{when:%Y-%m-%d %H:%M}",

@@ -142,5 +142,11 @@ def test_results_json_keeps_a_dated_history(tmp_path, monkeypatch):
     assert history[-1]["summary"]["passed_runs"] == 3
     saved = json.loads((tmp_path / "results.json").read_text())
     assert len(saved["runs"]) == 3
+    # The same rules as the report's Efficiency section: a blocked question
+    # (no steps, no tokens, no cost) is left out of the averages and the cost.
+    blocked = dict(_fake_rows(3)[0], case_id="q2", steps=0.0, tokens=0, cost_usd=None)
+    summary = run_evaluation.summarise([*_fake_rows(3), blocked])
+    assert summary["avg_steps"] == 1.0  # not 0.5
+    assert summary["cost_usd"] == 0.001  # not "unknown"
     table = "\n".join(run_evaluation.history_table(history))
     assert table.index("2026-11-05 09:00") < table.index("2026-11-04 15:17")  # newest first
