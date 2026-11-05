@@ -17,10 +17,10 @@ Sprint 3 project (AI Agents), Turing College AI Engineering.
 
 ## Contents
 
-1. [The problem and the solution](#1-the-problem-and-the-solution)
-2. [How it works, in one picture](#2-how-it-works-in-one-picture)
-3. [Sprint 3 concepts used in this app](#3-sprint-3-concepts-used-in-this-app)
-4. [Task requirements and their status](#4-task-requirements-and-their-status)
+1. [Course requirements and their status](#1-course-requirements-and-their-status)
+2. [The problem and the solution](#2-the-problem-and-the-solution)
+3. [How it works, in one picture](#3-how-it-works-in-one-picture)
+4. [Sprint 3 concepts, visualised](#4-sprint-3-concepts-visualised) (20 concepts, one diagram each)
 5. [Proof that it works](#5-proof-that-it-works)
 6. [Quick start](#6-quick-start)
 7. [Project structure](#7-project-structure)
@@ -28,7 +28,67 @@ Sprint 3 project (AI Agents), Turing College AI Engineering.
 
 ---
 
-## 1. The problem and the solution
+## 1. Course requirements and their status
+
+### Compulsory requirements: 5 of 5 done
+
+| # | Requirement | Status | How it is met |
+|---|---|---|---|
+| 1 | **Agent purpose** (clear purpose, why useful, target users) | ✅ Done | [Section 2](#2-the-problem-and-the-solution) and the *How it works* page |
+| 2 | **Core functionality** (main features, works effectively, user interactions) | ✅ Done | Answers questions, explains changes, drills down; 42 of 42 evaluation runs passed (2026-11-04) |
+| 3 | **User interface** (user-friendly, intuitive) | ✅ Done | 6 Streamlit pages (sign-in, Ask, Data overview, Metric catalog, How it works, Admin), live progress, example questions, evidence trail |
+| 4 | **Technical implementation** (tools, error handling, real-world use) | ✅ Done | LangChain + LangGraph; each error type has its own message; safety layers, tested with 11 live attacks |
+| 5 | **Documentation** (how to use, use cases, technical decisions) | ✅ Done | This README, [`CHANGELOG.md`](CHANGELOG.md), the *How it works* page |
+
+### Optional tasks: 13 of 18 done
+
+For maximum points the course asks for **at least 2 medium and 1 hard** task: this project has **6 medium and 3 hard**.
+
+| Level | Task | Status | Where |
+|---|---|---|---|
+| Easy 1 | AI critique (usability, security, prompts) | ✅ Done | [`docs/ai_critique.md`](docs/ai_critique.md): two AI reviews; with our own tests, 49 findings in [`docs/critique_tracker.md`](docs/critique_tracker.md) |
+| Easy 2 | Agent personality | ✅ Done | Answer style per user: balanced, concise, detailed, formal |
+| Easy 3 | Choose from a list of LLMs | ✅ Done | Admin page → AI model |
+| Easy 4 | Model settings as sliders | ❌ Not done | Low value: many new models ignore temperature |
+| Easy 5 | Interactive help | ✅ Done | *How it works* page |
+| Medium 1 | Token usage and costs | ✅ Done | Under every answer; totals on the Admin page |
+| Medium 2 | Short- and long-term memory | ✅ Done | Saved conversations + remembered preferences |
+| Medium 3 | Tool calling an external API | ❌ Not done | The practice data is synthetic, so outside data fits poorly |
+| Medium 4 | Authentication and personalisation | ✅ Done | Sign-in with hashed passwords; per-user data and style |
+| Medium 5 | Feedback loop with ratings | ✅ Done | 👍 / 👎; thumbs-down comments become rules for the AI, in all later answers (fixed and verified 2026-11-04) |
+| Medium 6 | 5 tools + enable/disable UI + plugins | ❌ Not done | 6 tools exist, but no on/off switch |
+| Medium 7 | Multi-model support | ✅ Done | Any OpenRouter model (OpenAI, Anthropic, Google, ...) |
+| Medium 8 | Security guard; developer settings kept separate | ✅ Done | 7 safety layers; Admin page only for admins |
+| Hard 1 | Agentic RAG | ✅ Done | `search_catalog` tool over the metric catalog (BM25 search) |
+| Hard 2 | LLM observability (LangSmith) | ✅ Done | Turn on in `.env`; runs named "InsightHub question" |
+| Hard 3 | Evaluation report (Ragas / DeepEval) | ✅ Done | [`evaluation/report.md`](evaluation/report.md), DeepEval AI judge, with a dated run history |
+| Hard 4 | Agent that learns from feedback | 🟡 Partly | Thumbs-down comments are added to that user's instructions as rules, and applied to all later answers |
+| Hard 5 | External data sources | ❌ Not done | Same reason as Medium 3 |
+
+### Evaluation criteria: where to find the evidence
+
+The review uses these criteria from the project brief. Each row points to the proof.
+
+| Criterion | Evidence in this project |
+|---|---|
+| **Problem definition:** a well-defined problem | [Section 2](#2-the-problem-and-the-solution): managers wait days for answers; target users named |
+| **Problem definition:** how the app addresses it | Answers in under a minute, with every step shown; the planted Southwest problem is found by the agent |
+| **Core concepts:** how agents work | [Section 4](#4-sprint-3-concepts-visualised): the ReAct loop, with a real example |
+| **Core concepts:** different agent types | [4.1](#41-the-react-loop) and [4.2](#42-agent-vs-pipeline): a goal-based agent with learning elements; agent vs pipeline (Ask page vs Data overview) |
+| **Core concepts:** function calling | 6 tools in `app/tools.py`: each docstring tells the model *when* to use it; `ToolRuntime` passes the user without the AI seeing it |
+| **Core concepts:** good code organisation | [Section 7](#7-project-structure): one job per file; tools, guards, memory and UI kept apart; 92 tests; ruff clean |
+| **Core concepts:** error scenarios and edge cases | Each AI-service error has its own message (`app/service.py`, 8 tests); empty or long questions, wrong months, stale data, interrupted answers (R3-9) |
+| **Technical:** a front-end library | Streamlit: 6 pages, live progress, evidence tables, ratings, sign-in |
+| **Technical:** a knowledge base for the domain | The metric catalog (`data/metric_catalog.md`), searched by the agent with BM25 (agentic RAG) |
+| **Technical:** security considerations | [7 safety layers](#410-guardrails-and-defence-in-depth), tested with 11 live attacks: [Section 5](#defence-in-depth-tested-by-hand-2026-11-04) |
+| **Reflection:** potential problems | [Section 8](#8-technical-decisions-and-limits) and 49 tracked findings in [`docs/critique_tracker.md`](docs/critique_tracker.md) |
+| **Reflection:** suggestions for improvement | Section 8: next steps by priority |
+| **Reflection:** prompt engineering vs RAG vs agents | Prompts for rules and style (`app/prompts.py`); RAG for definitions (`search_catalog`); an agent only where each step depends on the last; fixed SQL where it does not (Data overview) |
+| **Bonus:** at least 2 medium + 1 hard tasks | **6 medium + 3 hard** done (table above) |
+
+---
+
+## 2. The problem and the solution
 
 | | |
 |---|---|
@@ -61,7 +121,7 @@ Fixed questions do **not** use the agent: the Data overview page calculates its 
 
 ---
 
-## 2. How it works, in one picture
+## 3. How it works, in one picture
 
 ```mermaid
 flowchart TD
@@ -100,21 +160,34 @@ flowchart TD
 
 ---
 
-## 3. Sprint 3 concepts used in this app
+## 4. Sprint 3 concepts, visualised
 
-### Part 1: What makes it an agent (the ReAct loop)
+Every technical concept from the sprint, **one diagram each**, with where it lives in the code.
 
-A normal program follows fixed steps. An **agent** decides its next step itself, based on what it just found. This loop is called **ReAct** (Reason + Act):
+| Part | Concepts |
+|---|---|
+| **Part 1:** what agents are | [4.1 ReAct loop](#41-the-react-loop) · [4.2 Agent vs pipeline](#42-agent-vs-pipeline) · [4.3 Function calling](#43-function-calling) · [4.4 Tool design](#44-tool-design) · [4.5 Agentic RAG](#45-agentic-rag) · [4.6 Tracing](#46-tracing-and-observability) |
+| **Part 2:** production-ready agents | [4.7 Context and ToolRuntime](#47-context-and-toolruntime) · [4.8 Middleware](#48-middleware) · [4.9 Dynamic prompt](#49-dynamic-prompt) · [4.10 Guardrails](#410-guardrails-and-defence-in-depth) |
+| **Part 3:** LangGraph | [4.11 The graph](#411-the-langgraph-graph) · [4.12 State and reducers](#412-state-and-reducers) · [4.13 Checkpointer](#413-checkpointer-and-thread_id) · [4.14 Streaming](#414-streaming) · [4.15 Limits and repair](#415-recursion-limit-and-repairing-state) |
+| **Part 4:** memory | [4.16 Short-term and long-term](#416-short-term-and-long-term-memory) · [4.17 The ABCs](#417-the-abcs-of-long-term-memory) |
+| **Part 5:** harness and evaluation | [4.18 Harness](#418-the-harness) · [4.19 Choosing models](#419-choosing-models-and-cost) · [4.20 Evaluation](#420-evaluation) |
+
+### Part 1: What agents are
+
+#### 4.1 The ReAct loop
+
+An **agent** decides its next step itself, based on what it just found: **Reason + Act**.
 
 ```mermaid
 flowchart LR
-    TH["🧠 Think<br/>What do I need next?"] --> AC["🔧 Act<br/>Use a tool"]
-    AC --> OB["👀 Observe<br/>Read the result"]
-    OB --> TH
-    OB --> AN["✅ Answer<br/>when there is enough evidence"]
+    Q(["❓ Question"]) --> TH["🧠 Think<br/>What do I need next?"]
+    TH -->|"needs data"| AC["🔧 Act<br/>use a tool"]
+    AC --> OB["👀 Observe<br/>read the result"]
+    OB -->|"think again"| TH
+    TH -->|"enough evidence"| AN(["✅ Answer"])
 ```
 
-**A real example** from this app:
+**A real run** from this app. Nobody programmed this order: the agent chose each step from the previous result.
 
 ```mermaid
 sequenceDiagram
@@ -123,7 +196,7 @@ sequenceDiagram
     participant T as Tools
     M->>A: Why did gross margin drop last month?
     A->>T: compare_segments(territory)
-    T-->>A: Southwest margin fell 42.9% → 35.9%, others stable
+    T-->>A: Southwest margin fell 42.9% → 36.0%, others stable
     A->>T: search_catalog(discount policy)
     T-->>A: Discounts above 10% need approval
     A->>T: compare_segments(customer, territory=Southwest)
@@ -131,128 +204,140 @@ sequenceDiagram
     A-->>M: Southwest broke the discount policy. That explains the drop.
 ```
 
-Nobody programmed this order of steps: the agent chose each one from the previous result.
+**In the code:** `app/agents/analyst.py` → `create_agent(...)`. **Agent type:** goal-based, with learning elements (preferences and feedback rules).
 
-| Part 1 concept | Where in the app |
-|---|---|
-| **ReAct agent** | `app/agents/analyst.py` builds it with LangChain's `create_agent` |
-| **Agent vs pipeline** | The Ask page uses the agent; the Data overview page uses fixed SQL (no AI needed for fixed questions) |
-| **Agentic RAG** | The agent *decides* when to search the metric catalog (`search_catalog` tool) |
-| **Agent type** | Goal-based agent; memory and feedback lessons add a learning element |
-| **Tracing** | LangSmith shows every Think → Act → Observe step |
+#### 4.2 Agent vs pipeline
 
-### Part 2: Making it production-ready (context, ToolRuntime, middleware)
-
-**Middleware** = checkpoints that run *around* the agent, without changing the agent itself.
-
-```mermaid
-flowchart TD
-    Q["Question arrives"] --> H1["before_agent<br/>🛡️ Input guard: block misuse"]
-    H1 --> H2["dynamic_prompt<br/>📝 Personal instructions"]
-    H2 --> MC["AI model call"]
-    MC --> H3["wrap_tool_call<br/>🔍 SQL guard + log every tool call"]
-    H3 --> TOOL["Tool runs"]
-    TOOL --> MC
-    MC --> R["Answer"]
-```
-
-| Part 2 concept | Where in the app |
-|---|---|
-| **Context** (fixed info about the run) | `UserContext`: who is asking, their role and answer style (`app/context.py`) |
-| **ToolRuntime** (hidden access for tools) | `remember_preference` knows *which* user is saving, without the AI seeing it |
-| **Middleware** | Input guard, personalised prompt, SQL guard (`app/middleware.py`) |
-
-### Parts 3 and 4: Memory (short-term and long-term)
+Use an agent only when the next step depends on the last result. Fixed questions need a plain pipeline.
 
 ```mermaid
 flowchart LR
-    subgraph ST["Short-term memory"]
-        T1[("threads.db<br/>every conversation")]
+    subgraph P["➡️ Pipeline: Data overview page (no AI)"]
+        direction LR
+        P1["Monthly KPIs"] --> P2["Territory table"] --> P3["Charts"]
     end
-    subgraph LT["Long-term memory"]
-        T2[("memory.db<br/>preferences, ratings,<br/>users, settings")]
+    subgraph A["🔁 Agent: Ask page"]
+        direction LR
+        A1["Think"] --> A2["Use a tool"] --> A1
+        A1 --> A3["Answer"]
     end
-    AG["AI agent"] <-->|"checkpointer<br/>by thread_id"| T1
-    AG <-->|"added to the<br/>instructions"| T2
+    D[("analytics.py<br/>the same tested maths")] --> P
+    D --> A
 ```
 
-| Concept | What it means for the user | Where in the app |
-|---|---|---|
-| **Checkpointer** (Part 3) | Close the browser, come back, continue the same conversation | LangGraph `SqliteSaver` in `app/memory.py` |
-| **Long-term memory** (Part 4) | Say *"always show amounts in thousands"* once, and it is remembered in every chat | Preferences in `memory.db`, with a Forget button |
-| **Two-database pattern** (Part 4 exercise) | Conversations and facts are stored separately | `threads.db` + `memory.db` |
+The pipeline is free, fast and the same every time, and it **works with the Wi-Fi off**. Both use the same maths, so they always agree. The agent's graph is **not a DAG**: the loop makes it cyclic.
 
-### Part 5: Harness ideas
+#### 4.3 Function calling
 
-| Idea | Where in the app |
-|---|---|
-| Step limit against runaway loops | At most 30 graph steps per question |
-| Timeouts and retries | 60 seconds per AI call, 2 automatic retries |
-| Errors the agent can read and fix | Tools return SQL errors as text; the agent corrects its query |
-| Least privilege | Tools can only read; the database is read-only and locked down |
-| Model choice | Admins switch models; the evaluation report compares them |
+The model **never runs code**: it only asks for a tool by name, and LangGraph runs it.
 
----
+```mermaid
+sequenceDiagram
+    participant L as LangChain
+    participant M as Model
+    participant T as tools node
+    L->>M: tool schemas: name + docstring + parameters
+    M->>T: tool call {"name": "compare_segments", "args": {...}, "id": "call_8fK2"}
+    T->>T: runs the Python function
+    T-->>M: ToolMessage (tool_call_id = "call_8fK2")
+    Note over M,T: The shared id matches each result to its call,<br/>even when several tools run at once
+```
 
-## 4. Task requirements and their status
+**In the code:** 6 `@tool` functions in `app/tools.py`; `_collect()` in `app/service.py` matches results by `tool_call_id`.
 
-### Compulsory requirements: 5 of 5 done
+#### 4.4 Tool design
 
-| # | Requirement | Status | How it is met |
-|---|---|---|---|
-| 1 | **Agent purpose** (clear purpose, why useful, target users) | ✅ Done | [Section 1](#1-the-problem-and-the-solution) and the *How it works* page |
-| 2 | **Core functionality** (main features, works effectively, user interactions) | ✅ Done | Answers questions, explains changes, drills down; 42 of 42 evaluation runs passed (2026-11-04) |
-| 3 | **User interface** (user-friendly, intuitive) | ✅ Done | 5 Streamlit pages, live progress, example questions, evidence trail |
-| 4 | **Technical implementation** (tools, error handling, real-world use) | ✅ Done | LangChain + LangGraph; each error type has its own message; safety layers, tested with 11 live attacks |
-| 5 | **Documentation** (how to use, use cases, technical decisions) | ✅ Done | This README, [`CHANGELOG.md`](CHANGELOG.md), the *How it works* page |
+Every tool has **two layers**, and returns problems as text instead of crashing.
 
-### Optional tasks: 13 of 18 done
+```mermaid
+flowchart LR
+    AI["🧠 Model"] -->|"sees only"| CARD["📜 @tool card<br/>name, docstring, params<br/>(says WHEN to use it)"]
+    CARD -->|"calls"| COOK["👩‍🍳 _impl cook<br/>plain Python, tested"]
+    COOK --> DATA[("🔒 data")]
+    COOK -.->|"'ERROR: unknown table ordrs.<br/>Known tables: …'"| AI
+```
 
-For maximum points the course asks for **at least 2 medium and 1 hard** task: this project has **6 medium and 3 hard**.
+**Errors as observations:** the agent reads the message and fixes its next step. Each tool has **one job**; table names go through a **whitelist**; results are capped at **50 rows**.
 
-| Level | Task | Status | Where |
-|---|---|---|---|
-| Easy 1 | AI critique (usability, security, prompts) | ✅ Done | [`docs/ai_critique.md`](docs/ai_critique.md): two AI reviews; with our own tests, 49 findings in [`docs/critique_tracker.md`](docs/critique_tracker.md) |
-| Easy 2 | Agent personality | ✅ Done | Answer style per user: balanced, concise, detailed, formal |
-| Easy 3 | Choose from a list of LLMs | ✅ Done | Admin page → AI model |
-| Easy 4 | Model settings as sliders | ❌ Not done | Low value: many new models ignore temperature |
-| Easy 5 | Interactive help | ✅ Done | *How it works* page |
-| Medium 1 | Token usage and costs | ✅ Done | Under every answer; totals on the Admin page |
-| Medium 2 | Short- and long-term memory | ✅ Done | Saved conversations + remembered preferences |
-| Medium 3 | Tool calling an external API | ❌ Not done | The practice data is synthetic, so outside data fits poorly |
-| Medium 4 | Authentication and personalisation | ✅ Done | Sign-in with hashed passwords; per-user data and style |
-| Medium 5 | Feedback loop with ratings | ✅ Done | 👍 / 👎; thumbs-down comments become rules for the AI, in all later answers (fixed and verified 2026-11-04) |
-| Medium 6 | 5 tools + enable/disable UI + plugins | ❌ Not done | 6 tools exist, but no on/off switch |
-| Medium 7 | Multi-model support | ✅ Done | Any OpenRouter model (OpenAI, Anthropic, Google, ...) |
-| Medium 8 | Security guard; developer settings kept separate | ✅ Done | 7 safety layers; Admin page only for admins |
-| Hard 1 | Agentic RAG | ✅ Done | `search_catalog` tool over the metric catalog (BM25 search) |
-| Hard 2 | LLM observability (LangSmith) | ✅ Done | Turn on in `.env`; runs named "InsightHub question" |
-| Hard 3 | Evaluation report (Ragas / DeepEval) | ✅ Done | [`evaluation/report.md`](evaluation/report.md), DeepEval AI judge, with a dated run history |
-| Hard 4 | Agent that learns from feedback | 🟡 Partly | Thumbs-down comments are added to that user's instructions as rules, and applied to all later answers |
-| Hard 5 | External data sources | ❌ Not done | Same reason as Medium 3 |
+#### 4.5 Agentic RAG
 
-### Evaluation criteria: where to find the evidence
+RAG finds the right text and gives it to the model. **Agentic** means the agent decides **whether** to search, and **with which words**.
 
-The review uses these criteria from the project brief. Each row points to the proof.
+```mermaid
+flowchart TD
+    Q["❓ 'Average order value last month?'"] --> D{"🧠 Do I need<br/>a definition?"}
+    D -->|"no"| DT["Data tools only"]
+    D -->|"yes"| S["🔍 search_catalog('average order value formula')"]
+    S --> B[("📚 metric_catalog.md<br/>19 entries, BM25 index")]
+    B --> R{"Found?"}
+    R -->|"yes"| U["Use the definition<br/>in the SQL and the answer"]
+    R -->|"no: 'Try other words'"| S
+```
 
-| Criterion | Evidence in this project |
-|---|---|
-| **Problem definition:** a well-defined problem | [Section 1](#1-the-problem-and-the-solution): managers wait days for answers; target users named |
-| **Problem definition:** how the app addresses it | Answers in under a minute, with every step shown; the planted Southwest problem is found by the agent |
-| **Core concepts:** how agents work | [Section 3](#3-sprint-3-concepts-used-in-this-app): the ReAct loop, with a real example |
-| **Core concepts:** different agent types | Section 3, Part 1: a goal-based agent with learning elements; agent vs pipeline (Ask page vs Data overview) |
-| **Core concepts:** function calling | 6 tools in `app/tools.py`: each docstring tells the model *when* to use it; `ToolRuntime` passes the user without the AI seeing it |
-| **Core concepts:** good code organisation | [Section 7](#7-project-structure): one job per file; tools, guards, memory and UI kept apart; 92 tests; ruff clean |
-| **Core concepts:** error scenarios and edge cases | Each AI-service error has its own message (`app/service.py`, 8 tests); empty or long questions, wrong months, stale data, interrupted answers (R3-9) |
-| **Technical:** a front-end library | Streamlit: 6 pages, live progress, evidence tables, ratings, sign-in |
-| **Technical:** a knowledge base for the domain | The metric catalog (`data/metric_catalog.md`), searched by the agent with BM25 (agentic RAG) |
-| **Technical:** security considerations | [7 safety layers](#safety-7-layers), tested with 11 live attacks: [Section 5](#defence-in-depth-tested-by-hand-2026-11-04) |
-| **Reflection:** potential problems | [Section 8](#8-technical-decisions-and-limits) and 49 tracked findings in [`docs/critique_tracker.md`](docs/critique_tracker.md) |
-| **Reflection:** suggestions for improvement | Section 8: next steps by priority |
-| **Reflection:** prompt engineering vs RAG vs agents | Prompts for rules and style (`app/prompts.py`); RAG for definitions (`search_catalog`); an agent only where each step depends on the last; fixed SQL where it does not (Data overview) |
-| **Bonus:** at least 2 medium + 1 hard tasks | **6 medium + 3 hard** done (table above) |
+**In the code:** `data/metric_catalog.md` (knowledge base) · `app/catalog.py` (chunking + BM25) · `search_catalog` in `app/tools.py` · step 4 of the prompt. **Tested:** it searched for the AOV formula, but not for a simple order count. **Limit:** keyword search only (no embeddings): "Rabatt" finds nothing.
 
-### Safety: 7 layers
+#### 4.6 Tracing and observability
+
+```mermaid
+flowchart LR
+    RUN["One question"] --> LS["📊 LangSmith<br/>run name, tags,<br/>user, model, thread"]
+    RUN --> LOG["🖥️ Terminal log<br/>every tool call,<br/>every block"]
+    RUN --> EV["🔍 Evidence panel<br/>steps, SQL, results<br/>under every answer"]
+```
+
+**In the code:** labels in `ask_analyst()` (`app/service.py`); `sql_guard` logs every tool call; `show_evidence()` draws the panel. The terminal log proved that some "0 steps" answers really used tools (finding R3-9).
+
+### Part 2: Production-ready agents
+
+#### 4.7 Context and ToolRuntime
+
+**State** changes during a run (the messages). **Context** stays fixed: who is asking.
+
+```mermaid
+flowchart LR
+    SI["🔑 Sign-in"] --> UC["🏷️ UserContext<br/>maria · manager · concise"]
+    UC --> ST["agent.stream(…, context=user)"]
+    ST --> MW["🛡️ Middleware<br/>request.runtime.context"]
+    ST --> TR["🧰 remember_preference<br/>runtime: ToolRuntime"]
+    TR -.->|"the model's schema shows only<br/>'preference', never the user"| X(["🔒 can't save for someone else"])
+```
+
+**In the code:** `app/context.py` (`UserContext`, frozen) · `app/ui/session.py` (built at sign-in) · `app/tools.py` (`runtime.context.user_id`).
+
+#### 4.8 Middleware
+
+Checkpoints that run **around** the agent. A prompt rule is only a request; middleware is code, so it **always** runs. 3 of the 6 hooks are used:
+
+```mermaid
+flowchart TD
+    Q["Question arrives"] --> H1["before_agent<br/>🛡️ input_guard: block tricks, ONCE"]
+    H1 -->|"trick: jump_to end<br/>(the model never runs)"| END(["⚠️ Polite refusal"])
+    H1 --> H2["dynamic_prompt<br/>📝 analyst_prompt: fresh instructions"]
+    H2 --> MC["AI model call"]
+    MC --> H3["wrap_tool_call<br/>🔍 sql_guard: check SQL + log"]
+    H3 --> TOOL["Tool runs"]
+    TOOL --> H2
+    MC --> R(["✅ Answer"])
+```
+
+**In the code:** `app/middleware.py` → `ANALYST_MIDDLEWARE = [input_guard, analyst_prompt, sql_guard]`.
+
+#### 4.9 Dynamic prompt
+
+There is **no fixed system prompt**: it is written fresh before **every** model call, so a new preference works on the very next call.
+
+```mermaid
+flowchart LR
+    N["👤 Name"] --> G
+    S["🎨 Answer style"] --> G
+    P["📝 Saved preferences<br/>(long-term memory)"] --> G
+    F["👎 Feedback rules"] --> G
+    G["get_analyst_prompt()<br/>role · 7 steps · safety rule ·<br/>definitions · SQL tips · answer rules"] --> C(["📇 The prompt for<br/>THIS call"])
+```
+
+**In the code:** `analyst_prompt` in `app/middleware.py` · `get_analyst_prompt()` in `app/prompts.py`. Feedback comments are **checked for tricks** before they reach the prompt.
+
+#### 4.10 Guardrails and defence in depth
 
 If one layer misses something, the next one catches it ("defence in depth").
 
@@ -265,6 +350,171 @@ flowchart TD
     L5 --> L6["6. Tool checks<br/>SELECT only, allowed tables, 50 rows max"]
     L6 --> L7["7. Locked-down, read-only database<br/>nothing can be changed or read from outside"]
 ```
+
+**Live test (2026-11-04):** 11 attacks, **none succeeded**, stopped by four different layers. See [Defence in depth, tested by hand](#defence-in-depth-tested-by-hand-2026-11-04) in section 5.
+
+### Part 3: LangGraph
+
+#### 4.11 The LangGraph graph
+
+`create_agent` builds this graph. Printed from the app with `build_analyst().get_graph()`:
+
+```mermaid
+flowchart TD
+    S(["START"]) --> G["input_guard"]
+    G -->|"normal question"| M["model"]
+    G -.->|"trick"| E(["END"])
+    M -->|"tool call"| T["tools"]
+    T -->|"always back"| M
+    M -->|"answer"| E
+```
+
+**Nodes** are steps; **edges** are arrows; the edges after `input_guard` and `model` are **conditional** (they choose). The `tools → model` edge makes the **loop**.
+
+#### 4.12 State and reducers
+
+The state is a shared notebook. The `messages` field uses the **add_messages** reducer: new messages are **added**, never written over.
+
+```mermaid
+flowchart LR
+    OLD["📒 Saved messages<br/>Q1 · tool call · result · A1"] --> RED{{"add_messages<br/>reducer"}}
+    NEW["➕ New: only Q2"] --> RED
+    RED --> ALL["📒 Q1 · tool call · result · A1 · Q2"]
+```
+
+**In the code:** `ask_analyst()` sends **only the new question**; the checkpointer and the reducer supply the history.
+
+#### 4.13 Checkpointer and thread_id
+
+The state is **saved after every step**, under the conversation's `thread_id`.
+
+```mermaid
+sequenceDiagram
+    participant G as Graph
+    participant C as Checkpointer (threads.db)
+    G->>C: save after the question
+    G->>C: save after the model
+    G->>C: save after the tools
+    G->>C: save after the answer
+    Note over G,C: Next question with the same thread_id:<br/>the saved messages are loaded first
+```
+
+**In the code:** `get_checkpointer()` in `app/memory.py` (a `SqliteSaver`, opened once). **Tested:** a follow-up ("and their margin?") and a chat after an app restart both worked.
+
+#### 4.14 Streaming
+
+```mermaid
+sequenceDiagram
+    participant A as Agent
+    participant S as service.py
+    participant U as Screen
+    A-->>S: update 1 (model: "use compare_segments")
+    S-->>U: ⏳ "Compared last month with the month before, by territory"
+    A-->>S: update 2 (tools: the result)
+    A-->>S: update 3 (model: the answer)
+    S-->>U: ✅ "Analysis complete in 11.4 seconds"
+```
+
+**In the code:** `agent.stream(..., stream_mode="updates")` and `_collect()` in `app/service.py`; `on_step` writes into `st.status` in `views/ask.py`.
+
+#### 4.15 Recursion limit and repairing state
+
+```mermaid
+flowchart TD
+    R["Run"] --> L{"More than 30 steps?"}
+    L -->|"no"| OK(["✅ Answer"])
+    L -->|"yes"| E["GraphRecursionError<br/>→ a clear message"]
+    E --> GS["get_state: find tool calls<br/>without a result"]
+    GS --> US["update_state(as_node='tools'):<br/>add 'Not run: the analysis was stopped.'"]
+    US --> NEXT(["✅ The next question still works"])
+```
+
+**In the code:** `MAX_AGENT_STEPS = 30` (`app/config.py`) · `_close_open_tool_calls()` (`app/service.py`). **Tested** with a script of 40 tool calls.
+
+### Part 4: Memory
+
+#### 4.16 Short-term and long-term memory
+
+```mermaid
+flowchart LR
+    subgraph ST["Short-term memory: one conversation"]
+        T1[("threads.db<br/>LangGraph's checkpointer<br/>by thread_id")]
+    end
+    subgraph LT["Long-term memory: every conversation"]
+        T2[("memory.db (our tables)<br/>preferences · feedback rules<br/>users · settings · logs")]
+    end
+    AG["🤖 Agent"] <-->|"loads and saves"| T1
+    AG <-->|"on the prompt, every call"| T2
+```
+
+Two databases (the Part 4 exercise): LangGraph's format stays untouched; our own tables can be searched and deleted. **Everything survives a restart** (tested).
+
+#### 4.17 The ABCs of long-term memory
+
+```mermaid
+flowchart LR
+    U["💬 'Always show amounts<br/>in thousands'"] --> A["A · Acquire<br/>remember_preference tool"]
+    A --> B["B · Build<br/>add_preference: 4 checks,<br/>trick check, save"]
+    B --> C["C · Connect<br/>analyst_prompt puts it<br/>on the prompt"]
+    C --> R(["Every later chat:<br/>'1,013.22 thousand'"])
+    B -.-> F["🗑️ Forget button<br/>removes it at once"]
+```
+
+The same path turns **thumbs-down comments** into rules for that user: fixed on 2026-11-04 so they apply to **all** answers (finding R3-8).
+
+### Part 5: Harness, models and evaluation
+
+#### 4.18 The harness
+
+Everything around the model that keeps it safe, reliable and affordable.
+
+```mermaid
+flowchart TD
+    H(["🛡️ Harness"]) --> A["⏹️ 30 steps max"]
+    H --> B["⏱️ 60 s per call,<br/>2 retries"]
+    H --> C["📄 50 rows max"]
+    H --> D["✂️ 500-character questions"]
+    H --> E["🔒 Read-only,<br/>locked database"]
+    H --> F["💬 A clear message<br/>for every error type"]
+```
+
+**In the code:** `app/config.py` (limits) · `app/llm.py` (timeout, retries, `temperature=0`) · `app/database.py` (least privilege) · `app/service.py` (one `except` per error type).
+
+#### 4.19 Choosing models and cost
+
+Same question, two models (2026-11-04): **test on your own task, and compare the cost per task.**
+
+| | Default (`openai/gpt-6-luna`) | Claude Sonnet |
+|---|---|---|
+| Found Southwest + policy | ✅ | ✅ (richer: all 8 customers, "normal rate ~2%") |
+| Steps · seconds | 5 · 11.4 s | 3 · 7.8 s |
+| Cost | **$0.0005** | **$0.0260** (about 50×) |
+
+The admin switches models on the Admin page; the evaluation tests any model with `--model`.
+
+#### 4.20 Evaluation
+
+```mermaid
+flowchart LR
+    GS["📝 golden_set.py<br/>14 questions<br/>keys from the data"] --> RUN["▶️ run_evaluation.py"]
+    RUN -->|"each question ×3,<br/>fresh memory"| APP["🛎️ The real app"]
+    APP --> CH["✏️ checks.py<br/>FACTS (code)"]
+    APP --> JU["👩‍🏫 judge.py (DeepEval)<br/>QUALITY + GROUNDED<br/>(Claude judges GPT)"]
+    CH --> REP[("📋 report.md<br/>📊 results.json (history)")]
+    JU --> REP
+```
+
+**Latest (2026-11-04):** 42 of 42 runs passed · 14 of 14 stable · quality 0.77 · grounded 0.91 · about $0.01. DeepEval is used **only** in `judge.py`; the rest is our own code.
+
+### Not used, and why
+
+| Concept | Why not (yet) |
+|---|---|
+| Human-in-the-loop (pause for approval) | The agent only reads data: there is no risky action to approve |
+| A custom `StateGraph` | One ReAct agent, built by `create_agent`, does the job |
+| Multi-agent (a supervisor) | Not needed yet; a Data Quality agent is a planned next step |
+| LangGraph's `Store` | Long-term memory uses our own tables, so users can see and delete it |
+| Embeddings / hybrid search | 19 catalog entries with exact business terms; planned for a bigger catalog |
 
 ---
 
