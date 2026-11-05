@@ -15,6 +15,23 @@ What it adds around the agent:
   - Questions blocked by the safety guard are marked as "blocked".
   - Tokens and cost of every answer are counted and logged.
   - Each run is labelled for LangSmith (name, tags, metadata).
+
+THE SPRINT 3 CONCEPTS USED HERE
+    Short-term memory          -> thread_id: the checkpointer loads and saves
+                                  the conversation                          (Parts 3, 4)
+    Context                    -> context=user: who is asking               (Part 2)
+    Streaming                  -> agent.stream(..., stream_mode="updates")  (Part 3)
+    The ReAct cycle            -> _collect sorts Action / Observation /
+                                  Answer messages                           (Part 1)
+    Function calling           -> tool_call_id matches a result to its call (Part 1)
+    Recursion limit            -> recursion_limit + GraphRecursionError     (Parts 3, 5)
+    Reading and changing state -> get_state / update_state repair a run     (Part 3)
+    Harness: readable errors   -> one clear message per kind of problem     (Part 5)
+    Tracing                    -> run_name, tags, metadata for LangSmith    (Part 1)
+    Token usage and cost       -> counted from usage_metadata               (optional task)
+
+WHERE IT SITS
+    views/ask.py (the screen)  ->  ask_analyst() here  ->  the agent (agents/analyst.py)
 """
 
 import logging
@@ -68,6 +85,8 @@ class AnalystResult:
 # ===========================================================================
 # Input checks (cheap, run BEFORE the expensive AI call)
 # ===========================================================================
+# HARNESS (Part 5): simple checks in code first, so the AI is only called
+# when it is worth it. They cost nothing and answer instantly.
 def check_question(question: str) -> str | None:
     """Return a problem description for the user, or None if all is fine."""
     if not question or not question.strip():
@@ -113,7 +132,8 @@ def ask_analyst(
         result.error = problem
         return result  # "guard clause": stop early when something is wrong
 
-    # Privacy: a user may only continue their OWN conversations.
+    # PRIVACY (a guardrail): a user may only continue their OWN conversations.
+    # (A brand-new, empty thread belongs to nobody yet, so it is allowed.)
     if memory.load_messages(thread_id) and not memory.owns_conversation(user.user_id, thread_id):
         result.error = "This conversation belongs to another user."
         return result
@@ -121,17 +141,20 @@ def ask_analyst(
     # --- 2. The run's settings ---------------------------------------------
     model = memory.current_model()
     config = {
-        # thread_id tells the checkpointer which conversation to load/save
+        # SHORT-TERM MEMORY (Parts 3, 4): thread_id tells the checkpointer which
+        # conversation to load/save
         "configurable": {"thread_id": thread_id},
-        # stop runaway loops
+        # RECURSION LIMIT (Parts 3, 5): stop runaway loops
         "recursion_limit": MAX_AGENT_STEPS,
-        # Labels that make runs easy to find in LangSmith (ignored if tracing is off)
+        # TRACING (Part 1): labels that make runs easy to find in LangSmith
+        # (ignored if tracing is off)
         "run_name": "InsightHub question",
         "tags": ["insighthub", "analyst"],
         "metadata": {"thread_id": thread_id, "model": model, "user": user.user_id},
     }
 
-    # Remembers each tool call by its id, so results can be matched to it
+    # FUNCTION CALLING (Part 1): every tool call has a unique id ("a ticket").
+    # This notebook remembers each call by its id, so results can be matched to it
     steps_by_id: dict[str, Step] = {}
     agent = None
 
@@ -140,11 +163,15 @@ def ask_analyst(
         agent = build_analyst(model)  # a missing API key raises ConfigError here
         memory.save_conversation(user.user_id, thread_id, question)  # owner + title
 
-        # Only the NEW question is sent. The checkpointer adds the history.
+        # STREAMING (Part 3): agent.stream gives us each step AS IT HAPPENS,
+        # so the screen can show live progress.
+        # STATE + REDUCER (Part 3): only the NEW question is sent. The
+        # checkpointer adds the history, and the add_messages reducer
+        # ADDS the new messages to it instead of replacing it.
         for update in agent.stream(
             {"messages": [{"role": "user", "content": question.strip()}]},
             config=config,
-            context=user,  # who is asking (read by middleware and tools)
+            context=user,  # CONTEXT (Part 2): who is asking (read by middleware and tools)
             stream_mode="updates",  # give us each step as it happens
         ):
             # An update looks like {"model": {"messages": [...]}}
@@ -155,6 +182,7 @@ def ask_analyst(
                 for message in node_output.get("messages", []):
                     _collect(message, result, steps_by_id, on_step)
 
+    # HARNESS: READABLE ERRORS (Part 5).
     # Errors are checked from MOST specific to LEAST specific: Python uses
     # the FIRST "except" that matches. Each kind of problem gets its own
     # message, so the user knows what happened and what to do.
@@ -167,7 +195,8 @@ def ask_analyst(
             "or invalid. Please contact your admin."
         )
 
-    # 2) The agent took too many steps (runaway loop protection)
+    # 2) The agent took too many steps (runaway loop protection).
+    #    LangGraph raises this when recursion_limit is reached (Part 3).
     except GraphRecursionError:
         result.error = (
             f"The analysis needed more than {MAX_AGENT_STEPS} steps and was stopped. "
@@ -207,6 +236,7 @@ def ask_analyst(
         result.error = "Something went wrong on our side. The problem was logged; please try again."
 
     # --- 4. Clean up after a failed run -------------------------------------
+    # READING AND CHANGING STATE (Part 3): see _close_open_tool_calls below.
     if result.error and agent is not None:
         _close_open_tool_calls(agent, config)
 
@@ -214,6 +244,8 @@ def ask_analyst(
         result.error = "The analysis finished without an answer. Please rephrase your question."
 
     # --- 5. Tokens and cost -------------------------------------------------
+    # OPTIONAL TASK "token usage and costs": shown as badges under the answer,
+    # and saved in memory.db for the Admin page's totals.
     result.cost_usd = calculate_cost(
         result.input_tokens, result.output_tokens, result.reported_cost
     )
@@ -250,6 +282,9 @@ def calculate_cost(input_tokens: int, output_tokens: int, reported: float | None
 # ===========================================================================
 # Loading a saved conversation (for the sidebar's conversation list)
 # ===========================================================================
+# SHORT-TERM MEMORY (Part 4): the checkpointer saved every message of the
+# conversation (threads.db). Here we READ them back and group them into chat
+# bubbles. It uses the same three "trays" as _collect below.
 def load_conversation(thread_id: str, user_id: str) -> list[dict]:
     """Rebuild the chat bubbles of a saved conversation from the checkpointer.
 
@@ -323,7 +358,7 @@ def _collect(
 ) -> None:
     """Look at ONE message from the agent and store what it means.
 
-    There are three kinds of messages (the ReAct cycle):
+    THE REACT CYCLE (Part 1), as messages. There are three kinds:
       AIMessage WITH tool calls  -> the AI chose an ACTION
       ToolMessage                -> a tool's result: the OBSERVATION
       AIMessage WITHOUT tools    -> the FINAL ANSWER (or the guard's reply)
@@ -341,8 +376,9 @@ def _collect(
                 on_step(step)  # tell the UI (live progress)
 
     elif isinstance(message, ToolMessage):
-        # Several tools can run at once and their results can arrive in any
-        # order. The shared id tells us which step this result belongs to.
+        # FUNCTION CALLING (Part 1): several tools can run at once and their
+        # results can arrive in any order. The shared id (tool_call_id) tells
+        # us which step this result belongs to, like a coat-check ticket.
         step = steps_by_id.get(message.tool_call_id)
         if step:
             step.result = str(message.content)
@@ -363,6 +399,8 @@ def _add_usage(message: AIMessage, result: AnalystResult) -> None:
         result.reported_cost = (result.reported_cost or 0.0) + cost
 
 
+# READING AND CHANGING STATE (Part 3): get_state reads the saved state of a
+# conversation; update_state writes into it from outside the graph.
 def _close_open_tool_calls(agent, config: dict) -> None:
     """Repair a conversation after a run stopped half-way.
 
