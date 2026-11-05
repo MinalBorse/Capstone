@@ -6,6 +6,18 @@ Why a separate file?
     Putting the connection code in one place means:
       - the safety rule (read-only) is written once,
       - nobody can accidentally open the database in write mode.
+
+THE SPRINT 3 CONCEPTS USED HERE
+    Least privilege (harness)  -> read_only=True + LOCKED_DOWN: the agent can only
+                                  READ this one database                     (Part 5)
+    Guardrail, the last layer  -> even if a tricky query gets past every other
+                                  check, the database itself refuses it       (Part 2)
+    Errors as observations     -> tools.py turns database errors into text for
+                                  the agent                                   (Part 1)
+
+PROVEN IN THE LIVE APP (2026-11-04)
+    The SQL guard missed "SELECT * FROM 'data/memory.db'", but this connection
+    refused it: "Permission Error: Cannot access file ... disabled by configuration".
 """
 
 from decimal import Decimal
@@ -25,7 +37,7 @@ def database_exists() -> bool:
     return DB_PATH.exists()
 
 
-# Safety settings for every connection the agent's queries use.
+# LEAST PRIVILEGE (Part 5): safety settings for every connection the agent's queries use.
 #
 # Lesson from the second AI review (finding R2-1 and R2-2, 2026-10-29):
 # read_only=True stops queries from CHANGING data, but DuckDB can also READ

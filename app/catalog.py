@@ -9,6 +9,18 @@ AGENTIC RAG (Sprint 3, Part 1) means the AGENT decides:
   - WHAT to search for, and to search again with other words if needed
 Here, searching is just one more tool the agent can choose: search_catalog.
 
+THE CONCEPTS USED HERE
+    RAG, step 1 "prepare"  -> load_catalog(): split the catalog into chunks (one per "## ")
+    RAG, step 2 "retrieve" -> search(): find the best chunks for a query (BM25)
+    Agentic RAG            -> tools.py's search_catalog lets the AGENT decide
+                              when to call search(), and with which words   (Sprint 3, Part 1)
+    Knowledge base         -> data/metric_catalog.md: 19 business definitions and policies
+
+LIMITS (tested on 2026-11-04)
+    Keyword search only finds the SAME words: "Rabatt" or "price reductions rules"
+    do not find the discount policy. There are no embeddings and no hybrid search.
+    The agent can partly fix this by searching again with other words.
+
 How the search works: BM25 keyword search (Sprint 2, Part 2).
   - The catalog has few, short entries full of exact business words
     ("discount policy", "active customer"), which keyword search handles well.
@@ -80,6 +92,7 @@ def _words(text: str) -> list[str]:
     return [w for w in re.findall(r"[a-z0-9]+", text.lower()) if w not in STOP_WORDS]
 
 
+# RAG STEP 1 (prepare): read, split into chunks, and build the BM25 index.
 @lru_cache  # remember the result: the file is read and indexed only once
 def load_catalog() -> tuple[list[CatalogEntry], BM25Okapi | None]:
     """Read the catalog file, split it into entries, and build the search index.
@@ -109,6 +122,9 @@ def load_catalog() -> tuple[list[CatalogEntry], BM25Okapi | None]:
     return entries, BM25Okapi(documents) if documents else None
 
 
+# RAG STEP 2 (retrieve): score every chunk for the query, best first.
+# Called by search_catalog_impl in tools.py (the AGENTIC part) and by the
+# Metric catalog page.
 def search(query: str, limit: int = CATALOG_RESULTS) -> list[tuple[CatalogEntry, float]]:
     """Return the best matching entries with their scores (best first).
 

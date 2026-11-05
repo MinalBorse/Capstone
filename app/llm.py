@@ -3,6 +3,23 @@ llm.py - creates the language model (the agent's "brain").
 
 Every agent calls get_llm(). So if we ever change provider or settings,
 we change it HERE, in one place.
+
+THE SPRINT 3 CONCEPTS USED HERE
+    Harness: limits             -> timeout: one call never hangs forever        (Part 5)
+    Harness: retries            -> max_retries: short network problems are
+                                   retried automatically                        (Part 5)
+    Consistent answers          -> temperature=0 (as consistent as possible,
+                                   but not guaranteed identical)
+    Choosing models             -> any model slug can be passed in; the admin
+                                   picks one, the evaluation can pass --model    (Part 5)
+    Multi-model support         -> OpenRouter: many providers through ONE
+                                   OpenAI-compatible API                         (optional task)
+    Fail early, clearly         -> get_api_key() raises ConfigError if the key is
+                                   missing; service.py shows a clear message     (Part 5)
+
+WHO CALLS IT
+    agents/analyst.py   -> the agent's brain
+    evaluation/judge.py -> the AI judge (a different model family)
 """
 
 from langchain_openai import ChatOpenAI  # LangChain client for OpenAI-style APIs
