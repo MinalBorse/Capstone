@@ -4,6 +4,16 @@ components.py - small, reusable pieces of the user interface.
 Each function draws one thing (a header, an answer, the evidence trail).
 Pages call these functions, so every page looks the same and the page files
 stay short and easy to read.
+
+THE CONCEPTS USED HERE
+    Transparency         -> show_evidence(): every tool call, its input and
+                            its result, as a numbered list under the answer
+    The ReAct loop, shown-> the evidence IS the agent's Action -> Observation
+                            steps, in order                         (Sprint 3, Part 1)
+    Token usage and cost -> show_meta(): steps, seconds, tokens, cost badges
+                                                                     (optional task)
+    Safety: no HTML tricks -> every text put into HTML goes through html.escape(),
+                            so text like "<script>" is SHOWN, never RUN (XSS)
 """
 
 import html
@@ -115,6 +125,7 @@ def split_table(text: str) -> tuple[str, pd.DataFrame | None, str]:
     return before, pd.DataFrame(rows, columns=headers), after
 
 
+# TRANSPARENCY: the "How I got this answer" panel (the agent's ReAct steps).
 def show_evidence(steps: list[Step]) -> None:
     """The evidence trail: every step the agent took, in order.
 

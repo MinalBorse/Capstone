@@ -4,6 +4,10 @@ styles.py - small style touches that the Streamlit theme cannot do by itself.
 Most of the look (colours, fonts, rounded corners, the dark sidebar) is set in
 .streamlit/config.toml. This file only styles OUR OWN small HTML pieces:
 the page header, the numbered evidence steps and the status pills.
+
+SAFETY NOTE
+    The CSS here is fixed text, written by us. It never contains anything
+    typed by a user or written by the AI, so unsafe_allow_html is safe here.
 """
 
 import streamlit as st

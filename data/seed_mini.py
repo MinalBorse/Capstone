@@ -9,6 +9,21 @@ Later in the course you replace this with AdventureWorks. The agent code
 stays the same; only the database changes.
 
 Run:  uv run python data/seed_mini.py
+
+THE CONCEPTS USED HERE
+    A test you can trust  -> the PLANTED problem is a known right answer, so we
+                             can check that the agent really finds it (the
+                             evaluation's "Why did gross margin drop?" question)
+    Repeatable data       -> random.seed(42): the same "random" orders each time,
+                             for the same date
+    Separation            -> the agent never depends on this script: replace the
+                             database, and the agent code stays the same
+
+RE-RUN IT BEFORE A DEMO (finding R3-6, 2026-11-04)
+    The data ends on the day it was created, and the planted problem sits in the
+    last full month AT THAT TIME. Weeks later, "last month" is incomplete and the
+    problem has moved to an earlier month. Re-running this script fixes both.
+    It only replaces the company data: users, chats and preferences are safe.
 """
 
 import csv
@@ -105,7 +120,8 @@ def main() -> None:
             orders.append((oid, customer[0], day))
             for product in random.sample(PRODUCTS, k=random.randint(1, 3)):
                 discount = random.choice([0.0, 0.0, 0.02, 0.05])
-                # Planted problem: heavy discounts in Southwest last month
+                # Planted problem: heavy discounts in Southwest last month.
+                # (The answer the agent must find; see evaluation/golden_set.py.)
                 if customer[2] == "Southwest" and planted_start <= day <= planted_end:
                     discount = random.choice([0.10, 0.12, 0.15])
                 items.append((oid, product[0], random.randint(1, 4), product[3], discount))
