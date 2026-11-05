@@ -69,7 +69,12 @@ pages = {
         st.Page("views/overview.py", title="Data overview", icon=":material/monitoring:"),
     ],
     "Learn": [
-        st.Page("views/catalog.py", title="Metric catalog", icon=":material/menu_book:"),
+        st.Page(
+            "views/metric_catalog.py",
+            title="Metric catalog",
+            icon=":material/menu_book:",
+            url_path="catalog",  # keeps the old web address: /catalog
+        ),
         st.Page("views/guide.py", title="How it works", icon=":material/help:"),
     ],
 }

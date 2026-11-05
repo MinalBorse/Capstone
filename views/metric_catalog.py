@@ -1,5 +1,7 @@
 """
-views/catalog.py - browse and search the metric catalog.
+views/metric_catalog.py - the "Metric catalog" page: browse and search the catalog.
+
+Not to be confused with app/catalog.py, the search ENGINE this page uses.
 
 The same catalog the AI searches with its search_catalog tool (agentic RAG).
 Showing it to users too means everyone works with the SAME definitions.

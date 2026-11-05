@@ -438,7 +438,7 @@ Never commit `.env`: it is listed in `.gitignore`.
 
 ```
 streamlit_app.py        start of the app: sign-in, pages, shared sidebar
-views/                  one file per page (ask, overview, catalog, guide, admin, login)
+views/                  one file per page (ask, overview, metric_catalog, guide, admin, login)
 app/
   agents/analyst.py     the AI agent (create_agent + middleware + checkpointer)
   tools.py              the agent's 6 tools
