@@ -19,6 +19,31 @@ Sprint 3, Part 4 describes two kinds of memory. We use both:
 
 Why two database files? threads.db is owned by LangGraph (we never touch
 its tables). memory.db is ours: we decide what goes in and how it looks.
+(This is the Sprint 3, Part 4 exercise: one database for conversations, one
+for long-term memories.)
+
+WHAT THIS FILE DOES
+    It is the ONLY door to both databases. Every other file asks memory.py
+    to save, read or delete something; none of them opens a database itself.
+
+THE SPRINT 3 CONCEPTS USED HERE
+    Checkpointer (short-term memory)  -> get_checkpointer, load_messages   (Parts 3, 4)
+    Long-term memory: the ABCs        -> add_preference ("Build") and
+                                         list_preferences (for "Connect")  (Part 4)
+    Two databases                     -> threads.db and memory.db          (Part 4)
+    Learning from feedback            -> feedback_lessons: thumbs-down
+                                         comments become rules for the AI  (optional task)
+    Choosing models                   -> current_model: the admin's choice (Part 5)
+    Audit trail                       -> log_security_event                (Part 5)
+    Token usage and cost              -> log_usage, usage_totals           (optional task)
+    Authentication and personalisation-> users, hashed passwords, answer style (optional task)
+
+WHERE EACH PART IS USED
+    agents/analyst.py   -> get_checkpointer, current_model
+    middleware.py       -> list_preferences, feedback_lessons, log_security_event
+    tools.py            -> add_preference (via remember_preference)
+    service.py          -> load_messages, owns_conversation, save_conversation, log_usage
+    views/              -> sign-in, the sidebar, ratings and the Admin page
 """
 
 import hashlib
@@ -45,7 +70,8 @@ from app.config import (
     THREADS_DB_PATH,
 )
 
-# The tables of memory.db. "IF NOT EXISTS" means: create them only once.
+# LONG-TERM MEMORY (Part 4): the 7 "drawers" (tables) of memory.db.
+# "IF NOT EXISTS" means: create them only once.
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS users (
     user_id       TEXT PRIMARY KEY,
@@ -148,6 +174,9 @@ def _open() -> Iterator[sqlite3.Connection]:
 # ===========================================================================
 # USERS (login and personalisation)
 # ===========================================================================
+# OPTIONAL TASK "user authentication and personalisation".
+# SECURITY: passwords are never stored. Only a salted hash is (PBKDF2, 200,000
+# rounds), and logins are compared with hmac.compare_digest (constant time).
 @dataclass
 class User:
     user_id: str
@@ -298,6 +327,9 @@ def ensure_admin_user(password: str) -> None:
 # ===========================================================================
 # SHORT-TERM memory: the LangGraph checkpointer
 # ===========================================================================
+# CHECKPOINTER (Part 3) = SHORT-TERM MEMORY (Part 4).
+# LangGraph saves the agent's STATE (all messages) after EVERY step, under the
+# conversation's thread_id. analyst.py gives it to create_agent(checkpointer=...).
 _checkpointer: SqliteSaver | None = None
 
 
@@ -326,6 +358,8 @@ def load_messages(thread_id: str) -> list:
 # ===========================================================================
 # Conversations (each one belongs to one user)
 # ===========================================================================
+# PRIVACY: these rows link each thread_id (in threads.db) to its OWNER and a
+# title, so users only see and open their own conversations.
 @dataclass
 class Conversation:
     thread_id: str
@@ -445,6 +479,9 @@ def delete_preference(user_id: str, preference_id: int) -> None:
 # ===========================================================================
 # FEEDBACK (thumbs up / down on answers)
 # ===========================================================================
+# OPTIONAL TASKS "feedback loop" and "an agent that learns from feedback".
+# feedback_lessons() turns thumbs-down comments into RULES, which the
+# analyst_prompt middleware puts into the AI's instructions (long-term memory).
 @dataclass
 class Feedback:
     user_id: str
@@ -538,6 +575,8 @@ def feedback_summary() -> tuple[int, int]:
 # ===========================================================================
 # TOKEN USAGE AND COST
 # ===========================================================================
+# OPTIONAL TASK "calculate and display token usage and costs".
+# service.py logs every answer here; the Admin page shows the totals per user.
 def log_usage(
     user_id: str,
     thread_id: str,
@@ -567,6 +606,8 @@ def usage_totals() -> list[tuple]:
 # ===========================================================================
 # SETTINGS (chosen on the Admin page)
 # ===========================================================================
+# CHOOSING MODELS (Part 5) and the optional tasks "choose an LLM" and
+# "multi-model support": the admin picks the model; current_model() returns it.
 def get_setting(key: str, default: str = "") -> str:
     with _open() as db:
         row = db.execute("SELECT value FROM settings WHERE key = ?", (key,)).fetchone()
@@ -602,6 +643,8 @@ def token_prices() -> tuple[float | None, float | None]:
 # ===========================================================================
 # SECURITY LOG (shown on the Admin page)
 # ===========================================================================
+# AUDIT TRAIL (Part 5): the guards in middleware.py and tools.py write every
+# blocked question, SQL query and preference here, for the admin to check.
 @dataclass
 class SecurityEvent:
     happened_at: str
