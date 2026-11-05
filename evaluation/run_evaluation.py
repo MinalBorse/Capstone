@@ -22,6 +22,21 @@ History (2026-11-04): results.json now KEEPS every run, each with its date,
 models and headline numbers, instead of being overwritten. The report shows
 the last runs as a table, so you can see whether the app improves over time.
 
+THE CONCEPTS USED HERE
+    Evaluating an agent      -> the REAL app and AI, the same ask_analyst() the UI uses
+    Non-determinism          -> each question runs several times; "stable" means
+                                it passed EVERY run
+    Fresh conversations      -> each run gets a new thread_id and empty memory, so
+                                runs cannot influence each other   (Sprint 3, Parts 3-4)
+    Choosing models          -> --model tests another brain on the same exam (Part 5)
+    Cost per task            -> tokens and cost are reported           (Part 5)
+    Tracking over time       -> results.json keeps a dated history
+
+HOW THE FILES WORK TOGETHER (this file is the "boss")
+    golden_set.py -> the questions  |  service.ask_analyst -> the answers
+    checks.py     -> the facts      |  judge.py            -> the quality
+    then: results.json (history) and report.md (for people)
+
 Changed after the second AI review (R2-16, 2026-10-29): the report used to
 headline "100% passed" while the judge rated answer quality 0.49. Now the
 judge's scores sit next to the pass rate, and every question runs several times.
@@ -57,6 +72,7 @@ def parse_arguments():
     return parser.parse_args()
 
 
+# FRESH MEMORY: the evaluation never touches the real users, chats or preferences.
 def use_temporary_memory() -> None:
     """Run with an empty, temporary memory, so the evaluation:
     - does not mix with real users' conversations and preferences, and

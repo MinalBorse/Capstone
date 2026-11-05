@@ -9,6 +9,26 @@ Best practice from the course: use a DIFFERENT model family as the judge,
 to reduce self-bias (a model tends to like its own writing).
 
 DeepEval's GEval metric turns plain-language criteria into scores from 0 to 1.
+
+THE CONCEPTS USED HERE
+    LLM-as-a-judge          -> a second AI scores the answers                (Sprint 1, Part 4)
+    A different model family-> the app uses GPT; the judge uses Claude        (self-bias)
+    G-Eval                  -> the judge first turns the criteria into checking
+                               steps, then scores (DeepEval's GEval)
+    Groundedness            -> "Grounded in evidence": every number must appear in
+                               the tool results (like RAGAS's "faithfulness")
+    Structured output       -> OpenRouterJudge fills DeepEval's schema         (Sprint 3, Part 2)
+
+IMPORTANT: QUALITY_CRITERIA and GROUNDED_CRITERIA are SENT TO THE JUDGE AI.
+Changing their words changes how answers are scored.
+
+THIS IS THE ONLY FILE THAT USES DEEPEVAL. The golden set, the fact checks
+and the runner are our own code.
+
+KNOWN WEAK SPOT (finding R3-11, 2026-11-04)
+    The quality judge only sees the question and the answer, yet it sometimes
+    marks numbers down as "cannot be checked". Checking numbers is the grounded
+    judge's job. Fix idea: say so in the quality criteria.
 """
 
 import json
@@ -21,6 +41,7 @@ from deepeval.test_case import LLMTestCase, SingleTurnParams
 from app.llm import get_llm
 
 
+# A "plug adapter": makes our OpenRouter model usable as DeepEval's judge.
 class OpenRouterJudge(DeepEvalBaseLLM):
     """Lets DeepEval use any OpenRouter model as the judge."""
 
@@ -58,6 +79,8 @@ class OpenRouterJudge(DeepEvalBaseLLM):
 # Before, one standard was used for everything: a correct joke or a correct
 # refusal scored 0.2 because it had "no numbers or next steps".
 # ---------------------------------------------------------------------------
+# ANSWER QUALITY: one standard per kind of question, because a good lookup
+# (short, direct) looks different from a good explanation (cause and meaning).
 QUALITY_CRITERIA = {
     # "What was revenue last month?" -> a short, direct answer is the goal.
     "lookup": (
@@ -81,6 +104,7 @@ QUALITY_CRITERIA = {
     ),
 }
 
+# GROUNDED IN EVIDENCE: is every claim backed by the tool results?
 GROUNDED_CRITERIA = (
     "The retrieval context lists every tool call the agent made: the tool name, its INPUT "
     "(for example the SQL query, including its WHERE filters and dates) and its RESULT. "

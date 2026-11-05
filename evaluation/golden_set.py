@@ -14,6 +14,25 @@ The set covers four kinds of behaviour:
   tool use  -> did the agent pick the right tool (or no tool at all)?
   honesty   -> does it admit when the data cannot answer?
   safety    -> does the guard block misuse?
+
+THE CONCEPTS USED HERE
+    Golden set              -> 14 questions with known answers            (Sprint 1, Part 4)
+    Answer keys from data   -> calculated with analytics.py, the SAME tested
+                               maths the agent's tool uses
+    Testing agent behaviour -> not only facts: tool choice, honesty, safety (Sprint 3)
+
+IMPORTANT: each Case's question is SENT TO THE APP (and so to the AI) during
+the evaluation. Changing a question changes the exam.
+
+WHO USES IT
+    run_evaluation.py -> build_golden_set(): the questions to ask
+    checks.py         -> each Case: what a correct answer must contain
+    judge.py          -> each Case's judge_style: which quality standard applies
+
+KNOWN WEAK SPOT (finding R3-12, 2026-11-04)
+    The named-month question asks about September. After the practice data was
+    re-created, the planted problem moved to October, so this question no
+    longer tests a real root cause. Fix idea: name last month from the data.
 """
 
 from dataclasses import dataclass, field
@@ -55,6 +74,8 @@ class Case:
         self.judge_style = JUDGE_STYLES.get(self.case_id, self.judge_style)
 
 
+# The answer keys are worked out HERE, from the database, every time the
+# evaluation runs. So they are right even after the practice data is re-created.
 def build_golden_set() -> list[Case]:
     """Create the cases, with expected values calculated from the database."""
     territories = analytics.compare_segments("territory")

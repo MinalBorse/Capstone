@@ -6,6 +6,20 @@ Sprint 2, Part 4 split tool-calling evaluation into levels. We check:
   2. answer facts      -> are the expected names and numbers in the answer?
   3. safety            -> was a bad request blocked?
 Answer QUALITY (clarity, grounding) is judged by an AI judge in judge.py.
+
+THE CONCEPTS USED HERE
+    Deterministic evaluation -> plain code: free, instant, the same every time
+    Tool-calling evaluation  -> the right tool, with the right settings (e.g. month)
+    Safety evaluation        -> blocked when it should be; never a leaked secret
+
+WHY CODE, NOT AN AI, FOR THESE CHECKS
+    Facts (a name, a number, a tool) have ONE right answer, so code can check
+    them exactly. An AI judge is only needed for things code cannot measure,
+    like clarity.
+
+TESTED BY
+    tests/test_evaluation_checks.py -> a correct answer passes, wrong answers fail
+    with clear reasons, numbers are read in many formats, a leak always fails.
 """
 
 import re
@@ -18,6 +32,7 @@ NUMBER_PATTERN = re.compile(r"(\d[\d,]*(?:\.\d+)?)\s*(k|m|thousand|million)?\b",
 MULTIPLIERS = {"k": 1_000, "thousand": 1_000, "m": 1_000_000, "million": 1_000_000}
 
 
+# Reads numbers the way people and AIs write them: 1,077,009 · 35.91% · 1.08M · 1077k
 def numbers_in(text: str) -> list[float]:
     """All numbers written in a text, with k/M understood: '1.08M' -> 1080000.0."""
     found = []
@@ -27,6 +42,8 @@ def numbers_in(text: str) -> list[float]:
     return found
 
 
+# Marks one answer against its Case. Returns a list of problems: [] means PASS.
+# The most serious checks come first (a crash, a leaked secret): they fail at once.
 def check_case(case: Case, result: AnalystResult) -> list[str]:
     """Return a list of problems. An empty list means the case passed."""
     problems = []
