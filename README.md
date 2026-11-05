@@ -29,6 +29,8 @@ Sprint 3 project (AI Agents), Turing College AI Engineering.
 10. [Architecture layers](#10-architecture-layers)
 11. [About the app](#11-about-the-app): what it is, who needs it, the users, the advantages
 12. [User guide](#12-user-guide): every page, its features, how to use them
+13. [Data model](#13-data-model): the 4 tables and how they connect
+14. [Glossary](#14-glossary): every term in one sentence
 
 ---
 
@@ -1019,3 +1021,125 @@ flowchart TB
 | 📅 **Fresh data before a demo** | Run `uv run python data/seed_mini.py`, so "last month" is complete |
 | 🔒 **Read-only** | The app can never change or delete company data |
 | 🖥️ **This computer only** | The app only opens on the computer it runs on (`localhost`) |
+
+---
+
+## 13. Data model
+
+The **company data** the agent analyses: 4 tables in one DuckDB file, `data/insighthub.duckdb`, created by `data/seed_mini.py`. The agent can only **read** it.
+
+```mermaid
+erDiagram
+    CUSTOMERS ||--o{ ORDERS : "places"
+    ORDERS ||--|{ ORDER_ITEMS : "contains"
+    PRODUCTS ||--o{ ORDER_ITEMS : "appears in"
+
+    CUSTOMERS {
+        INTEGER customer_id PK
+        VARCHAR customer_name "e.g. Southwest Cycles 05"
+        VARCHAR territory "6 territories"
+    }
+    ORDERS {
+        INTEGER order_id PK
+        INTEGER customer_id FK
+        DATE order_date "the last 6 months"
+    }
+    ORDER_ITEMS {
+        INTEGER order_id FK
+        INTEGER product_id FK
+        INTEGER quantity
+        DOUBLE unit_price
+        DOUBLE discount_pct "0.05 means 5%"
+    }
+    PRODUCTS {
+        INTEGER product_id PK
+        VARCHAR product_name "e.g. Mountain-200"
+        VARCHAR category "5 categories"
+        DOUBLE list_price
+        DOUBLE unit_cost
+    }
+```
+
+| Table | One row is… | Rows | Example |
+|---|---|---|---|
+| `customers` | A shop that buys bikes | 48 (8 in each of 6 territories) | *Northwest Cycles 01*, Northwest |
+| `products` | Something we sell | 6, in 5 categories | *Mountain-200*, Mountain bikes, list price 2,300, cost 1,250 |
+| `orders` | One purchase, on one day | about 1,250 | Order 1, customer 7, 2026-05-03 |
+| `order_items` | One product line in an order | about 2,550 | 2 × Mountain-200 at 2,300, 5% discount |
+
+**How the tables connect:** a customer **places** many orders; an order **contains** one or more order lines; each order line is **one product**. To answer *"revenue by territory"*, the agent joins all four: `order_items → orders → customers`, and `order_items → products` for names and costs.
+
+**The business formulas** (the same in the prompt, in `app/analytics.py` and in the metric catalog):
+
+| Measure | Formula |
+|---|---|
+| Revenue | `quantity × unit_price × (1 − discount_pct)` |
+| Cost | `quantity × unit_cost` |
+| Gross margin % | `(revenue − cost) ÷ revenue × 100` |
+| Discount rate % | `sum(quantity × unit_price × discount_pct) ÷ sum(quantity × unit_price) × 100` |
+
+**The planted problem:** in the last full month, every Southwest customer got 12–14% discounts instead of about 2%. That is the known right answer the agent must find.
+
+**The other stores** (not company data):
+
+| File | Holds |
+|---|---|
+| `data/threads.db` | Every conversation, saved by LangGraph's checkpointer (short-term memory) |
+| `data/memory.db` | 7 tables: users, conversations, preferences, feedback, usage log, settings, security events (long-term memory and records) |
+| `data/metric_catalog.md` | 19 business definitions and policies (the knowledge base for agentic RAG) |
+
+---
+
+## 14. Glossary
+
+Every technical term in this README, in one simple sentence. The links jump to the diagram for that idea.
+
+| Term | In simple words | In this app |
+|---|---|---|
+| **Agent** | An AI that can act: it uses tools, reads the results and decides its next step until it can answer | The Analyst, [4.1](#41-the-react-loop) |
+| **Agentic RAG** | RAG where the agent itself decides whether to search, and with which words | `search_catalog`, [4.5](#45-agentic-rag) |
+| **Answer style** | How long and detailed a user wants answers to be | Concise, balanced or detailed, in the user card |
+| **BM25** | A classic keyword search that scores how well a text matches the search words | `app/catalog.py` |
+| **Checkpointer** | Saves the agent's state after every step, so a conversation can continue later | `SqliteSaver` → `threads.db`, [4.13](#413-checkpointer-and-thread_id) |
+| **Conditional edge** | An arrow in a graph that chooses where to go next | After `input_guard` and after `model`, [4.11](#411-the-langgraph-graph) |
+| **Context** | Fixed information about a run, like who is asking | `UserContext`, [4.7](#47-context-and-toolruntime) |
+| **DeepEval** | A library for testing AI apps, including AI judges | `evaluation/judge.py` |
+| **Defence in depth** | Several safety layers, so if one misses something, the next one catches it | 7 layers, [4.10](#410-guardrails-and-defence-in-depth) |
+| **DuckDB** | A fast database in a single file, made for analysing data | `data/insighthub.duckdb` |
+| **Dynamic prompt** | Instructions written fresh before every model call, instead of one fixed text | `analyst_prompt`, [4.9](#49-dynamic-prompt) |
+| **Edge** | An arrow between two steps in a graph | `tools → model`, [4.11](#411-the-langgraph-graph) |
+| **Embedding** | Text turned into numbers, so that similar meanings are close together | Not used yet (planned for a bigger catalog) |
+| **Evaluation** | Measuring answer quality with test questions, checks and judges | `evaluation/`, [4.20](#420-evaluation) |
+| **Function calling** | The model asks for a tool by name; your code runs it and returns the result | 6 tools, [4.3](#43-function-calling) |
+| **Golden set** | Test questions with known right answers | 14 questions in `evaluation/golden_set.py` |
+| **Gross margin** | The share of revenue left after the cost of the products sold | See the formulas in [13](#13-data-model) |
+| **Groundedness** | Whether every claim in an answer is backed by the evidence | The judge's "Grounded in evidence" score (0.91) |
+| **Guardrail** | A rule in code that blocks misuse | `input_guard`, `sql_guard` |
+| **Harness** | Everything around the model that keeps it safe and reliable: limits, time-outs, retries, clear errors | [4.18](#418-the-harness) |
+| **Hash and salt** | A one-way scramble of a password, with a random extra ingredient per user | `app/memory.py`: 200,000 rounds |
+| **LangChain** | A Python library for building apps with language models | `create_agent`, `@tool`, middleware |
+| **LangGraph** | A library that runs an agent as a graph of steps, with state and saving | The agent's graph, [4.11](#411-the-langgraph-graph) |
+| **LangSmith** | A website that records every step of every run (tracing) | Turned on with `LANGSMITH_TRACING=true` |
+| **Least privilege** | Give a program only the access it really needs | The read-only, locked database |
+| **LLM** | A large language model: the AI "brain" that reads and writes text | `openai/gpt-6-luna` by default |
+| **LLM-as-a-judge** | Using a second AI to score the first AI's answers | Claude judges GPT's answers |
+| **Long-term memory** | What the app remembers about a user across all conversations | Preferences and feedback rules, [4.16](#416-short-term-and-long-term-memory) |
+| **Middleware** | Code that runs at fixed moments around the agent, without changing it | 3 hooks, [4.8](#48-middleware) |
+| **Node** | One step in a graph | `input_guard`, `model`, `tools` |
+| **OpenRouter** | A service that gives access to many AI models through one API | `app/llm.py` |
+| **Pipeline** | A program with fixed steps, always the same | The Data overview page, [4.2](#42-agent-vs-pipeline) |
+| **Prompt** | The instructions and text sent to the model | `app/prompts.py` |
+| **Prompt injection** | A trick that tries to change the AI's instructions, like *"Ignore all previous instructions"* | Blocked by `input_guard` and other layers |
+| **RAG** | Retrieval-Augmented Generation: find the right text first, then let the AI answer with it | The metric catalog |
+| **ReAct** | Reason + Act: think, use a tool, read the result, repeat | [4.1](#41-the-react-loop) |
+| **Recursion limit** | The maximum number of steps in one run | 30, [4.15](#415-recursion-limit-and-repairing-state) |
+| **Reducer** | A rule for how new data joins the state, for example "add to the list" | `add_messages`, [4.12](#412-state-and-reducers) |
+| **Short-term memory** | What the agent remembers inside one conversation | `threads.db`, [4.16](#416-short-term-and-long-term-memory) |
+| **State** | The shared data that changes during a run, mainly the messages | [4.12](#412-state-and-reducers) |
+| **Streaming** | Getting each step as soon as it finishes, instead of waiting for the end | The live progress box, [4.14](#414-streaming) |
+| **Structured output** | Making the model fill a fixed form instead of writing free text | The AI judge's scores |
+| **thread_id** | The name of one conversation, used to save and reload it | One per chat in the sidebar |
+| **Token** | A small piece of text (part of a word). AI services count and charge by tokens | The token and cost badges |
+| **Tool** | A function the agent can ask to run, like `run_sql` | 6 tools, [4.4](#44-tool-design) |
+| **ToolRuntime** | Hidden information a tool receives, which the model cannot see or change | `remember_preference`, [4.7](#47-context-and-toolruntime) |
+| **Tracing** | Recording every step of a run, to see what happened | LangSmith, the terminal log, the evidence panel |
