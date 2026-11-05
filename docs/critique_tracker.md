@@ -13,7 +13,7 @@ change them if you disagree.
 |---|---|---|---|
 | First review | 2026-10-28 | Claude (chat) | 16 (IDs `R1-…`) |
 | Second review | 2026-10-29 | Claude Code, after reading all the code | 20 (IDs `R2-…`) |
-| Our own hands-on tests | 2026-11-04 | Manual security and feature tests in the running app, and the evaluation report | 13 (IDs `R3-…`) |
+| Our own hands-on tests | 2026-11-04 | Manual security and feature tests in the running app, the evaluation report, and a review of the app's limitations | 19 (IDs `R3-…`) |
 | ChatGPT review | not done yet | ChatGPT | add as `R4-…` |
 
 ## Summary
@@ -22,16 +22,16 @@ change them if you disagree.
 |---|---|
 | Done (10 in v4, 6 in v5, 1 in v6, 2 on 2026-11-04) | 19 |
 | Fix now | 0 |
-| Fix later | 27 |
-| Accept (will not fix) | 3 |
-| **Total** | **49** |
+| Fix later | 31 |
+| Accept (will not fix) | 5 |
+| **Total** | **55** |
 
 ```mermaid
 pie showData
-    title 49 review findings by status
+    title 55 review findings by status
     "Done" : 19
-    "Fix later" : 27
-    "Accepted" : 3
+    "Fix later" : 31
+    "Accepted" : 5
 ```
 
 Legend: **Decision** = Fix now / Fix later / Accept. **Status** = Open / Done.
@@ -114,6 +114,10 @@ Severity is the reviewer's: High / Medium / Low.
 | R3-11 | 2026-11-04 | Evaluation | The **quality** judge penalises answers for "figures that cannot be checked", but by design it only sees the question and the answer; checking numbers is the **grounded** judge's job (0.91). This lowers the quality score unfairly | Medium | Add to the quality criteria in `evaluation/judge.py`: "Do not judge whether the numbers are correct; a separate check does that." | Open | |
 | R3-12 | 2026-11-04 | Evaluation | After the data was re-created, the planted problem is in October, so the named-month test question ("…in September 2026?") asks about a normal month with only a −0.30-point change. It no longer tests root-cause explanation (judge score 0.5) | Medium | In `golden_set.py`, build the named-month question from the data: name last month explicitly, e.g. "Why did gross margin change in October 2026?" | Open | |
 | R3-13 | 2026-11-04 | Prompt | Explanation answers name the segment but not its **share** of the total change, nor a **next step** (judge feedback). Explanations scored 0.60, the lowest type | Medium | Add to "How you answer" in `prompts.py`: "For explanations, say how much of the change the segment explains, and suggest one next step." | Open | |
+| R3-14 | 2026-11-04 | Security | No automatic sign-out: on a shared computer, the next person is still signed in while the tab stays open | Medium | Sign out after a period of inactivity (for example 30 minutes) | Open | |
+| R3-15 | 2026-11-04 | Knowledge search | Keyword search only (BM25, no embeddings): other words or languages miss the right entry ("price reductions rules" found Gross sales; "Rabatt" found nothing) | Low | Add embeddings and combine them with BM25 (hybrid search); add the failing searches as test cases | Open | |
+| R3-16 | 2026-11-04 | Operations | The app runs on one computer only (`localhost`), without HTTPS: not ready for a team | Medium | Deploy behind HTTPS with proper sign-in (and keep secrets out of the server's files) | Open | |
+| R3-17 | 2026-11-04 | Operations | Long-term memory uses SQLite: fine for a few users, not for hundreds at the same time | Low | Move memory.db to a server database (for example PostgreSQL) when the app is shared | Open | |
 
 ### Evidence for R2-11: the agent re-explores the tables
 
@@ -177,6 +181,8 @@ pass rate must stay at 100%. Keep `describe_table` for unusual cases, and the
 ---
 
 | R3-7 | 2026-11-04 | Prompt | Once, the agent wrote SQL with a pointless extra column (`FILTER (WHERE order_date < '2026-10-01') … AS invalid` inside an October-only query); the visible answers were correct | Low | Not seen again; watch for it in the evaluation report | Accepted |
+| R3-18 | 2026-11-04 | Data | Practice data only: 4 tables, 48 customers, one planted problem, not real company data | Low | By design for this project: the planted problem gives a known right answer to test against. Next: connect a real database (for example AdventureWorks); the agent code stays the same | Accepted |
+| R3-19 | 2026-11-04 | AI behaviour | The AI is not fully predictable: the same question can get slightly different answers | Medium | Mitigated, not removable: temperature 0, the important maths in tested code (`compare_segments`), and every evaluation question runs 3 times (14 of 14 stable on 2026-11-04) | Accepted |
 
 ## What we improved on 2026-11-04
 
@@ -244,3 +250,4 @@ Since 2026-11-04, every run is also kept in `evaluation/results.json` (with its 
 | 2026-11-04 | R3-6 fixed (practice data re-created) and R3-8 fixed (feedback lessons as general rules), both verified in the app. R2-4 and R2-11 confirmed again with new evidence. |
 | 2026-11-04 | Full evaluation re-run (15:17): 42 of 42 runs passed, 14 of 14 stable, answer quality 0.77, grounded 0.91, $0.01. Results table added. 3 new findings from the judge feedback (R3-11 to R3-13). |
 | 2026-11-04 | The evaluation now keeps a dated history in `results.json`, shown as "Run history" in the report. 92 tests. The `lessons/` folder was removed from the repository. |
+| 2026-11-04 | A review of the app's limitations: 6 more added as findings (R3-14 to R3-19), so every limitation in the README has a tracker entry. Total: 55. |

@@ -52,7 +52,7 @@ For maximum points the course asks for **at least 2 medium and 1 hard** task: th
 
 | Level | Task | Status | Where |
 |---|---|---|---|
-| Easy 1 | AI critique (usability, security, prompts) | ✅ Done | [`docs/ai_critique.md`](docs/ai_critique.md): two AI reviews; with our own tests, 49 findings in [`docs/critique_tracker.md`](docs/critique_tracker.md) |
+| Easy 1 | AI critique (usability, security, prompts) | ✅ Done | [`docs/ai_critique.md`](docs/ai_critique.md): two AI reviews; with our own tests, 55 findings in [`docs/critique_tracker.md`](docs/critique_tracker.md) |
 | Easy 2 | Agent personality | ✅ Done | Answer style per user: balanced, concise, detailed, formal |
 | Easy 3 | Choose from a list of LLMs | ✅ Done | Admin page → AI model |
 | Easy 4 | Model settings as sliders | ❌ Not done | Low value: many new models ignore temperature |
@@ -87,7 +87,7 @@ The review uses these criteria from the project brief. Each row points to the pr
 | **Technical:** a front-end library | Streamlit: 6 pages, live progress, evidence tables, ratings, sign-in |
 | **Technical:** a knowledge base for the domain | The metric catalog (`data/metric_catalog.md`), searched by the agent with BM25 (agentic RAG) |
 | **Technical:** security considerations | [7 safety layers](#410-guardrails-and-defence-in-depth), tested with 11 live attacks: [Section 5](#defence-in-depth-tested-by-hand-2026-11-04) |
-| **Reflection:** potential problems | [Section 8](#8-technical-decisions-and-limits) and 49 tracked findings in [`docs/critique_tracker.md`](docs/critique_tracker.md) |
+| **Reflection:** potential problems | [Section 8](#8-technical-decisions-and-limits) and 55 tracked findings in [`docs/critique_tracker.md`](docs/critique_tracker.md) |
 | **Reflection:** suggestions for improvement | Section 8: next steps by priority |
 | **Reflection:** prompt engineering vs RAG vs agents | Prompts for rules and style (`app/prompts.py`); RAG for definitions (`search_catalog`); an agent only where each step depends on the last; fixed SQL where it does not (Data overview) |
 | **Bonus:** at least 2 medium + 1 hard tasks | **6 medium + 3 hard** done (table above) |
@@ -534,7 +534,7 @@ flowchart LR
 | **Evaluation** (real AI, 14 questions × 3 runs) | 42 of 42 runs passed; 14 of 14 questions passed every run (2026-11-04) | `uv run python -m evaluation.run_evaluation` |
 | **AI judge** (DeepEval: answer quality, grounded in evidence) | Quality 0.77, grounded 0.91 (2026-11-04) | See [`evaluation/report.md`](evaluation/report.md) |
 | **Hand tests** in the browser | 14 security tests, 2 rounds of feature tests (2026-11-04) | [`docs/security_test_2026-11-04.md`](docs/security_test_2026-11-04.md), [`docs/feature_test_2026-11-04.md`](docs/feature_test_2026-11-04.md) |
-| **AI reviews and our own findings** | 49 findings, each with a decision and status | [`docs/critique_tracker.md`](docs/critique_tracker.md) |
+| **AI reviews and our own findings** | 55 findings, each with a decision and status | [`docs/critique_tracker.md`](docs/critique_tracker.md) |
 
 **What the evaluation questions test:**
 
@@ -632,10 +632,10 @@ Every finding from the two AI reviews and from our own tests is tracked in
 
 ```mermaid
 pie showData
-    title 49 findings by status
+    title 55 findings by status
     "Done" : 19
-    "Fix later" : 27
-    "Accepted" : 3
+    "Fix later" : 31
+    "Accepted" : 5
 ```
 
 ---
@@ -755,15 +755,31 @@ CHANGELOG.md            how the app grew, version 1 to 8
 | Other devices on the same network | The app only accepts connections from this computer (`server.address = "localhost"`) |
 | Feedback comments that try to trick the AI | Saved for the admin, but checked with the same rules before they become lessons |
 
-**Known limits**
+**Known limitations**
 
-- The data is a small synthetic practice set with one planted problem.
-- The input guard uses patterns, so reworded attacks pass it (2 of 8 caught in the live test); the other layers stopped the rest, and the locked-down database is the final safety net.
-- **If a question is typed while an answer is still running**, the answer can lose its evidence on screen (R3-9). For now: wait for each answer to finish.
-- Tricks refused by the AI itself are not yet written to the security log (R3-3).
-- Simple questions still spend steps exploring the tables (R2-11).
-- Roles control the Admin page only; every user can query all company data.
-- No limit on wrong password attempts, no automatic sign-out, and no spending limit per user yet.
+Every limitation, what limits the damage **today**, and the **next step**. Each one is tracked in [`docs/critique_tracker.md`](docs/critique_tracker.md).
+
+| Area | Limitation | What limits the damage today | Next step | Tracker |
+|---|---|---|---|---|
+| 🛡️ Security | The pattern guard misses reworded tricks: it caught **2 of 8** in the live test (rewording, typos, Italian) | Six more layers: every one of the 11 live attacks was stopped | An AI classifier for suspicious questions | R2-4, R3-1 |
+| 🛡️ Security | Tricks refused by the AI itself are not written to the security log | The refusal still works; guard and SQL blocks are logged | Log every refusal too | R3-3 |
+| 🛡️ Security | No limit on wrong password attempts | Salted hashes (200,000 rounds); the same message for a wrong name or password | Lock an account after 5 failed tries | R1-9 |
+| 🛡️ Security | No automatic sign-out | A Sign out button; the app only opens on this computer | Sign out after inactivity | R3-14 |
+| 🛡️ Security | Every user can query all company data | The data is read-only; the Admin page has two locks | Data permissions per role, in middleware | R1-10 |
+| 🧠 AI answers | The AI is not fully predictable: the same question can get slightly different answers | Temperature 0; the key maths in tested code; each evaluation question runs 3 times (14 of 14 stable) | Keep measuring with the evaluation | R3-19 |
+| 🧠 AI answers | Explanations are the weakest answers (quality **0.60**) | The facts are right (42 of 42); grounded 0.91 | Ask for the segment's share of the change and one next step | R3-11 to R3-13 |
+| 🧠 AI answers | Simple questions spend steps exploring the tables | The answers are still correct | Put the table descriptions in the prompt | R2-11 |
+| 🧠 AI answers | Feedback rules are instructions, so the AI could still ignore one | Verified: a new chat followed a rule from another question | Measure rule-following in the evaluation | R3-8 |
+| 📚 Data and search | Keyword search only: other words or languages miss ("Rabatt" finds nothing) | The catalog includes synonyms (AOV, basket); the agent can search again | Embeddings + BM25 (hybrid search) | R3-15 |
+| 📚 Data and search | The data can go stale: "last month" may be incomplete, and the agent does not warn | The "Data up to" badge; re-create the data before a demo | A data-freshness check (a Data Quality agent) | R3-6 |
+| 📚 Data and search | Practice data only: 4 tables, 48 customers | By design: the planted problem is a known right answer | Connect a real database (for example AdventureWorks) | R3-18 |
+| 🖥️ Using the app | **Typing during an answer cuts it off**: its evidence can disappear | The numbers are still right; wait for "Analysis complete" | Disable the question box while an answer runs | **R3-9** |
+| 🖥️ Using the app | Answers are text only: no charts in the chat, no export | Evidence tables in the answer; charts on Data overview | Charts and a download button | R2-19 |
+| 🖥️ Using the app | The answer appears only at the end, not word by word | The live progress box shows each step | Stream the final answer | R1-5 |
+| ⚙️ Operations | Runs on one computer only, without HTTPS | `server.address = "localhost"` | Deploy behind HTTPS with proper sign-in | R3-16 |
+| ⚙️ Operations | SQLite memory suits a few users, not hundreds | Fine for a team trial | A server database (for example PostgreSQL) | R3-17 |
+| ⚙️ Operations | No spending limit per user | Costs are tracked per user on the Admin page | A daily budget per user | R2-7 |
+| ⚙️ Operations | Long conversations are not trimmed, so each answer costs more | A too-long conversation gets a clear message: start a new one | Trim or summarise old messages | R2-12 |
 
 **Next steps, by priority** (details in [`docs/critique_tracker.md`](docs/critique_tracker.md)):
 
