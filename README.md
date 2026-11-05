@@ -25,6 +25,10 @@ Sprint 3 project (AI Agents), Turing College AI Engineering.
 6. [Quick start](#6-quick-start)
 7. [Project structure](#7-project-structure)
 8. [Technical decisions and limits](#8-technical-decisions-and-limits)
+9. [Tech stack and requirements](#9-tech-stack-and-requirements)
+10. [Architecture layers](#10-architecture-layers)
+11. [About the app](#11-about-the-app): what it is, who needs it, the users, the advantages
+12. [User guide](#12-user-guide): every page, its features, how to use them
 
 ---
 
@@ -769,3 +773,249 @@ CHANGELOG.md            how the app grew, version 1 to 8
 6. A fairer evaluation: quality-judge rules, and a named-month question built from the data (R3-11, R3-12).
 
 **Built with:** LangChain `create_agent`, LangGraph (`SqliteSaver`), DuckDB, OpenRouter, Streamlit, DeepEval, rank-bm25, pytest, ruff, uv.
+
+---
+
+## 9. Tech stack and requirements
+
+### What you need to run it
+
+| Requirement | Details |
+|---|---|
+| **Python** | 3.11 or newer (developed on 3.12) |
+| **uv** | The package manager: installs the exact versions from `uv.lock` |
+| **An OpenRouter API key** | One key gives access to many AI models (OpenAI, Anthropic, Google…) |
+| **Internet** | Only for the AI calls. The Data overview page works offline |
+| **An admin password** | Chosen by you in `.env` (`INSIGHTHUB_ADMIN_PASSWORD`) |
+| **Optional: a LangSmith key** | To see every run's steps in LangSmith (tracing) |
+
+### The stack
+
+| Layer | Technology | Version | Why it was chosen |
+|---|---|---|---|
+| Language | **Python** | 3.12 | The course language; rich AI and data libraries |
+| User interface | **Streamlit** | 1.66 | A full web app in Python: pages, chat, charts, sign-in |
+| Agent framework | **LangChain** (`create_agent`, middleware, `@tool`) | 1.4 | Ready-made ReAct agent with hooks for guards and prompts |
+| Agent runtime | **LangGraph** | 1.2 | The graph, state, streaming and the loop |
+| Short-term memory | **langgraph-checkpoint-sqlite** (`SqliteSaver`) | 3.1 | Saves every conversation after every step |
+| AI models | **OpenRouter**, through `langchain-openai` | 1.7 | One OpenAI-compatible API for many model families |
+| Company data | **DuckDB** | 2.0 | A fast analytical database in one file, opened read-only and locked down |
+| Long-term memory | **SQLite** (Python's `sqlite3`) | built in | Users, preferences, ratings, costs, settings, security log |
+| Knowledge search | **rank-bm25** | 0.2 | Keyword search over the metric catalog (agentic RAG) |
+| Tables and charts | **pandas** | 3.1 | Data for the Data overview page |
+| Evaluation | **DeepEval** (GEval) | 4.3 | The AI judge: answer quality and groundedness |
+| Tracing | **LangSmith** | 0.14 | See every model and tool step of a run |
+| Tests | **pytest** | 9.2 | 92 automated tests with a pretend AI model |
+| Code quality | **ruff** | 0.17 | Style, common bugs and security rules |
+| Packages | **uv** + `uv.lock` | — | Fast installs with pinned versions |
+
+---
+
+## 10. Architecture layers
+
+The app is built in **layers**. Each layer only talks to the one below it, so each part has one job and can be changed or tested on its own.
+
+```mermaid
+flowchart TB
+    subgraph L1["1 · Presentation: what people see"]
+        direction LR
+        V1["streamlit_app.py<br/>sign-in, menu, roles"]
+        V2["views/<br/>6 pages"]
+        V3["app/ui/<br/>components, styles, session"]
+    end
+    subgraph L2["2 · Service: the receptionist"]
+        S1["app/service.py<br/>ask_analyst(): checks, runs the agent,<br/>clear errors, tokens and cost"]
+    end
+    subgraph L3["3 · Agent: the brain and its guards"]
+        direction LR
+        A1["agents/analyst.py<br/>create_agent"]
+        A2["middleware.py<br/>3 hooks"]
+        A3["prompts.py<br/>the instructions"]
+        A4["llm.py<br/>the model"]
+    end
+    subgraph L4["4 · Tools and domain logic"]
+        direction LR
+        T1["tools.py<br/>6 tools"]
+        T2["analytics.py<br/>tested maths"]
+        T3["catalog.py<br/>BM25 search"]
+        T4["security.py<br/>trick rules"]
+    end
+    subgraph L5["5 · Data access"]
+        direction LR
+        D1["database.py<br/>read-only, locked"]
+        D2["memory.py<br/>the only door to memory"]
+    end
+    subgraph L6["6 · Storage"]
+        direction LR
+        F1[("insighthub.duckdb<br/>company data")]
+        F2[("threads.db<br/>conversations")]
+        F3[("memory.db<br/>users, preferences…")]
+        F4[("metric_catalog.md<br/>definitions")]
+    end
+    EXT["☁️ External: OpenRouter (AI models) · LangSmith (tracing)"]
+    L1 --> L2 --> L3 --> L4 --> L5 --> L6
+    A4 -.-> EXT
+```
+
+| Layer | Job | Files | Talks to |
+|---|---|---|---|
+| **1. Presentation** | Pages, chat, sign-in, sidebar | `streamlit_app.py`, `views/`, `app/ui/` | The service layer only (pages never call the agent directly) |
+| **2. Service** | Checks the question, runs the agent, turns every problem into a clear message, counts tokens | `app/service.py` | The agent |
+| **3. Agent** | The ReAct loop, guards, instructions, the model | `app/agents/`, `middleware.py`, `prompts.py`, `llm.py` | Tools; OpenRouter |
+| **4. Tools and domain logic** | The agent's 6 tools; tested maths; catalog search; trick rules | `tools.py`, `analytics.py`, `catalog.py`, `security.py` | Data access |
+| **5. Data access** | The **only** doors to the databases | `database.py`, `memory.py` | Storage |
+| **6. Storage** | Company data, conversations, long-term memory, definitions | `data/` | — |
+| **Cross-cutting** | Settings and the user's name tag, used by every layer | `config.py`, `context.py` | — |
+
+**Why layers?** A page can change without touching the agent; the model can change without touching the pages; and the safety rules live in one place. It also makes testing easy: the 92 tests swap the model for a pretend one, and everything else runs for real.
+
+---
+
+## 11. About the app
+
+### What it is
+
+**InsightHub is an AI data analyst** for a company's sales data. You ask a business question in plain words, and it investigates the data like an analyst would: it looks up numbers, compares months, drills into territories and customers, checks the company's definitions and policies, and then answers in plain language, **showing every step** behind the answer.
+
+### Who needs it, and why
+
+```mermaid
+flowchart LR
+    subgraph Before["😟 Without InsightHub"]
+        B1["Manager has a question"] --> B2["Asks the data team"] --> B3["Waits days"] --> B4["Gets a number,<br/>but not the why"]
+    end
+    subgraph After["😊 With InsightHub"]
+        A1["Manager has a question"] --> A2["Asks InsightHub"] --> A3["Under a minute"] --> A4["Answer + cause +<br/>evidence to check"]
+    end
+```
+
+| Who | Their problem | What InsightHub gives them |
+|---|---|---|
+| **Sales managers** | *"Why did our margin drop?"* takes days to answer | The cause in a minute: which territory, which customers, which policy |
+| **Finance managers** | Need exact numbers they can trust | Every number comes from the data, with the SQL shown; consistent definitions |
+| **Operations managers** | Need quick lookups without SQL skills | Plain-language questions, in their own language |
+| **The data team** | Flooded with simple, repeated questions | Fewer interruptions; more time for complex work |
+| **Admins (IT, the data team)** | Need control and oversight | User accounts, model choice, costs, feedback and a security log |
+
+### The two kinds of users
+
+| User | Can do | Cannot do |
+|---|---|---|
+| 👤 **Manager** | Ask questions, see past conversations, save preferences, rate answers, choose an answer style, browse the data and the metric catalog | Open the Admin page |
+| 👑 **Admin** | Everything a manager can, **plus** the Admin page: users, AI model, costs, feedback, tracing, security log, the AI's instructions | — |
+
+### Its advantages
+
+| Advantage | Why it matters |
+|---|---|
+| ⚡ **Fast** | Answers in seconds instead of days |
+| 🔍 **Transparent** | Every answer shows its steps, SQL and results, so people can check it |
+| 🎯 **Accurate** | Key maths is tested code, not AI guesswork; 42 of 42 evaluation runs passed |
+| 🙋 **Honest** | Says when the data cannot answer, and corrects wrong premises (*"margin didn't drop, it rose"*) |
+| 🛡️ **Safe** | Read-only data, 7 safety layers, every blocked trick logged |
+| 🧠 **Personal** | Remembers each user's preferences, answer style and feedback |
+| 🌍 **Multilingual** | Answers in the user's language (tested in German) |
+| 💰 **Cheap** | About $0.0005 per answer with the default model; costs tracked per user |
+| 🔀 **Flexible** | Switch AI models from the Admin page, without changing code |
+
+---
+
+## 12. User guide
+
+### Getting started in 4 steps
+
+```mermaid
+flowchart LR
+    S1["1 · Open<br/>http://localhost:8501"] --> S2["2 · Sign in<br/>username + password"]
+    S2 --> S3["3 · Ask a question<br/>or click an example"]
+    S3 --> S4["4 · Read the answer<br/>and its evidence"]
+    S4 --> S5["Rate it 👍 👎<br/>or ask a follow-up"]
+```
+
+1. **Start the app** (see [Quick start](#6-quick-start)) and open **http://localhost:8501**.
+2. **Sign in.** The first time, use `admin` and the password from `.env`. Admins create accounts for everyone else.
+3. **Ask** in plain words, or click one of the example questions.
+4. **Read** the answer, open **How I got this answer** to check it, and **rate** it.
+
+**Tips for good questions:** name the period (*"in September 2026"*), the territory or product, and the measure (*"revenue"*, *"gross margin"*). Wait for each answer to finish before asking the next one.
+
+### The pages at a glance
+
+```mermaid
+flowchart TB
+    LOGIN["🔑 Sign in"] --> MENU{"Menu"}
+    MENU --> ASK["💬 Ask<br/>chat with the AI analyst"]
+    MENU --> OV["📊 Data overview<br/>key numbers, no AI"]
+    MENU --> CAT["📖 Metric catalog<br/>official definitions"]
+    MENU --> GUIDE["❓ How it works<br/>help and limits"]
+    MENU -.->|"admins only"| ADM["👑 Admin<br/>users, model, costs, logs"]
+```
+
+### 🔑 Sign in
+
+| Feature | How to use it | Advantage |
+|---|---|---|
+| Username and password | Type them and click **Sign in** | Each user gets their own conversations, preferences and history |
+| One message for any mistake | *"Wrong username or password"* | Nobody can find out which usernames exist |
+
+### 💬 Ask: chat with the AI analyst
+
+| Feature | How to use it | Advantage |
+|---|---|---|
+| **Question box** | Type at the bottom and press Enter | Plain language, no SQL needed |
+| **Example questions** | Click one when the chat is empty | A quick start, showing what the app can do |
+| **Live progress** | Watch the box while it works: *"Compared last month with the month before, by territory…"* | You see what the analyst is doing, step by step |
+| **The answer** | Numbers first, then the cause | Quick to read, with the key facts on top |
+| **Badges** | Under each answer: the kind of analysis, steps, seconds, tokens, cost | You see how the answer was made and what it cost |
+| **How I got this answer** | Click to open: every tool, its SQL and its result, as tables | **Check every number yourself** |
+| **Follow-up questions** | Ask *"and their margin?"* in the same chat | It remembers the conversation |
+| **👍 👎 ratings** | Click under an answer; after 👎, write what was wrong and press Enter | The AI learns: your comment becomes a rule for your future answers |
+| **Sidebar: Conversations** | **New conversation**; click an old one to reopen it; **Delete** the open one | Your chats are kept, even after a restart; only you can see them |
+| **Sidebar: What I remember about you** | Say *"Always show amounts in thousands"*; open the box to see it; **Forget** removes it | Set your preferences once, for every future chat |
+| **Your user card** (bottom of the sidebar) | Choose **Answer style**: concise, balanced or detailed; **Sign out** | Answers fit how you like to read |
+| **"Data up to" badge** | Top right | You always know how recent the data is |
+
+### 📊 Data overview: key numbers, no AI
+
+| Feature | How to use it | Advantage |
+|---|---|---|
+| **Key numbers** | Revenue, gross margin and discount rate for last month, with the change from the month before | The headline numbers at a glance |
+| **Monthly trend** | Two line charts: revenue and gross margin | See trends over the last months |
+| **Territories by margin change** | A table, biggest drop first | Spot the territory to investigate, then ask the AI **why** on the Ask page |
+| **What is in the database** | Every table and its number of rows | Know what data exists |
+
+**Advantage of this page:** it uses **no AI**, so it is instant, free, always the same, and it even **works without internet**.
+
+### 📖 Metric catalog: the official definitions
+
+| Feature | How to use it | Advantage |
+|---|---|---|
+| **Search box** | Type words, like *"AOV"* or *"discount policy"*: the 5 best entries appear, each with its **match score** | It is the **same search the AI uses**, so you see exactly what the AI would find |
+| **All definitions** | With the box empty, open any of the 19 entries (revenue, gross margin, discount policy, average order value…) | Everyone uses the **same** definitions as the AI |
+
+### ❓ How it works: help inside the app
+
+| Feature | How to use it | Advantage |
+|---|---|---|
+| **Help sections** | Read: what it is for, good questions, your account, ratings, memory, how an answer is made, safety and limits, troubleshooting | Answers to common questions without leaving the app |
+
+### 👑 Admin (admins only)
+
+| Section | How to use it | Advantage |
+|---|---|---|
+| **1. Users** | Add a user (username, name, password, role); reset a password; remove a user | Control who can use the app. Removing a user also removes all their data |
+| **2. AI model** | Pick a model from the list (or type another), then **Save model** | Switch models without changing code; compare quality and cost |
+| **3. Usage and cost** | See tokens and cost per user; enter token prices | Keep spending under control |
+| **4. Feedback** | See every rating and comment | Find weak answers to improve |
+| **5. Tracing** | See whether LangSmith is on | Debug an answer step by step |
+| **6. Security log** | See every blocked question, SQL query and preference | Spot misuse early |
+| **7. Current instructions** | Read the exact instructions the AI receives | Full transparency about the AI's rules |
+
+### Good to know
+
+| | |
+|---|---|
+| ⏳ **One question at a time** | Wait for *"Analysis complete"* before asking the next one, or the running answer can lose its evidence (finding R3-9) |
+| 📅 **Fresh data before a demo** | Run `uv run python data/seed_mini.py`, so "last month" is complete |
+| 🔒 **Read-only** | The app can never change or delete company data |
+| 🖥️ **This computer only** | The app only opens on the computer it runs on (`localhost`) |
