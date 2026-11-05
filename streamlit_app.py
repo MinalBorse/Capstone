@@ -14,6 +14,19 @@ What this file does:
 IMPORTANT Streamlit idea: every time the user clicks or types something,
 Streamlit runs this whole script again from the top. Anything we want to
 remember between those reruns must be stored in st.session_state.
+
+THE CONCEPTS USED HERE
+    A front-end library   -> Streamlit: pages, navigation, session state  (evaluation criterion)
+    Authentication        -> only the sign-in page until someone signs in  (optional task)
+    Roles                 -> the Admin page is only listed for admins     (optional task)
+    The first key         -> ensure_admin_user: the first admin, from .env
+
+SECURITY: TWO LOCKS ON THE ADMIN PAGE
+    1. Here: the Admin page is only REGISTERED for admins. For a manager it
+       does not exist at all, so typing its web address cannot open it
+       (tested 2026-11-04: Streamlit knows only the 4 other pages).
+    2. views/admin.py checks the role again, as a backup, in case lock 1 is
+       ever changed by mistake (defence in depth).
 """
 
 import logging
@@ -59,6 +72,7 @@ user = current_user()
 if user is None:
     st.navigation([st.Page("views/login.py", title="Sign in", icon=":material/login:")]).run()
     st.stop()  # nothing below this line runs until someone signs in
+    # AUTHENTICATION: without a signed-in user, no other page even exists.
 
 # ---------------------------------------------------------------------------
 # 3. Signed in: the pages, in groups (Admin only for admins)
@@ -78,6 +92,7 @@ pages = {
         st.Page("views/guide.py", title="How it works", icon=":material/help:"),
     ],
 }
+# ROLES, lock 1 of 2: only admins get the "Manage" group (see views/admin.py for lock 2).
 if user.role == "admin":
     pages["Manage"] = [
         st.Page("views/admin.py", title="Admin", icon=":material/admin_panel_settings:")

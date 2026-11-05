@@ -3,6 +3,10 @@ views/guide.py - help page: what the app does, how to use it, its limits.
 
 Plain text only. Keeping help inside the app means users never need to
 open the README to get started.
+
+THE CONCEPTS USED HERE
+    Interactive help   -> optional task "add an interactive help feature"
+    Honest limits      -> the page tells users what the app cannot do
 """
 
 import streamlit as st

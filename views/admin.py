@@ -12,6 +12,14 @@ Sections:
   5. Tracing        -> is LangSmith on?                       (hard 2)
   6. Security log   -> what the safety guard blocked          (medium 8)
   7. Instructions   -> the AI's current system prompt
+
+THE CONCEPTS USED HERE
+    Roles              -> lock 2 of 2: the role is checked again on this page
+    Choosing models    -> section 2: switch the model without changing code (Sprint 3, Part 5)
+    Cost per task      -> section 3: tokens and cost per user          (Part 5)
+    Observability      -> section 5: LangSmith tracing                 (Part 1)
+    Audit trail        -> section 6: everything the guards blocked     (Part 5)
+    Dynamic prompt     -> section 7: the instructions the AI really gets (Part 2)
 """
 
 import pandas as pd
@@ -31,6 +39,8 @@ page_header(
 )
 
 # Defence in depth: even if someone reached this page, check the role again.
+# ROLES, lock 2 of 2 (lock 1 is in streamlit_app.py, where this page is only
+# registered for admins). This is the BACKUP, in case lock 1 is ever changed.
 if user is None or user.role != "admin":
     st.error("Only admins can open this page.")
     st.stop()

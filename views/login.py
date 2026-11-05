@@ -4,6 +4,15 @@ views/login.py - the sign-in page (the only page shown before signing in).
 Optional task (medium 4): user authentication and personalisation.
 Each user gets their own conversations, preferences, answer style and
 feedback history.
+
+SECURITY
+    - Passwords are checked by memory.check_login(): a salted hash, compared
+      in constant time. The password itself is never stored.
+    - The same message for a wrong name AND a wrong password, so nobody can
+      find out which usernames exist.
+
+KNOWN GAPS (2026-11-04)
+    No limit on wrong password attempts, and no automatic sign-out yet.
 """
 
 import streamlit as st

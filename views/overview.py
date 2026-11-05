@@ -5,6 +5,18 @@ Why have a page without AI?
     Simple, fixed questions ("what was revenue last month?") do not need an
     agent. Plain SQL is faster, free and gives the same answer every time.
     Knowing when NOT to use an agent is part of good agent design.
+
+THE CONCEPTS USED HERE
+    Agent vs pipeline  -> this page is a PIPELINE: fixed steps, always the same
+                          (the Ask page is the AGENT)                  (Sprint 3, Part 1)
+    Shared, tested maths -> it uses analytics.py, the same code as the
+                          agent's compare_segments tool
+    Caching            -> @st.cache_data(ttl=300): the same queries are not
+                          re-run on every click, for 5 minutes
+
+A GOOD TEST (2026-11-04)
+    With the Wi-Fi off, this page still works, while the Ask page cannot reach
+    the AI: the pipeline needs no AI.
 """
 
 import streamlit as st

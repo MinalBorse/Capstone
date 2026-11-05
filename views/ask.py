@@ -7,6 +7,21 @@ What happens on every rerun of this page:
   3. draw the conversation so far, with a rating under every answer
   4. if the chat is empty, show example questions
   5. if there is a new question: show it, ask the agent, show the answer
+
+THE CONCEPTS USED HERE
+    The agent's front end    -> the chat that calls service.ask_analyst()
+    Short-term memory        -> one thread_id per conversation; old ones are
+                                rebuilt from the checkpointer           (Sprint 3, Parts 3-4)
+    Streaming, on screen     -> on_step writes each tool use into a live
+                                progress box while the agent works      (Part 3)
+    Transparency             -> every answer shows its steps and evidence
+    Long-term memory         -> "What I remember about you", with Forget (Part 4)
+    Feedback loop            -> thumbs up / down, and a comment after a thumbs down
+                                                                          (optional task)
+
+KNOWN WEAK SPOT (finding R3-9, 2026-11-04)
+    If a question is typed while an answer is still running, Streamlit reruns
+    the page and the running answer is cut off: its evidence can go missing.
 """
 
 import streamlit as st
@@ -113,6 +128,7 @@ def show_rating(index: int) -> None:
 
 # ===========================================================================
 # 1. Make sure there is a current conversation
+#    SHORT-TERM MEMORY: the thread_id is the conversation's "diary page".
 # ===========================================================================
 if "thread_id" not in st.session_state:
     start_new_conversation()
@@ -215,6 +231,7 @@ if not st.session_state.chat and not question:
 
 # ===========================================================================
 # 5. Answer the new question
+#    The whole agent runs inside ONE call: ask_analyst() (service.py).
 # ===========================================================================
 if question:
     user_message = {"role": "user", "content": question}

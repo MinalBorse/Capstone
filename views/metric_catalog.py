@@ -3,6 +3,11 @@ views/metric_catalog.py - the "Metric catalog" page: browse and search the catal
 
 Not to be confused with app/catalog.py, the search ENGINE this page uses.
 
+THE CONCEPTS USED HERE
+    Knowledge base     -> data/metric_catalog.md, shown to PEOPLE here
+    Shared definitions -> the AI's search_catalog tool uses the SAME engine and
+                          file, so managers and the AI agree on every definition
+
 The same catalog the AI searches with its search_catalog tool (agentic RAG).
 Showing it to users too means everyone works with the SAME definitions.
 """
