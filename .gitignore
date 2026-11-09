@@ -13,3 +13,7 @@ data/*.db
 
 # Personal learning notes
 lessons/
+
+# SQLite helper files (they can contain conversation data)
+data/*.db-shm
+data/*.db-wal

@@ -53,3 +53,14 @@ def test_wrong_month_text_is_refused(bad):
 def test_unfinished_month_is_refused():
     with pytest.raises(ValueError, match="not finished"):
         periods_for_month("2026-10", today=date(2026, 10, 29))
+
+
+def test_margin_bridge_adds_up_and_finds_the_planted_problem():
+    """The bridge's parts add up to the total change, and Southwest is the biggest drop."""
+    from app.analytics import margin_bridge
+
+    result = compare_segments("territory")
+    bridge = margin_bridge(result)
+    assert bridge[-1]["segment"] == "Sales mix"
+    assert abs(sum(b["effect_pts"] for b in bridge) - result.total["margin_change_pts"]) < 0.02
+    assert bridge[0]["segment"] == "Southwest"

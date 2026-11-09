@@ -10,6 +10,22 @@ So the important calculations live HERE, in normal tested Python code.
     - The agent's compare_segments tool uses compare_segments() below.
     - The "Data overview" page uses the same functions.
 The AI still DECIDES what to investigate; the code does the MATH.
+
+THE SPRINT 3 CONCEPTS USED HERE
+    Agent + reliable tools  -> the agent chooses WHAT to compare; this tested
+                               code does the calculation                    (Parts 1, 5)
+    Agent vs pipeline       -> the same functions feed the agent's tool AND
+                               the fixed "Data overview" page (a pipeline)  (Part 1)
+    Errors as observations  -> a wrong month or dimension raises ValueError;
+                               tools.py returns it to the agent as text     (Part 1)
+    Guardrail: whitelist    -> DIMENSIONS: only these exact columns can reach
+                               the SQL                                      (Part 2)
+
+WHO USES IT
+    tools.py compare_segments   -> compare_segments(), comparison_to_text()
+    views/overview.py           -> monthly_kpis(), compare_segments(), table_overview()
+    views/ask.py                -> latest_order_date() ("Data up to" badge)
+    evaluation/golden_set.py    -> compare_segments(): the exam's answer keys
 """
 
 import re
@@ -295,15 +311,45 @@ def latest_order_date() -> date | None:
     return rows[0][0]
 
 
+def margin_bridge(result: SegmentComparison) -> list[dict]:
+    """Split the change in total gross margin into one effect per segment, plus sales mix.
+
+    Total margin = sum over segments of (share of revenue x segment margin). So:
+        change = sum( last_share x (last_margin - prev_margin) )     <- each segment's
+                                                                         MARGIN effect
+               + sum( (last_share - prev_share) x prev_margin )      <- the SALES MIX effect
+    The parts add up EXACTLY to the total change (up to rounding). Used by the
+    "margin bridge" chart on the Data overview page.
+    """
+    prev_total = result.total["prev_revenue"] or 1
+    last_total = result.total["last_revenue"] or 1
+    effects = []
+    mix = 0.0
+    for row in result.rows:
+        prev_share = (row["prev_revenue"] or 0) / prev_total
+        last_share = (row["last_revenue"] or 0) / last_total
+        prev_margin = row["prev_margin_pct"] or 0
+        last_margin = row["last_margin_pct"] or 0
+        effects.append(
+            {"segment": row["segment"], "effect_pts": last_share * (last_margin - prev_margin)}
+        )
+        mix += (last_share - prev_share) * prev_margin
+    effects.sort(key=lambda e: e["effect_pts"])  # the biggest drop first
+    effects.append({"segment": "Sales mix", "effect_pts": mix})
+    return [{"segment": e["segment"], "effect_pts": round(e["effect_pts"], 3)} for e in effects]
+
+
 def monthly_kpis() -> pd.DataFrame:
-    """Revenue, gross margin % and discount rate for every month."""
+    """Revenue, gross margin %, discount rate, orders and average order value per month."""
     sql = f"""
         SELECT
             DATE_TRUNC('month', o.order_date)::DATE AS month_start,
             ROUND(SUM({REVENUE_SQL}), 0) AS revenue,
             ROUND((SUM({REVENUE_SQL}) - SUM({COST_SQL})) / SUM({REVENUE_SQL}) * 100, 2)
                 AS gross_margin_pct,
-            ROUND(SUM({DISCOUNT_SQL}) / SUM({GROSS_SALES_SQL}) * 100, 2) AS discount_rate_pct
+            ROUND(SUM({DISCOUNT_SQL}) / SUM({GROSS_SALES_SQL}) * 100, 2) AS discount_rate_pct,
+            COUNT(DISTINCT o.order_id) AS orders,
+            ROUND(SUM({REVENUE_SQL}) / COUNT(DISTINCT o.order_id), 2) AS avg_order_value
         {BASE_JOIN}
         GROUP BY 1
         ORDER BY 1
