@@ -125,6 +125,18 @@ The steps needed to answer depend on the question and on what the data shows. To
 
 Fixed questions do **not** use the agent: the Data overview page calculates its key numbers with plain SQL, which is faster, free and always gives the same result.
 
+### Why not a dashboard, or ChatGPT?
+
+| | A dashboard | A general chatbot (like ChatGPT) | InsightHub |
+|---|---|---|---|
+| Sees the company's data | ✅ Yes | ❌ Only what you paste into it | ✅ Yes, read-only |
+| Answers a **new** question in plain words | ❌ Only the charts someone built in advance | ✅ Yes | ✅ Yes |
+| Investigates **why** a number changed | ❌ It shows *what* happened | ❌ Not on data it cannot reach | ✅ Each step depends on the last result |
+| Shows evidence you can check | Charts and numbers | ❌ No queries on your database | ✅ Every query and its result |
+| Knows the company's definitions and policies | Only if built in | ❌ No | ✅ The metric catalog (agentic RAG) |
+
+A dashboard is still the right tool for fixed numbers that never change shape, which is why InsightHub has one: the **Data overview** page. The agent is for the questions a dashboard cannot answer.
+
 ---
 
 ## 3. How it works, in one picture
