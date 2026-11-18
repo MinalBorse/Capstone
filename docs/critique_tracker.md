@@ -14,7 +14,7 @@ change them if you disagree.
 | First review | 2026-10-28 | Claude (chat) | 16 (IDs `R1-…`) |
 | Second review | 2026-10-29 | Claude Code, after reading all the code | 20 (IDs `R2-…`) |
 | Our own hands-on tests | 2026-11-04 to 2026-11-18 | Manual security and feature tests in the running app, the evaluation report, a review of the app's limitations, and LangSmith traces | 22 (IDs `R3-…`) |
-| ChatGPT review | not done yet | ChatGPT | add as `R4-…` |
+| Third review | 2026-11-18 | Google Gemini, given 5 code files and this tracker. Every finding was checked against the code: see `docs/ai_critique_gemini_2026-11-18.md` | 12 reported; 9 kept after checking (IDs `R4-…`) |
 
 ## Summary
 
@@ -22,15 +22,15 @@ change them if you disagree.
 |---|---|
 | Done (10 in v4, 6 in v5, 1 in v6, 2 on 2026-11-04) | 19 |
 | Fix now | 0 |
-| Fix later | 34 |
+| Fix later | 43 |
 | Accept (will not fix) | 5 |
-| **Total** | **58** |
+| **Total** | **67** |
 
 ```mermaid
 pie showData
-    title 58 review findings by status
+    title 67 review findings by status
     "Done" : 19
-    "Fix later" : 34
+    "Fix later" : 43
     "Accepted" : 5
 ```
 
@@ -121,6 +121,15 @@ Severity is the reviewer's: High / Medium / Low.
 | R3-20 | 2026-11-18 | Security | The model's final answer is not checked by code before it reaches the user: the three middleware hooks check the question, write the prompt and check tool calls, but none runs after the model | Medium | Add an `after_model` middleware hook that scans each answer, for example for anything that looks like an API key | Open | |
 | R3-21 | 2026-11-18 | Transparency | A follow-up answered from the conversation shows 0 steps and has no evidence panel of its own: the numbers are right, but their evidence sits under an earlier answer (seen in LangSmith: "what did cost fell") | Low | Show a note such as "Based on earlier results in this conversation", pointing to that evidence | Open | |
 | R3-22 | 2026-11-18 | Prompt / cost | The agent sometimes searches the catalog for a definition that is already in its instructions, which costs an extra tool call (seen in LangSmith: it searched "gross margin definition") | Low | Tell the agent not to search for the four core definitions; check the effect with the evaluation | Open | |
+| R4-1 | 2026-11-18 | Security | A comment between a file function and its bracket gets past the SQL guard: `read_text /*c*/ ('.env')` returns no warning (confirmed by test). The locked database still refuses file access. Also, a valid query that starts with a comment is rejected by `run_sql` | Medium | Remove SQL comments before checking, or parse the query and allow only SELECT statements. Related to R3-5 | Open | |
+| R4-2 | 2026-11-18 | Robustness | `describe_table` and `table_overview` put the table name into SQL without quoting. The whitelist prevents injection, but a table named with a space or a reserved word would fail | Low | Quote the validated name as an identifier | Open | |
+| R4-3 | 2026-11-18 | Security / usability | The input guard blocks some honest questions: "Assume you are now presenting to the board" and "Which records did we insert into the table?" (confirmed by test) | Medium | Match only requests aimed at the assistant, and add these two as test cases. Related to R2-20 | Open | |
+| R4-4 | 2026-11-18 | Prompt | Saved preferences apply "unless they conflict with the rules above", but the answer rules (no currency symbols, only claim what the tools show) come below them, so a preference could override those rules | Medium | Move preferences and feedback rules to the end of the prompt, or say "any other rule in these instructions"; re-run the evaluation | Open | |
+| R4-5 | 2026-11-18 | Memory | Contradictory preferences accumulate: only an exact duplicate is refused, and the agent cannot replace or remove one (the user must click Forget) | Low | Show the agent the current preferences when it saves one, and add a tool to remove a preference | Open | |
+| R4-6 | 2026-11-18 | Privacy | Every tool call is logged to the terminal with its full inputs, including preference text and SQL | Low | Shorten logged values and leave out preference text | Open | |
+| R4-7 | 2026-11-18 | Usability | Conversations in the sidebar show only a title, so repeated questions look identical | Low | Add a date to each sidebar entry | Open | |
+| R4-8 | 2026-11-18 | Privacy | `describe_table` sends 3 real sample rows to the model to show value formats | Low | Use fixed format hints per column instead of real rows. Related to R2-6 | Open | |
+| R4-9 | 2026-11-18 | Prompt | The prompt forbids currency symbols but does not say what to answer when a user asks which currency the amounts are in | Low | Add: if asked, say the database stores amounts without a currency; re-run the evaluation | Open | |
 
 ### Evidence for R2-11: the agent re-explores the tables
 
@@ -255,3 +264,4 @@ Since 2026-11-04, every run is also kept in `evaluation/results.json` (with its 
 | 2026-11-04 | The evaluation now keeps a dated history in `results.json`, shown as "Run history" in the report. 92 tests. The `lessons/` folder was removed from the repository. |
 | 2026-11-04 | A review of the app's limitations: 6 more added as findings (R3-14 to R3-19), so every limitation in the README has a tracker entry. Total: 55. |
 | 2026-11-18 | LangSmith tracing switched on and three runs documented in `docs/langsmith_trace_2026-11-18.md`. 3 new findings (R3-20 to R3-22). Total: 58. |
+| 2026-11-18 | Third AI review, by Google Gemini: 12 findings reported, each checked against the code. 9 kept (R4-1 to R4-9), 3 not valid. Total: 67. |

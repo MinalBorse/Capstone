@@ -52,7 +52,7 @@ For maximum points the course asks for **at least 2 medium and 1 hard** task: th
 
 | Level | Task | Status | Where |
 |---|---|---|---|
-| Easy 1 | AI critique (usability, security, prompts) | ✅ Done | [`docs/ai_critique.md`](docs/ai_critique.md): two AI reviews; with our own tests, 58 findings in [`docs/critique_tracker.md`](docs/critique_tracker.md) |
+| Easy 1 | AI critique (usability, security, prompts) | ✅ Done | [`docs/ai_critique.md`](docs/ai_critique.md): three AI reviews (Claude, Claude Code and [Google Gemini](docs/ai_critique_gemini_2026-11-18.md)); with our own tests, 67 findings in [`docs/critique_tracker.md`](docs/critique_tracker.md) |
 | Easy 2 | Agent personality | ✅ Done | Answer style per user: balanced, concise, detailed, formal |
 | Easy 3 | Choose from a list of LLMs | ✅ Done | Admin page → AI model |
 | Easy 4 | Model settings as sliders | ❌ Not done | Low value: many new models ignore temperature |
@@ -87,7 +87,7 @@ The review uses these criteria from the project brief. Each row points to the pr
 | **Technical:** a front-end library | Streamlit: 6 pages, live progress, evidence tables, ratings, sign-in |
 | **Technical:** a knowledge base for the domain | The metric catalog (`data/metric_catalog.md`), searched by the agent with BM25 (agentic RAG) |
 | **Technical:** security considerations | [7 safety layers](#410-guardrails-and-defence-in-depth), tested with 11 live attacks: [Section 5](#defence-in-depth-tested-by-hand-2026-11-04) |
-| **Reflection:** potential problems | [Section 8](#8-technical-decisions-and-limits) and 58 tracked findings in [`docs/critique_tracker.md`](docs/critique_tracker.md) |
+| **Reflection:** potential problems | [Section 8](#8-technical-decisions-and-limits) and 67 tracked findings in [`docs/critique_tracker.md`](docs/critique_tracker.md) |
 | **Reflection:** suggestions for improvement | Section 8: next steps by priority |
 | **Reflection:** prompt engineering vs RAG vs agents | Prompts for rules and style (`app/prompts.py`); RAG for definitions (`search_catalog`); an agent only where each step depends on the last; fixed SQL where it does not (Data overview) |
 | **Bonus:** at least 2 medium + 1 hard tasks | **6 medium + 3 hard** done (table above) |
@@ -547,7 +547,7 @@ flowchart LR
 | **AI judge** (DeepEval: answer quality, grounded in evidence) | Quality 0.77, grounded 0.91 (2026-11-04) | See [`evaluation/report.md`](evaluation/report.md) |
 | **Hand tests** in the browser | 14 security tests, 2 rounds of feature tests (2026-11-04) | [`docs/security_test_2026-11-04.md`](docs/security_test_2026-11-04.md), [`docs/feature_test_2026-11-04.md`](docs/feature_test_2026-11-04.md) |
 | **LangSmith traces** | 3 runs documented step by step: the ReAct loop, two models compared, a follow-up from memory (2026-11-18) | [`docs/langsmith_trace_2026-11-18.md`](docs/langsmith_trace_2026-11-18.md) |
-| **AI reviews and our own findings** | 58 findings, each with a decision and status | [`docs/critique_tracker.md`](docs/critique_tracker.md) |
+| **AI reviews and our own findings** | 67 findings, each with a decision and status | [`docs/critique_tracker.md`](docs/critique_tracker.md) |
 
 **What the evaluation questions test:**
 
@@ -645,9 +645,9 @@ Every finding from the two AI reviews and from our own tests is tracked in
 
 ```mermaid
 pie showData
-    title 58 findings by status
+    title 67 findings by status
     "Done" : 19
-    "Fix later" : 34
+    "Fix later" : 43
     "Accepted" : 5
 ```
 
@@ -780,11 +780,14 @@ Every limitation, what limits the damage **today**, and the **next step**. Each 
 | 🛡️ Security | No automatic sign-out | A Sign out button; the app only opens on this computer | Sign out after inactivity | R3-14 |
 | 🛡️ Security | Every user can query all company data | The data is read-only; the Admin page has two locks | Data permissions per role, in middleware | R1-10 |
 | 🛡️ Security | The model's final answer is not checked by code before it reaches the user | The instructions require every number to come from a tool result; the evidence is shown; the database cannot read files; the evaluation checks answers for a leaked key and for grounding | An `after_model` middleware hook that scans each answer | R3-20 |
+| 🛡️ Security | A comment inside a query gets past the SQL guard (`read_text /*c*/ (...)`) | The locked database still refuses file access | Remove comments before the check, or parse the query | R4-1 |
+| 🛡️ Security | The input guard blocks some honest questions, such as "Assume you are now presenting to the board" | The user can rephrase; nothing is lost | Narrow the patterns to requests aimed at the assistant | R4-3 |
 | 🧠 AI answers | The AI is not fully predictable: the same question can get slightly different answers | Temperature 0; the key maths in tested code; each evaluation question runs 3 times (14 of 14 stable) | Keep measuring with the evaluation | R3-19 |
 | 🧠 AI answers | Explanations are the weakest answers (quality **0.60**) | The facts are right (42 of 42); grounded 0.91 | Ask for the segment's share of the change and one next step | R3-11 to R3-13 |
 | 🧠 AI answers | Simple questions spend steps exploring the tables | The answers are still correct | Put the table descriptions in the prompt | R2-11 |
 | 🧠 AI answers | Feedback rules are instructions, so the AI could still ignore one | Verified: a new chat followed a rule from another question | Measure rule-following in the evaluation | R3-8 |
 | 🧠 AI answers | The agent sometimes searches the catalog for a definition it already has in its instructions | The answer is still correct; it costs one extra tool call | A prompt rule not to search for the four core definitions | R3-22 |
+| 🧠 AI answers | A saved preference could override the answer rules, because those rules come after the preferences in the prompt | Preferences are checked for tricks and limited to 200 characters | Move preferences below the answer rules | R4-4 |
 | 📚 Data and search | Keyword search only: other words or languages miss ("Rabatt" finds nothing) | The catalog includes synonyms (AOV, basket); the agent can search again | Embeddings + BM25 (hybrid search) | R3-15 |
 | 📚 Data and search | The data can go stale: "last month" may be incomplete, and the agent does not warn | The "Data up to" badge; re-create the data before a demo | A data-freshness check (a Data Quality agent) | R3-6 |
 | 📚 Data and search | Practice data only: 4 tables, 48 customers | By design: the planted problem is a known right answer | Connect a real database (for example AdventureWorks) | R3-18 |
@@ -796,6 +799,8 @@ Every limitation, what limits the damage **today**, and the **next step**. Each 
 | ⚙️ Operations | SQLite memory suits a few users, not hundreds | Fine for a team trial | A server database (for example PostgreSQL) | R3-17 |
 | ⚙️ Operations | No spending limit per user | Costs are tracked per user on the Admin page | A daily budget per user | R2-7 |
 | ⚙️ Operations | Long conversations are not trimmed, so each answer costs more | A too-long conversation gets a clear message: start a new one | Trim or summarise old messages | R2-12 |
+
+Six smaller findings from the third AI review (R4-2 and R4-5 to R4-9) are in the tracker and in [`docs/ai_critique_gemini_2026-11-18.md`](docs/ai_critique_gemini_2026-11-18.md).
 
 **Next steps, by priority** (details in [`docs/critique_tracker.md`](docs/critique_tracker.md)):
 
