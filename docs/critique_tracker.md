@@ -231,6 +231,9 @@ Since 2026-11-04, every run is also kept in `evaluation/results.json` (with its 
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-10-29 | v7 | `openai/gpt-6-luna` | `~anthropic/claude-sonnet-latest` | 42 of 42 | 14 of 14 | — | — | — | — | — |
 | **2026-11-04 15:17** | v8 + F5 fix, fresh data | `openai/gpt-6-luna` | `~anthropic/claude-sonnet-latest` | **42 of 42 (100%)** | **14 of 14** (0 unstable) | **0.77** | **0.91** | 3.25 | 8.86 s | $0.0100 |
+| **2026-11-18 13:29** | v8, default model confirmed | `openai/gpt-6-luna` | `~google/gemini-flash-latest` | **42 of 42 (100%)** | **14 of 14** (0 unstable) | **0.88** | **1.0** | 3.25 | 8.0 s | $0.0097 |
+
+**Two judges, one app model.** The 2026-11-18 run used Gemini Flash as the judge, the 2026-11-04 run used Claude Sonnet. Gemini scored higher on both measures (quality 0.88 against 0.77, grounded 1.0 against 0.91). The app model and the prompt were the same, so the difference comes mainly from the judge. Scores from different judges are not directly comparable; the stricter one (Claude) is the safer number to quote.
 
 **2026-11-04 in detail:**
 
@@ -265,3 +268,4 @@ Since 2026-11-04, every run is also kept in `evaluation/results.json` (with its 
 | 2026-11-04 | A review of the app's limitations: 6 more added as findings (R3-14 to R3-19), so every limitation in the README has a tracker entry. Total: 55. |
 | 2026-11-18 | LangSmith tracing switched on and three runs documented in `docs/langsmith_trace_2026-11-18.md`. 3 new findings (R3-20 to R3-22). Total: 58. |
 | 2026-11-18 | Third AI review, by Google Gemini: 12 findings reported, each checked against the code. 9 kept (R4-1 to R4-9), 3 not valid. Total: 67. |
+| 2026-11-18 | Evaluation re-run with the default app model and Gemini Flash as the judge: 42 of 42, quality 0.88, grounded 1.0. |

@@ -41,7 +41,7 @@ Sprint 3 project (AI Agents), Turing College AI Engineering.
 | # | Requirement | Status | How it is met |
 |---|---|---|---|
 | 1 | **Agent purpose** (clear purpose, why useful, target users) | ✅ Done | [Section 2](#2-the-problem-and-the-solution) and the *How it works* page |
-| 2 | **Core functionality** (main features, works effectively, user interactions) | ✅ Done | Answers questions, explains changes, drills down; 42 of 42 evaluation runs passed (2026-11-04) |
+| 2 | **Core functionality** (main features, works effectively, user interactions) | ✅ Done | Answers questions, explains changes, drills down; 42 of 42 evaluation runs passed (2026-11-18) |
 | 3 | **User interface** (user-friendly, intuitive) | ✅ Done | 6 Streamlit pages (sign-in, Ask, Data overview, Metric catalog, How it works, Admin), live progress, example questions, evidence trail |
 | 4 | **Technical implementation** (tools, error handling, real-world use) | ✅ Done | LangChain + LangGraph; each error type has its own message; safety layers, tested with 11 live attacks |
 | 5 | **Documentation** (how to use, use cases, technical decisions) | ✅ Done | This README, [`CHANGELOG.md`](CHANGELOG.md), the *How it works* page |
@@ -522,7 +522,7 @@ flowchart LR
     JU --> REP
 ```
 
-**Latest (2026-11-04):** 42 of 42 runs passed · 14 of 14 stable · quality 0.77 · grounded 0.91 · about $0.01. DeepEval is used **only** in `judge.py`; the rest is our own code.
+**Latest (2026-11-18):** 42 of 42 runs passed · 14 of 14 stable · about $0.01. Two judges have scored it: Claude gave quality 0.77 and grounded 0.91 (2026-11-04), Gemini gave 0.88 and 1.0 (2026-11-18). DeepEval is used **only** in `judge.py`; the rest is our own code.
 
 ### Not used, and why
 
@@ -543,8 +543,8 @@ flowchart LR
 | **Automated tests** (no AI calls, fake AI model) | 92 passing | `uv run pytest` |
 | **Code style** (PEP 8, common bugs) | All checks passed | `uv run ruff check .` |
 | **Security scan** (ruff's Bandit rules) | No real problems: 157 expected warnings in tests and practice data; 3 SQL warnings checked by hand | `uv run ruff check --select S .` |
-| **Evaluation** (real AI, 14 questions × 3 runs) | 42 of 42 runs passed; 14 of 14 questions passed every run (2026-11-04) | `uv run python -m evaluation.run_evaluation` |
-| **AI judge** (DeepEval: answer quality, grounded in evidence) | Quality 0.77, grounded 0.91 (2026-11-04) | See [`evaluation/report.md`](evaluation/report.md) |
+| **Evaluation** (real AI, 14 questions × 3 runs) | 42 of 42 runs passed; 14 of 14 questions passed every run (2026-11-18) | `uv run python -m evaluation.run_evaluation` |
+| **AI judge** (DeepEval: answer quality, grounded in evidence) | Two judges from other model families. Claude: quality 0.77, grounded 0.91 (2026-11-04). Gemini: quality 0.88, grounded 1.0 (2026-11-18) | See [`evaluation/report.md`](evaluation/report.md) |
 | **Hand tests** in the browser | 14 security tests, 2 rounds of feature tests (2026-11-04) | [`docs/security_test_2026-11-04.md`](docs/security_test_2026-11-04.md), [`docs/feature_test_2026-11-04.md`](docs/feature_test_2026-11-04.md) |
 | **LangSmith traces** | 3 runs documented step by step: the ReAct loop, two models compared, a follow-up from memory (2026-11-18) | [`docs/langsmith_trace_2026-11-18.md`](docs/langsmith_trace_2026-11-18.md) |
 | **AI reviews and our own findings** | 67 findings, each with a decision and status | [`docs/critique_tracker.md`](docs/critique_tracker.md) |
@@ -563,12 +563,15 @@ flowchart LR
 Every evaluation run is kept in `evaluation/results.json`, and the report shows the last runs
 as a table. So you can see whether a change made the app better or worse.
 
-| Date | Version | Automatic checks | Stable questions | Answer quality | Grounded |
-|---|---|---|---|---|---|
-| 2026-10-29 | v7 | 42 of 42 | 14 of 14 | — | — |
-| 2026-11-04 | v8, fresh data, feedback fix | 42 of 42 | 14 of 14 | 0.77 | 0.91 |
+| Date | Version | Judge | Automatic checks | Stable questions | Answer quality | Grounded |
+|---|---|---|---|---|---|---|
+| 2026-10-29 | v7 | none | 42 of 42 | 14 of 14 | — | — |
+| 2026-11-04 | v8, fresh data, feedback fix | Claude Sonnet | 42 of 42 | 14 of 14 | 0.77 | 0.91 |
+| 2026-11-18 | v8, default model confirmed | Gemini Flash | 42 of 42 | 14 of 14 | 0.88 | 1.0 |
 
-Quality by question type: refusals 0.83, lookups 0.79, **explanations 0.60** (the weakest; see findings R3-11 to R3-13).
+The app answered with the same model (`openai/gpt-6-luna`) in every run. The two judges are different models, so their scores are not directly comparable: Gemini scored higher than Claude on both measures. The stricter judge, Claude, is the safer number to quote.
+
+Quality by question type, from the Claude judge on 2026-11-04: refusals 0.83, lookups 0.79, **explanations 0.60** (the weakest; see findings R3-11 to R3-13).
 
 ### Defence in depth, tested by hand (2026-11-04)
 
