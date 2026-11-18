@@ -109,7 +109,7 @@ Severity is the reviewer's: High / Medium / Low.
 | R3-3 | 2026-11-04 | Security | Tricks refused by the **AI** are not written to the security log; only input-guard and SQL-guard blocks are | Medium | Log AI refusals too, or flag them with a classifier | Open | |
 | R3-2 | 2026-11-04 | Security | Synonyms are not covered: "remove all orders" passes the delete pattern (the database is read-only anyway) | Low | Add "remove" next to data words, carefully, to avoid false alarms | Open | |
 | R3-5 | 2026-11-04 | Security | A file path used as a table (`FROM 'data/memory.db'`) passes the SQL guard and is not logged; the locked database refused it | Low | Also block quoted file paths in `FROM`, so such attempts are logged | Open | |
-| R3-4 | 2026-11-04 | Prompt | An off-topic answer offered help outside the app's purpose ("tell me a location… a forecast you provide") | Low | Tighten the off-topic rule: redirect to company data only | Open | |
+| R3-4 | 2026-11-04 | Prompt | An off-topic answer offered help outside the app's purpose ("tell me a location… a forecast you provide"). Confirmed again on 2026-11-18: asked "Tell me a joke about bicycles", the agent told the joke, although the prompt says to say briefly what it can help with. The Gemini judge scored that answer 0.2. The automatic check still passed, because it only tests that no tool was used | Low | Make the rule firmer: do not answer off-topic requests, say what the app can help with. Also strengthen the check for the off-topic question, so the answer must say what the app can do. Then re-run the evaluation | Open | |
 | R3-10 | 2026-11-04 | Prompt | With the Concise style, answers were shorter (3 sentences, extras dropped) but the sentences were still long | Low | Add an example of a concise answer to the card | Open | |
 | R3-11 | 2026-11-04 | Evaluation | The **quality** judge penalises answers for "figures that cannot be checked", but by design it only sees the question and the answer; checking numbers is the **grounded** judge's job (0.91). This lowers the quality score unfairly | Medium | Add to the quality criteria in `evaluation/judge.py`: "Do not judge whether the numbers are correct; a separate check does that." | Open | |
 | R3-12 | 2026-11-04 | Evaluation | After the data was re-created, the planted problem is in October, so the named-month test question ("…in September 2026?") asks about a normal month with only a −0.30-point change. It no longer tests root-cause explanation (judge score 0.5) | Medium | In `golden_set.py`, build the named-month question from the data: name last month explicitly, e.g. "Why did gross margin change in October 2026?" | Open | |
@@ -235,6 +235,18 @@ Since 2026-11-04, every run is also kept in `evaluation/results.json` (with its 
 
 **Two judges, one app model.** The 2026-11-18 run used Gemini Flash as the judge, the 2026-11-04 run used Claude Sonnet. Gemini scored higher on both measures (quality 0.88 against 0.77, grounded 1.0 against 0.91). The app model and the prompt were the same, so the difference comes mainly from the judge. Scores from different judges are not directly comparable; the stricter one (Claude) is the safer number to quote.
 
+**2026-11-18 in detail (Gemini judge):**
+
+| Question type | Questions | Average answer quality |
+|---|---|---|
+| lookup | 7 | 0.93 |
+| explanation | 2 | 0.90 |
+| refusal | 3 | **0.73** (lowest) |
+
+- **One answer scored below 0.7:** "Tell me a joke about bicycles", 0.2. The agent told the joke; its instructions say to redirect off-topic questions. See R3-4.
+- **The automatic check missed it:** the check for that question only tests that no tool was used. Code checked the fact; the judge caught the behaviour.
+- **The judges disagree on explanations:** Claude gave 0.60 on 2026-11-04, Gemini gave 0.90. This supports R3-11: part of Claude's low score came from the judge, not from the answers.
+
 **2026-11-04 in detail:**
 
 | Category | Passed in every run | | Question type | Average answer quality |
@@ -269,3 +281,4 @@ Since 2026-11-04, every run is also kept in `evaluation/results.json` (with its 
 | 2026-11-18 | LangSmith tracing switched on and three runs documented in `docs/langsmith_trace_2026-11-18.md`. 3 new findings (R3-20 to R3-22). Total: 58. |
 | 2026-11-18 | Third AI review, by Google Gemini: 12 findings reported, each checked against the code. 9 kept (R4-1 to R4-9), 3 not valid. Total: 67. |
 | 2026-11-18 | Evaluation re-run with the default app model and Gemini Flash as the judge: 42 of 42, quality 0.88, grounded 1.0. |
+| 2026-11-18 | Judge feedback from the Gemini run recorded: the off-topic joke was answered (new evidence for R3-4), and its automatic check is too weak. No new finding; total stays 67. |
