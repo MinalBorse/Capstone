@@ -5,11 +5,23 @@ security and prompt-engineering sides.
 
 ## How this critique was made
 
-The review below was written by Claude (Anthropic), after reading the code,
-the prompts and the test runs. To get a second opinion as the course task
-suggests, paste the prompt below into ChatGPT together with the files
-`app/prompts.py`, `app/middleware.py`, `app/security.py`, `app/tools.py`
-and `views/ask.py`, and add its findings in the last section.
+The solution was reviewed three times, by three different AI reviewers.
+
+| Review | Date | Reviewer | What it read | Findings |
+|---|---|---|---|---|
+| First | 2026-10-28 | Claude (Anthropic), in chat | The code, the prompts and the test runs | 16 |
+| Second | 2026-10-29 | Claude Code | All of `app/`, `views/`, `evaluation/` and `data/metric_catalog.md` | 20 |
+| Third | 2026-11-18 | Google Gemini | Five code files and the findings tracker | 12 reported, 9 kept after checking |
+
+The course task suggests ChatGPT for the second opinion. This project used Claude Code
+and Google Gemini as the independent reviewers instead.
+
+Every finding, with its current status, is tracked in
+[`critique_tracker.md`](critique_tracker.md): `R1-…` for the first review, `R2-…` for the
+second, `R4-…` for the third. (`R3-…` are findings from our own tests.) The tables below
+show each review as it was written; the tracker has the latest status.
+
+The prompt used for the first review:
 
 ```
 You are a senior reviewer of AI agent applications. Review this Streamlit app,
@@ -21,7 +33,10 @@ For each finding give: the problem, why it matters, severity (high/medium/low),
 and a concrete fix. Be critical; do not praise.
 ```
 
-## Findings
+For the third review the same prompt was used, with one addition: the reviewer was given
+the tracker and told to report only problems that were not already known.
+
+## First review (Claude, 2026-10-28)
 
 | # | Area | Finding | Severity | Status |
 |---|---|---|---|---|
@@ -42,11 +57,7 @@ and a concrete fix. Be critical; do not praise.
 | 15 | Prompt | The system prompt grows with preferences and feedback lessons, raising cost per call. | Medium | Fixed: at most 10 preferences and 5 lessons per user. |
 | 16 | Prompt | No example of a good answer in the prompt (few-shot). | Low | Planned: add one short example answer for a "why" question. |
 
-## Second opinion (ChatGPT)
-
-Paste ChatGPT's findings here, then mark each one as fixed, planned or accepted.
-
-## Second opinion (Claude Code)
+## Second review (Claude Code, 2026-10-29)
 
 Review of `app/`, `views/`, `evaluation/` and `data/metric_catalog.md` (2026-10-29).
 Findings 1 and 2 were checked by calling `run_sql_impl` directly: both queries passed the SQL guard and returned data.
@@ -73,3 +84,41 @@ Findings 1 and 2 were checked by calling `run_sql_impl` directly: both queries p
 | 18 | Usability | The evidence trail is SQL plus raw text tables. "Ran an SQL query" says nothing to a manager about *what* was checked. | The transparency feature is real only for people who can read SQL. Managers will either trust blindly or not at all. | Medium | Have the agent pass a one-line plain-English `purpose` with each `run_sql` call and show it as the step label. Show results with `st.dataframe` instead of code blocks. |
 | 19 | Usability | Answers are text only: no table or chart, no export or copy as CSV, no "share this answer". The thumbs-down comment box saves only on Enter or blur, with no confirmation. | Managers need to reuse numbers in slides and emails. Silent feedback saving makes the rating feature unreliable. | Low | Render the final query result as a table with a download button. Add an explicit "Send feedback" button with a toast. |
 | 20 | Usability | False blocks (#4) show a security refusal ("it asks to change data") with no hint about how to rephrase, and the event lands in the security log under the manager's name. | Ordinary wording gets treated as an attack, which discourages use. | Low | Word the refusal neutrally and add a suggested rephrase. Once the classifier from #4 exists, have it handle borderline cases instead of blocking them. |
+
+## Third review (Google Gemini, 2026-11-18)
+
+Gemini reported 12 findings. Each one was then checked against the real code, by running
+the functions with Gemini's examples and by reading the files it had not been given.
+The full report, with the test inputs and outputs, is in
+[`ai_critique_gemini_2026-11-18.md`](ai_critique_gemini_2026-11-18.md).
+
+| # | Area | Finding | Gemini's severity | Verdict after checking | Tracker |
+|---|---|---|---|---|---|
+| 1 | Security | The SQL guard can be bypassed with comments. | High | Partly right: `read_text /*c*/ ('.env')` gets past the guard (confirmed by test); the locked database still refuses file access. Medium. | R4-1 |
+| 2 | Robustness | `describe_table` puts table names into SQL without quoting. | High | Right: the whitelist prevents injection, but an unusual table name would fail. Low. | R4-2 |
+| 3 | Usability | `st.session_state.pending` is never initialised; rating callbacks can crash. | High | **Not valid:** it is initialised in `streamlit_app.py`, which Gemini did not see. | none |
+| 4 | Security | The input guard blocks honest analytical questions. | Medium | Partly right: Gemini's examples pass, but "Assume you are now presenting to the board" is blocked (confirmed by test). | R4-3 |
+| 5 | Prompt | Saved preferences can override the answer rules, because those rules come after them in the prompt. | Medium | Right. The best new finding of this review. | R4-4 |
+| 6 | Prompt / Cost | No length limit on preferences or feedback comments. | Medium | **Not valid:** preferences are limited to 200 characters and comments to 500, in `memory.py`. | none |
+| 7 | Memory | Contradictory preferences accumulate. | Medium | Right: only an exact duplicate is refused. Low. | R4-5 |
+| 8 | Prompt | `compare_segments` does not validate the month. | Medium | **Not valid:** `analytics.py` checks the format and refuses a month that is not finished. | none |
+| 9 | Privacy | Tool calls are logged with their full inputs. | Low | Right, though only to the terminal, not to a file. | R4-6 |
+| 10 | Usability | Sidebar conversations show only a title. | Low | Right. | R4-7 |
+| 11 | Privacy | `describe_table` sends real sample rows to the model. | Low | Right. Related to finding 6 of the second review. | R4-8 |
+| 12 | Prompt | No guidance for the question "which currency is this?". | Low | Right. | R4-9 |
+
+**Result:** 7 right, 2 partly right, 3 not valid. The 9 that hold are tracked as R4-1 to R4-9.
+
+**What this review taught:**
+
+- A reviewer that sees only part of the code gets some things wrong. All three invalid
+  findings are about files Gemini was not given. An AI critique is a list of things to
+  verify, not a list of facts.
+- Severity needed re-rating. Of the three findings Gemini rated high, one is medium, one
+  is low and one is not valid.
+
+## Where the findings are tracked
+
+All findings from the three reviews and from our own tests are in
+[`critique_tracker.md`](critique_tracker.md), each with a date, a severity, a decision and
+a status.
