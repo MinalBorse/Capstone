@@ -1,9 +1,9 @@
 # InsightHub: an AI data analyst for managers
 
-![Tests](https://img.shields.io/badge/tests-92%20passing-2952CC)
+![Tests](https://img.shields.io/badge/tests-96%20passing-2952CC)
 ![Evaluation](https://img.shields.io/badge/evaluation-42%20of%2042%20runs%20passed-2952CC)
 ![Code style](https://img.shields.io/badge/code%20style-ruff-2952CC)
-![Python](https://img.shields.io/badge/python-3.11%2B-2952CC)
+![Python](https://img.shields.io/badge/python-3.12%2B-2952CC)
 
 **Ask a business question in plain language. Get the answer in under a minute, with the evidence behind it.**
 
@@ -82,7 +82,7 @@ The review uses these criteria from the project brief. Each row points to the pr
 | **Core concepts:** how agents work | [Section 4](#4-sprint-3-concepts-visualised): the ReAct loop, with a real example |
 | **Core concepts:** different agent types | [4.1](#41-the-react-loop) and [4.2](#42-agent-vs-pipeline): a goal-based agent with learning elements; agent vs pipeline (Ask page vs Data overview) |
 | **Core concepts:** function calling | 6 tools in `app/tools.py`: each docstring tells the model *when* to use it; `ToolRuntime` passes the user without the AI seeing it |
-| **Core concepts:** good code organisation | [Section 7](#7-project-structure): one job per file; tools, guards, memory and UI kept apart; 92 tests; ruff clean |
+| **Core concepts:** good code organisation | [Section 7](#7-project-structure): one job per file; tools, guards, memory and UI kept apart; 96 tests; ruff clean |
 | **Core concepts:** error scenarios and edge cases | Each AI-service error has its own message (`app/service.py`, 8 tests); empty or long questions, wrong months, stale data, interrupted answers (R3-9) |
 | **Technical:** a front-end library | Streamlit: 6 pages, live progress, evidence tables, ratings, sign-in |
 | **Technical:** a knowledge base for the domain | The metric catalog (`data/metric_catalog.md`), searched by the agent with BM25 (agentic RAG) |
@@ -540,7 +540,7 @@ flowchart LR
 
 | Check | Result | How to run it |
 |---|---|---|
-| **Automated tests** (no AI calls, fake AI model) | 92 passing | `uv run pytest` |
+| **Automated tests** (no AI calls, fake AI model) | 96 passing | `uv run pytest` |
 | **Code style** (PEP 8, common bugs) | All checks passed | `uv run ruff check .` |
 | **Security scan** (ruff's Bandit rules) | No real problems: 157 expected warnings in tests and practice data; 3 SQL warnings checked by hand | `uv run ruff check --select S .` |
 | **Evaluation** (real AI, 14 questions × 3 runs) | 42 of 42 runs passed; 14 of 14 questions passed every run (2026-11-18) | `uv run python -m evaluation.run_evaluation` |
@@ -658,7 +658,7 @@ pie showData
 
 ## 6. Quick start
 
-**You need:** Python 3.11+, [uv](https://docs.astral.sh/uv/), an OpenRouter API key.
+**You need:** Python 3.12+, [uv](https://docs.astral.sh/uv/), an OpenRouter API key.
 
 ```powershell
 # 1. Install everything (exact versions are pinned in uv.lock)
@@ -725,7 +725,7 @@ app/
   config.py, context.py, llm.py, ui/
 data/                   practice database script + metric catalog
 evaluation/             golden questions, checks, AI judge, report + run history (results.json)
-tests/                  92 automated tests (with a fake AI model)
+tests/                  96 automated tests (with a fake AI model)
 docs/                   AI reviews, the findings tracker, dated hand-test reports
 CHANGELOG.md            how the app grew, version 1 to 8
 ```
@@ -824,7 +824,7 @@ Six smaller findings from the third AI review (R4-2 and R4-5 to R4-9) are in the
 
 | Requirement | Details |
 |---|---|
-| **Python** | 3.11 or newer (developed on 3.12) |
+| **Python** | 3.12 or newer (set in `pyproject.toml`) |
 | **uv** | The package manager: installs the exact versions from `uv.lock` |
 | **An OpenRouter API key** | One key gives access to many AI models (OpenAI, Anthropic, Google…) |
 | **Internet** | Only for the AI calls. The Data overview page works offline |
@@ -847,7 +847,7 @@ Six smaller findings from the third AI review (R4-2 and R4-5 to R4-9) are in the
 | Tables and charts | **pandas** | 3.1 | Data for the Data overview page |
 | Evaluation | **DeepEval** (GEval) | 4.3 | The AI judge: answer quality and groundedness |
 | Tracing | **LangSmith** | 0.14 | See every model and tool step of a run |
-| Tests | **pytest** | 9.2 | 92 automated tests with a pretend AI model |
+| Tests | **pytest** | 9.2 | 96 automated tests with a pretend AI model |
 | Code quality | **ruff** | 0.17 | Style, common bugs and security rules |
 | Packages | **uv** + `uv.lock` | — | Fast installs with pinned versions |
 
@@ -909,7 +909,7 @@ flowchart TB
 | **6. Storage** | Company data, conversations, long-term memory, definitions | `data/` | — |
 | **Cross-cutting** | Settings and the user's name tag, used by every layer | `config.py`, `context.py` | — |
 
-**Why layers?** A page can change without touching the agent; the model can change without touching the pages; and the safety rules live in one place. It also makes testing easy: the 92 tests swap the model for a pretend one, and everything else runs for real.
+**Why layers?** A page can change without touching the agent; the model can change without touching the pages; and the safety rules live in one place. It also makes testing easy: the 96 tests swap the model for a pretend one, and everything else runs for real.
 
 ---
 
