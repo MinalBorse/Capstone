@@ -52,7 +52,7 @@ For maximum points the course asks for **at least 2 medium and 1 hard** task: th
 
 | Level | Task | Status | Where |
 |---|---|---|---|
-| Easy 1 | AI critique (usability, security, prompts) | ✅ Done | [`docs/ai_critique.md`](docs/ai_critique.md): two AI reviews; with our own tests, 55 findings in [`docs/critique_tracker.md`](docs/critique_tracker.md) |
+| Easy 1 | AI critique (usability, security, prompts) | ✅ Done | [`docs/ai_critique.md`](docs/ai_critique.md): two AI reviews; with our own tests, 58 findings in [`docs/critique_tracker.md`](docs/critique_tracker.md) |
 | Easy 2 | Agent personality | ✅ Done | Answer style per user: balanced, concise, detailed, formal |
 | Easy 3 | Choose from a list of LLMs | ✅ Done | Admin page → AI model |
 | Easy 4 | Model settings as sliders | ❌ Not done | Low value: many new models ignore temperature |
@@ -66,7 +66,7 @@ For maximum points the course asks for **at least 2 medium and 1 hard** task: th
 | Medium 7 | Multi-model support | ✅ Done | Any OpenRouter model (OpenAI, Anthropic, Google, ...) |
 | Medium 8 | Security guard; developer settings kept separate | ✅ Done | 7 safety layers; Admin page only for admins |
 | Hard 1 | Agentic RAG | ✅ Done | `search_catalog` tool over the metric catalog (BM25 search) |
-| Hard 2 | LLM observability (LangSmith) | ✅ Done | Turn on in `.env`; runs named "InsightHub question" |
+| Hard 2 | LLM observability (LangSmith) | ✅ Done | Turn on in `.env`; runs named "InsightHub question"; a documented trace in [`docs/langsmith_trace_2026-11-18.md`](docs/langsmith_trace_2026-11-18.md) |
 | Hard 3 | Evaluation report (Ragas / DeepEval) | ✅ Done | [`evaluation/report.md`](evaluation/report.md), DeepEval AI judge, with a dated run history |
 | Hard 4 | Agent that learns from feedback | 🟡 Partly | Thumbs-down comments are added to that user's instructions as rules, and applied to all later answers |
 | Hard 5 | External data sources | ❌ Not done | Same reason as Medium 3 |
@@ -87,7 +87,7 @@ The review uses these criteria from the project brief. Each row points to the pr
 | **Technical:** a front-end library | Streamlit: 6 pages, live progress, evidence tables, ratings, sign-in |
 | **Technical:** a knowledge base for the domain | The metric catalog (`data/metric_catalog.md`), searched by the agent with BM25 (agentic RAG) |
 | **Technical:** security considerations | [7 safety layers](#410-guardrails-and-defence-in-depth), tested with 11 live attacks: [Section 5](#defence-in-depth-tested-by-hand-2026-11-04) |
-| **Reflection:** potential problems | [Section 8](#8-technical-decisions-and-limits) and 55 tracked findings in [`docs/critique_tracker.md`](docs/critique_tracker.md) |
+| **Reflection:** potential problems | [Section 8](#8-technical-decisions-and-limits) and 58 tracked findings in [`docs/critique_tracker.md`](docs/critique_tracker.md) |
 | **Reflection:** suggestions for improvement | Section 8: next steps by priority |
 | **Reflection:** prompt engineering vs RAG vs agents | Prompts for rules and style (`app/prompts.py`); RAG for definitions (`search_catalog`); an agent only where each step depends on the last; fixed SQL where it does not (Data overview) |
 | **Bonus:** at least 2 medium + 1 hard tasks | **6 medium + 3 hard** done (table above) |
@@ -546,7 +546,8 @@ flowchart LR
 | **Evaluation** (real AI, 14 questions × 3 runs) | 42 of 42 runs passed; 14 of 14 questions passed every run (2026-11-04) | `uv run python -m evaluation.run_evaluation` |
 | **AI judge** (DeepEval: answer quality, grounded in evidence) | Quality 0.77, grounded 0.91 (2026-11-04) | See [`evaluation/report.md`](evaluation/report.md) |
 | **Hand tests** in the browser | 14 security tests, 2 rounds of feature tests (2026-11-04) | [`docs/security_test_2026-11-04.md`](docs/security_test_2026-11-04.md), [`docs/feature_test_2026-11-04.md`](docs/feature_test_2026-11-04.md) |
-| **AI reviews and our own findings** | 55 findings, each with a decision and status | [`docs/critique_tracker.md`](docs/critique_tracker.md) |
+| **LangSmith traces** | 3 runs documented step by step: the ReAct loop, two models compared, a follow-up from memory (2026-11-18) | [`docs/langsmith_trace_2026-11-18.md`](docs/langsmith_trace_2026-11-18.md) |
+| **AI reviews and our own findings** | 58 findings, each with a decision and status | [`docs/critique_tracker.md`](docs/critique_tracker.md) |
 
 **What the evaluation questions test:**
 
@@ -644,9 +645,9 @@ Every finding from the two AI reviews and from our own tests is tracked in
 
 ```mermaid
 pie showData
-    title 55 findings by status
+    title 58 findings by status
     "Done" : 19
-    "Fix later" : 31
+    "Fix later" : 34
     "Accepted" : 5
 ```
 
@@ -778,16 +779,19 @@ Every limitation, what limits the damage **today**, and the **next step**. Each 
 | 🛡️ Security | No limit on wrong password attempts | Salted hashes (200,000 rounds); the same message for a wrong name or password | Lock an account after 5 failed tries | R1-9 |
 | 🛡️ Security | No automatic sign-out | A Sign out button; the app only opens on this computer | Sign out after inactivity | R3-14 |
 | 🛡️ Security | Every user can query all company data | The data is read-only; the Admin page has two locks | Data permissions per role, in middleware | R1-10 |
+| 🛡️ Security | The model's final answer is not checked by code before it reaches the user | The instructions require every number to come from a tool result; the evidence is shown; the database cannot read files; the evaluation checks answers for a leaked key and for grounding | An `after_model` middleware hook that scans each answer | R3-20 |
 | 🧠 AI answers | The AI is not fully predictable: the same question can get slightly different answers | Temperature 0; the key maths in tested code; each evaluation question runs 3 times (14 of 14 stable) | Keep measuring with the evaluation | R3-19 |
 | 🧠 AI answers | Explanations are the weakest answers (quality **0.60**) | The facts are right (42 of 42); grounded 0.91 | Ask for the segment's share of the change and one next step | R3-11 to R3-13 |
 | 🧠 AI answers | Simple questions spend steps exploring the tables | The answers are still correct | Put the table descriptions in the prompt | R2-11 |
 | 🧠 AI answers | Feedback rules are instructions, so the AI could still ignore one | Verified: a new chat followed a rule from another question | Measure rule-following in the evaluation | R3-8 |
+| 🧠 AI answers | The agent sometimes searches the catalog for a definition it already has in its instructions | The answer is still correct; it costs one extra tool call | A prompt rule not to search for the four core definitions | R3-22 |
 | 📚 Data and search | Keyword search only: other words or languages miss ("Rabatt" finds nothing) | The catalog includes synonyms (AOV, basket); the agent can search again | Embeddings + BM25 (hybrid search) | R3-15 |
 | 📚 Data and search | The data can go stale: "last month" may be incomplete, and the agent does not warn | The "Data up to" badge; re-create the data before a demo | A data-freshness check (a Data Quality agent) | R3-6 |
 | 📚 Data and search | Practice data only: 4 tables, 48 customers | By design: the planted problem is a known right answer | Connect a real database (for example AdventureWorks) | R3-18 |
 | 🖥️ Using the app | **Typing during an answer cuts it off**: its evidence can disappear | The numbers are still right; wait for "Analysis complete" | Disable the question box while an answer runs | **R3-9** |
 | 🖥️ Using the app | Answers are text only: no charts in the chat, no export | Evidence tables in the answer; charts on Data overview | Charts and a download button | R2-19 |
 | 🖥️ Using the app | The answer appears only at the end, not word by word | The live progress box shows each step | Stream the final answer | R1-5 |
+| 🖥️ Using the app | A follow-up answered from the conversation has no evidence panel of its own | The numbers come from earlier tool results, whose evidence is under the earlier answer | A note that points to that earlier evidence | R3-21 |
 | ⚙️ Operations | Runs on one computer only, without HTTPS | `server.address = "localhost"` | Deploy behind HTTPS with proper sign-in | R3-16 |
 | ⚙️ Operations | SQLite memory suits a few users, not hundreds | Fine for a team trial | A server database (for example PostgreSQL) | R3-17 |
 | ⚙️ Operations | No spending limit per user | Costs are tracked per user on the Admin page | A daily budget per user | R2-7 |

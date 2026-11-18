@@ -13,7 +13,7 @@ change them if you disagree.
 |---|---|---|---|
 | First review | 2026-10-28 | Claude (chat) | 16 (IDs `R1-…`) |
 | Second review | 2026-10-29 | Claude Code, after reading all the code | 20 (IDs `R2-…`) |
-| Our own hands-on tests | 2026-11-04 | Manual security and feature tests in the running app, the evaluation report, and a review of the app's limitations | 19 (IDs `R3-…`) |
+| Our own hands-on tests | 2026-11-04 to 2026-11-18 | Manual security and feature tests in the running app, the evaluation report, a review of the app's limitations, and LangSmith traces | 22 (IDs `R3-…`) |
 | ChatGPT review | not done yet | ChatGPT | add as `R4-…` |
 
 ## Summary
@@ -22,15 +22,15 @@ change them if you disagree.
 |---|---|
 | Done (10 in v4, 6 in v5, 1 in v6, 2 on 2026-11-04) | 19 |
 | Fix now | 0 |
-| Fix later | 31 |
+| Fix later | 34 |
 | Accept (will not fix) | 5 |
-| **Total** | **55** |
+| **Total** | **58** |
 
 ```mermaid
 pie showData
-    title 55 review findings by status
+    title 58 review findings by status
     "Done" : 19
-    "Fix later" : 31
+    "Fix later" : 34
     "Accepted" : 5
 ```
 
@@ -118,6 +118,9 @@ Severity is the reviewer's: High / Medium / Low.
 | R3-15 | 2026-11-04 | Knowledge search | Keyword search only (BM25, no embeddings): other words or languages miss the right entry ("price reductions rules" found Gross sales; "Rabatt" found nothing) | Low | Add embeddings and combine them with BM25 (hybrid search); add the failing searches as test cases | Open | |
 | R3-16 | 2026-11-04 | Operations | The app runs on one computer only (`localhost`), without HTTPS: not ready for a team | Medium | Deploy behind HTTPS with proper sign-in (and keep secrets out of the server's files) | Open | |
 | R3-17 | 2026-11-04 | Operations | Long-term memory uses SQLite: fine for a few users, not for hundreds at the same time | Low | Move memory.db to a server database (for example PostgreSQL) when the app is shared | Open | |
+| R3-20 | 2026-11-18 | Security | The model's final answer is not checked by code before it reaches the user: the three middleware hooks check the question, write the prompt and check tool calls, but none runs after the model | Medium | Add an `after_model` middleware hook that scans each answer, for example for anything that looks like an API key | Open | |
+| R3-21 | 2026-11-18 | Transparency | A follow-up answered from the conversation shows 0 steps and has no evidence panel of its own: the numbers are right, but their evidence sits under an earlier answer (seen in LangSmith: "what did cost fell") | Low | Show a note such as "Based on earlier results in this conversation", pointing to that evidence | Open | |
+| R3-22 | 2026-11-18 | Prompt / cost | The agent sometimes searches the catalog for a definition that is already in its instructions, which costs an extra tool call (seen in LangSmith: it searched "gross margin definition") | Low | Tell the agent not to search for the four core definitions; check the effect with the evaluation | Open | |
 
 ### Evidence for R2-11: the agent re-explores the tables
 
@@ -251,3 +254,4 @@ Since 2026-11-04, every run is also kept in `evaluation/results.json` (with its 
 | 2026-11-04 | Full evaluation re-run (15:17): 42 of 42 runs passed, 14 of 14 stable, answer quality 0.77, grounded 0.91, $0.01. Results table added. 3 new findings from the judge feedback (R3-11 to R3-13). |
 | 2026-11-04 | The evaluation now keeps a dated history in `results.json`, shown as "Run history" in the report. 92 tests. The `lessons/` folder was removed from the repository. |
 | 2026-11-04 | A review of the app's limitations: 6 more added as findings (R3-14 to R3-19), so every limitation in the README has a tracker entry. Total: 55. |
+| 2026-11-18 | LangSmith tracing switched on and three runs documented in `docs/langsmith_trace_2026-11-18.md`. 3 new findings (R3-20 to R3-22). Total: 58. |
