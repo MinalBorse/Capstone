@@ -29,6 +29,7 @@ from app.ui.session import current_user  # who is signed in
 from radar import config, db, desk, purchasing, service, simulator, store, whatif
 from radar import investigation_graph as graph_module
 from radar import tools as radar_tools
+from radar import ui as radar_ui
 from radar.agent import build_radar_agent
 from radar.context import context_for
 from radar.departments import DEPARTMENTS, ROLES, ROLES_THAT_CAN_REQUEST_EMAIL
@@ -101,18 +102,45 @@ with tab_alerts:
     if not alerts:
         st.info("No alerts yet. Click the button above.")
     else:
-        frame = pd.DataFrame(alerts)[
-            ["first_detected", "severity", "alert_type", "entity", "status", "message"]
-        ]
-        st.dataframe(frame, hide_index=True, width="stretch")
+        urgent = sum(1 for a in alerts if a["severity"] == "urgent")
+        radar_ui.kpi_tiles(
+            [
+                {"label": "Alerts raised", "value": len(alerts), "caption": "in your view"},
+                {
+                    "label": "Urgent",
+                    "value": urgent,
+                    "caption": f"{urgent / len(alerts):.0%} of all alerts",
+                    "tone": "urgent",
+                },
+                {
+                    "label": "Warnings",
+                    "value": sum(1 for a in alerts if a["severity"] == "warn"),
+                    "caption": "worth a look",
+                },
+                {
+                    "label": "Latest alert",
+                    "value": max(a["first_detected"] for a in alerts),
+                    "caption": "first detected",
+                },
+            ]
+        )
+        st.dataframe(
+            radar_ui.alerts_frame(alerts), hide_index=True, width="stretch"
+        )  # plain-word headings
         chosen_id = st.selectbox("Look at one alert", [a["alert_id"] for a in alerts])
         alert = store.get_alert(chosen_id)
-        st.json(alert["evidence"], expanded=False)  # the numbers behind it
-        if st.button("Find the likely cause (three specialists in parallel, no AI cost)"):
-            _, graph = radar_tools._investigator(str(config.EBIKE_DB_PATH))  # the cached graph
-            run = graph_module.investigate(graph, alert)
-            st.write(run["summary"])
-            st.dataframe(pd.DataFrame(run["ranking"]), hide_index=True, width="stretch")
+        with st.container(border=True):  # the detail card from the design
+            st.markdown(
+                f"{radar_ui.severity_badge(alert['severity'])} {alert['department']} · first detected {alert['first_detected']}"
+            )
+            st.markdown(f"**{alert['message']}**".replace("$", "\\$"))
+            with st.expander("Evidence: the numbers behind it"):
+                st.json(alert["evidence"])
+            if st.button("Find the likely cause (three specialists in parallel, no AI cost)"):
+                _, graph = radar_tools._investigator(str(config.EBIKE_DB_PATH))  # the cached graph
+                run = graph_module.investigate(graph, alert)
+                st.write(run["summary"])
+                st.dataframe(pd.DataFrame(run["ranking"]), hide_index=True, width="stretch")
 
 # ---------------------------------------------------------------------------
 # Tab 2: ask the radar (the AGENT, with human approval for emails)

@@ -8,12 +8,15 @@ Generated databases (`data/*.duckdb`, `data/radar.db`) are not listed: create th
 | File | What changed |
 |---|---|
 | `streamlit_app.py` | 1 line(s) added, 0 removed: `st.Page("views/radar.py", title="Risk Radar", icon=":material/radar:"),  # capstone page` |
+| `.streamlit/config.toml` | the theme: Radian violet, Inter, white sidebar (the old look is kept in `.streamlit/config.sprint3.toml`) |
+| `app/ui/styles.py` | colours of the header, pills and steps moved to Radian; new CSS for the summary tiles |
+| `assets/logo.svg`, `assets/icon.svg` | recoloured for the white sidebar (the old files are kept as `assets/logo.sprint3.svg` and `assets/icon.sprint3.svg`) |
 
 ## Existing files that were REMOVED
 
 None.
 
-## NEW files (78)
+## NEW files (82)
 
 | File | Lines | What it is |
 |---|---|---|
@@ -95,6 +98,10 @@ None.
 | `docs/USER_TEST.md` | 33 | the user-test plan, tasks and recording sheet |
 | `tests/radar/test_guards_and_redteam.py` | 321 | tests for the guards, the red team, the trace, the clean stop and feedback |
 | `tests/radar/test_toolcall_eval.py` | 129 | tests for the tool-calling harness |
+| `radar/ui.py` | 45 | summary tiles and severity badges for the radar page |
+| `tests/radar/test_theme.py` | 129 | tests for the theme: contrast, colours, safe HTML, tiles on the page |
+| `.streamlit/config.sprint3.toml` | 37 | the previous Sprint 3 look, kept so you can go back |
+| `docs/DESIGN.md` | 25 | the design: the canvas, what is applied and what is not |
 
 ## The one edit you must make by hand in `streamlit_app.py`
 
