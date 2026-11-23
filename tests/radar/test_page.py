@@ -15,11 +15,11 @@ def _run_page(user_id):
     return at.run()
 
 
-def test_admin_sees_the_page_with_four_tabs():
+def test_admin_sees_the_page_with_five_tabs():
     memory.create_user("root", "Root Admin", "secret12345", "admin")
     at = _run_page("root")
     assert not at.exception
-    assert len(at.tabs) == 4
+    assert len(at.tabs) == 5
 
 
 def test_a_user_without_a_department_is_asked_to_contact_an_admin():
@@ -27,3 +27,15 @@ def test_a_user_without_a_department_is_asked_to_contact_an_admin():
     at = _run_page("newbie")
     assert not at.exception
     assert any("no department" in info.value for info in at.info)
+
+
+def test_a_purchasing_user_gets_the_upload_tab_and_a_logistics_user_is_told_it_is_not_for_them():
+    from radar import store
+
+    memory.create_user("buyer", "Buyer", "secret12345", "manager")
+    store.set_profile("buyer", "Purchasing", "steward")
+    assert not _run_page("buyer").exception and len(_run_page("buyer").get("file_uploader")) == 1
+    memory.create_user("lena", "Lena", "secret12345", "manager")
+    store.set_profile("lena", "Logistics", "analyst")
+    at = _run_page("lena")
+    assert not at.exception and any("Purchasing department" in info.value for info in at.info)
