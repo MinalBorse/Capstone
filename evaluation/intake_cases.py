@@ -63,7 +63,9 @@ def to_csv(
 ) -> bytes:
     out = frame.copy()
     for column in out.columns:
-        if "date" in column:
+        if (
+            pd.api.types.is_datetime64_any_dtype(out[column]) or "date" in column
+        ):  # by TYPE, so renamed (German) columns are formatted too
             out[column] = pd.to_datetime(out[column]).dt.strftime(date_format).fillna("")
     buffer = io.StringIO()
     out.to_csv(buffer, sep=sep, index=False, decimal=decimal)
