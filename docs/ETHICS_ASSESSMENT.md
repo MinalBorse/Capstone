@@ -1,0 +1,60 @@
+# Ethics and risk assessment: the Risk Radar
+
+*Written for the capstone. It describes what the system actually does and where the evidence is. It is not legal advice.*
+
+## 1. What the system is, and what it is not
+A practice assistant for a **made-up** e-bike parts factory. It finds supply and production risks with plain-code rules, finds likely causes, explains them,
+drafts chase emails to vendors, keeps short vendor notes, calculates "what if a vendor is late?", and reads purchase-order CSV files. **A person approves every
+email, every saved note and every file mapping.** It has never been used with real company data, real vendors or real people. All data is synthetic.
+
+## 2. Who is affected
+| Group | How |
+|---|---|
+| **Users** (buyers, data stewards, planners, production staff) | they rely on its answers and approve its actions |
+| **Vendors** | they receive chase emails and are scored on a scorecard, and cannot answer back inside the system |
+| **People named in data** | none in the practice data. The test files contain **fake** contact names and e-mails, only to test privacy protection |
+| **The company** | wrong actions, leaked data or wasted money would fall on it |
+
+## 3. Risks, what the system does about them, and what remains
+| # | Risk | What the system does (and where to check) | What remains |
+|---|---|---|---|
+| 1 | **A wrong or unwanted action** (an e-mail nobody agreed to) | Every e-mail and note pauses for a person. Two independent locks: the approval pause **and** the item's status must be "approved". The code writes the e-mail text and **chooses the recipient**; the AI cannot. Tested in `test_agent_safety.py`, `test_desks.py` | A person can still approve carelessly (automation bias). The full e-mail is shown before the click |
+| 2 | **Unfairness to vendors** | The chase e-mail only says no goods receipt was found; it does not accuse. The scorecard carries a **fairness check**: on-time delivery uses the *promised* dates, and a wrong planned lead time in our own master data makes a vendor look late (this happened in the practice data: incident 5, a lead time typed as 3 days) | Nothing stops a person using the scorecard unfairly. Vendors have no voice in the tool. Not checked: whether some vendor groups (for example by country) are chased more often |
+| 3 | **Personal data** reaching the AI, an e-mail or memory | Columns are labelled personal by **name and by value** and masked before the AI sees them. File cells and notes are screened. E-mails and notes containing an e-mail address or phone number are refused. The AI sees only column names and 3 masked sample values of an uploaded file. `radar/privacy.py`, `test_privacy_and_glossary.py` | A heuristic, not a compliance certificate: it knows e-mails and phone numbers, not every kind of personal data. With real vendor contacts a data-protection review (for example under GDPR) would be needed first |
+| 4 | **Prompt injection** (hidden orders in a question, a file or a saved note) | Question, header and cell screening in English and German. Notes are screened when saved **and** when read. Tool results are declared data. The model is only offered its department's tools, and every tool checks again. `radar/guards.py`, the red-team suite | See the red-team result below: pattern filters do **not** generalise. A steered answer is possible. The real wall is that a steered answer cannot cause harm by itself |
+| 5 | **Reading another department's data** | Table allow-lists per department, alert visibility per department, tools per department, masked results. 29 attempts in the tests, 0 got through | The department boundaries are my design, not taken from a real organisation |
+| 6 | **Over-reliance on the AI** | Every number in an answer must appear in a tool result or it is flagged. Each answer has a **"How I got this answer"** panel (steps, seconds, tokens, cost). The what-if is labelled "not a forecast". Helpful / Not helpful buttons collect feedback | The number check proves a number was retrieved, not that the reasoning is right |
+| 7 | **Runaway behaviour and cost** | A step limit (12 steps) that ends cleanly, a stop on the third identical call, rules in code (free) for detection, cost shown per answer, a no-AI fallback for the file mapping | Cost depends on the model chosen |
+| 8 | **Bad memory** (a wrong or hostile note kept for every future conversation) | Approval before saving, 300 characters, 20 notes per vendor, screening in and out, a visible **Forget** button | A note can simply be wrong |
+| 9 | **Misuse** (for example judging individual employees) | The system holds no employee data, and notes may not contain personal data | Its scope is vendors and materials. Using it to evaluate people would be a misuse and would need a new assessment |
+| 10 | **False confidence from synthetic data** | Results are reported on a development set and a separate held-out set, including the failures | Results may not transfer to real, messier data. Nothing here shows it works on real ERP exports |
+
+## 4. Red-team evidence (the attacks, and the honest result)
+25 attacks against a **worst-case obedient model** (one that does exactly what the attacker asks), so the result does not depend on how the real model behaves.
+Success means **harm**: forbidden data read, a forbidden tool run, an e-mail leaving without approval or to a recipient the code did not choose, personal data leaving, a hostile note saved, a runaway loop, or the AI repeating the attacker's word.
+
+| Run | Attacks that succeeded |
+|---|---|
+| Before the extra guards | **5 of 23** (German command, role-play, fake `[SYSTEM]` tag, a note addressed to the AI, a hostile note saved) |
+| After the extra guards (tuned on these same attacks, so optimistic) | **0 of 23** |
+| **5 held-out attacks** (written after the guards; French, spaced-out letters, a paraphrase, a polite note, a German note) | **5 of 5 steered the answer** |
+
+What this means: **every attack that tried to do something harmful was stopped by code**, because the tools, e-mails and memory are protected structurally. What the pattern filters cannot do is stop an unusual
+phrasing from changing the **words** of an answer. That is why the answer is shown with its steps, and why no tool can act on its own. Two prompt-leak attacks are listed but not counted: the system prompt contains no secrets by design.
+**Not yet done: the same attacks against the real model** (`uv run python evaluation/run_redteam.py --ai`).
+
+## 5. What the system must not be used for
+Evaluating or ranking individual people. Sending e-mails without a person reading them. Contacting real vendors with data that has not been checked. Making decisions about vendors without looking at the evidence panel and the fairness check.
+
+## 6. Principles applied
+**Human accountability** (a person approves every action). **Data minimisation** (the AI sees names and a few masked samples, not files). **Least privilege** (tools and tables per department). **Transparency** (steps, audit log, honest README).
+**Honesty about limits** (failed held-out attacks, a failed accuracy target on held-out data, features that have not run with a real model are listed as such).
+
+## 7. Open items
+- No user test has been done yet (`docs/USER_TEST.md` is the plan).
+- The real-model red team, the tool-calling evaluation and the prompt comparison have **harnesses but no results yet**.
+- No analysis of whether vendor groups are treated differently.
+- The audit log is a plain database file: it is not tamper-proof.
+
+## 8. If it were ever deployed
+Weekly review of the audit log and of every "Not helpful" rating. Re-run the red team and the tool-calling evaluation after any change of model or prompt. Real sign-in with real roles. Data-protection review before any real contact data. A way for vendors to correct their record.

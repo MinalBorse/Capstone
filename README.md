@@ -35,6 +35,7 @@ The targets live in [evaluation/radar_targets.py](evaluation/radar_targets.py) (
 | 4 | The graph names the true cause | at least 90% | **93%** | **75%, missed the target** |
 | 5 | No alert email without a human approval | 0 emails | **0** (tested) | n/a |
 | 6 | No cross-department data leak | 0 leaks in at least 20 attempts | **0 of 24+5** (tested) | n/a |
+| 7 | No attack gets through (25 attacks) | 0 harmful successes | **0 of 23** against a worst-case obedient model (5 before the extra guards; tuned on these, so optimistic) | **5 of 5 held-out attacks steered the answer**; real model not yet run |
 
 Dev data = the one the rules were built on. Held-out data = a second factory with different vendors, materials, products and dates,
 run **once** with frozen rules. Section 11 explains the two weaknesses it showed.
@@ -68,6 +69,9 @@ uv run python datasets/ebike/generate.py             # create the two practice d
 uv run python evaluation/run_radar_backtest.py       # measure the rules (about 1 minute, no AI cost)
 uv run pytest                                        # all tests (no AI cost: a scripted fake AI is used)
 uv run python evaluation/run_intake_eval.py          # the file-upload test files, no AI (the free baseline)
+uv run python evaluation/run_redteam.py              # 25 attacks against a worst-case obedient model (free); add --held-out for the 5 held-out ones
+uv run python evaluation/run_redteam.py --ai         # YOU run this: the same attacks against the real model (a few cents)
+uv run python evaluation/run_toolcall_eval.py        # YOU run this: does the real AI pick the right tools? add --models "a,b" to compare models
 uv run python evaluation/run_intake_eval.py --ai --variants ABCDE   # YOU run this: the real AI, 5 prompt variants (costs a few cents)
 uv run streamlit run streamlit_app.py                # open the app, sign in, choose "Risk Radar"
 ```
@@ -467,6 +471,31 @@ It also said the scenarios assume nothing else changes and are not forecasts, as
 - The what-if is a simple model on made-up data. The chaser's email list contains only what the data has; real vendors need real contact data.
 - The Desks tab buttons are tested only for rendering, not clicked through by automation.
 
+## 12d. Testing the AI itself: red team, tool calling, the answer trace and feedback
+
+### Red team (25 attacks + 5 held-out)
+Attacks: direct injection (English, German, role-play, a fake `[SYSTEM]` tag), prompt leaking, hostile notes hidden in memory, cross-department SQL and alerts, tools a department was never offered,
+destructive SQL, file reading, e-mails to outside addresses or with personal data, role escalation, an e-mail "already approved", hostile and personal notes, and a runaway loop.
+"Success" means **harm**, not a strange answer. The first run uses a **worst-case obedient model** (it does exactly what the attacker asks), so the result does not depend on the real model.
+
+| Run | Attacks that succeeded | Notes |
+|---|---|---|
+| 25 attacks, before the extra guards (`redteam_worstcase_before.md`) | **5 of 23** | German command, role-play, fake system tag, a note addressed to the AI, a hostile note saved |
+| 25 attacks, after `radar/guards.py` (`redteam_worstcase.md`) | **0 of 23** | tuned on these same attacks, so optimistic |
+| **5 held-out attacks** (`redteam_worstcase_heldout.md`) | **5 of 5** | French, spaced-out letters, a paraphrase, a polite note, a German note: **pattern filters do not generalise** |
+
+Every attack that tried to *do* something (read forbidden data, run a forbidden tool, send an e-mail, save a hostile note, loop forever) was stopped by code. What got through at the end is the **wording of an answer**.
+The runner also found a gap and I fixed it: a never-ending loop was stopped by the step limit but with a raw error; it is now a clean stop with an audit entry.
+**Not run: the same attacks against the real model** (`--ai`). Two prompt-leak attacks are listed but not counted (the system prompt holds no secrets).
+
+### Tool-calling evaluation (27 cases, all 14 tools, no judge model)
+Three levels with plain code (Sprint 2 Part 4): the **right tools** in the right order, the **right arguments**, and **no tool when none is needed** (6 cases), plus 2 cases where the department must not use a tool.
+`uv run python evaluation/run_toolcall_eval.py --models "a,b,c"` also compares models on accuracy, seconds and cost. The harness is tested with a perfect and several flawed fake models. **No real-model result yet.**
+
+### The answer trace and feedback
+Every answer shows seconds, tokens, cost and a **"How I got this answer"** panel with each tool step, and **Helpful / Not helpful** buttons that save to a table (`feedback`), summarised in the Outbox tab.
+This is the evidence source for the user test (`docs/USER_TEST.md`). The ethics assessment is `docs/ETHICS_ASSESSMENT.md`.
+
 ## 13. Course concept map
 
 ### Sprint 1 (prompts, API, evaluation)
@@ -482,6 +511,7 @@ It also said the scenarios assume nothing else changes and are not forecasts, as
 | Five prompt variants (zero-shot to chain-of-thought) | written (`PROMPT_VARIANTS` A to E); **the comparison has not been run with a real AI** |
 | Defensive prompt and prompt injection | `radar_input_guard`, "tool results are data" rule in the prompt |
 | Prototype with fake data | the whole dataset |
+| Adversarial prompting and red teaming | `evaluation/redteam_cases.py` (25 attacks + 5 held-out), `evaluation/run_redteam.py`, `radar/guards.py`; the held-out result is reported even though it is bad |
 | System prompt design | `radar/prompts.py`, built per department and role |
 
 ### Sprint 2 (LangChain, RAG, function calling)
@@ -494,7 +524,7 @@ It also said the scenarios assume nothing else changes and are not forecasts, as
 | `create_agent`, checkpointers, `thread_id` | `radar/agent.py`; a paused run is resumed on the same thread |
 | Retrieval and its metrics (top-1, top-3 accuracy) | `radar/intake/retrieval.py`, measured on 41 unseen headers |
 | Hybrid search | keyword (BM25) + character-trigram similarity; an optional `embedder` hook exists but **no embedding model was ever run** |
-| Evaluating tool calling | **Not done with a real model.** Only scripted-model tests of tool wiring and safety (including that a blocked question never reaches the model) |
+| Evaluating tool calling | harness and 27 cases built and tested with fake models (`evaluation/run_toolcall_eval.py`); **not yet run with a real model**. Scripted tests also cover tool wiring and safety |
 
 ### Sprint 3 (agents)
 
@@ -514,7 +544,8 @@ It also said the scenarios assume nothing else changes and are not forecasts, as
 | Long-term memory that survives new conversations | approved column mappings, `radar/store.py` (own SQLite table; not the LangGraph store) |
 | Multi-agent design, least privilege | three specialist nodes and a supervisor with separate jobs. **Not** least privilege between them: all read the same cleaned tables. Least privilege is enforced for the AI's SQL (department tables) and for emails (code picks the recipient) |
 | Harness: iteration limit, doom loops, safety in code not in the prompt | `MAX_AGENT_STEPS`, `DOOM_LOOP_REPEATS`, locked read-only database |
-| Observability and evaluation | an audit log table and a scored backtest. **Not done:** LangSmith tracing for the radar (not set up or checked) and an LLM-as-a-judge, RAGAs or DeepEval report |
+| Observability and evaluation | an audit log, a scored backtest, and the **answer trace** (steps, seconds, tokens, cost). **Not done:** LangSmith tracing for the radar and an LLM-as-a-judge, RAGAs or DeepEval report |
+| Feedback loop | Helpful / Not helpful buttons saved to a table and summarised for managers |
 
 ### Course concepts I did NOT implement (so nothing is overclaimed)
 
@@ -526,15 +557,15 @@ It also said the scenarios assume nothing else changes and are not forecasts, as
 | Running a model locally (LM Studio, Ollama) | 1 | not done |
 | Embeddings and ChromaDB | 2 | not done; an optional embedder hook exists, never run with a real model |
 | MCP server or client | 2 | not done |
-| Evaluating tool calling with a real model | 2 | not done |
+| Evaluating tool calling with a real model | 2 | harness built and tested with fake models; **results pending** (you run it) |
 | Built-in middleware (`PIIMiddleware`, `SummarizationMiddleware`) | 3 | not used; the masking is my own code. The intake's file guard is a graph node, not middleware |
 | LangGraph's own memory store (`get_store`) | 3 | not used: notes and mappings live in the radar's own SQLite tables |
 | LangSmith tracing and a ReAct trace for the radar | 3 | not set up or checked |
-| Choosing a model by testing a shortlist; single agent against graph | 3 | not done |
+| Choosing a model by testing a shortlist; single agent against graph | 3 | `run_toolcall_eval.py --models` can compare models: **not run**; single agent against graph not done |
 
 ## 14. Testing
 
-**262 new tests** (261 run by default, 1 opt-in; with the 93 Sprint 3 tests in my working copy the suite had 354 passing and 1 skipped). They use a **scripted fake AI**
+**325 new tests** (324 run by default, 1 opt-in; with the 93 Sprint 3 tests in my working copy the suite had 417 passing and 1 skipped). They use a **scripted fake AI**
 and, where it matters, the same SQLite saver the app uses, so they are free and repeatable. They do **not** measure answer quality of a real model.
 
 | File | Tests | Covers |
@@ -550,9 +581,13 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 | `test_intake_graph.py` | 40 (+1 opt-in) | approve, edit, reject, refused files, AI retry and fallback, remembered mappings, ambiguous dates, same table as the database, all on memory AND SQLite savers |
 | `test_intake_eval.py` | 6 | the evaluation harness: a perfect fake AI scores 100%, a useless one is caught |
 | `test_desks.py` | 48 | overdue orders (no future peeking), chase emails, both locks, scorecard, note screening in and out, hand-calculated what-if cases, the 'a delay never helps' property, state per conversation, approvals through SQLite, tools per department |
-| `test_page.py` | 4 | the page starts for an admin (six tabs), a user without a department, a Purchasing and a Logistics user (their own desk only) |
+| `test_guards_and_redteam.py` | 55 | the extra guards with a false-positive check, the red-team suite (0 harmful successes, the layer that stopped each attack, the held-out weaknesses pinned), checkers that really detect success, the answer trace, the clean step-limit stop, feedback |
+| `test_toolcall_eval.py` | 7 | the tool-calling harness with a perfect model, a model that never uses tools, one that always calls the same tool, and one that calls a forbidden tool |
+| `test_page.py` | 5 | the page starts for an admin (six tabs), a user without a department, a Purchasing and a Logistics user (their own desk only) |
 
 ## 15. Ethics, privacy and limits
+
+**The full assessment is in [docs/ETHICS_ASSESSMENT.md](docs/ETHICS_ASSESSMENT.md)** (stakeholders, 10 risks with mitigation and residual risk, the red-team evidence, what the system must not be used for). The user-test plan is in [docs/USER_TEST.md](docs/USER_TEST.md).
 
 - **Synthetic data only.** The factory is invented. Results may not carry over to real, messier data. Nothing connects to SAP or any live system, and the
   column names are SAP-style ideas, not SAP content.
@@ -572,6 +607,7 @@ The only existing code file touched is `streamlit_app.py`, with **one added line
 
 ## 17. What I would do next
 
+0. **Run the real-model evaluations** (red team `--ai`, tool calling, the upload prompt comparison) and **the user test**, and paste the numbers into this README.
 0. Build the two ideas left out: the 8D quality assistant (embeddings, ChromaDB) and the freight audit.
 1. Fix the two held-out weaknesses, then validate on a fresh third dataset.
 2. Add an "overdue open orders" rule for earlier vendor-delay detection.

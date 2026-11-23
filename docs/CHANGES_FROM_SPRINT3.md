@@ -13,7 +13,7 @@ Generated databases (`data/*.duckdb`, `data/radar.db`) are not listed: create th
 
 None.
 
-## NEW files (64)
+## NEW files (78)
 
 | File | Lines | What it is |
 |---|---|---|
@@ -81,6 +81,20 @@ None.
 | `radar/whatif.py` | 214 | the what-if stock projection and the scenario texts (plain code) |
 | `radar/desk.py` | 271 | the 7 desk tools (Purchasing and Planning) in two layers, with notes screening and scenario state |
 | `tests/radar/test_desks.py` | 599 | tests for both desks, including hand-calculated what-if cases |
+| `radar/guards.py` | 70 | extra hidden-instruction patterns (German, role-play, fake system tags, notes addressed to the AI) |
+| `evaluation/fake_models.py` | 83 | the worst-case obedient model and a scripted model for the evaluations |
+| `evaluation/redteam_cases.py` | 355 | 25 attacks and 5 held-out attacks |
+| `evaluation/run_redteam.py` | 236 | runs the attacks (worst case or the real model) and checks for harm |
+| `evaluation/seeding.py` | 31 | plants the alert the evaluations ask about |
+| `evaluation/toolcall_cases.py` | 184 | 27 tool-calling cases covering all 14 tools |
+| `evaluation/run_toolcall_eval.py` | 204 | scores tool choice, arguments and no-tool cases; compares models |
+| `evaluation/results/redteam_worstcase.md` | 31 | saved red-team result after the guards (generated) |
+| `evaluation/results/redteam_worstcase_before.md` | 31 | saved red-team result before the guards (generated) |
+| `evaluation/results/redteam_worstcase_heldout.md` | 11 | saved held-out result (generated) |
+| `docs/ETHICS_ASSESSMENT.md` | 60 | the ethics and risk assessment |
+| `docs/USER_TEST.md` | 33 | the user-test plan, tasks and recording sheet |
+| `tests/radar/test_guards_and_redteam.py` | 321 | tests for the guards, the red team, the trace, the clean stop and feedback |
+| `tests/radar/test_toolcall_eval.py` | 129 | tests for the tool-calling harness |
 
 ## The one edit you must make by hand in `streamlit_app.py`
 
@@ -97,4 +111,4 @@ Before copying, move your Sprint 3 README: `Move-Item README.md docs\README_spri
 
 ## Files modified after the first package (all of them are new capstone files, none is a Sprint 3 file)
 
-`radar/store.py` (mappings, chase drafts, vendor notes), `radar/departments.py` (tools per department), `radar/middleware.py` (scenario state, tool filter, guard, approvals), `radar/prompts.py`, `radar/tools.py`, `radar/service.py` (approval of the new actions), `radar/config.py` (`SIM_TODAY`), `views/radar.py` (Upload and Desks tabs, generalised approval box), `tests/radar/test_page.py`, `README.md`.
+`radar/store.py`, `radar/departments.py`, `radar/middleware.py`, `radar/prompts.py`, `radar/tools.py`, `radar/desk.py`, `radar/purchasing.py` (fairness caveat), `radar/service.py` (answer trace, clean step-limit stop), `radar/config.py`, `radar/intake/files.py` (stronger screening), `views/radar.py`, `tests/radar/test_page.py`, `tests/radar/test_desks.py`, `README.md`.
