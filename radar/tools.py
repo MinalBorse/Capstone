@@ -183,6 +183,7 @@ def send_alert_email_impl(ctx: RadarContext, alert_id: str, subject: str, body: 
     if len(subject) > 120 or len(body) > 1500:
         return "ERROR: subject (max 120 characters) or body (max 1500) is too long."
     if privacy.contains_personal_data(subject + " " + body):
+        store.log_event(ctx.user_id, "email blocked", f"{alert_id}: personal data in the text")
         return (
             "ERROR: the email contains personal data (an email address or phone number). Remove it."
         )

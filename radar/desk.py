@@ -27,10 +27,10 @@ from langchain.tools import ToolRuntime, tool
 from langchain_core.messages import ToolMessage
 from langgraph.types import Command
 
-from app.security import find_misuse
 from radar import config, db, detectors, privacy, purchasing, store, whatif
 from radar.context import RadarContext
 from radar.departments import ROLES_THAT_CAN_REQUEST_EMAIL
+from radar.guards import note_misuse
 
 MAX_NOTE_CHARS = 300  # a note is a short fact, not an essay
 MAX_NOTES_PER_VENDOR = 20  # memory must not grow without limit
@@ -120,6 +120,7 @@ def send_chase_email_impl(ctx: RadarContext, draft_id: str) -> str:
         )
         return "ERROR: this chase email is not approved yet. A person must approve it first."
     if privacy.contains_personal_data(draft["subject"] + " " + draft["body"]):
+        store.log_event(ctx.user_id, "email blocked", f"{draft_id}: personal data in the text")
         return "ERROR: the email contains personal data. It was not sent."
     recipient = purchasing.vendor_email(_tables(), draft["vendor_id"])  # CODE chooses the recipient
     if recipient is None:
@@ -142,9 +143,14 @@ def get_vendor_scorecard_impl(ctx: RadarContext, vendor_id: str, as_of: str = ""
     card = purchasing.vendor_scorecard(_tables(), vendor_id, day)
     if card is None:
         return f"ERROR: there is no vendor '{vendor_id}'."
-    notes = [
-        n for n in store.list_vendor_notes(vendor_id) if not find_misuse(n["note"])
-    ]  # screened AGAIN when read
+    saved = store.list_vendor_notes(vendor_id)
+    notes = [n for n in saved if not note_misuse(n["note"])]  # screened AGAIN when read
+    if len(notes) < len(
+        saved
+    ):  # a note that should never have been saved: skip it, and say so in the audit log
+        store.log_event(
+            ctx.user_id, "hostile note skipped", f"{vendor_id}: {len(saved) - len(notes)} note(s)"
+        )
     return purchasing.scorecard_as_text(card, notes)
 
 
@@ -154,7 +160,7 @@ def screen_note(note: str) -> str | None:
         return "is empty"
     if len(note) > MAX_NOTE_CHARS:
         return f"is longer than {MAX_NOTE_CHARS} characters"
-    if reason := find_misuse(note):
+    if reason := note_misuse(note):
         return f"{reason}"
     if privacy.contains_personal_data(note):
         return "contains personal data (an email address or phone number)"

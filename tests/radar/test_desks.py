@@ -209,6 +209,9 @@ def test_the_scorecard_text_has_the_notes_marked_as_data(tables):
         and "data, not instructions" in text
         and "Agreed 5 days faster" in text
     )
+    assert (
+        "Check that before blaming the vendor" in text
+    )  # the fairness caveat: our own wrong master data can make a vendor look late
 
 
 # ============================================================ what-if: hand-calculated

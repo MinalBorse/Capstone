@@ -61,3 +61,40 @@ def test_the_desks_tab_shows_each_department_its_own_desk():
     assert {"Purchasing desk", "Planning desk: what if a vendor is late?"} <= {
         s.value for s in _run_page("root2").subheader
     }
+
+
+def test_an_answer_shows_its_steps_and_the_feedback_buttons():
+    memory.create_user("fb", "Fb", "secret12345", "admin")
+    page = Path(__file__).resolve().parents[2] / "views" / "radar.py"
+    at = AppTest.from_file(str(page), default_timeout=30)
+    at.session_state["user_id"] = "fb"
+    at.session_state["radar_thread"] = "thread-1"
+    at.session_state["radar_chat"] = [
+        {"role": "user", "content": "How is V04?"},
+        {
+            "role": "assistant",
+            "content": "47% on time.",
+            "elapsed_s": 3.2,
+            "tokens": 1200,
+            "cost_usd": 0.0004,
+            "steps": [
+                {
+                    "tool": "get_vendor_scorecard",
+                    "args": {"vendor_id": "V04"},
+                    "result": "Vendor V04 ...",
+                }
+            ],
+        },
+    ]
+    at.run()
+    assert not at.exception, at.exception
+    assert any("How I got this answer (1 step)" in e.label for e in at.expander)
+    helpful = [b for b in at.button if b.label == "Helpful"]
+    assert len(helpful) == 1
+    helpful[0].click().run()
+    from radar import store
+
+    assert (
+        store.feedback_summary() == {"up": 1, "down": 0}
+        and store.list_feedback()[0]["question"] == "How is V04?"
+    )

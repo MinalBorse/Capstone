@@ -37,11 +37,12 @@ from langchain.agents.middleware import (  # the hooks
 )
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage  # message types
 
-from app.security import find_misuse, find_unsafe_sql  # the trick rules from Sprint 3
+from app.security import find_unsafe_sql  # the trick rules from Sprint 3
 from radar import store
 from radar.config import DOOM_LOOP_REPEATS, MAX_QUESTION_CHARS
 from radar.context import RadarContext
 from radar.departments import ROLES_THAT_CAN_REQUEST_EMAIL, allowed_tools, check_sql_access
+from radar.guards import radar_misuse
 from radar.prompts import get_radar_prompt
 
 logger = logging.getLogger(__name__)
@@ -59,7 +60,7 @@ def radar_input_guard(state: AgentState, runtime) -> dict | None:
     if len(question) > MAX_QUESTION_CHARS:
         reason = f"is longer than {MAX_QUESTION_CHARS} characters"
     else:
-        reason = find_misuse(question)  # the trick rules (no AI, free)
+        reason = radar_misuse(question)  # the trick rules (no AI, free)
     if reason is None:
         return None  # carry on as normal
     user = runtime.context.user_id if runtime.context else "unknown"

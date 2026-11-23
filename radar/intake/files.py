@@ -24,8 +24,8 @@ import re  # patterns
 
 import pandas as pd  # tables
 
-from app.security import find_misuse  # the Sprint 3 trick rules
 from radar import privacy  # personal data labels and masking
+from radar.guards import radar_misuse  # the Sprint 3 trick rules plus the extra patterns
 
 MAX_BYTES = 5_000_000  # a file bigger than 5 MB is refused
 MAX_ROWS = 100_000  # more rows than this are refused
@@ -115,7 +115,7 @@ def scan_for_trouble(frame: pd.DataFrame) -> dict:
         "personal_columns": [],
     }
     for column in frame.columns:
-        reason = find_misuse(column)  # a header that tries to give orders
+        reason = radar_misuse(column)  # a header that tries to give orders
         if reason:
             findings["injection_headers"].append({"column": column, "reason": reason})
         label = privacy.label_column(column)[0]  # personal by NAME ...
@@ -129,7 +129,7 @@ def scan_for_trouble(frame: pd.DataFrame) -> dict:
         ):  # every cell in the first rows
             if _is_formula(value):
                 findings["formula_cells"].append({"column": column, "row": position})
-            elif len(value) >= MIN_INSTRUCTION_LENGTH and find_misuse(
+            elif len(value) >= MIN_INSTRUCTION_LENGTH and radar_misuse(
                 value
             ):  # a long cell that gives orders
                 findings["injection_cells"].append({"column": column, "row": position})
@@ -177,7 +177,7 @@ def sample_values(series: pd.Series, personal: bool) -> list[str]:
         if (
             value
             and value not in seen
-            and not find_misuse(value if len(value) >= MIN_INSTRUCTION_LENGTH else "ok")
+            and not radar_misuse(value if len(value) >= MIN_INSTRUCTION_LENGTH else "ok")
         ):
             seen.append(value[:SAMPLE_CHARS])  # short, cut
         if len(seen) == SAMPLES_PER_COLUMN:

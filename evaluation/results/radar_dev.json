@@ -1,0 +1,73 @@
+{
+  "incidents": [
+    {
+      "incident_id": "I1",
+      "type": "SUPPLIER_LEADTIME_DRIFT",
+      "start": "2025-11-28",
+      "detected": true,
+      "first_alert": "2026-01-19",
+      "days_to_detect": 52,
+      "direct_alerts": 1,
+      "downstream_alerts": 1
+    },
+    {
+      "incident_id": "I2",
+      "type": "SCRAP_SPIKE",
+      "start": "2026-02-20",
+      "detected": true,
+      "first_alert": "2026-02-24",
+      "days_to_detect": 4,
+      "direct_alerts": 1,
+      "downstream_alerts": 0
+    },
+    {
+      "incident_id": "I3",
+      "type": "DEMAND_SURGE",
+      "start": "2026-03-28",
+      "detected": true,
+      "first_alert": "2026-04-13",
+      "days_to_detect": 16,
+      "direct_alerts": 2,
+      "downstream_alerts": 0
+    },
+    {
+      "incident_id": "I4",
+      "type": "PRICE_JUMP",
+      "start": "2026-05-27",
+      "detected": true,
+      "first_alert": "2026-06-04",
+      "days_to_detect": 8,
+      "direct_alerts": 2,
+      "downstream_alerts": 0
+    },
+    {
+      "incident_id": "I5",
+      "type": "MASTER_DATA_LEADTIME",
+      "start": "2026-02-26",
+      "detected": true,
+      "first_alert": "2026-02-26",
+      "days_to_detect": 0,
+      "direct_alerts": 1,
+      "downstream_alerts": 7
+    }
+  ],
+  "incidents_detected": 5,
+  "incidents_total": 5,
+  "recall": 1.0,
+  "alerts_total": 20,
+  "alerts_explained": 15,
+  "alerts_reminders": 4,
+  "precision": 0.95,
+  "precision_without_reminders": 0.9375,
+  "false_alarms": 1,
+  "false_alarms_in_clean_window": 0,
+  "unexplained_alerts": [
+    {
+      "alert_id": "STOCK_COVER_BREACH:P1|R16:2026-08-06",
+      "message": "Stock of R16 at P1 is 10% of the safety stock."
+    }
+  ],
+  "cause_accuracy": 0.9333333333333333,
+  "cause_checked": 15,
+  "cause_sent_to_human": 1
+}

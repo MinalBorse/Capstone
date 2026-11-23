@@ -49,6 +49,8 @@ def _connect() -> sqlite3.Connection:
             draft_id TEXT PRIMARY KEY, vendor_id TEXT, as_of TEXT, subject TEXT, body TEXT, orders INTEGER, status TEXT, created TEXT);
         CREATE TABLE IF NOT EXISTS vendor_notes (
             id INTEGER PRIMARY KEY AUTOINCREMENT, vendor_id TEXT, note TEXT, author TEXT, created TEXT);
+        CREATE TABLE IF NOT EXISTS feedback (
+            id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT, thread_id TEXT, question TEXT, answer TEXT, rating TEXT, comment TEXT, created TEXT);
         CREATE TABLE IF NOT EXISTS audit_log (
             id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, user_id TEXT, action TEXT, detail TEXT);
     """)  # IF NOT EXISTS: safe to run every time
@@ -341,3 +343,36 @@ def forget_vendor_note(note_id: int) -> None:
     con.execute("DELETE FROM vendor_notes WHERE id = ?", (note_id,))
     con.commit()
     con.close()
+
+
+# ---------------------------------------------------------------------------
+# feedback on answers (thumbs up / down): evidence for the user test and the evaluation
+# ---------------------------------------------------------------------------
+def save_feedback(
+    user_id: str, thread_id: str, question: str, answer: str, rating: str, comment: str = ""
+) -> None:
+    """Save one rating of an answer. rating is 'up' or 'down'."""
+    if rating not in ("up", "down"):
+        raise ValueError("rating must be 'up' or 'down'")
+    con = _connect()
+    con.execute(
+        "INSERT INTO feedback (user_id, thread_id, question, answer, rating, comment, created) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        (user_id, thread_id, question[:500], answer[:1500], rating, comment[:500], _now()),
+    )
+    con.commit()
+    con.close()
+
+
+def list_feedback(limit: int = 200) -> list[dict]:
+    con = _connect()
+    rows = con.execute("SELECT * FROM feedback ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
+    con.close()
+    return [dict(r) for r in rows]
+
+
+def feedback_summary() -> dict:
+    con = _connect()
+    rows = con.execute("SELECT rating, COUNT(*) AS n FROM feedback GROUP BY rating").fetchall()
+    con.close()
+    counts = {r["rating"]: r["n"] for r in rows}
+    return {"up": counts.get("up", 0), "down": counts.get("down", 0)}

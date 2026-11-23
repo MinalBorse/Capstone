@@ -1,0 +1,38 @@
+"""
+radar/context.py - who is asking: the signed-in user WITH a department and a role.
+
+CONTEXT VS STATE (Sprint 3, Part 2)
+    State changes during a conversation (messages, tool results).
+    Context is fixed for the whole run (who the user is). This class is the CONTEXT.
+    It is passed to the agent as agent.invoke(..., context=RadarContext(...)), and
+    read by the middleware (request.runtime.context) and by tools (ToolRuntime).
+
+WHY A NEW CLASS AND NOT app/context.py?
+    UserContext (Sprint 3) has no department. Changing a frozen class that the whole
+    Sprint 3 app uses is risky, so the radar has its own, and builds it FROM the
+    signed-in user.
+"""
+
+from dataclasses import dataclass  # a small record type
+
+from app.context import UserContext  # the Sprint 3 user
+from radar import store  # where department and role are stored
+
+
+@dataclass(frozen=True)  # frozen=True: the values cannot be changed after creation
+class RadarContext:
+    user_id: str  # the username, e.g. "maria"
+    display_name: str  # shown in the app
+    role: str  # analyst, manager, steward or admin
+    department: str  # Purchasing, Production, Logistics, or All (admins)
+    answer_style: str = "short"  # "short" or "detailed"
+
+
+def context_for(user: UserContext) -> RadarContext | None:
+    """Build the radar context for a signed-in user, or None if they have no department yet."""
+    profile = store.get_profile(user.user_id)  # saved by an admin
+    if profile is not None:  # an admin assigned a department and role
+        return RadarContext(user.user_id, user.display_name, profile["role"], profile["department"])
+    if user.role == "admin":  # the Sprint 3 admin may see everything
+        return RadarContext(user.user_id, user.display_name, "admin", "All")
+    return None  # nobody assigned this user: the page tells them to ask an admin
