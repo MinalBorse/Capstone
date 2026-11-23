@@ -152,7 +152,9 @@ def draw(side: str) -> None:
         ]
     )
     if k["vc"] == 1.0:
-        st.caption("Every line was in full, so OTIF and on time are the same number here.")
+        st.caption(
+            f"Every {'line' if side == delivery.SUPPLIER else 'order'} was in full, so OTIF and on time are the same number here."
+        )
 
     names = dict(zip(lines["entity"], lines["entity_name"], strict=True))
 

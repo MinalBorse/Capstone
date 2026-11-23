@@ -99,11 +99,13 @@ def trend_chart(months: pd.DataFrame, target: float) -> alt.Chart:
                 {
                     "target": [target],
                     "text": [f"target {target:.0%}"],
-                    "x": ["" if data.empty else data["month"].iloc[0]],
+                    "x": [
+                        "" if data.empty else data["month"].iloc[-1]
+                    ],  # the LAST month: the right end has empty space under the line
                 }
             )
         )
-        .mark_text(align="left", dx=4, dy=-7, color=GREY, fontSize=11)
+        .mark_text(align="right", dx=-4, dy=14, color=GREY, fontSize=11)
         .encode(x="x:N", y="target:Q", text="text:N")
     )
     # drawn in this order: the weakest first, OTIF (the one that matters) on top

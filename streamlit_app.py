@@ -117,7 +117,12 @@ if user.role == "admin":
     pages["Manage"] = [
         st.Page("views/admin.py", title="Admin", icon=":material/admin_panel_settings:")
     ]
-current_page = st.navigation(pages)  # draws the grouped page menu in the sidebar
+try:
+    # expanded=True shows EVERY page. Without it Streamlit hides all pages after the
+    # first 10 behind "View N more", which would hide Metric catalog, How it works and Admin.
+    current_page = st.navigation(pages, expanded=True)  # draws the grouped page menu in the sidebar
+except TypeError:  # an older Streamlit has no "expanded" option: use the default menu
+    current_page = st.navigation(pages)
 
 # ---------------------------------------------------------------------------
 # 4. Sidebar status (under the page menu)
