@@ -1,0 +1,324 @@
+# ruff: noqa: E501  (long lines are kept on purpose: every line is explained in plain words)
+"""
+radar/charts.py - the charts of the delivery performance page. Each chart answers ONE question a manager asks.
+
+    trend_chart      Is OTIF getting better or worse? (OTIF, schedule and volume compliance by month, with the target)
+    entity_chart     Who is worst? (OTIF per vendor or customer, worst first, with the target and the number of lines)
+    heatmap_chart    When did it go wrong, and for whom? (OTIF per vendor or customer and month)
+    reasons_chart    Why do lines miss? (late, short, both, not shipped, other, by month)
+    lateness_chart   How late are we? (days late of every line, with the delivery window marked)
+    bridge_chart     What changed? (the exact points per vendor or customer: own performance and share of the lines)
+
+DESIGN RULES (Radian style, readable without colour)
+    Violet is the main series, grey the target, and red, amber and green appear ONLY for status, always together with a
+    WORD or a NUMBER (a status label, a percentage in the cell, n=lines) so that colour is never the only signal.
+"""
+
+import altair as alt
+import pandas as pd
+
+VIOLET = "#623DF5"  # the main series (Radian key colour)
+VIOLET_SOFT = "#B9A8FA"  # a second series next to the main one
+GREY = "#5E6470"  # targets and neutral text
+GREY_SOFT = "#C9CCD2"  # a third series, gridlines
+GOOD = "#067647"  # on target
+WARN = "#B54708"  # close to the target
+BAD = "#B42318"  # below the target
+INK = "#19181B"
+
+STATUS_COLOURS = {"On target": GOOD, "Close to target": WARN, "Below target": BAD}
+REASON_COLOURS = {
+    "Late": BAD,
+    "Short": WARN,
+    "Late and short": "#7A2E0E",
+    "Not shipped": GREY,
+    "Other": GREY_SOFT,
+}
+PERCENT = "%"
+
+
+def status(rate: float | None, target: float) -> str:
+    """The status word for a rate. Used by the KPI tiles and the bars, so both say the same thing."""
+    if rate is None or pd.isna(rate):
+        return "No data"
+    if rate >= target:
+        return "On target"
+    if rate >= target - 0.10:
+        return "Close to target"
+    return "Below target"
+
+
+def _label(frame: pd.DataFrame, names: dict | None) -> pd.Series:
+    names = names or {}
+    return frame["entity"].map(lambda e: f"{e} {names[e]}" if e in names else e)
+
+
+def trend_chart(months: pd.DataFrame, target: float) -> alt.Chart:
+    """OTIF, CTS and VC by month, plus a dashed target line. OTIF is drawn LAST so it is never hidden behind the others."""
+    data = months.dropna(subset=["otif"]).melt(
+        id_vars=["month", "lines"],
+        value_vars=["otif", "cts", "vc"],
+        var_name="measure",
+        value_name="rate",
+    )
+    data["measure"] = data["measure"].map(
+        {"otif": "OTIF", "cts": "On time (CTS)", "vc": "In full (VC)"}
+    )
+    scale = alt.Scale(
+        domain=["OTIF", "On time (CTS)", "In full (VC)"], range=[VIOLET, VIOLET_SOFT, GREY_SOFT]
+    )
+    x = alt.X("month:N", title=None, axis=alt.Axis(labelAngle=-45))
+    y = alt.Y(
+        "rate:Q",
+        title=None,
+        scale=alt.Scale(domain=[0, 1.0], nice=False),
+        axis=alt.Axis(format="%", values=[0, 0.2, 0.4, 0.6, 0.8, 1.0]),
+    )
+    colour = alt.Color("measure:N", scale=scale, legend=alt.Legend(title=None, orient="top"))
+    tip = [
+        alt.Tooltip("month:N"),
+        alt.Tooltip("measure:N"),
+        alt.Tooltip("rate:Q", format=".1%"),
+        alt.Tooltip("lines:Q", title="lines"),
+    ]
+
+    def layer(measure: str, width: float, dash: list | None = None) -> alt.Chart:
+        mark = alt.Chart(data[data["measure"] == measure]).mark_line(
+            point=True, strokeWidth=width, strokeDash=dash or [1, 0]
+        )
+        return mark.encode(x=x, y=y, color=colour, tooltip=tip)
+
+    rule = (
+        alt.Chart(pd.DataFrame({"target": [target]}))
+        .mark_rule(strokeDash=[6, 4], color=GREY, strokeWidth=1.5)
+        .encode(y="target:Q")
+    )
+    label = (
+        alt.Chart(
+            pd.DataFrame(
+                {
+                    "target": [target],
+                    "text": [f"target {target:.0%}"],
+                    "x": ["" if data.empty else data["month"].iloc[0]],
+                }
+            )
+        )
+        .mark_text(align="left", dx=4, dy=-7, color=GREY, fontSize=11)
+        .encode(x="x:N", y="target:Q", text="text:N")
+    )
+    # drawn in this order: the weakest first, OTIF (the one that matters) on top
+    return (
+        layer("In full (VC)", 1.8)
+        + layer("On time (CTS)", 2, [5, 3])
+        + layer("OTIF", 3.5)
+        + rule
+        + label
+    ).properties(height=300)
+
+
+def entity_chart(table: pd.DataFrame, target: float, names: dict | None = None) -> alt.Chart:
+    """Horizontal bars of OTIF per vendor or customer, worst first. Few lines = a lighter bar and a 'few lines' tag."""
+    data = table.copy()
+    data["who"] = _label(data, names) if "entity" in data else data.iloc[:, 0].astype(str)
+    data["status"] = [status(rate, target) for rate in data["otif"]]
+    data["tag"] = [
+        f"{rate:.0%}  (n={n}{', few lines' if small else ''})"
+        for rate, n, small in zip(data["otif"], data["lines"], data["small"], strict=True)
+    ]
+    data["label_x"] = (
+        1.04  # every label sits in ONE column to the right of the 100% mark, clear of the target line
+    )
+    order = data["who"].tolist()  # already worst first
+    colours = alt.Scale(domain=list(STATUS_COLOURS), range=list(STATUS_COLOURS.values()))
+    bars = (
+        alt.Chart(data)
+        .mark_bar(cornerRadiusEnd=3)
+        .encode(
+            y=alt.Y("who:N", sort=order, title=None),
+            x=alt.X(
+                "otif:Q",
+                title=None,
+                scale=alt.Scale(domain=[0, 1.5], nice=False),
+                axis=alt.Axis(format="%", values=[0, 0.25, 0.5, 0.75, 1.0]),
+            ),
+            color=alt.Color("status:N", scale=colours, legend=alt.Legend(title=None, orient="top")),
+            opacity=alt.condition(alt.datum.small, alt.value(0.45), alt.value(1.0)),
+            tooltip=[
+                alt.Tooltip("who:N", title="who"),
+                alt.Tooltip("otif:Q", format=".1%", title="OTIF"),
+                alt.Tooltip("cts:Q", format=".1%", title="on time"),
+                alt.Tooltip("vc:Q", format=".1%", title="in full"),
+                alt.Tooltip("lines:Q", title="lines"),
+            ],
+        )
+    )
+    text = (
+        alt.Chart(data)
+        .mark_text(align="left", dx=4, color=INK, fontSize=11)
+        .encode(y=alt.Y("who:N", sort=order), x=alt.X("label_x:Q"), text="tag:N")
+    )
+    rule = (
+        alt.Chart(pd.DataFrame({"target": [target]}))
+        .mark_rule(strokeDash=[6, 4], color=GREY, strokeWidth=1.5)
+        .encode(x="target:Q")
+    )
+    return (bars + text + rule).properties(height=max(120, 26 * len(data)))
+
+
+def heatmap_chart(heat: pd.DataFrame, target: float, names: dict | None = None) -> alt.Chart:
+    """A grid of vendor (or customer) x month. The number is written in every cell, so colour is not the only signal."""
+    data = heat.copy()
+    data["who"] = _label(data, names)
+    data["cell"] = [
+        f"{rate:.0%}" if n >= 3 else "" for rate, n in zip(data["otif"], data["lines"], strict=True)
+    ]
+    colour = alt.Scale(
+        domain=[0.4, target - 0.1, target, 1.0], range=[BAD, "#F6C177", "#CFE8D6", GOOD], clamp=True
+    )
+    base = alt.Chart(data).encode(
+        x=alt.X("month:N", title=None, axis=alt.Axis(labelAngle=-45)), y=alt.Y("who:N", title=None)
+    )
+    cells = base.mark_rect(stroke="white", strokeWidth=2).encode(
+        color=alt.Color("otif:Q", scale=colour, legend=alt.Legend(title="OTIF", format="%")),
+        opacity=alt.condition(alt.datum.lines < 3, alt.value(0.25), alt.value(1.0)),
+        tooltip=[
+            alt.Tooltip("who:N", title="who"),
+            alt.Tooltip("month:N"),
+            alt.Tooltip("otif:Q", format=".1%", title="OTIF"),
+            alt.Tooltip("lines:Q", title="lines"),
+        ],
+    )
+    text = base.mark_text(fontSize=10).encode(
+        text="cell:N", color=alt.condition(alt.datum.otif < 0.6, alt.value("white"), alt.value(INK))
+    )
+    return (cells + text).properties(height=max(140, 28 * data["who"].nunique()))
+
+
+def reasons_chart(lines: pd.DataFrame) -> alt.Chart:
+    """Stacked bars per month: the number of lines that missed, by reason."""
+    missed = lines[~lines["otif"]]
+    data = missed.groupby(["month", "reason_group"]).size().reset_index(name="lines")
+    return (
+        alt.Chart(data)
+        .mark_bar()
+        .encode(
+            x=alt.X("month:N", title=None, axis=alt.Axis(labelAngle=-45)),
+            y=alt.Y("lines:Q", title="lines that missed"),
+            color=alt.Color(
+                "reason_group:N",
+                scale=alt.Scale(domain=list(REASON_COLOURS), range=list(REASON_COLOURS.values())),
+                legend=alt.Legend(title=None, orient="top"),
+            ),
+            tooltip=[
+                alt.Tooltip("month:N"),
+                alt.Tooltip("reason_group:N", title="reason"),
+                alt.Tooltip("lines:Q"),
+            ],
+        )
+        .properties(height=260)
+    )
+
+
+def lateness_chart(lines: pd.DataFrame, early_days: int, late_days: int, side: str) -> alt.Chart:
+    """A histogram of days late (negative = early). Bars inside the delivery window are violet, the others red."""
+    shipped = lines[lines["actual_date"].notna()]
+    clipped = shipped["days_late"].clip(-10, 15)
+    counts = (
+        clipped.value_counts()
+        .reindex(range(-10, 16), fill_value=0)
+        .rename_axis("days")
+        .reset_index(name="lines")
+    )
+    low = -early_days if side == "supplier" else -10_000  # for customers, early is never a miss
+    counts["where"] = [
+        "Inside the window" if low <= d <= late_days else "Outside the window"
+        for d in counts["days"]
+    ]
+    return (
+        alt.Chart(counts)
+        .mark_bar()
+        .encode(
+            x=alt.X(
+                "days:Q",
+                title="days late (negative = early; the ends show 10+ early and 15+ late)",
+                scale=alt.Scale(domain=[-10.5, 15.5]),
+            ),
+            y=alt.Y("lines:Q", title="lines"),
+            color=alt.Color(
+                "where:N",
+                scale=alt.Scale(
+                    domain=["Inside the window", "Outside the window"], range=[VIOLET, BAD]
+                ),
+                legend=alt.Legend(title=None, orient="top"),
+            ),
+            tooltip=[
+                alt.Tooltip("days:Q", title="days late"),
+                alt.Tooltip("lines:Q"),
+                alt.Tooltip("where:N", title=""),
+            ],
+        )
+        .properties(height=240)
+    )
+
+
+def bridge_chart(rows: pd.DataFrame, names: dict | None = None, top: int = 10) -> alt.Chart:
+    """What changed: points per vendor or customer, split into 'its own performance' and 'its share of the lines'.
+
+    A PALE bar means the change is within noise: it could be chance, so do not chase it yet.
+    """
+    data = rows.copy()
+    data["who"] = _label(data, names)
+    data = (
+        data.reindex(data["total_points"].abs().sort_values(ascending=False).index)
+        .head(top)
+        .sort_values("total_points")
+    )
+    order = data["who"].tolist()
+    parts = data.melt(
+        id_vars=["who", "total_points", "signal"],
+        value_vars=["performance_points", "mix_points"],
+        var_name="part",
+        value_name="points",
+    )
+    parts["part"] = parts["part"].map(
+        {"performance_points": "Its own performance", "mix_points": "Its share of the lines"}
+    )
+    bars = (
+        alt.Chart(parts)
+        .mark_bar()
+        .encode(
+            y=alt.Y("who:N", sort=order, title=None),
+            x=alt.X("points:Q", title="points of OTIF (percentage points)"),
+            color=alt.Color(
+                "part:N",
+                scale=alt.Scale(
+                    domain=["Its own performance", "Its share of the lines"],
+                    range=[VIOLET, GREY_SOFT],
+                ),
+                legend=alt.Legend(title=None, orient="top"),
+            ),
+            opacity=alt.condition(
+                alt.datum.signal == "within noise", alt.value(0.35), alt.value(1.0)
+            ),
+            tooltip=[
+                alt.Tooltip("who:N", title="who"),
+                alt.Tooltip("part:N"),
+                alt.Tooltip("points:Q", format="+.2f"),
+                alt.Tooltip("signal:N", title="real change?"),
+            ],
+        )
+    )
+    totals = (
+        alt.Chart(data)
+        .mark_point(shape="diamond", size=110, filled=True, color=INK)
+        .encode(
+            y=alt.Y("who:N", sort=order),
+            x="total_points:Q",
+            tooltip=[
+                alt.Tooltip("who:N", title="who"),
+                alt.Tooltip("total_points:Q", format="+.2f", title="total points"),
+            ],
+        )
+    )
+    zero = alt.Chart(pd.DataFrame({"zero": [0]})).mark_rule(color=GREY).encode(x="zero:Q")
+    return (bars + totals + zero).properties(height=max(120, 30 * len(data)))

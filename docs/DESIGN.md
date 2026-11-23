@@ -22,6 +22,9 @@ Navigation is grouped by job (Monitor, Desks, Governance). Anything that sends o
 
 The theme change touches **every page** of the app (also the Sprint 3 pages). To go back to the old cobalt and navy look, copy `.streamlit/config.sprint3.toml` over `.streamlit/config.toml`.
 
+## Added after the canvas: Delivery performance
+The page `views/radar_delivery.py` (group **Performance**) is **not on the design canvas**. Its look follows the same Radian rules (tiles, violet series, status as a word plus a colour). It has not been mocked up or user-tested.
+
 ## What is NOT applied yet
 - **The design's right-hand panels** (the alert detail beside the table, the scenario list beside the what-if). Streamlit shows them below, in the page flow.
 - **A global approvals queue.** A pending approval still lives inside the chat that raised it. The design's "Waiting for you" list needs a small backend change.

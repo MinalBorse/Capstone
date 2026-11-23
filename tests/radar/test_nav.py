@@ -14,10 +14,14 @@ def who(department, role="analyst"):
 @pytest.mark.parametrize(
     "department,role,expected",
     [
-        ("Purchasing", "analyst", ["alerts", "ask", "purchasing", "upload"]),
-        ("Purchasing", "steward", ["alerts", "ask", "purchasing", "upload", "approvals"]),
-        ("Logistics", "analyst", ["alerts", "ask", "planning"]),
-        ("Logistics", "manager", ["alerts", "ask", "planning", "approvals"]),
+        ("Purchasing", "analyst", ["alerts", "ask", "delivery", "purchasing", "upload"]),
+        (
+            "Purchasing",
+            "steward",
+            ["alerts", "ask", "delivery", "purchasing", "upload", "approvals"],
+        ),
+        ("Logistics", "analyst", ["alerts", "ask", "delivery", "planning"]),
+        ("Logistics", "manager", ["alerts", "ask", "delivery", "planning", "approvals"]),
         ("Production", "analyst", ["alerts", "ask"]),
         ("Production", "steward", ["alerts", "ask", "approvals"]),
     ],
@@ -26,10 +30,11 @@ def test_each_department_and_role_sees_its_own_pages(department, role, expected)
     assert visible_page_keys(who(department, role), is_admin=False) == expected
 
 
-def test_an_admin_sees_all_seven_pages_and_nobody_else_sees_the_admin_page():
+def test_an_admin_sees_all_eight_pages_and_nobody_else_sees_the_admin_page():
     assert visible_page_keys(who("All", "admin"), is_admin=True) == [
         "alerts",
         "ask",
+        "delivery",
         "purchasing",
         "upload",
         "planning",
@@ -39,6 +44,10 @@ def test_an_admin_sees_all_seven_pages_and_nobody_else_sees_the_admin_page():
     for department in ("Purchasing", "Logistics", "Production"):
         for role in ("analyst", "manager", "steward"):
             assert "admin" not in visible_page_keys(who(department, role), is_admin=False)
+
+
+def test_production_does_not_see_the_delivery_page():
+    assert "delivery" not in visible_page_keys(who("Production", "steward"), is_admin=False)
 
 
 def test_a_user_without_a_department_sees_only_alerts_which_tells_them_to_ask_an_admin():
@@ -54,12 +63,14 @@ def test_the_specs_are_grouped_like_the_design_and_have_unique_addresses():
     assert [s["group"] for s in specs] == [
         "Monitor",
         "Monitor",
+        "Performance",
         "Desks",
         "Desks",
         "Desks",
         "Governance",
         "Governance",
-    ] or {s["group"] for s in specs} == set(GROUP_ORDER)
+    ]
+    assert list(GROUP_ORDER) == ["Monitor", "Performance", "Desks", "Governance"]
     assert len({s["url_path"] for s in specs}) == len(specs) and all(
         s["url_path"].startswith("radar-") for s in specs
     )

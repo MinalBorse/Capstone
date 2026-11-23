@@ -13,6 +13,8 @@ import html
 import pandas as pd
 import streamlit as st
 
+from radar.charts import status as rate_status
+
 # Streamlit draws ":red-badge[text]" as a small coloured pill. Colour AND word both say the severity.
 SEVERITY_BADGE = {
     "urgent": ":red-badge[Urgent]",
@@ -80,3 +82,64 @@ def alerts_frame(alerts: list[dict]) -> pd.DataFrame:
 def _negate(iso_date: str) -> str:
     """A sort key that puts later ISO dates first (so the newest alert comes first inside a severity)."""
     return "".join(chr(255 - ord(c)) for c in iso_date)
+
+
+STATUS_CLASS = {
+    "On target": "rr-s-good",
+    "Close to target": "rr-s-warn",
+    "Below target": "rr-s-bad",
+    "No data": "rr-s-none",
+}
+
+
+def _percent(rate: float | None) -> str:
+    return "no data" if rate is None or pd.isna(rate) else f"{rate:.0%}"
+
+
+def delivery_tiles_html(items: list[dict]) -> str:
+    """HTML for the delivery KPI tiles: a big number, a bar with a TARGET tick, a status WORD and the change since last period.
+
+    Each item: label, rate (0..1 or None), target (0..1 or None), change (points vs the previous period, or None),
+    previous_label (text), and for a plain count tile: value and caption instead of rate and target.
+    The status is a word (On target, Close to target, Below target) so that colour is never the only signal.
+    """
+    tiles = []
+    for item in items:
+        label = html.escape(str(item["label"]))
+        if item.get("rate") is None and "value" in item:  # a plain count tile
+            tiles.append(
+                f"<div class='rr-kpi'><div class='rr-kpi-label'>{label}</div>"
+                f"<div class='rr-kpi-value'>{html.escape(str(item['value']))}</div>"
+                f"<div class='rr-kpi-caption'>{html.escape(str(item.get('caption', '')))}</div></div>"
+            )
+            continue
+        rate, target = item.get("rate"), item.get("target")
+        word = rate_status(rate, target) if target is not None else "No data"
+        css = STATUS_CLASS[word]
+        width = 0.0 if rate is None or pd.isna(rate) else max(0.0, min(1.0, float(rate))) * 100
+        tick = (
+            ""
+            if target is None
+            else f"<div class='rr-bar-target' style='left:{max(0.0, min(1.0, float(target))) * 100:.1f}%'></div>"
+        )
+        change = item.get("change")
+        moved = ""
+        if change is not None and not pd.isna(change):
+            moved = (
+                f" · {'up' if change > 0 else 'down' if change < 0 else 'unchanged'}"
+                + ("" if change == 0 else f" {abs(change):.1f} points")
+                + f" vs {html.escape(str(item.get('previous_label', 'the period before')))}"
+            )
+        goal = "" if target is None else f" · target {target:.0%}"
+        tiles.append(
+            f"<div class='rr-kpi'><div class='rr-kpi-label'>{label}</div>"
+            f"<div class='rr-kpi-value'>{_percent(rate)}</div>"
+            f"<div class='rr-bar'><div class='rr-bar-fill {css}' style='width:{width:.1f}%'></div>{tick}</div>"
+            f"<div class='rr-kpi-caption'><span class='rr-status {css}'>{html.escape(word)}</span>{html.escape(goal)}{moved}</div></div>"
+        )
+    return "<div class='rr-kpis'>" + "".join(tiles) + "</div>"
+
+
+def delivery_tiles(items: list[dict]) -> None:
+    """Draw the delivery KPI tiles."""
+    st.markdown(delivery_tiles_html(items), unsafe_allow_html=True)

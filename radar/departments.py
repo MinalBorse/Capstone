@@ -128,12 +128,17 @@ PURCHASING_TOOLS = {
     "add_vendor_note",
 }
 PLANNING_TOOLS = {"run_what_if", "compare_scenarios"}
+DELIVERY_TOOLS = {
+    "delivery_summary",
+    "explain_delivery_change",
+    "worst_delivery_lines",
+}  # who may see which side is checked inside the tools
 TOOLS_BY_DEPARTMENT = {
-    "Purchasing": BASE_TOOLS | COST_TOOLS | PURCHASING_TOOLS,
+    "Purchasing": BASE_TOOLS | COST_TOOLS | PURCHASING_TOOLS | DELIVERY_TOOLS,
     "Production": BASE_TOOLS | COST_TOOLS,
-    "Logistics": BASE_TOOLS | PLANNING_TOOLS,
+    "Logistics": BASE_TOOLS | PLANNING_TOOLS | DELIVERY_TOOLS,
 }
-ALL_TOOLS = BASE_TOOLS | COST_TOOLS | PURCHASING_TOOLS | PLANNING_TOOLS
+ALL_TOOLS = BASE_TOOLS | COST_TOOLS | PURCHASING_TOOLS | PLANNING_TOOLS | DELIVERY_TOOLS
 
 
 def allowed_tools(department: str) -> set:

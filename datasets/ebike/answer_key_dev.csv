@@ -1,0 +1,6 @@
+incident_id,incident_type,start_date,window_end,department,entities,expected_alert_type,true_cause,effect_entities,effect_alert_type
+I1,SUPPLIER_LEADTIME_DRIFT,2025-11-28,2026-02-11,Purchasing,V04;R06,LEADTIME_DRIFT,Vendor V04 became 9 days slower over 21 days,P2|R06,STOCK_COVER_BREACH
+I2,SCRAP_SPIKE,2026-02-20,2026-04-06,Production,V06;R08;F03,SCRAP_SPIKE,Batches of R08 from V06 had a 9% defect rate,,
+I3,DEMAND_SURGE,2026-03-28,2026-05-02,Logistics,F05;P3;R13;R14;R15;R16,STOCK_COVER_BREACH,Demand for F05 rose 70% for 21 days,,
+I4,PRICE_JUMP,2026-05-27,2026-07-26,Purchasing,V07;R10,PRICE_JUMP,Vendor V07 raised the price of R10 by 14%,,
+I5,MASTER_DATA_LEADTIME,2026-02-26,2026-05-27,Purchasing,P1;R04,MASTER_DATA_LEADTIME_GAP,Planned lead time of R04 at P1 was typed as 3 days,P1|R04,STOCK_COVER_BREACH

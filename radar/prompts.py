@@ -27,6 +27,13 @@ def get_radar_prompt(ctx: RadarContext) -> str:
             "## Planning desk\n- run_what_if calculates what happens to stock if a vendor's open orders arrive N days late. "
             "compare_scenarios shows the scenarios of this conversation. It only asks 'what if nothing else changes?': it is not a forecast. Say so."
         )
+    if ctx.department in ("Purchasing", "Logistics", "All"):
+        desks.append(
+            "## Delivery performance\n- delivery_summary gives OTIF (on time in full), CTS (on time) and VC (in full) for a period. "
+            "explain_delivery_change says WHY OTIF changed (exact points per vendor or customer). worst_delivery_lines lists the worst single lines.\n"
+            "- Use side='supplier' for purchase orders. side='customer' is for the Logistics department only. "
+            "Always repeat the definition line from the tool, say how many lines a number is based on, and never calculate a percentage yourself."
+        )
     desks = "\n\n".join(desks)
     style = (
         "Answer in at most 4 short sentences, then offer details."

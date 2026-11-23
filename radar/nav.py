@@ -8,6 +8,8 @@ Keeping the RULES here makes them testable.
 THE RULES (from the design canvas)
     Monitor      Alerts and Ask the radar: everyone who has a department (a user without one sees only Alerts,
                  which tells them to ask an admin).
+    Performance  Delivery performance (OTIF, schedule and volume compliance): Purchasing, Logistics and admins.
+                 The customers' numbers inside it are for Logistics and admins only.
     Desks        Purchasing desk and Upload a file: Purchasing and admins. Planning desk: Logistics and admins.
     Governance   Approvals and audit: managers, stewards and admins. Departments and roles: admins only.
 Hiding a page is the FIRST lock. Each page checks again by itself, because someone can type a page address.
@@ -27,6 +29,12 @@ PAGES = {
         "title": "Ask the radar",
         "path": "views/radar_ask.py",
         "icon": ":material/forum:",
+    },
+    "delivery": {
+        "group": "Performance",
+        "title": "Delivery performance",
+        "path": "views/radar_delivery.py",
+        "icon": ":material/local_shipping:",
     },
     "purchasing": {
         "group": "Desks",
@@ -59,7 +67,7 @@ PAGES = {
         "icon": ":material/shield_person:",
     },
 }
-GROUP_ORDER = ("Monitor", "Desks", "Governance")
+GROUP_ORDER = ("Monitor", "Performance", "Desks", "Governance")
 
 
 def visible_page_keys(ctx: RadarContext | None, is_admin: bool) -> list[str]:
@@ -67,6 +75,8 @@ def visible_page_keys(ctx: RadarContext | None, is_admin: bool) -> list[str]:
     if ctx is None:  # nobody has given this user a department yet
         return ["alerts"] + (["admin"] if is_admin else [])
     keys = ["alerts", "ask"]
+    if ctx.department in ("Purchasing", "Logistics", "All"):
+        keys += ["delivery"]  # OTIF: suppliers for Purchasing and Logistics, customers for Logistics only (checked on the page)
     if ctx.department in ("Purchasing", "All"):
         keys += ["purchasing", "upload"]
     if ctx.department in ("Logistics", "All"):

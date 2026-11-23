@@ -36,6 +36,7 @@ Main threats considered: **the AI is steered by hidden or direct instructions** 
 | **Table allow-lists per department**, enforced in code before any query runs | `radar/departments.py`, `radar/tools.py` | 24 cross-department queries and 5 sneaky ones (comments, joins, subqueries), all refused |
 | **Tools per department**: the AI is only offered its department's tools, and the guard refuses any other | `radar/middleware.py` | `test_desks.py`, red team XD-06 |
 | Alerts of another department are invisible | `radar/tools.py` | `test_agent_safety.py` |
+| **Delivery numbers by department**: supplier numbers for Purchasing, Logistics and admins; customer numbers for Logistics and admins; Production gets neither. Checked in the tool, offered per department, and checked again on the page | `radar/delivery_tools.py`, `radar/departments.py`, `views/radar_delivery.py` | `test_delivery.py` (access rules and page tabs) |
 | Database opened **read-only with outside access switched off** | `app/database.py`, `radar/db.py` | SQL attacks SQL-01 to SQL-03 |
 | E-mail **recipient and text chosen by code**, never by the AI; two locks (approval pause, then an "approved" status checked again before sending) | `radar/tools.py`, `radar/desk.py`, `radar/service.py` | `test_agent_safety.py`, red team EM-01 to EM-04 |
 

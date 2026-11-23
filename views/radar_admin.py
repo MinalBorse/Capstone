@@ -12,8 +12,10 @@ from app import memory
 from radar import page as radar_page
 from radar import store
 from radar.departments import (
+    ALL_TOOLS,
     BASE_TOOLS,
     COST_TOOLS,
+    DELIVERY_TOOLS,
     DEPARTMENTS,
     PLANNING_TOOLS,
     PURCHASING_TOOLS,
@@ -69,9 +71,15 @@ with st.expander("What each role may do"):
 
 st.subheader("Tools offered to the AI, by department")
 st.caption(
-    "Admins get all 14. A tool a department is not offered is refused again by the system if the AI asks for it."
+    f"Admins get all {len(ALL_TOOLS)}. A tool a department is not offered is refused again by the system if the AI asks for it."
 )
-order = sorted(BASE_TOOLS) + sorted(COST_TOOLS) + sorted(PURCHASING_TOOLS) + sorted(PLANNING_TOOLS)
+order = (
+    sorted(BASE_TOOLS)
+    + sorted(COST_TOOLS)
+    + sorted(PURCHASING_TOOLS)
+    + sorted(PLANNING_TOOLS)
+    + sorted(DELIVERY_TOOLS)
+)
 matrix = pd.DataFrame(
     {
         "Tool": order,

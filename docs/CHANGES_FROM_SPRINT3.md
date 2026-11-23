@@ -10,13 +10,16 @@ Generated databases (`data/*.duckdb`, `data/radar.db`) are not listed: create th
 | `streamlit_app.py` | the sidebar menu: the radar pages first in three groups (Monitor, Desks, Governance, by department and role), then the InsightHub pages unchanged. Alerts is the landing page |
 | `.streamlit/config.toml` | the theme: Radian violet, Inter, white sidebar (the old look is kept in `.streamlit/config.sprint3.toml`) |
 | `app/ui/styles.py` | colours of the header, pills and steps moved to Radian; new CSS for the summary tiles |
+| `datasets/ebike/generate.py`, `datasets/ebike/catalog.py` | a third dataset `validation` with two optional incidents (I6 short deliveries, I7 a held customer). They draw no random numbers, so dev and held-out are unchanged (locked by a test) |
+| `radar/departments.py`, `radar/tools.py`, `radar/prompts.py`, `radar/nav.py`, `radar/ui.py` | 17 tools, the delivery tools in the agent, the prompt and the menu, and the delivery tiles |
+| `data/ebike_glossary.md` | five entries: OTIF for purchase orders and customers, CTS, VC, the bridge |
 | `assets/logo.svg`, `assets/icon.svg` | recoloured for the white sidebar (the old files are kept as `assets/logo.sprint3.svg` and `assets/icon.sprint3.svg`) |
 
 ## Existing files that were REMOVED
 
 None.
 
-## NEW files (92)
+## NEW files (100)
 
 | File | Lines | What it is |
 |---|---|---|
@@ -97,7 +100,7 @@ None.
 | `evaluation/redteam_cases.py` | 355 | 25 attacks and 5 held-out attacks |
 | `evaluation/run_redteam.py` | 236 | runs the attacks (worst case or the real model) and checks for harm |
 | `evaluation/seeding.py` | 31 | plants the alert the evaluations ask about |
-| `evaluation/toolcall_cases.py` | 184 | 27 tool-calling cases covering all 14 tools |
+| `evaluation/toolcall_cases.py` | 269 | 34 tool-calling cases covering all 17 tools |
 | `evaluation/run_toolcall_eval.py` | 204 | scores tool choice, arguments and no-tool cases; compares models |
 | `evaluation/results/redteam_worstcase.md` | 31 | saved red-team result after the guards (generated) |
 | `evaluation/results/redteam_worstcase_before.md` | 31 | saved red-team result before the guards (generated) |
@@ -112,6 +115,14 @@ None.
 | `.streamlit/config.sprint3.toml` | 37 | the previous Sprint 3 look, kept so you can go back |
 | `docs/DESIGN.md` | 25 | the design: the canvas, what is applied and what is not |
 | `docs/SECURITY_ASSESSMENT.md` | 86 | the security assessment: data privacy, access control, prompt injection |
+| `radar/delivery.py` | 497 | the shared CTS, VC and OTIF calculation, the exact bridge, the signal-or-noise mark and the fairness check |
+| `radar/charts.py` | 324 | the six delivery charts |
+| `radar/delivery_tools.py` | 220 | the three delivery tools and their access rules |
+| `views/radar_delivery.py` | 246 | the delivery performance page |
+| `evaluation/delivery_targets.py` | 39 | the pass marks, written before the first run |
+| `evaluation/run_delivery_eval.py` | 255 | applies the pass marks to three datasets and writes the report |
+| `evaluation/results/delivery_eval.md` | 45 | the saved evaluation report (one target failed, and says so) |
+| `tests/radar/test_delivery.py` | 795 | tests for the delivery feature |
 
 ## Nothing to edit by hand any more
 

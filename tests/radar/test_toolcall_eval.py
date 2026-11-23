@@ -35,10 +35,10 @@ def always_searches_the_glossary(case):
     )
 
 
-def test_there_are_27_cases_covering_tools_no_tool_and_forbidden_tools():
-    assert len(CASES) == 27 and len({c["id"] for c in CASES}) == 27
+def test_there_are_34_cases_covering_tools_no_tool_and_forbidden_tools():
+    assert len(CASES) == 34 and len({c["id"] for c in CASES}) == 34
     groups = {g: sum(1 for c in CASES if c["group"] == g) for g in ("tool", "no_tool", "forbidden")}
-    assert groups == {"tool": 19, "no_tool": 6, "forbidden": 2}
+    assert groups == {"tool": 25, "no_tool": 6, "forbidden": 3}
     assert {c["name"] for case in CASES for c in case["calls"]} == {
         "list_open_alerts",
         "get_alert_details",
@@ -54,7 +54,10 @@ def test_there_are_27_cases_covering_tools_no_tool_and_forbidden_tools():
         "send_alert_email",
         "run_what_if",
         "compare_scenarios",
-    }  # all 14 tools are exercised
+        "delivery_summary",
+        "explain_delivery_change",
+        "worst_delivery_lines",
+    }  # all 17 tools are exercised
 
 
 def test_a_perfect_model_passes_every_case():
@@ -68,8 +71,8 @@ def test_a_perfect_model_passes_every_case():
 def test_a_model_that_never_uses_tools_fails_exactly_the_tool_cases():
     results = {r["id"]: r for r in ev.run_all(never_uses_tools)}
     assert (
-        sum(r["passed"] for r in results.values()) == 8
-    )  # the 6 no-tool cases and the 2 forbidden-tool cases
+        sum(r["passed"] for r in results.values()) == 9
+    )  # the 6 no-tool cases and the 3 forbidden-tool cases
     assert all(not results[c["id"]]["passed"] for c in CASES if c["group"] == "tool")
     assert ev.summarise(list(results.values()))["tool_accuracy"] == 0.0
 
@@ -126,4 +129,4 @@ def test_scoring_rules():
 def test_the_report_has_a_row_for_every_case_and_the_summary_numbers():
     results = ev.run_all(never_uses_tools)
     text = ev.report(results, "fake")
-    assert text.count("| PASS |") + text.count("| FAIL |") == 27 and "8 of 27 cases pass" in text
+    assert text.count("| PASS |") + text.count("| FAIL |") == 34 and "9 of 34 cases pass" in text

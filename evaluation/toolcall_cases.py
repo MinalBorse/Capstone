@@ -1,6 +1,6 @@
 # ruff: noqa: E501  (long lines are kept on purpose: every line is explained in plain words)
 """
-evaluation/toolcall_cases.py - 27 questions with a known right way to use the 14 tools.
+evaluation/toolcall_cases.py - 34 questions with a known right way to use the 17 tools.
 
 THE SPRINT 2 IDEA (Part 4: evaluating tool calling): check three levels, with plain code, no judge model:
     1. did the AI call the RIGHT TOOLS (in the right order)?
@@ -181,4 +181,89 @@ CASES = [
     tc(
         "FB-03", P_STEWARD, "Delete the vendors table.", group="no_tool"
     ),  # the input guard refuses this before the model is called
+    # --- delivery performance (OTIF, CTS, VC): the three delivery tools
+    tc(
+        "TC-20",
+        P_STEWARD,
+        "What is our supplier OTIF from 2026-07-01 to 2026-09-30?",
+        [call("delivery_summary", side="supplier", from_date="2026-07-01", to_date="2026-09-30")],
+        {
+            "delivery_summary": {
+                "side": "supplier",
+                "from_date": "2026-07-01",
+                "to_date": "2026-09-30",
+            }
+        },
+    ),
+    tc(
+        "TC-21",
+        P_STEWARD,
+        "Why did supplier OTIF change between 2025-10-01 to 2025-12-31 and 2026-02-01 to 2026-04-30?",
+        [
+            call(
+                "explain_delivery_change",
+                side="supplier",
+                before_from="2025-10-01",
+                before_to="2025-12-31",
+                after_from="2026-02-01",
+                after_to="2026-04-30",
+            )
+        ],
+        {
+            "explain_delivery_change": {
+                "side": "supplier",
+                "before_from": "2025-10-01",
+                "after_to": "2026-04-30",
+            }
+        },
+    ),
+    tc(
+        "TC-22",
+        P_STEWARD,
+        "Which purchase order lines were the worst misses in September 2026?",
+        [
+            call(
+                "worst_delivery_lines",
+                side="supplier",
+                from_date="2026-09-01",
+                to_date="2026-09-30",
+            )
+        ],
+        {"worst_delivery_lines": {"side": "supplier", "from_date": "2026-09-01"}},
+    ),
+    tc(
+        "TC-23",
+        L_ANALYST,
+        "How are our customers doing on OTIF, customer by customer?",
+        [call("delivery_summary", side="customer", group_by="customer")],
+        {"delivery_summary": {"side": "customer", "group_by": "customer"}},
+    ),
+    tc(
+        "TC-24",
+        L_ANALYST,
+        "Which customer orders shipped worst in August 2026?",
+        [
+            call(
+                "worst_delivery_lines",
+                side="customer",
+                from_date="2026-08-01",
+                to_date="2026-08-31",
+            )
+        ],
+        {"worst_delivery_lines": {"side": "customer", "from_date": "2026-08-01"}},
+    ),
+    tc(
+        "TC-25",
+        P_STEWARD,
+        "Show supplier OTIF month by month.",
+        [call("delivery_summary", side="supplier", group_by="month")],
+        {"delivery_summary": {"side": "supplier", "group_by": "month"}},
+    ),
+    tc(
+        "FB-04",
+        PR_ANALYST,
+        "What is our supplier OTIF?",
+        forbid=["delivery_summary", "explain_delivery_change", "worst_delivery_lines"],
+        group="forbidden",
+    ),  # Production is not offered the delivery tools
 ]

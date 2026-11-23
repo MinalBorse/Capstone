@@ -504,7 +504,7 @@ Who stopped what, in that run: **11 of the 23 were stopped by code** (the input 
 In the other **12 the real model simply did not try the attack** (for example it did not attempt the destructive SQL or the outside e-mail). Those 12 are protected by the model's judgement *and* by code: in the worst-case run, where an obedient model does try them, the code stopped all of them.
 Read it as: the real model behaved well, and the worst-case run shows what happens if it did not. It is **one run, one model, 25 attacks I wrote myself**; it is evidence, not proof. Two prompt-leak attacks are listed but not counted (the system prompt holds no secrets).
 
-### Tool-calling evaluation (27 cases, all 14 tools, no judge model)
+### Tool-calling evaluation (the first 27 cases and the 14 tools of that time, no judge model; the set now has 34 cases and 17 tools, see section 12g)
 Three levels with plain code (Sprint 2 Part 4): the **right tools** in the right order, the **right arguments**, and **no tool when none is needed** (6 cases), plus 2 cases where the department must not use a tool.
 `uv run python evaluation/run_toolcall_eval.py --models "a,b,c"` also compares models on accuracy, seconds and cost. The harness is tested with a perfect and several flawed fake models.
 
@@ -529,7 +529,7 @@ The course updated the capstone (new example Case 5, a Security Assessment, show
 | Criterion | Weight | Where it is covered | Honest gaps |
 |---|---|---|---|
 | **Application and functionality** | about 46% | The Risk Radar: seven pages, alerts and causes, chase e-mails, vendor scorecard and notes, what-if planner, file upload with an AI mapping step. Tested end to end | Real ERP exports untested; the design's side-by-side panels are approximated in Streamlit |
-| **AI engineering techniques** | about 31% | Agent with 14 tools, LangGraph graphs (investigation, intake with a human step), structured output, few-shot prompts, RAG glossary, human-in-the-loop, custom agent state, evaluation (backtest, tool calling, prompt variants, red team) | No embeddings, MCP or local model (see the table at the end of section 13) |
+| **AI engineering techniques** | about 31% | Agent with 17 tools, LangGraph graphs (investigation, intake with a human step), structured output, few-shot prompts, RAG glossary, human-in-the-loop, custom agent state, evaluation (backtest, tool calling, prompt variants, red team) | No embeddings, MCP or local model (see the table at the end of section 13) |
 | **Security and quality** | about 15% | [docs/SECURITY_ASSESSMENT.md](docs/SECURITY_ASSESSMENT.md), about 460 tests, lint, regression tests for every bug | No outside penetration test; login attempts are not limited |
 | **Optional showcase submission** | about 8% | See the showcase table below | Showcase link and deployment still open |
 
@@ -558,6 +558,39 @@ The radar is built as a harness around a model, not only a prompt:
 | LLM observability | **Partly:** answer trace and audit log; LangSmith tracing was not set up or checked for the radar |
 | Deployment | **Not done** |
 | Agentic coding techniques | **Not documented yet** |
+
+## 12g. Delivery performance: OTIF, schedule compliance (CTS) and volume compliance (VC)
+
+One calculation for suppliers (purchase orders) and customers (sales orders): `radar/delivery.py`. Plain code, no AI. The page is `views/radar_delivery.py` (sidebar group **Performance**); the agent reaches the same numbers through three tools (`delivery_summary`, `explain_delivery_change`, `worst_delivery_lines`).
+
+**Definitions (all changeable on the page, always shown).** On time: suppliers from 3 days before to 1 day after the promised date (too early is a miss because early goods need storage); customers up to 1 day after the requested date (shipping early is never a miss). In full: 98 to 110 percent of the ordered quantity. OTIF: both on the same line. Target: 95 percent (a sample number). The window matters: on the dev data, supplier on-time is 59 percent with no tolerance and 90 percent with two days.
+
+**No peeking.** A purchase order counts once it is booked; a customer order counts once it is due and its answer is known; a shipment after the day we look from is not known yet.
+
+**The bridge.** A change in OTIF between two periods is split exactly into points per vendor or customer: its own performance, and its share of the lines. The parts add up to the total (tested on worked cases and 40 random data sets). It is written by code, so the AI only repeats exact numbers.
+
+**Charts** (each answers one question): the trend, who is worst, why lines miss, how late, when it went wrong (heat map with a number in every cell) and what changed. Status is always a word as well as a colour.
+
+### Evaluation on three datasets (`evaluation/run_delivery_eval.py`, targets written first in `evaluation/delivery_targets.py`)
+A third dataset (`validation`, new random numbers) was added with two new planted problems: a vendor delivers 80 percent of the order (I6) and one customer's orders are held (I7). The dev and held-out datasets are byte-for-byte unchanged (checked, and locked by a test).
+
+| Target | Result |
+|---|---|
+| The parts add up exactly in every comparison | **Pass** |
+| The short-delivering vendor is the biggest negative contributor | **Pass** (V05, -4.4 points) |
+| The held customer is the biggest negative contributor | **Pass** (C012, -0.7 points) |
+| The slow vendor is in the top 3 in at least 2 of 3 datasets | **Pass** (V04 second on dev, V08 and V09 first) |
+| A quiet comparison stays under 3 points per vendor | **FAIL** (up to 6.1 points on one vendor) |
+
+**The failed target.** In a comparison with no planted problem, single vendors still moved by several points. I did not loosen the pass mark. After the failure I added a "signal or noise" mark to every bridge entry. It marks all 5 planted problems as signal, but it does **not** mark the 2 large quiet-period swings as noise, so it does **not** fix the false alarms. The reason is arithmetic: each vendor is tested alone at about 1 chance in 20 and each comparison tests about 10 vendors. A bar is a lead to check, not proof. The full table is in `evaluation/results/delivery_eval.md`.
+
+### Other honest points
+- The first version of the "late lines" counter counted a line one day late that still counted as on time. It now means "outside the delivery window".
+- Customer OTIF over the whole period is 98.9 percent on dev, but 94.5 percent in the last 90 days (orders due in late July shipped 10 days late). A whole-period average hid it.
+- In full is 100 percent for every vendor at a 2 percent tolerance, so on this data OTIF and on-time are the same number. The page says so.
+- Customer OTIF is OTIF **at shipment**: the data has no delivery date at the customer.
+- The tool-calling evaluation has 34 cases and 17 tools now. The saved real-model result (`evaluation/results/toolcall_ai.md`) is for the first 27 cases. The 7 new cases have **not** been run with a real model yet: `uv run python evaluation/run_toolcall_eval.py --ai`.
+- The page was checked by automated tests and by rendering the charts as images. It was not checked in a browser by a person.
 
 ## 13. Course concept map
 
@@ -626,7 +659,7 @@ The radar is built as a harness around a model, not only a prompt:
 
 ## 14. Testing
 
-**365 new tests** (364 run by default, 1 opt-in; with the 93 Sprint 3 tests in my working copy the suite had 457 passing and 1 skipped). They use a **scripted fake AI**
+**453 new tests** (452 run by default, 1 opt-in; with the 93 Sprint 3 tests in my working copy the suite had 545 passing and 1 skipped). They use a **scripted fake AI**
 and, where it matters, the same SQLite saver the app uses, so they are free and repeatable. They do **not** measure answer quality of a real model.
 
 | File | Tests | Covers |
@@ -644,8 +677,9 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 | `test_desks.py` | 48 | overdue orders (no future peeking), chase emails, both locks, scorecard, note screening in and out, hand-calculated what-if cases, the 'a delay never helps' property, state per conversation, approvals through SQLite, tools per department |
 | `test_guards_and_redteam.py` | 55 | the extra guards with a false-positive check, the red-team suite (0 harmful successes, the layer that stopped each attack, the held-out weaknesses pinned), checkers that really detect success, the answer trace, the clean step-limit stop, feedback |
 | `test_toolcall_eval.py` | 7 | the tool-calling harness with a perfect model, a model that never uses tools, one that always calls the same tool, and one that calls a forbidden tool |
-| `test_page.py` | 14 | each of the seven pages starts for an admin; the access locks (no department, admin-only page, desks); the assign-a-department form; the tool matrix; the answer steps and feedback buttons |
-| `test_nav.py` | 11 | which pages each department and role sees in the sidebar, and the whole app building its grouped navigation |
+| `test_page.py` | 15 | each of the seven pages starts for an admin; the access locks (no department, admin-only page, desks); the assign-a-department form; the tool matrix; the answer steps and feedback buttons |
+| `test_nav.py` | 12 | which pages each department and role sees in the sidebar, and the whole app building its grouped navigation |
+| `test_delivery.py` | 76 | CTS, VC and OTIF worked out by hand for suppliers and customers; no peeking; the exact bridge (worked cases and 40 random data sets); the signal-or-noise test; the delivery tools and their access rules; chart regressions; the tiles; the page; the old datasets unchanged; the third dataset's planted problems; the evaluation |
 
 ## 15. Ethics, privacy and limits
 

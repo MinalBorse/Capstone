@@ -32,7 +32,7 @@ from langchain.tools import ToolRuntime, tool  # the tool decorator and the hidd
 
 from app.database import rows_to_text  # the shared text-table format
 from app.security import find_unsafe_sql  # hidden writes, extra statements, file reading
-from radar import config, cost_bridge, db, desk, glossary, privacy, store
+from radar import config, cost_bridge, db, delivery_tools, desk, glossary, privacy, store
 from radar import investigation_graph as graph_module
 from radar.context import RadarContext
 from radar.departments import (
@@ -258,4 +258,5 @@ RADAR_TOOLS = [
     explain_cost_change,
     send_alert_email,
     *desk.DESK_TOOLS,
+    *delivery_tools.DELIVERY_TOOLS,
 ]  # agent.py passes this list

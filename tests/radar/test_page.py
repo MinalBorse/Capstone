@@ -10,7 +10,7 @@ from app import memory
 from radar import store
 
 ROOT = Path(__file__).resolve().parents[2]
-PAGES = ["alerts", "ask", "purchasing", "planning", "upload", "approvals", "admin"]
+PAGES = ["alerts", "ask", "delivery", "purchasing", "planning", "upload", "approvals", "admin"]
 
 
 def run_page(name: str, user_id: str, state: dict | None = None) -> AppTest:
@@ -127,7 +127,7 @@ def test_the_tool_matrix_on_the_admin_page_matches_the_real_department_tool_sets
     make_user("root", "admin")
     at = run_page("admin", "root")
     matrix = at.dataframe[-1].value  # the last table on the page
-    assert len(matrix) == len(ALL_TOOLS) == 14
+    assert len(matrix) == len(ALL_TOOLS) == 17
     for department, tools in TOOLS_BY_DEPARTMENT.items():
         offered = set(matrix.loc[matrix[department] == "Yes", "Tool"])
         assert offered == tools, department

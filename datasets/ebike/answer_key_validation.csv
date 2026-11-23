@@ -1,0 +1,8 @@
+incident_id,incident_type,start_date,window_end,department,entities,expected_alert_type,true_cause,effect_entities,effect_alert_type
+I1,SUPPLIER_LEADTIME_DRIFT,2026-06-16,2026-08-30,Purchasing,V09;R12;R16,LEADTIME_DRIFT,Vendor V09 became 9 days slower over 21 days,P1|R16;P2|R16;P3|R12;P3|R16,STOCK_COVER_BREACH
+I2,SCRAP_SPIKE,2026-02-01,2026-03-18,Production,V03;R05;,SCRAP_SPIKE,Batches of R05 from V03 had a 9% defect rate,,
+I3,DEMAND_SURGE,2026-07-26,2026-08-30,Logistics,F03;P2;R04;R08;R09;R10;R16,STOCK_COVER_BREACH,Demand for F03 rose 70% for 21 days,,
+I4,PRICE_JUMP,2026-05-17,2026-07-16,Purchasing,V02;R04,PRICE_JUMP,Vendor V02 raised the price of R04 by 14%,,
+I5,MASTER_DATA_LEADTIME,2026-02-26,2026-05-27,Purchasing,P2;R16,MASTER_DATA_LEADTIME_GAP,Planned lead time of R16 at P2 was typed as 3 days,P2|R16,STOCK_COVER_BREACH
+I6,SHORT_SHIPMENT,2026-01-17,2026-03-03,Purchasing,V05,,Vendor V05 delivered only 80% of the ordered quantity,,
+I7,CUSTOMER_HOLD,2026-04-14,2026-05-17,Logistics,C012,,Orders of customer C012 placed from day 280 to 305 were held until day 320,,
