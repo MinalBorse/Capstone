@@ -45,6 +45,10 @@ def _connect() -> sqlite3.Connection:
             user_id TEXT PRIMARY KEY, department TEXT, role TEXT);
         CREATE TABLE IF NOT EXISTS mappings (
             signature TEXT PRIMARY KEY, mapping TEXT, approved_by TEXT, approved_at TEXT, uses INTEGER DEFAULT 0);
+        CREATE TABLE IF NOT EXISTS chase_drafts (
+            draft_id TEXT PRIMARY KEY, vendor_id TEXT, as_of TEXT, subject TEXT, body TEXT, orders INTEGER, status TEXT, created TEXT);
+        CREATE TABLE IF NOT EXISTS vendor_notes (
+            id INTEGER PRIMARY KEY AUTOINCREMENT, vendor_id TEXT, note TEXT, author TEXT, created TEXT);
         CREATE TABLE IF NOT EXISTS audit_log (
             id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, user_id TEXT, action TEXT, detail TEXT);
     """)  # IF NOT EXISTS: safe to run every time
@@ -257,5 +261,83 @@ def forget_mapping(signature: str) -> None:
     """Delete a remembered mapping (the 'forget' button the course suggests for memory)."""
     con = _connect()
     con.execute("DELETE FROM mappings WHERE signature = ?", (signature,))
+    con.commit()
+    con.close()
+
+
+# ---------------------------------------------------------------------------
+# chase email drafts (written by code; a person approves before anything is sent)
+# ---------------------------------------------------------------------------
+def save_chase_draft(draft: dict) -> None:
+    """Store a draft. A draft that already exists is kept as it is (so an approved or sent status is never reset)."""
+    con = _connect()
+    con.execute(
+        "INSERT OR IGNORE INTO chase_drafts VALUES (?, ?, ?, ?, ?, ?, 'new', ?)",
+        (
+            draft["draft_id"],
+            draft["vendor_id"],
+            draft["as_of"],
+            draft["subject"],
+            draft["body"],
+            draft["orders"],
+            _now(),
+        ),
+    )
+    con.commit()
+    con.close()
+
+
+def get_chase_draft(draft_id: str) -> dict | None:
+    con = _connect()
+    row = con.execute("SELECT * FROM chase_drafts WHERE draft_id = ?", (draft_id,)).fetchone()
+    con.close()
+    return None if row is None else dict(row)
+
+
+def set_chase_status(draft_id: str, status: str) -> None:
+    """new, approved, sent or rejected."""
+    con = _connect()
+    con.execute("UPDATE chase_drafts SET status = ? WHERE draft_id = ?", (status, draft_id))
+    con.commit()
+    con.close()
+
+
+def list_chase_drafts() -> list[dict]:
+    con = _connect()
+    rows = con.execute("SELECT * FROM chase_drafts ORDER BY created DESC").fetchall()
+    con.close()
+    return [dict(r) for r in rows]
+
+
+# ---------------------------------------------------------------------------
+# vendor notes (long-term memory for the vendor scorecard)
+# ---------------------------------------------------------------------------
+def add_vendor_note(vendor_id: str, note: str, author: str) -> int:
+    """Save a note about a vendor. Returns its id. (The caller has already screened the text.)"""
+    con = _connect()
+    cursor = con.execute(
+        "INSERT INTO vendor_notes (vendor_id, note, author, created) VALUES (?, ?, ?, ?)",
+        (vendor_id, note, author, _now()),
+    )
+    con.commit()
+    note_id = cursor.lastrowid
+    con.close()
+    return int(note_id)
+
+
+def list_vendor_notes(vendor_id: str) -> list[dict]:
+    con = _connect()
+    rows = con.execute(
+        "SELECT id, vendor_id, note, author, created FROM vendor_notes WHERE vendor_id = ? ORDER BY id",
+        (vendor_id,),
+    ).fetchall()
+    con.close()
+    return [dict(r) for r in rows]
+
+
+def forget_vendor_note(note_id: int) -> None:
+    """Delete one note (the 'forget' button the course suggests for memory)."""
+    con = _connect()
+    con.execute("DELETE FROM vendor_notes WHERE id = ?", (note_id,))
     con.commit()
     con.close()
