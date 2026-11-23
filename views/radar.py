@@ -124,9 +124,60 @@ with tab_ask:
     st.session_state.setdefault("radar_chat", [])  # the messages shown on screen
     st.session_state.setdefault("radar_pending", None)  # an email waiting for a decision
 
-    for message in st.session_state.radar_chat:  # draw the conversation so far
+    def show_trace_and_feedback(index: int, message: dict) -> None:
+        """Under an answer: seconds, tokens and cost, the steps behind it, and the Helpful / Not helpful buttons."""
+        facts = []
+        if message.get("elapsed_s") is not None:
+            facts.append(f"{message['elapsed_s']} s")
+        if message.get("tokens"):
+            facts.append(f"{message['tokens']:,} tokens")
+        if message.get("cost_usd") is not None:
+            facts.append(f"${message['cost_usd']:.4f}")
+        if facts:
+            st.caption(" · ".join(facts))
+        steps = message.get("steps") or []
+        if steps:
+            with st.expander(
+                f"How I got this answer ({len(steps)} step{'s' if len(steps) != 1 else ''})"
+            ):
+                for number, step in enumerate(steps, start=1):
+                    st.markdown(f"**{number}. `{step['tool']}`** {step['args'] or ''}")
+                    st.code(
+                        step["result"] if step["result"] is not None else "(waiting for approval)",
+                        language="text",
+                    )
+        if message.get("rated"):
+            st.caption(f"Thank you: you rated this answer '{message['rated']}'.")
+            return
+        question = next(
+            (
+                m["content"]
+                for m in reversed(st.session_state.radar_chat[:index])
+                if m["role"] == "user"
+            ),
+            "",
+        )
+        helpful, not_helpful, _ = st.columns([1, 1, 6])
+        for column, rating, label, icon in (
+            (helpful, "up", "Helpful", ":material/thumb_up:"),
+            (not_helpful, "down", "Not helpful", ":material/thumb_down:"),
+        ):
+            if column.button(label, key=f"feedback_{rating}_{index}", icon=icon):
+                store.save_feedback(
+                    user.user_id,
+                    st.session_state.radar_thread,
+                    question,
+                    message["content"],
+                    rating,
+                )
+                message["rated"] = rating
+                st.rerun()
+
+    for index, message in enumerate(st.session_state.radar_chat):  # draw the conversation so far
         with st.chat_message(message["role"]):
             st.markdown(message["content"])
+            if message["role"] == "assistant":
+                show_trace_and_feedback(index, message)
 
     pending = st.session_state.radar_pending
     if pending:  # the agent PAUSED: a person must decide
@@ -179,7 +230,12 @@ with tab_ask:
                 text = outcome["answer"] or "Done."
             except Exception as error:  # noqa: BLE001  a page must never crash on a model or network problem  # a model or network problem
                 text = f"Something went wrong: {error}"
-            st.session_state.radar_chat.append({"role": "assistant", "content": text})
+            meta = {}
+            try:
+                meta = {k: outcome.get(k) for k in ("steps", "tokens", "cost_usd", "elapsed_s")}
+            except NameError:  # the AI call failed before an outcome existed
+                meta = {}
+            st.session_state.radar_chat.append({"role": "assistant", "content": text, **meta})
             st.session_state.radar_pending = None
             st.rerun()  # redraw the page without the approval box
 
@@ -198,7 +254,13 @@ with tab_ask:
         if outcome["pending_email"]:
             st.session_state.radar_pending = outcome["pending_email"]
         else:
-            st.session_state.radar_chat.append({"role": "assistant", "content": outcome["answer"]})
+            st.session_state.radar_chat.append(
+                {
+                    "role": "assistant",
+                    "content": outcome["answer"],
+                    **{k: outcome.get(k) for k in ("steps", "tokens", "cost_usd", "elapsed_s")},
+                }
+            )
         st.rerun()
 
 # ---------------------------------------------------------------------------
@@ -487,6 +549,18 @@ with tab_outbox:
     if ctx.role in ("steward", "admin", "manager"):
         st.subheader("Emails sent (a dry run unless SMTP is configured)")
         st.dataframe(pd.DataFrame(store.list_outbox()), hide_index=True, width="stretch")
+    if ctx.role in ("steward", "admin", "manager"):
+        summary = store.feedback_summary()
+        st.subheader("Feedback on answers")
+        st.write(f"Helpful: {summary['up']}   Not helpful: {summary['down']}")
+        if summary["up"] + summary["down"]:
+            st.dataframe(
+                pd.DataFrame(store.list_feedback())[
+                    ["created", "user_id", "rating", "question", "comment"]
+                ],
+                hide_index=True,
+                width="stretch",
+            )
     if ctx.role == "admin":
         st.subheader("Audit log")
         st.dataframe(pd.DataFrame(store.audit_events()), hide_index=True, width="stretch")
