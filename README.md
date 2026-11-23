@@ -73,10 +73,10 @@ uv run python evaluation/run_redteam.py              # 25 attacks against a wors
 uv run python evaluation/run_redteam.py --ai         # YOU run this: the same attacks against the real model (a few cents)
 uv run python evaluation/run_toolcall_eval.py        # YOU run this: does the real AI pick the right tools? add --models "a,b" to compare models
 uv run python evaluation/run_intake_eval.py --ai --variants ABCDE   # YOU run this: the real AI, 5 prompt variants (costs a few cents)
-uv run streamlit run streamlit_app.py                # open the app, sign in, choose "Risk Radar"
+uv run streamlit run streamlit_app.py                # open the app and sign in: you land on the Alerts page
 ```
 
-- The first admin assigns each user a **department and a role** on the Risk Radar page.
+- The first admin assigns each user a **department and a role** on the Departments and roles page.
 - One slow test (a full-year replay, about 30 seconds) is skipped unless you set `$env:RADAR_SLOW_TESTS = "1"`.
 - The desks use "today" = 2026-09-30 (the end of the data). Set `$env:RADAR_TODAY = "2026-05-01"` to look at an earlier day.
 - To use the held-out factory: `$env:RADAR_DB = "data\ebike_heldout.duckdb"` before starting.
@@ -461,7 +461,7 @@ Its unit tests use **hand-calculated cases** (worked out on paper) and a propert
 | What-if V07 +10 days on 2026-05-01 | R18 at P1: stock-out 7 days earlier; R10 at P2 and P3: a **new safety-stock breach** |
 
 ### A live check with a real model (one session)
-A real model, asked in plain words in the **Ask the radar** tab as admin, called the right tools and every statement matched a recomputation by code:
+A real model, asked in plain words on the **Ask the radar** page as admin, called the right tools and every statement matched a recomputation by code:
 
 | Question | The model said | Checked against the code |
 |---|---|---|
@@ -480,7 +480,7 @@ It also said the scenarios assume nothing else changes and are not forecasts, as
 ### Limits
 - **Only a little of it has been run with a real AI model** (see the live check above). The approval flows (chase email, vendor note), the scorecard and the saved notes are tested with a scripted fake AI but have **not been tried live**. How a real model chooses among 14 tools is measured on three questions only.
 - The what-if is a simple model on made-up data. The chaser's email list contains only what the data has; real vendors need real contact data.
-- The Desks tab buttons are tested only for rendering, not clicked through by automation.
+- The buttons on the desk pages are tested only for rendering, not clicked through by automation.
 
 ## 12d. Testing the AI itself: red team, tool calling, the answer trace and feedback
 
@@ -516,6 +516,10 @@ and TC-17 ("What happened with scrap?", Production) took 6 steps, four of them S
 ### The answer trace and feedback
 Every answer shows seconds, tokens, cost and a **"How I got this answer"** panel with each tool step, and **Helpful / Not helpful** buttons that save to a table (`feedback`), summarised in the Outbox tab.
 This is the evidence source for the user test (`docs/USER_TEST.md`). The ethics assessment is `docs/ETHICS_ASSESSMENT.md`.
+
+## 12e. The design
+
+A seven-screen design in the Radian design system, built from real example data: [docs/DESIGN.md](docs/DESIGN.md) (it links the design canvas and says what is applied in the app and what is not yet).
 
 ## 13. Course concept map
 
@@ -584,7 +588,7 @@ This is the evidence source for the user test (`docs/USER_TEST.md`). The ethics 
 
 ## 14. Testing
 
-**325 new tests** (324 run by default, 1 opt-in; with the 93 Sprint 3 tests in my working copy the suite had 417 passing and 1 skipped). They use a **scripted fake AI**
+**365 new tests** (364 run by default, 1 opt-in; with the 93 Sprint 3 tests in my working copy the suite had 457 passing and 1 skipped). They use a **scripted fake AI**
 and, where it matters, the same SQLite saver the app uses, so they are free and repeatable. They do **not** measure answer quality of a real model.
 
 | File | Tests | Covers |
@@ -602,7 +606,8 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 | `test_desks.py` | 48 | overdue orders (no future peeking), chase emails, both locks, scorecard, note screening in and out, hand-calculated what-if cases, the 'a delay never helps' property, state per conversation, approvals through SQLite, tools per department |
 | `test_guards_and_redteam.py` | 55 | the extra guards with a false-positive check, the red-team suite (0 harmful successes, the layer that stopped each attack, the held-out weaknesses pinned), checkers that really detect success, the answer trace, the clean step-limit stop, feedback |
 | `test_toolcall_eval.py` | 7 | the tool-calling harness with a perfect model, a model that never uses tools, one that always calls the same tool, and one that calls a forbidden tool |
-| `test_page.py` | 5 | the page starts for an admin (six tabs), a user without a department, a Purchasing and a Logistics user (their own desk only) |
+| `test_page.py` | 14 | each of the seven pages starts for an admin; the access locks (no department, admin-only page, desks); the assign-a-department form; the tool matrix; the answer steps and feedback buttons |
+| `test_nav.py` | 11 | which pages each department and role sees in the sidebar, and the whole app building its grouped navigation |
 
 ## 15. Ethics, privacy and limits
 
@@ -621,7 +626,7 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 ## 16. What is new compared with Sprint 3
 
 See [docs/CHANGES_FROM_SPRINT3.md](docs/CHANGES_FROM_SPRINT3.md) for the exact file list. In short: **all new code lives in new folders**
-(`datasets/ebike/`, `radar/`, `tests/radar/`, plus `views/radar.py`, `evaluation/run_radar_backtest.py` and `evaluation/radar_targets.py`).
+(`datasets/ebike/`, `radar/`, `tests/radar/`, plus the seven pages `views/radar_*.py`, `evaluation/run_radar_backtest.py` and `evaluation/radar_targets.py`).
 The only existing code file touched is `streamlit_app.py`, with **one added line** to register the page.
 
 ## 17. What I would do next

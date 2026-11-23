@@ -1,0 +1,153 @@
+# ruff: noqa: E501  (long lines are kept on purpose: every line is explained in plain words)
+"""
+views/radar_ask.py - Ask the radar: the AGENT. Every answer shows its steps; every email, note or file needs a person.
+"""
+
+import streamlit as st  # the front-end library
+
+from app import memory  # the list of users (for admins), and the checkpointer
+from radar import config, desk, purchasing, service, store
+from radar import page as radar_page
+from radar.agent import build_radar_agent
+
+user, ctx = radar_page.start(
+    "Ask the Radar",
+    "Ask in plain words. Every answer shows the steps behind it, and nothing is sent without your approval.",
+)
+
+st.session_state.setdefault("radar_thread", memory.new_thread_id())  # one thread = one conversation
+st.session_state.setdefault("radar_chat", [])  # the messages shown on screen
+st.session_state.setdefault("radar_pending", None)  # an email waiting for a decision
+
+
+def show_trace_and_feedback(index: int, message: dict) -> None:
+    """Under an answer: seconds, tokens and cost, the steps behind it, and the Helpful / Not helpful buttons."""
+    facts = []
+    if message.get("elapsed_s") is not None:
+        facts.append(f"{message['elapsed_s']} s")
+    if message.get("tokens"):
+        facts.append(f"{message['tokens']:,} tokens")
+    if message.get("cost_usd") is not None:
+        facts.append(f"${message['cost_usd']:.4f}")
+    if facts:
+        st.caption(" · ".join(facts))
+    steps = message.get("steps") or []
+    if steps:
+        with st.expander(
+            f"How I got this answer ({len(steps)} step{'s' if len(steps) != 1 else ''})"
+        ):
+            for number, step in enumerate(steps, start=1):
+                st.markdown(f"**{number}. `{step['tool']}`** {step['args'] or ''}")
+                st.code(
+                    step["result"] if step["result"] is not None else "(waiting for approval)",
+                    language="text",
+                )
+    if message.get("rated"):
+        st.caption(f"Thank you: you rated this answer '{message['rated']}'.")
+        return
+    question = next(
+        (
+            m["content"]
+            for m in reversed(st.session_state.radar_chat[:index])
+            if m["role"] == "user"
+        ),
+        "",
+    )
+    helpful, not_helpful, _ = st.columns([1, 1, 6])
+    for column, rating, label, icon in (
+        (helpful, "up", "Helpful", ":material/thumb_up:"),
+        (not_helpful, "down", "Not helpful", ":material/thumb_down:"),
+    ):
+        if column.button(label, key=f"feedback_{rating}_{index}", icon=icon):
+            store.save_feedback(
+                user.user_id,
+                st.session_state.radar_thread,
+                question,
+                message["content"],
+                rating,
+            )
+            message["rated"] = rating
+            st.rerun()
+
+
+for index, message in enumerate(st.session_state.radar_chat):  # draw the conversation so far
+    with st.chat_message(message["role"]):
+        st.markdown(message["content"])
+        if message["role"] == "assistant":
+            show_trace_and_feedback(index, message)
+
+pending = st.session_state.radar_pending
+if pending:  # the agent PAUSED: a person must decide
+    args = pending["args"]
+    if pending["tool"] == "send_chase_email":  # a chase email to a VENDOR
+        draft = store.get_chase_draft(args["draft_id"])
+        st.warning(
+            "The agent wants to send this chase email to a vendor. Nothing is sent until you decide."
+        )
+        if draft:
+            to = purchasing.vendor_email(
+                desk.get_tables(str(config.EBIKE_DB_PATH)), draft["vendor_id"]
+            )
+            st.markdown(f"**To:** {to}  \n**Subject:** {draft['subject']}")
+            st.text_area("Body", draft["body"], disabled=True, key="radar_email_body", height=260)
+    elif pending["tool"] == "add_vendor_note":  # a note for the vendor's memory
+        st.warning(
+            "The agent wants to save this note to memory. It will show on the vendor's scorecard in future conversations."
+        )
+        st.markdown(f"**Vendor:** `{args['vendor_id']}`")
+        st.text_area("Note", args["note"], disabled=True, key="radar_note_body")
+        refused = desk.screen_note(args["note"])
+        if refused:
+            st.error(f"This note would be refused because it {refused}.")
+    else:  # an alert email to the department's data steward
+        st.warning("The agent wants to send this alert email. Nothing is sent until you decide.")
+        st.markdown(
+            f"**To:** {config.DEPARTMENT_EMAILS.get(store.get_alert(args['alert_id'])['department'], '?')}  \n"
+            f"**Alert:** `{args['alert_id']}`  \n**Subject:** {args['subject']}"
+        )
+        st.text_area("Body", args["body"], disabled=True, key="radar_email_body")
+    approve_col, reject_col = st.columns(2)
+    decision = None
+    if approve_col.button(
+        "Approve" if pending["tool"] == "add_vendor_note" else "Approve and send",
+        type="primary",
+    ):
+        decision = True
+    if reject_col.button("Reject"):
+        decision = False
+    if decision is not None:  # the person clicked
+        try:
+            outcome = service.decide(
+                build_radar_agent(), st.session_state.radar_thread, ctx, approve=decision
+            )
+            text = outcome["answer"] or "Done."
+        except Exception as error:  # noqa: BLE001  a page must never crash on a model or network problem  # a model or network problem
+            text = f"Something went wrong: {error}"
+        meta = {}
+        try:
+            meta = {k: outcome.get(k) for k in ("steps", "tokens", "cost_usd", "elapsed_s")}
+        except NameError:  # the AI call failed before an outcome existed
+            meta = {}
+        st.session_state.radar_chat.append({"role": "assistant", "content": text, **meta})
+        st.session_state.radar_pending = None
+        st.rerun()  # redraw the page without the approval box
+
+question = st.chat_input("Ask about the alerts, a cause, a cost change ...", disabled=bool(pending))
+if question:
+    st.session_state.radar_chat.append({"role": "user", "content": question})
+    try:
+        with st.spinner("The radar is working..."):
+            outcome = service.ask(build_radar_agent(), question, st.session_state.radar_thread, ctx)
+    except Exception as error:  # noqa: BLE001  a page must never crash on a model or network problem  # no API key, no internet ...
+        outcome = {"answer": f"The AI service is not available: {error}", "pending_email": None}
+    if outcome["pending_email"]:
+        st.session_state.radar_pending = outcome["pending_email"]
+    else:
+        st.session_state.radar_chat.append(
+            {
+                "role": "assistant",
+                "content": outcome["answer"],
+                **{k: outcome.get(k) for k in ("steps", "tokens", "cost_usd", "elapsed_s")},
+            }
+        )
+    st.rerun()

@@ -1,0 +1,94 @@
+# ruff: noqa: E501  (long lines are kept on purpose: every line is explained in plain words)
+"""Which Risk Radar pages each person sees in the sidebar (the design's grouped navigation)."""
+
+import pytest
+
+from radar.context import RadarContext
+from radar.nav import GROUP_ORDER, PAGES, page_specs, visible_page_keys
+
+
+def who(department, role="analyst"):
+    return RadarContext("x", "X", role, department)
+
+
+@pytest.mark.parametrize(
+    "department,role,expected",
+    [
+        ("Purchasing", "analyst", ["alerts", "ask", "purchasing", "upload"]),
+        ("Purchasing", "steward", ["alerts", "ask", "purchasing", "upload", "approvals"]),
+        ("Logistics", "analyst", ["alerts", "ask", "planning"]),
+        ("Logistics", "manager", ["alerts", "ask", "planning", "approvals"]),
+        ("Production", "analyst", ["alerts", "ask"]),
+        ("Production", "steward", ["alerts", "ask", "approvals"]),
+    ],
+)
+def test_each_department_and_role_sees_its_own_pages(department, role, expected):
+    assert visible_page_keys(who(department, role), is_admin=False) == expected
+
+
+def test_an_admin_sees_all_seven_pages_and_nobody_else_sees_the_admin_page():
+    assert visible_page_keys(who("All", "admin"), is_admin=True) == [
+        "alerts",
+        "ask",
+        "purchasing",
+        "upload",
+        "planning",
+        "approvals",
+        "admin",
+    ]
+    for department in ("Purchasing", "Logistics", "Production"):
+        for role in ("analyst", "manager", "steward"):
+            assert "admin" not in visible_page_keys(who(department, role), is_admin=False)
+
+
+def test_a_user_without_a_department_sees_only_alerts_which_tells_them_to_ask_an_admin():
+    assert visible_page_keys(None, is_admin=False) == ["alerts"]
+    assert visible_page_keys(None, is_admin=True) == [
+        "alerts",
+        "admin",
+    ]  # an admin must be able to assign departments
+
+
+def test_the_specs_are_grouped_like_the_design_and_have_unique_addresses():
+    specs = page_specs(who("All", "admin"), is_admin=True)
+    assert [s["group"] for s in specs] == [
+        "Monitor",
+        "Monitor",
+        "Desks",
+        "Desks",
+        "Desks",
+        "Governance",
+        "Governance",
+    ] or {s["group"] for s in specs} == set(GROUP_ORDER)
+    assert len({s["url_path"] for s in specs}) == len(specs) and all(
+        s["url_path"].startswith("radar-") for s in specs
+    )
+    assert [s["title"] for s in specs if s["group"] == "Monitor"] == ["Alerts", "Ask the radar"]
+
+
+def test_every_page_file_exists():
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[2]
+    assert all((root / page["path"]).exists() for page in PAGES.values())
+
+
+def test_the_whole_app_builds_the_grouped_sidebar_and_lands_on_alerts():
+    """The real streamlit_app.py: st.Page and st.navigation run for a signed-in admin, and the landing page is Alerts."""
+    from pathlib import Path
+
+    from streamlit.testing.v1 import AppTest
+
+    from app import memory
+
+    memory.create_user("root", "Root Admin", "secret12345", "admin")
+    at = AppTest.from_file(
+        str(Path(__file__).resolve().parents[2] / "streamlit_app.py"), default_timeout=60
+    )
+    at.session_state["user_id"] = "root"
+    at.run()
+    assert not at.exception, at.exception
+    page_text = " ".join(m.value for m in at.markdown)
+    assert (
+        "Alerts" in page_text and "Risk Radar" in page_text
+    )  # the default page is the radar's Alerts page

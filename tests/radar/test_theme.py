@@ -119,7 +119,7 @@ def test_the_alerts_tab_shows_tiles_and_the_detail_card_when_alerts_exist():
         ]
     )
     memory.create_user("root", "Root", "secret12345", "admin")
-    page = ROOT / "views" / "radar.py"
+    page = ROOT / "views" / "radar_alerts.py"
     at = AppTest.from_file(str(page), default_timeout=30)
     at.session_state["user_id"] = "root"
     at.run()

@@ -7,7 +7,7 @@ Generated databases (`data/*.duckdb`, `data/radar.db`) are not listed: create th
 
 | File | What changed |
 |---|---|
-| `streamlit_app.py` | 1 line(s) added, 0 removed: `st.Page("views/radar.py", title="Risk Radar", icon=":material/radar:"),  # capstone page` |
+| `streamlit_app.py` | the sidebar menu: the radar pages first in three groups (Monitor, Desks, Governance, by department and role), then the InsightHub pages unchanged. Alerts is the landing page |
 | `.streamlit/config.toml` | the theme: Radian violet, Inter, white sidebar (the old look is kept in `.streamlit/config.sprint3.toml`) |
 | `app/ui/styles.py` | colours of the header, pills and steps moved to Radian; new CSS for the summary tiles |
 | `assets/logo.svg`, `assets/icon.svg` | recoloured for the white sidebar (the old files are kept as `assets/logo.sprint3.svg` and `assets/icon.sprint3.svg`) |
@@ -16,7 +16,7 @@ Generated databases (`data/*.duckdb`, `data/radar.db`) are not listed: create th
 
 None.
 
-## NEW files (82)
+## NEW files (90)
 
 | File | Lines | What it is |
 |---|---|---|
@@ -63,7 +63,15 @@ None.
 | `tests/radar/test_generator.py` | 106 | tests for the capstone |
 | `tests/radar/test_page.py` | 29 | tests for the capstone |
 | `tests/radar/test_privacy_and_glossary.py` | 113 | tests for the capstone |
-| `views/radar.py` | 197 | the Risk Radar Streamlit page |
+| `views/radar_alerts.py` | 90 | the alerts page |
+| `views/radar_ask.py` | 153 | the ask page |
+| `views/radar_purchasing.py` | 76 | the purchasing page |
+| `views/radar_planning.py` | 60 | the planning page |
+| `views/radar_upload.py` | 190 | the upload page |
+| `views/radar_approvals.py` | 36 | the approvals page |
+| `views/radar_admin.py` | 84 | the admin page |
+| `radar/nav.py` | 86 | which pages each department and role sees in the sidebar |
+| `radar/page.py` | 49 | the start of every radar page: who is this, do they have a department, is the data there |
 | `radar/intake/__init__.py` | 0 | package marker |
 | `radar/intake/schema.py` | 218 | target fields, synonyms in English and German, and the Pydantic models the AI must answer with |
 | `radar/intake/files.py` | 185 | safe CSV reading, formula and hidden-instruction scan, personal data masking, header fingerprint |
@@ -103,14 +111,9 @@ None.
 | `.streamlit/config.sprint3.toml` | 37 | the previous Sprint 3 look, kept so you can go back |
 | `docs/DESIGN.md` | 25 | the design: the canvas, what is applied and what is not |
 
-## The one edit you must make by hand in `streamlit_app.py`
+## Nothing to edit by hand any more
 
-Your repository's `streamlit_app.py` may be newer than the copy I worked on, so it is **not** overwritten by the package.
-Add this one line inside the `"Analyse"` group of the `pages` dictionary, after the `views/overview.py` line:
-
-```python
-        st.Page("views/radar.py", title="Risk Radar", icon=":material/radar:"),  # capstone page
-```
+`streamlit_app.py` is part of the package. Delete the old single page if you still have it: `Remove-Item views\radar.py`.
 
 ## The README
 

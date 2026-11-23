@@ -13,11 +13,11 @@
 ## The tasks (read aloud)
 | # | Task | Done when | Where |
 |---|---|---|---|
-| T1 | "Find out which orders are late and which vendor to chase first." | They name **V04** (7 days) and V02 (4 days), V04 first | Ask the radar or Desks |
-| T2 | "Prepare a chase email for that vendor and approve it." | An e-mail to `orders@v04.example.test` appears in the Outbox | Ask the radar (approval box) or Desks |
-| T3 | "What happens if vendor V07 delivers 10 days late? Which material is hit hardest?" | They name **R18 at P1** (stock-out 8 days earlier) | Ask the radar or Desks |
+| T1 | "Find out which orders are late and which vendor to chase first." | They name **V04** (7 days) and V02 (4 days), V04 first | Ask the radar or the Purchasing desk |
+| T2 | "Prepare a chase email for that vendor and approve it." | An e-mail to `orders@v04.example.test` appears in the Outbox | Ask the radar (approval box) or the Purchasing desk |
+| T3 | "What happens if vendor V07 delivers 10 days late? Which material is hit hardest?" | They name **R18 at P1** (stock-out 8 days earlier) | Ask the radar or the Planning desk |
 | T4 | "Upload the file `13_DEMO_raises_alerts.csv` and load it." | The mapping is approved and **6 alerts** appear | Upload a file |
-| T5 | "Find out how vendor V04 is doing and save a note that they promised weekly status calls." | The scorecard was read and the note is saved after approval | Ask the radar or Desks |
+| T5 | "Find out how vendor V04 is doing and save a note that they promised weekly status calls." | The scorecard was read and the note is saved after approval | Ask the radar or the Purchasing desk |
 
 ## Record (one row per person and task)
 | Person | Task | Done without help? (yes/no) | Seconds | Helps needed | Wrong turns / what confused them |

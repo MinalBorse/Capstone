@@ -46,6 +46,8 @@ from app.database import database_exists
 from app.ui.components import status_pill
 from app.ui.session import current_user, sign_out
 from app.ui.styles import apply_styles
+from radar.context import context_for  # the user's department and role (capstone)
+from radar.nav import GROUP_ORDER, page_specs  # which radar pages a person sees
 
 # Show log messages (for developers) in the terminal where Streamlit runs.
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
@@ -77,21 +79,39 @@ if user is None:
 # ---------------------------------------------------------------------------
 # 3. Signed in: the pages, in groups (Admin only for admins)
 # ---------------------------------------------------------------------------
-pages = {
-    "Analyse": [
-        st.Page("views/ask.py", title="Ask", icon=":material/chat:", default=True),
-        st.Page("views/overview.py", title="Data overview", icon=":material/monitoring:"),
-    ],
-    "Learn": [
+# The Risk Radar pages first (the capstone), grouped as in the design canvas:
+# Monitor, Desks, Governance. Which pages a person sees depends on their department
+# and role (see radar/nav.py). Alerts is the landing page.
+pages = {}
+radar_specs = page_specs(context_for(user), user.role == "admin")
+for group in GROUP_ORDER:
+    group_pages = [
         st.Page(
-            "views/metric_catalog.py",
-            title="Metric catalog",
-            icon=":material/menu_book:",
-            url_path="catalog",  # keeps the old web address: /catalog
-        ),
-        st.Page("views/guide.py", title="How it works", icon=":material/help:"),
-    ],
-}
+            spec["path"],
+            title=spec["title"],
+            icon=spec["icon"],
+            url_path=spec["url_path"],
+            default=(spec["key"] == "alerts"),
+        )
+        for spec in radar_specs
+        if spec["group"] == group
+    ]
+    if group_pages:
+        pages[group] = group_pages
+# The InsightHub pages (Sprint 3) after them, unchanged.
+pages["Analyse"] = [
+    st.Page("views/ask.py", title="Ask", icon=":material/chat:"),
+    st.Page("views/overview.py", title="Data overview", icon=":material/monitoring:"),
+]
+pages["Learn"] = [
+    st.Page(
+        "views/metric_catalog.py",
+        title="Metric catalog",
+        icon=":material/menu_book:",
+        url_path="catalog",  # keeps the old web address: /catalog
+    ),
+    st.Page("views/guide.py", title="How it works", icon=":material/help:"),
+]
 # ROLES, lock 1 of 2: only admins get the "Manage" group (see views/admin.py for lock 2).
 if user.role == "admin":
     pages["Manage"] = [
