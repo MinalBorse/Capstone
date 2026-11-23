@@ -17,14 +17,45 @@ from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langgraph.errors import GraphRecursionError  # raised when the step limit is reached
 from langgraph.types import Command  # how a paused run is resumed
 
-from radar import store
+from radar import privacy, store
 from radar.config import MAX_AGENT_STEPS
 from radar.context import RadarContext
 
+DEFAULT_STEPS_PER_LOOP = (
+    4  # model, tools, and the two hooks after the model (number check, approval gate)
+)
 
-def _config(thread_id: str) -> dict:
-    """The run settings: which conversation, and a hard step limit (Part 5: iteration limit)."""
-    return {"configurable": {"thread_id": thread_id}, "recursion_limit": MAX_AGENT_STEPS * 2 + 1}
+
+def steps_per_loop(agent) -> int:
+    """How many graph steps ONE loop (a model call and its tools) costs for this agent.
+
+    Every middleware hook before or after the model is a graph node, so it is one more
+    step per loop. The limit below is counted in graph steps, so it must be computed from
+    the real graph: otherwise adding middleware (the four PII layers add 8 steps) would
+    silently shrink how many model calls a question may use.
+    """
+    try:
+        hooks = sum(
+            1
+            for node in agent.get_graph().nodes
+            if str(node).endswith((".before_model", ".after_model"))
+        )
+    except Exception:  # noqa: BLE001  a stand-in agent without a graph: use the Sprint 3 default
+        return DEFAULT_STEPS_PER_LOOP
+    return hooks + 2  # plus the model node and the tool node
+
+
+def _config(thread_id: str, agent=None) -> dict:
+    """The run settings: which conversation, and a hard step limit (Part 5: iteration limit).
+
+    The limit allows MAX_AGENT_STEPS // 2 loops, however many middleware nodes each loop
+    passes through.
+    """
+    per_loop = DEFAULT_STEPS_PER_LOOP if agent is None else steps_per_loop(agent)
+    return {
+        "configurable": {"thread_id": thread_id},
+        "recursion_limit": (MAX_AGENT_STEPS // 2) * per_loop + 1,
+    }
 
 
 MAX_RESULT_CHARS = 600  # a tool result is shortened to this many characters in the trace
@@ -37,7 +68,7 @@ STEP_LIMIT_MESSAGE = (
 def _invoke(agent, payload, thread_id: str, ctx: RadarContext) -> dict:
     """Run the agent. At the step limit, stop cleanly with a message and an audit entry."""
     try:
-        return agent.invoke(payload, config=_config(thread_id), context=ctx)
+        return agent.invoke(payload, config=_config(thread_id, agent), context=ctx)
     except GraphRecursionError:
         store.log_event(ctx.user_id, "step limit reached", thread_id)  # audit trail
         messages = agent.get_state(_config(thread_id)).values.get("messages", [])
@@ -97,10 +128,15 @@ def _outcome(result: dict, started: float | None = None) -> dict:
 def ask(agent, question: str, thread_id: str, ctx: RadarContext) -> dict:
     """Ask one question. Returns the answer (or pending action) and the trace."""
     started = time.perf_counter()
-    result = _invoke(
-        agent, {"messages": [{"role": "user", "content": question.strip()}]}, thread_id, ctx
-    )
-    return _outcome(result, started)
+    # Personal data is hidden BEFORE the agent is called. Middleware alone is too late for storage:
+    # the checkpointer saves a copy of the typed question at the very start of a run.
+    clean, redacted = privacy.redact_text(question.strip())
+    if redacted:
+        store.log_event(
+            ctx.user_id, "personal data redacted", ", ".join(redacted)
+        )  # the kinds, never the values
+    result = _invoke(agent, {"messages": [{"role": "user", "content": clean}]}, thread_id, ctx)
+    return {**_outcome(result, started), "redacted": redacted}
 
 
 def decide(

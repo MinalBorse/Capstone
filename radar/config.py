@@ -72,6 +72,14 @@ DOOM_LOOP_REPEATS = 3  # 3 identical tool calls in a row = a loop: stop it
 MAX_SQL_ROWS = 50  # a query returns at most this many rows
 MAX_QUESTION_CHARS = 500  # longer questions are refused
 
+# OPTIONAL: summarise a long conversation (Sprint 3, the built-in SummarizationMiddleware).
+# 0 = OFF, which is the default. Why off: a summary can drop numbers, and then the number
+# check will (correctly) flag a later answer that quotes them again.
+# Switch it on for long sessions: RADAR_SUMMARY_TOKENS=4000 in .env (summarise when the
+# history passes about 4000 tokens).
+SUMMARY_TRIGGER_TOKENS = int(os.getenv("RADAR_SUMMARY_TOKENS", "0"))
+SUMMARY_KEEP_MESSAGES = 6  # the newest messages are always kept word for word
+
 # Alert emails go to the data steward of the department that owns the alert.
 DEPARTMENT_EMAILS = {  # made-up addresses on the reserved .test domain
     "Purchasing": "purchasing.steward@example.test",

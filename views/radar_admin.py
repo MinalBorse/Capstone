@@ -9,6 +9,7 @@ import pandas as pd
 import streamlit as st
 
 from app import memory
+from app.config import where_data_goes
 from radar import page as radar_page
 from radar import store
 from radar.departments import (
@@ -31,6 +32,20 @@ user, ctx = radar_page.start(
 )
 
 users = memory.list_users()  # every user of the app
+
+st.subheader("Where does the data go?")
+facts = where_data_goes()
+st.caption(f"The AI model runs on: {facts['model']}. Tracing: {facts['tracing']}.")
+if facts["stays_local"]:
+    st.success(
+        "Company data stays on this computer: the model runs here and no tracing service gets the prompts."
+    )
+else:
+    st.warning(
+        "Company data leaves this computer: "
+        + "; ".join(facts["doors"])
+        + ". Fine for the made-up practice data, a decision for real data."
+    )
 
 st.subheader("People")
 rows = []

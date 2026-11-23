@@ -10,6 +10,11 @@ Generated databases (`data/*.duckdb`, `data/radar.db`) are not listed: create th
 | `streamlit_app.py` | the sidebar menu: the radar pages first in three groups (Monitor, Desks, Governance, by department and role), then the InsightHub pages unchanged. Alerts is the landing page |
 | `.streamlit/config.toml` | the theme: Radian violet, Inter, white sidebar (the old look is kept in `.streamlit/config.sprint3.toml`) |
 | `app/ui/styles.py` | colours of the header, pills and steps moved to Radian; new CSS for the summary tiles |
+| `app/config.py`, `app/llm.py`, `.env.example` | the model provider (OpenRouter or a local model), temperature and reasoning effort, and `where_data_goes()`. The default behaviour is unchanged |
+| `radar/privacy.py`, `radar/service.py`, `radar/store.py`, `radar/middleware.py` | PII redaction (service boundary, audit log, feedback, four built-in `PIIMiddleware` layers) |
+| `radar/service.py` | **the step limit is now computed from the agent's real graph** (`steps_per_loop`); the old fixed number would have cut agents off after the PII layers were added |
+| `radar/agent.py`, `radar/config.py` | optional `SummarizationMiddleware` (off by default); `build_radar_agent` accepts `tools`, `summary_model`, `summary_tokens` |
+| `views/radar_ask.py`, `views/radar_admin.py` | a notice when personal data was hidden; the panel "Where does the data go?" |
 | `datasets/ebike/generate.py`, `datasets/ebike/catalog.py` | a third dataset `validation` with two optional incidents (I6 short deliveries, I7 a held customer). They draw no random numbers, so dev and held-out are unchanged (locked by a test) |
 | `radar/departments.py`, `radar/tools.py`, `radar/prompts.py`, `radar/nav.py`, `radar/ui.py` | 17 tools, the delivery tools in the agent, the prompt and the menu, and the delivery tiles |
 | `data/ebike_glossary.md` | five entries: OTIF for purchase orders and customers, CTS, VC, the bridge |
@@ -19,7 +24,7 @@ Generated databases (`data/*.duckdb`, `data/radar.db`) are not listed: create th
 
 None.
 
-## NEW files (100)
+## NEW files (111)
 
 | File | Lines | What it is |
 |---|---|---|
@@ -115,6 +120,17 @@ None.
 | `.streamlit/config.sprint3.toml` | 37 | the previous Sprint 3 look, kept so you can go back |
 | `docs/DESIGN.md` | 25 | the design: the canvas, what is applied and what is not |
 | `docs/SECURITY_ASSESSMENT.md` | 86 | the security assessment: data privacy, access control, prompt injection |
+| `evaluation/experiment_targets.py` | 36 | the pass marks and decision rules of three experiments, written before any of them was run |
+| `evaluation/toolcall_hard_cases.py` | 150 | 17 harder tool-calling cases: paraphrases, German, typos, vague and multi-step questions |
+| `evaluation/run_model_shortlist.py` | 208 | which is the cheapest model that passes the basic and the hard cases (not run with real models yet) |
+| `evaluation/run_settings_experiment.py` | 220 | temperature and reasoning effort, each run several times (not run with a real model yet) |
+| `evaluation/run_agent_vs_graph.py` | 273 | a plain agent against the investigation graph on the same alerts (graph arm run; agent arm not) |
+| `evaluation/results/agent_vs_graph.md` | 12 | the saved graph-only result (93% dev, 75% held-out) |
+| `docs/LOCAL_MODEL.md` | 47 | how to run the AI on this computer (LM Studio, Ollama), untested with a real local model |
+| `tests/radar/test_pii.py` | 210 | tests for PII redaction |
+| `tests/radar/test_llm_and_data_location.py` | 130 | tests for the model provider, settings and the data-location panel |
+| `tests/radar/test_step_budget_and_summary.py` | 140 | tests for the step budget regression and the optional summarisation |
+| `tests/radar/test_experiments.py` | 440 | tests for the hard cases and the three experiments |
 | `radar/delivery.py` | 497 | the shared CTS, VC and OTIF calculation, the exact bridge, the signal-or-noise mark and the fairness check |
 | `radar/charts.py` | 324 | the six delivery charts |
 | `radar/delivery_tools.py` | 220 | the three delivery tools and their access rules |

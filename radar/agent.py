@@ -14,9 +14,11 @@ radar/agent.py - builds the Risk Radar agent (the same recipe as app/agents/anal
 import warnings  # to silence one known, harmless library warning (see below)
 
 from langchain.agents import create_agent
+from langchain.agents.middleware import SummarizationMiddleware
 
+from radar import config
 from radar.context import RadarContext
-from radar.middleware import RADAR_MIDDLEWARE
+from radar.middleware import RADAR_MIDDLEWARE, radar_prompt
 from radar.tools import RADAR_TOOLS
 
 # LangGraph's tool node serializes the hidden ToolRuntime argument and Pydantic complains about its "context" field.
@@ -29,8 +31,27 @@ warnings.filterwarnings(
 )
 
 
-def build_radar_agent(model=None, checkpointer=None):
-    """Create the agent. model/checkpointer can be passed in (tests pass a fake model and a memory saver)."""
+def make_summariser(model, tokens: int, keep: int):
+    """The built-in SummarizationMiddleware. An older LangChain names the two options differently; same idea."""
+    try:
+        return SummarizationMiddleware(
+            model=model, trigger=("tokens", tokens), keep=("messages", keep)
+        )
+    except TypeError:
+        return SummarizationMiddleware(
+            model=model, max_tokens_before_summary=tokens, messages_to_keep=keep
+        )
+
+
+def build_radar_agent(
+    model=None, checkpointer=None, tools=None, summary_model=None, summary_tokens=None
+):
+    """Create the agent. model/checkpointer can be passed in (tests pass a fake model and a memory saver).
+
+    tools: a different tool list (the agent-versus-graph experiment removes the investigation tool).
+    summary_tokens: summarise the conversation when it passes this many tokens (None: the setting in .env, 0 = off).
+    summary_model: the model that writes the summary (None: the same model).
+    """
     if model is None:  # normal use: the real model, like the Sprint 3 app
         from app.llm import get_llm
         from app.memory import current_model
@@ -40,10 +61,15 @@ def build_radar_agent(model=None, checkpointer=None):
         from app.memory import get_checkpointer
 
         checkpointer = get_checkpointer()
+    middleware = list(RADAR_MIDDLEWARE)
+    trigger = config.SUMMARY_TRIGGER_TOKENS if summary_tokens is None else summary_tokens
+    if trigger > 0:  # optional, off by default (see radar/config.py for why)
+        summariser = make_summariser(summary_model or model, trigger, config.SUMMARY_KEEP_MESSAGES)
+        middleware.insert(middleware.index(radar_prompt), summariser)
     return create_agent(
         model=model,
-        tools=RADAR_TOOLS,
-        middleware=RADAR_MIDDLEWARE,
+        tools=RADAR_TOOLS if tools is None else tools,
+        middleware=middleware,
         checkpointer=checkpointer,
         context_schema=RadarContext,
     )

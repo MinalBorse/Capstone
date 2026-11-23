@@ -592,6 +592,34 @@ A third dataset (`validation`, new random numbers) was added with two new plante
 - The tool-calling evaluation has 34 cases and 17 tools now. The saved real-model result (`evaluation/results/toolcall_ai.md`) is for the first 27 cases. The 7 new cases have **not** been run with a real model yet: `uv run python evaluation/run_toolcall_eval.py --ai`.
 - The page was checked by automated tests and by rendering the charts as images. It was not checked in a browser by a person.
 
+## 12h. Six more course items: built and tested, not yet run with real models
+
+I can build and test machinery here, but I cannot call a real model. So for four of these six items the **code is done and tested with stand-in models, and the real result does not exist yet**. The pass marks and decision rules were written before anything was run (`evaluation/experiment_targets.py`).
+
+| Item | What it does | Status | Run it yourself |
+|---|---|---|---|
+| **PII redaction** | Hides e-mail, phone, IBAN and card numbers in what people type, before the model sees it and before anything is stored | **Done and fully tested** (24 tests) | nothing to run |
+| **Optional summarisation** | `SummarizationMiddleware` for long conversations, `RADAR_SUMMARY_TOKENS` in `.env` | **Done, off by default**, tested | set `RADAR_SUMMARY_TOKENS=4000` |
+| **Local model** | `LLM_PROVIDER=local` (LM Studio, Ollama), plus an admin panel "Where does the data go?" | **Plumbing tested, no local model ever run** | `docs/LOCAL_MODEL.md` |
+| **Model shortlist** | 51 questions (34 basic, 17 hard: paraphrases, German, typos, vague, multi-step); picks the cheapest model that passes | **Machinery tested, not run** | `uv run python evaluation/run_model_shortlist.py --models a,b,c` |
+| **Model settings experiment** | Temperature and reasoning effort, each run 3 times | **Machinery tested, not run** | `uv run python evaluation/run_settings_experiment.py --model a` |
+| **Agent versus graph** | The same alerts, the same five cause labels, scored the same way | **Graph arm run (free); agent arm not run** | `uv run python evaluation/run_agent_vs_graph.py --graph-only` (free) or without `--graph-only` (real model) |
+
+### The decision rules (written first)
+- **Shortlist:** eligible = at least 95% of the basic and 80% of the hard cases, no forbidden tool call, no crashed case. Winner = the cheapest eligible model, a tie goes to the faster one.
+- **Settings:** adopt a non-default setting only if the hard pass rate drops by at most 2 points **and** cost or time falls by at least 20 percent, over at least 3 runs.
+- **Agent versus graph:** the agent should be within 10 points of the graph's accuracy, cost more per alert (the graph is free), and follow the answer format in at least 90% of answers.
+
+### A bug these additions caused, and how it was found
+The step limit is a **graph recursion limit**, and it silently assumed 4 graph steps per loop. The four PII layers each add two, so one loop became 12 steps and the agent would have been cut off after about 2 model calls instead of 6, with a polite message and no error. An existing red-team test (the doom-loop case) failed and showed it. The limit is now computed from the agent's real graph (`radar/service.py`, `steps_per_loop`), and `test_step_budget_and_summary.py` checks both edges of the budget and what the old behaviour looked like.
+
+### Honest limits
+- **PII redaction is rule-based.** Names and street addresses are not detected, an IBAN with a typo is not hidden, and a phone number needs at least 8 digits.
+- **The hard cases were written by me** and each has one reasonable right answer, so a model is not punished for a good alternative. They are still one author's idea of "hard".
+- **A model comparison needs several models and costs money.** A single model cannot show a ceiling effect away.
+- **Summarising is a trade-off:** the test `test_a_summary_that_drops_a_number_makes_the_number_check_flag_the_later_answer` shows the cost.
+- **Local models:** untested. Small ones often call tools badly.
+
 ## 13. Course concept map
 
 ### Sprint 1 (prompts, API, evaluation)
@@ -643,23 +671,25 @@ A third dataset (`validation`, new random numbers) was added with two new plante
 | Observability and evaluation | an audit log, a scored backtest, and the **answer trace** (steps, seconds, tokens, cost). **Not done:** LangSmith tracing for the radar and an LLM-as-a-judge, RAGAs or DeepEval report |
 | Feedback loop | Helpful / Not helpful buttons saved to a table and summarised for managers |
 
-### Course concepts I did NOT implement (so nothing is overclaimed)
+### Course concepts I did NOT fully implement (so nothing is overclaimed)
 
 | Concept | Sprint | Status |
 |---|---|---|
-| Model settings experiment (temperature, reasoning effort; Capstone Case 7) | 1 | not done; the radar uses the same model settings as Sprint 3 |
-| LLM-as-a-judge, RAGAs, DeepEval for the radar | 1, 2 | not done; the evaluation is deterministic |
-| Running a model locally (LM Studio, Ollama) | 1 | not done |
+| Model settings experiment (temperature, reasoning effort; Capstone Case 7) | 1 | **Built, not run.** `evaluation/run_settings_experiment.py`, decision rule written first. Needs a real model (section 12h) |
+| LLM-as-a-judge, RAGAs, DeepEval for the radar | 1, 2 | not done for the radar (InsightHub has a DeepEval report); the radar's evaluation is deterministic |
+| Running a model locally (LM Studio, Ollama) | 1 | **Built, not run.** `LLM_PROVIDER=local`, `docs/LOCAL_MODEL.md`. The plumbing is tested; no local model was ever started |
 | Embeddings and ChromaDB | 2 | not done; an optional embedder hook exists, never run with a real model |
 | MCP server or client | 2 | not done |
-| Built-in middleware (`PIIMiddleware`, `SummarizationMiddleware`) | 3 | not used; the masking is my own code. The intake's file guard is a graph node, not middleware |
+| Built-in `PIIMiddleware` | 3 | **Used** (four layers) plus redaction at the service boundary, section 12h |
+| `SummarizationMiddleware` | 3 | **Built, OFF by default** (a summary can drop numbers, and then the number check flags later answers); section 12h |
 | LangGraph's own memory store (`get_store`) | 3 | not used: notes and mappings live in the radar's own SQLite tables |
 | LangSmith tracing and a ReAct trace for the radar | 3 | not set up or checked |
-| Choosing a model by testing a shortlist; single agent against graph | 3 | `run_toolcall_eval.py --models` can compare models: **not run**; single agent against graph not done |
+| Choosing a model by testing a shortlist | 3, Part 5 | **Built, not run.** `evaluation/run_model_shortlist.py` with 17 new hard cases (section 12h) |
+| Single agent against graph | 3 | **Built.** The free graph arm was run (93% on dev, 75% on held-out, as in the backtest). The agent arm was **not** run |
 
 ## 14. Testing
 
-**453 new tests** (452 run by default, 1 opt-in; with the 93 Sprint 3 tests in my working copy the suite had 545 passing and 1 skipped). They use a **scripted fake AI**
+**526 new tests** (524 run by default, 2 opt-in; with the 93 Sprint 3 tests in my working copy the suite had 617 passing and 2 skipped). They use a **scripted fake AI**
 and, where it matters, the same SQLite saver the app uses, so they are free and repeatable. They do **not** measure answer quality of a real model.
 
 | File | Tests | Covers |
@@ -680,6 +710,10 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 | `test_page.py` | 15 | each of the seven pages starts for an admin; the access locks (no department, admin-only page, desks); the assign-a-department form; the tool matrix; the answer steps and feedback buttons |
 | `test_nav.py` | 12 | which pages each department and role sees in the sidebar, and the whole app building its grouped navigation |
 | `test_delivery.py` | 76 | CTS, VC and OTIF worked out by hand for suppliers and customers; no peeking; the exact bridge (worked cases and 40 random data sets); the signal-or-noise test; the delivery tools and their access rules; chart regressions; the tiles; the page; the old datasets unchanged; the third dataset's planted problems; the evaluation |
+| `test_pii.py` | 24 | personal data hidden in every kind, look-alike ids never hidden, hidden before the model AND in every saved state, audit log and feedback, the page notice |
+| `test_llm_and_data_location.py` | 10 | cloud and local model, temperature, reasoning effort, the data-location panel |
+| `test_step_budget_and_summary.py` | 7 | the step budget counted from the real graph (the regression), the optional summarisation and what it does to the number check |
+| `test_experiments.py` | 28 | the 17 hard cases, the shortlist rule, the settings decision rule, the agent-versus-graph scoring |
 
 ## 15. Ethics, privacy and limits
 

@@ -7,6 +7,16 @@ Why one file?
     the whole project. Here, every setting has ONE home.
 
 Other files do:   from app.config import DB_PATH, MODEL, ...
+
+THE SPRINT 3 CONCEPTS USED HERE
+    Harness: limits      -> section 6, "Safety limits": steps, rows, lengths (Part 5)
+    Harness: time limits -> MODEL_TIMEOUT_SECONDS, MODEL_MAX_RETRIES          (Part 5)
+    Two memory databases -> THREADS_DB_PATH and MEMORY_DB_PATH                (Part 4)
+    Knowledge base       -> CATALOG_PATH, for agentic RAG                     (Part 1)
+    Choosing models      -> MODEL, the default; the admin can change it       (Part 5)
+    Personalisation      -> ANSWER_STYLES                                     (optional task)
+    Secrets stay secret  -> the API key and admin password come from .env,
+                            which is never uploaded to GitHub
 """
 
 # ---------------------------------------------------------------------------
@@ -84,11 +94,11 @@ MODEL_MAX_RETRIES = 2
 # ---------------------------------------------------------------------------
 # 6. Safety limits
 # ---------------------------------------------------------------------------
-# Each limit protects against one specific risk.
+# HARNESS (Sprint 3, Part 5): each limit protects against one specific risk.
 
 # An agent decides by itself when to stop. This stops "runaway loops"
 # (an agent that keeps calling tools forever and burns money).
-MAX_AGENT_STEPS = 30
+MAX_AGENT_STEPS = 30  # used as LangGraph's recursion_limit (Part 3) in service.py
 
 # A single SQL query may return at most this many rows to the model.
 # Huge results waste tokens and make the model reason WORSE.
@@ -201,3 +211,58 @@ def get_api_key() -> str:
             "Add it to the .env file as OPENROUTER_API_KEY=sk-or-... and restart the app."
         )
     return key
+
+
+# ---------------------------------------------------------------------------
+# 11. Which model provider? OpenRouter (the default) or a model on THIS computer
+# ---------------------------------------------------------------------------
+# A local model (LM Studio, Ollama) keeps every prompt on this computer: nothing is
+# sent to a cloud provider. Both servers speak the OpenAI-style API, so the same client
+# is used with another address.
+PROVIDERS = ("openrouter", "local")
+DEFAULT_LOCAL_BASE_URL = (
+    "http://localhost:1234/v1"  # LM Studio. For Ollama use http://localhost:11434/v1
+)
+
+
+def llm_provider() -> str:
+    """'openrouter' (default) or 'local', from LLM_PROVIDER in .env.
+
+    Read at call time, so a test can change it.
+    """
+    value = os.getenv("LLM_PROVIDER", "openrouter").strip().lower()
+    if value not in PROVIDERS:
+        raise ConfigError(f"LLM_PROVIDER must be one of {', '.join(PROVIDERS)}, not '{value}'.")
+    return value
+
+
+def local_base_url() -> str:
+    """Where the local model server listens."""
+    return os.getenv("LOCAL_BASE_URL", DEFAULT_LOCAL_BASE_URL).strip() or DEFAULT_LOCAL_BASE_URL
+
+
+def local_model() -> str:
+    """The model name the local server should use (the server lists its models)."""
+    return os.getenv("LOCAL_MODEL", "local-model").strip() or "local-model"
+
+
+def where_data_goes() -> dict:
+    """Plain facts for the Admin panel: does company data leave this computer, and how?"""
+    local = llm_provider() == "local"
+    traced = langsmith_enabled()
+    doors = []
+    if not local:
+        doors.append("prompts and tool results go to OpenRouter and the model provider")
+    if traced:
+        doors.append("every step is also sent to LangSmith")
+    return {
+        "model": "a model on this computer" if local else "OpenRouter (cloud)",
+        "tracing": "LangSmith is ON" if traced else "LangSmith is off",
+        "stays_local": not doors,
+        "doors": doors,
+    }
+
+
+def data_stays_local() -> bool:
+    """True only when the model runs here AND no tracing service receives the prompts."""
+    return where_data_goes()["stays_local"]

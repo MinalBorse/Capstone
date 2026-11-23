@@ -38,7 +38,7 @@ from langchain.agents.middleware import (  # the hooks
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage  # message types
 
 from app.security import find_unsafe_sql  # the trick rules from Sprint 3
-from radar import store
+from radar import privacy, store
 from radar.config import DOOM_LOOP_REPEATS, MAX_QUESTION_CHARS
 from radar.context import RadarContext
 from radar.departments import ROLES_THAT_CAN_REQUEST_EMAIL, allowed_tools, check_sql_access
@@ -230,6 +230,7 @@ human_approval = HumanInTheLoopMiddleware(
 
 RADAR_MIDDLEWARE = [
     radar_input_guard,
+    *privacy.pii_middleware(),  # personal data typed into a question is hidden before the model sees it
     radar_prompt,
     ScenarioMiddleware(),
     radar_tool_filter,

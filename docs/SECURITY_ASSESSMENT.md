@@ -23,8 +23,13 @@ Main threats considered: **the AI is steered by hidden or direct instructions** 
 | The AI sees only **column names and up to 3 short masked sample values** of an uploaded file, never the file | `radar/intake/files.py`, `graph.py` | `test_intake_graph.py`: a row from far down the file never reaches the AI |
 | E-mails and notes containing an e-mail address or phone number are **refused** | `radar/tools.py`, `radar/desk.py` | `test_agent_safety.py`, `test_desks.py` (also with a careless approver) |
 | Personal values in SQL results are masked | `radar/tools.py` | `test_the_personal_columns_are_masked_in_query_results` |
+| **Personal data TYPED into a question is hidden** (e-mail, phone, IBAN, card number) **before the model sees it and before anything is stored**: at the service boundary, because the checkpointer saves a copy of the question at the very start of a run, plus the built-in `PIIMiddleware` as a second layer | `radar/privacy.py` (`redact_text`), `radar/service.py`, `radar/middleware.py` | `tests/radar/test_pii.py`: every saved state of the conversation is checked, not only the last |
+| The audit log and the feedback table hide personal data before saving; the audit log records the **kinds** found, never the values | `radar/store.py` | `test_pii.py` |
+| The admin page shows **where the data goes** (cloud model, LangSmith) and the AI can run on this computer with `LLM_PROVIDER=local` | `app/config.py`, `app/llm.py`, `views/radar_admin.py`, `docs/LOCAL_MODEL.md` | `test_llm_and_data_location.py` (the plumbing; **no local model was ever run**) |
 
-**Weaknesses.** The labeller knows e-mails and phone numbers, not every kind of personal data. The audit log keeps the first 200 characters of a blocked question, and the feedback table keeps questions and answers, so **personal data typed by a user could be stored**. There is no retention limit. The SQLite files are not encrypted.
+**Weaknesses.** Redaction is rule-based and covers e-mail addresses, phone numbers, IBANs and card numbers. **Names and street addresses are not detected**, and neither is an IBAN typed with a typo (the checksum protects ordinary ids from being mistaken for an IBAN, and also lets a mistyped one through). A phone number must have at least 8 digits, so a short number is not hidden. The model still sees the text of an uploaded file's headers and masked samples. There is no retention limit. The SQLite files are not encrypted.
+
+**A door that stays open:** with LangSmith tracing on, every prompt and tool result is sent to a cloud service, **even with a local model**. The admin panel says so. Redaction happens before the model call, so typed personal data is hidden in traces too, but company data in tool results is not.
 
 ## 3. Access control
 

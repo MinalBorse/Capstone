@@ -73,6 +73,10 @@ def show_trace_and_feedback(index: int, message: dict) -> None:
 for index, message in enumerate(st.session_state.radar_chat):  # draw the conversation so far
     with st.chat_message(message["role"]):
         st.markdown(message["content"])
+        if message.get("redacted"):
+            st.caption(
+                f"Personal data in your question ({', '.join(message['redacted'])}) was hidden before it reached the AI."
+            )
         if message["role"] == "assistant":
             show_trace_and_feedback(index, message)
 
@@ -147,7 +151,10 @@ if question:
             {
                 "role": "assistant",
                 "content": outcome["answer"],
-                **{k: outcome.get(k) for k in ("steps", "tokens", "cost_usd", "elapsed_s")},
+                **{
+                    k: outcome.get(k)
+                    for k in ("steps", "tokens", "cost_usd", "elapsed_s", "redacted")
+                },
             }
         )
     st.rerun()

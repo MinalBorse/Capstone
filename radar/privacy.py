@@ -3,7 +3,8 @@
 radar/privacy.py - find personal data, label it, and mask it before the AI sees it.
 
 THE COURSE IDEAS USED HERE
-    PII protection in code, not in the prompt (Sprint 3, Part 2 names the built-in PIIMiddleware, which this project does NOT use: the masking below is my own code. And
+    PII protection in code, not in the prompt (Sprint 3, Part 2). Two layers: the built-in PIIMiddleware redacts what a person TYPES before the model sees it,
+    and redact_text() does the same at the service boundary and before anything is stored. The masking of query RESULTS below is my own code. And
     Part 5: "rather than embedding security logic in prompts, which is fragile, the
     harness places controls at the infrastructure level").
     Evaluation with precision and recall (Sprint 1, Part 4): the labeller is tested on a
@@ -29,6 +30,10 @@ HONEST LIMITS
 import re  # regular expressions: patterns in text
 
 import pandas as pd  # to ask whether a column holds text (works on pandas 2 and 3)
+from langchain.agents.middleware import (
+    PIIMiddleware,  # the built-in PII redaction (Sprint 3, Part 2)
+)
+from langchain.agents.middleware.pii import PIIMatch, detect_credit_card, detect_email
 
 PERSONAL_TOKENS = {  # a column name containing one of these words is personal
     "email",
@@ -163,3 +168,84 @@ def mask_rows(headers: list[str], rows: list[tuple]) -> tuple[list[tuple], list[
 def contains_personal_data(text: str) -> bool:
     """True if a text (for example an alert email) contains an email address or phone number."""
     return bool(EMAIL_PATTERN.search(text) or PHONE_PATTERN.search(text))
+
+
+# ---------------------------------------------------------------------------
+# REDACTING WHAT A PERSON TYPES (before the model sees it and before it is stored)
+# ---------------------------------------------------------------------------
+# A German-style national number needs a separator after the area code ("0541 123456", "(0541) 123-456"),
+# so a plain run of digits (a purchase order number, a sales order number) can never be taken for a phone number.
+NATIONAL_PHONE_PATTERN = re.compile(  # the area code never starts with 00
+    r"(?<![\w.,/-])(?:\(0[1-9]\d{1,4}\)|0[1-9]\d{1,4})[\s/.-]\d{3,}(?:[\s/.-]?\d+)*"
+)
+INTERNATIONAL_PHONE_PATTERN = re.compile(
+    r"(?<![\w.,/-])00[1-9]\d{0,2}[\s/.-]?\d[\d\s/.-]{6,}\d"
+)  # 0049 541 123456
+MIN_PHONE_DIGITS = 8  # fewer digits is a document number such as 021/2026, not a phone number
+IBAN_PATTERN = re.compile(r"\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){2,7}(?: ?[A-Z0-9]{1,4})?\b")
+
+
+def _iban_checksum_ok(candidate: str) -> bool:
+    """The mod-97 check every real IBAN passes. It removes look-alikes such as batch numbers."""
+    iban = candidate.replace(" ", "")
+    if not 15 <= len(iban) <= 34:
+        return False
+    moved = iban[4:] + iban[:4]
+    return int("".join(str(int(char, 36)) for char in moved)) % 97 == 1
+
+
+def detect_phone(content: str) -> list[PIIMatch]:
+    """Phone numbers: with a country code (+49 ...) or a national number with a separator (0541 123456)."""
+    found = {}
+    for pattern in (PHONE_PATTERN, NATIONAL_PHONE_PATTERN, INTERNATIONAL_PHONE_PATTERN):
+        for match in pattern.finditer(content):
+            if sum(char.isdigit() for char in match.group()) < MIN_PHONE_DIGITS:
+                continue
+            found[(match.start(), match.end())] = PIIMatch(
+                type="phone", value=match.group(), start=match.start(), end=match.end()
+            )
+    return [found[key] for key in sorted(found)]
+
+
+def detect_iban(content: str) -> list[PIIMatch]:
+    """IBANs that pass the checksum."""
+    return [
+        PIIMatch(type="iban", value=match.group(), start=match.start(), end=match.end())
+        for match in IBAN_PATTERN.finditer(content)
+        if _iban_checksum_ok(match.group())
+    ]
+
+
+REDACT_DETECTORS = {
+    "email": detect_email,
+    "phone": detect_phone,
+    "iban": detect_iban,
+    "credit_card": detect_credit_card,
+}
+
+
+def redact_text(text: str) -> tuple[str, list[str]]:
+    """Hide personal data in typed text. Returns (clean text, the KINDS found, e.g. ['email']).
+
+    The kinds are logged, never the values. Names and street addresses are NOT detected (a rule-based helper cannot).
+    """
+    matches = [match for detect in REDACT_DETECTORS.values() for match in detect(text)]
+    matches.sort(key=lambda m: (m["start"], -(m["end"] - m["start"])))
+    kept, last_end = [], -1
+    for match in matches:  # when two detectors overlap, the earlier and longer one wins
+        if match["start"] >= last_end:
+            kept.append(match)
+            last_end = match["end"]
+    for match in reversed(kept):  # from the back, so the earlier positions stay valid
+        text = text[: match["start"]] + f"[REDACTED_{match['type'].upper()}]" + text[match["end"] :]
+    return text, sorted({match["type"] for match in kept})
+
+
+def pii_middleware() -> list:
+    """The built-in PIIMiddleware, one per kind: a second layer behind redact_text (defence in depth)."""
+    return [
+        PIIMiddleware("email", strategy="redact"),
+        PIIMiddleware("credit_card", strategy="redact"),
+        PIIMiddleware("phone", strategy="redact", detector=detect_phone),
+        PIIMiddleware("iban", strategy="redact", detector=detect_iban),
+    ]

@@ -59,3 +59,31 @@ def test_the_readme_maps_the_updated_capstone_requirements():
         "SECURITY_ASSESSMENT.md",
     ):
         assert needle in text, needle
+
+
+def test_the_readme_says_plainly_which_experiments_have_not_been_run_with_real_models():
+    text = (ROOT / "README.md").read_text(encoding="utf-8")
+    section = text.split("## 12h.", 1)[1].split("## 13.", 1)[0]
+    for needle in (
+        "not yet run with real models",
+        "cannot call a real model",
+        "Graph arm run (free); agent arm not run",
+        "no local model ever run",
+        "Machinery tested, not run",
+    ):
+        assert needle in section, needle
+    assert (
+        ROOT / "evaluation" / "results" / "model_shortlist.md"
+    ).exists() is False  # no invented result: it appears only after YOU run it
+    assert (ROOT / "evaluation" / "results" / "settings_experiment.md").exists() is False
+
+
+def test_the_security_assessment_states_the_limits_of_the_redaction_and_the_tracing_door():
+    text = (ROOT / "docs" / "SECURITY_ASSESSMENT.md").read_text(encoding="utf-8")
+    for needle in (
+        "Names and street addresses are not detected",
+        "IBAN typed with a typo",
+        "even with a local model",
+        "Personal data TYPED into a question is hidden",
+    ):
+        assert needle in text, needle

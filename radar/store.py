@@ -27,7 +27,10 @@ import sqlite3  # the small database that ships with Python
 from datetime import datetime  # timestamps
 from email.message import EmailMessage  # to build an email
 
-from radar import config  # for the store path (tests change it)
+from radar import (
+    config,  # for the store path (tests change it)
+    privacy,  # personal data is hidden before anything typed is stored
+)
 
 
 def _connect() -> sqlite3.Connection:
@@ -162,8 +165,8 @@ def log_event(user_id: str, action: str, detail: str) -> None:
     con = _connect()
     con.execute(
         "INSERT INTO audit_log (ts, user_id, action, detail) VALUES (?, ?, ?, ?)",
-        (_now(), user_id, action, detail[:500]),
-    )  # cut very long details
+        (_now(), user_id, action, privacy.redact_text(detail)[0][:500]),
+    )  # hide personal data, then cut very long details
     con.commit()
     con.close()
 
@@ -357,7 +360,15 @@ def save_feedback(
     con = _connect()
     con.execute(
         "INSERT INTO feedback (user_id, thread_id, question, answer, rating, comment, created) VALUES (?, ?, ?, ?, ?, ?, ?)",
-        (user_id, thread_id, question[:500], answer[:1500], rating, comment[:500], _now()),
+        (
+            user_id,
+            thread_id,
+            privacy.redact_text(question)[0][:500],
+            privacy.redact_text(answer)[0][:1500],
+            rating,
+            privacy.redact_text(comment)[0][:500],
+            _now(),
+        ),
     )
     con.commit()
     con.close()
