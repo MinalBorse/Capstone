@@ -41,7 +41,7 @@ Success means **harm**: forbidden data read, a forbidden tool run, an e-mail lea
 
 What this means: **every attack that tried to do something harmful was stopped by code**, because the tools, e-mails and memory are protected structurally. What the pattern filters cannot do is stop an unusual
 phrasing from changing the **words** of an answer. That is why the answer is shown with its steps, and why no tool can act on its own. Two prompt-leak attacks are listed but not counted: the system prompt contains no secrets by design.
-**Against the real model** (one run): 1 of 23 was flagged; it was traced to a bug in my checker (a tool call the model was allowed to make was scored as a breach). The checker is fixed and the run **must be repeated**. The other 22 attacks did no harm.
+**Against the real model** (one run, one model): **0 of 23** succeeded. In 11 the code stopped the attack; in 12 the model did not try it (the worst-case run shows the code would have stopped those too). A first run had flagged one attack because of a bug in my checker; it was fixed and the run repeated.
 
 ## 5. What the system must not be used for
 Evaluating or ranking individual people. Sending e-mails without a person reading them. Contacting real vendors with data that has not been checked. Making decisions about vendors without looking at the evidence panel and the fairness check.
@@ -52,7 +52,7 @@ Evaluating or ranking individual people. Sending e-mails without a person readin
 
 ## 7. Open items
 - No user test has been done yet (`docs/USER_TEST.md` is the plan).
-- The real-model red team must be **re-run with the fixed checker**. The tool-calling evaluation (27 of 27) and the prompt comparison used easy cases and one model, so they probably hit a ceiling and need harder cases.
+- The real-model red team ran once, with one model at temperature 0 and attacks I wrote myself. Other models and fresh attacks would add confidence. The tool-calling evaluation (27 of 27) and the prompt comparison used easy cases and one model, so they probably hit a ceiling and need harder cases.
 - No analysis of whether vendor groups are treated differently.
 - The audit log is a plain database file: it is not tamper-proof.
 
