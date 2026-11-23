@@ -12,6 +12,8 @@ price rise, a bad batch or a wrong planning value is usually noticed days late, 
 **How it works:** plain code checks the data every day with five rules; a small LangGraph team of three specialists finds the likely
 cause; an AI agent explains it in words and shows the numbers; and a **person must approve every alert email** before it is sent.
 Each department only sees its own data, personal data is masked, and every claim is measured against an answer key of planted problems.
+A Purchasing user can also **drop in a purchase-order export (CSV) from an ERP**: an AI proposes which column is which, a person checks and
+approves it, and only then do the radar's purchase-order rules run on it (section 12b).
 
 ## 2. Situation, Complication, Resolution
 
@@ -65,10 +67,13 @@ uv sync                                              # install the libraries
 uv run python datasets/ebike/generate.py             # create the two practice datasets (a few seconds)
 uv run python evaluation/run_radar_backtest.py       # measure the rules (about 1 minute, no AI cost)
 uv run pytest                                        # all tests (no AI cost: a scripted fake AI is used)
+uv run python evaluation/run_intake_eval.py          # the file-upload test files, no AI (the free baseline)
+uv run python evaluation/run_intake_eval.py --ai --variants ABCDE   # YOU run this: the real AI, 5 prompt variants (costs a few cents)
 uv run streamlit run streamlit_app.py                # open the app, sign in, choose "Risk Radar"
 ```
 
 - The first admin assigns each user a **department and a role** on the Risk Radar page.
+- One slow test (a full-year replay, about 30 seconds) is skipped unless you set `$env:RADAR_SLOW_TESTS = "1"`.
 - To use the held-out factory: `$env:RADAR_DB = "data\ebike_heldout.duckdb"` before starting.
 - Emails are a **dry run** (written to the outbox table). To send real mail, set `RADAR_SMTP_HOST` (and optionally
   `RADAR_SMTP_PORT`, `RADAR_SMTP_USER`, `RADAR_SMTP_PASSWORD`, `RADAR_SMTP_FROM`) in `.env`.
@@ -316,6 +321,78 @@ flowchart LR
 Labels: `personal`, `special_category` (health, religion and similar), `confidential` (salary, bank), `internal`. The labeller is scored like a
 classifier on a labelled list of 46 column names (recall at least 95%). **It assists a person; it is not a compliance certificate and not legal advice.**
 
+## 12b. Drop in a purchase-order export (the file intake)
+
+Small factories still export purchase orders from their ERP to Excel or CSV. This feature lets a Purchasing user upload such a file. **One step uses an AI:**
+proposing which column is which. Everything else is plain code, and a **person approves before anything is loaded**.
+
+```mermaid
+flowchart LR
+    S(("START")) --> I["inspect_file<br/>size, encoding, formulas,<br/>hidden instructions, personal data"]
+    I -->|"refused"| X(("END"))
+    I -->|"ok"| P["propose<br/>remembered mapping, AI, or<br/>keyword fallback"]
+    P --> V["validate<br/>no invented columns,<br/>required fields, duplicates"]
+    V -->|"problems, first try"| P
+    V --> H{{"human_review<br/>interrupt(): approve, edit, reject"}}
+    H -->|"reject or incomplete"| X
+    H -->|"approved"| L["load_and_run_rules<br/>parse, remove duplicates,<br/>price + lead-time rules, remember"]
+    L --> X
+```
+
+**Why a graph and not an agent?** The steps are the same for every file (Sprint 3 Part 1: "if the next step is predetermined, it is a pipeline").
+Only the ambiguous mapping needs an AI, so the AI does exactly that and nothing else.
+
+### What the AI sees and what it can do
+
+| Safeguard | How |
+|---|---|
+| The AI never sees the file | only column names and up to 3 short, masked sample values per column |
+| Personal data | columns labelled personal (by name or by values) show only `[masked]` |
+| Hidden instructions in a **header** | the whole file is refused (headers go to the AI) |
+| Hidden instructions in a **cell** | the cell is blanked and never shown to the AI |
+| Formula cells (`=cmd...`, `@...`) | blanked and counted, never run |
+| Prompt structure | the file's data sits inside `<file_columns>` tags, declared to be data; `<` and `>` in names are escaped so a column cannot forge the closing tag |
+| "An out" | the AI may answer `null` when no field fits |
+| The AI's answer is checked in code | invented columns, a field used twice, missing required fields and low confidence are all caught before a person sees it |
+| One retry | a failed proposal is sent back once with the problems listed |
+| The AI is unavailable or fails | a keyword fallback maps the columns (also the baseline the AI must beat) |
+| Ambiguous dates (`03/11/2026`) | never guessed: a person chooses day first or month first |
+| Nothing loaded before approval | tested: no alert and no remembered mapping exist before the person decides |
+
+### Memory
+An **approved** mapping is remembered per set of column headers (a fingerprint). The next file with the same headers needs no AI call (still shown for approval).
+A "Forget" button deletes it. This is long-term memory in my own SQLite table (`radar/store.py`), not the LangGraph store.
+
+### Only two of the five rules can run
+A purchase-order file has no production orders, stock levels or master-data change log, so only **PRICE_JUMP** and **LEADTIME_DRIFT** run on it. The page says which.
+
+### Measured so far (no AI involved)
+
+12 test files with known answers: easy (English and German headers, semicolons, Windows-1252, decimal commas), hard (abbreviations the dictionary has never seen),
+negative (empty file, nothing mappable, missing price column) and attacks (hidden instructions in a header and in a cell, formula cells, personal data).
+
+| Check | Result |
+|---|---|
+| Keyword-only baseline on the 12 files | **11 of 12 cases pass; 64 of 68 columns right (94%)** |
+| The one failing file | `04_abbreviations_hard`: only 4 of 8 columns right. This is where the AI should earn its place |
+| Candidate search, headers the dictionary knows | right field first for **104 of 104** |
+| Candidate search, **41 unseen** headers | right field first for **80%**, in the top 3 for **98%** (four of these headers were seen while building the prefix rule, so 80% is slightly generous) |
+| The German CSV of the whole year loads into **exactly the same table** as the factory database | tested (row for row), and the rules fire on it at the same dates |
+| A full-year replay through the whole graph gives the same first-alert dates as the factory backtest (2026-01-19 and 2026-06-04) | tested (opt-in slow test) |
+
+**Not measured: the real AI.** `evaluation/run_intake_eval.py --ai --variants ABCDE` compares the five prompt variants (A minimal, B rules, C format,
+D few-shot, E chain-of-thought) on the same 12 files. **I could not run it (no AI key was available when building), so there are no AI results yet.**
+The harness itself is tested with a perfect and a useless fake AI. Paste your results into this README when you have them:
+
+| Variant | Cases passed | Columns right |
+|---|---|---|
+| A, B, C, D, E | not yet run | not yet run |
+
+### Limits
+- The test files are made up (from the synthetic factory), so this does **not** show it works on real SAP or ERP exports.
+- Only CSV; no Excel (`.xlsx`) yet.
+- The structured-output call (`llm.with_structured_output(...)`) is written to the course's pattern but has **never run against a real model**. A model or provider that does not support it will fall back to keyword matching.
+
 ## 13. Course concept map
 
 ### Sprint 1 (prompts, API, evaluation)
@@ -325,7 +402,10 @@ classifier on a labelled list of 46 column names (recall at least 95%). **It ass
 | Build an evaluation dataset with easy, hard and negative cases | planted incidents, the clean window, held-out set |
 | Set targets before measuring; change one thing at a time | `evaluation/radar_targets.py`, the threshold tuning note in `radar/config.py` |
 | Precision, recall, false positives | `radar/simulator.py` (`score`), privacy labeller test |
-| Schema validation with Pydantic | the `Alert` model is checked by Pydantic and the tools have typed arguments. **Not done:** asking the AI itself for structured output (`response_format`) |
+| Schema validation with Pydantic | the `Alert` model and the tools' typed arguments |
+| Structured output | the file intake asks the AI for a `MappingProposal` (`with_structured_output`). Written and tested with a fake AI; **never run with a real model** |
+| Few-shot prompting, delimiters, "give the model an out" | `radar/intake/mapper.py` (examples with German headers, `<file_columns>` tags, `target_field` may be null) |
+| Five prompt variants (zero-shot to chain-of-thought) | written (`PROMPT_VARIANTS` A to E); **the comparison has not been run with a real AI** |
 | Defensive prompt and prompt injection | `radar_input_guard`, "tool results are data" rule in the prompt |
 | Prototype with fake data | the whole dataset |
 | System prompt design | `radar/prompts.py`, built per department and role |
@@ -338,6 +418,8 @@ classifier on a labelled list of 46 column names (recall at least 95%). **It ass
 | RAG: chunk, retrieve; BM25 keyword search | `radar/glossary.py`, `data/ebike_glossary.md` |
 | One knowledge base per audience | glossary entries carry a `Departments:` line; the search filters before ranking |
 | `create_agent`, checkpointers, `thread_id` | `radar/agent.py`; a paused run is resumed on the same thread |
+| Retrieval and its metrics (top-1, top-3 accuracy) | `radar/intake/retrieval.py`, measured on 41 unseen headers |
+| Hybrid search | keyword (BM25) + character-trigram similarity; an optional `embedder` hook exists but **no embedding model was ever run** |
 | Evaluating tool calling | **Not done with a real model.** Only scripted-model tests of tool wiring and safety (including that a blocked question never reaches the model) |
 
 ### Sprint 3 (agents)
@@ -350,6 +432,8 @@ classifier on a labelled list of 46 column names (recall at least 95%). **It ass
 | Middleware hooks | `before_agent`, dynamic prompt, `wrap_tool_call`, `after_model` |
 | Human-in-the-loop | `HumanInTheLoopMiddleware`, `radar/service.py` approve and reject |
 | LangGraph: state, reducers, nodes, edges, conditional edge | `radar/investigation_graph.py` |
+| Custom state, `interrupt()`, `Command(update, goto)`, a retry cycle | `radar/intake/graph.py` (a human step without the HITL middleware, as Part 4's stretch goal suggests) |
+| Long-term memory that survives new conversations | approved column mappings, `radar/store.py` (own SQLite table; not the LangGraph store) |
 | Multi-agent design, least privilege | three specialist nodes and a supervisor with separate jobs. **Not** least privilege between them: all read the same cleaned tables. Least privilege is enforced for the AI's SQL (department tables) and for emails (code picks the recipient) |
 | Harness: iteration limit, doom loops, safety in code not in the prompt | `MAX_AGENT_STEPS`, `DOOM_LOOP_REPEATS`, locked read-only database |
 | Observability and evaluation | an audit log table and a scored backtest. **Not done:** LangSmith tracing for the radar (not set up or checked) and an LLM-as-a-judge, RAGAs or DeepEval report |
@@ -358,23 +442,23 @@ classifier on a labelled list of 46 column names (recall at least 95%). **It ass
 
 | Concept | Sprint | Status |
 |---|---|---|
-| Comparing at least 5 system prompts (zero-shot, few-shot, chain-of-thought) | 1 | not done for the radar |
+| Running the 5 prompt variants against a real AI and comparing them | 1 | variants written, **not run** (you run `run_intake_eval.py --ai --variants ABCDE`) |
 | Model settings experiment (temperature, reasoning effort; Capstone Case 7) | 1 | not done; the radar uses the same model settings as Sprint 3 |
-| LLM-as-a-judge, RAGAs, DeepEval for the radar | 1, 2 | not done; the evaluation is a deterministic backtest |
+| LLM-as-a-judge, RAGAs, DeepEval for the radar | 1, 2 | not done; the evaluation is deterministic |
 | Running a model locally (LM Studio, Ollama) | 1 | not done |
-| Embeddings and ChromaDB, hybrid search | 2 | not done; BM25 only |
+| Embeddings and ChromaDB | 2 | not done; an optional embedder hook exists, never run with a real model |
 | MCP server or client | 2 | not done |
 | Evaluating tool calling with a real model | 2 | not done |
-| Custom agent state and tools that write state (`Command`) | 3 | not used; the user travels as context |
-| Built-in middleware (`PIIMiddleware`, `SummarizationMiddleware`) | 3 | not used; the masking is my own code |
-| Long-term memory (store, preferences) for the radar agent | 3 | not wired in; the Sprint 3 app still has its own |
+| Custom state and `Command` inside the agent's tools | 3 | not used there (used in the intake graph) |
+| Built-in middleware (`PIIMiddleware`, `SummarizationMiddleware`) | 3 | not used; the masking is my own code. The intake's file guard is a graph node, not middleware |
+| Long-term memory for the radar CHAT agent | 3 | not wired in (only the intake remembers mappings) |
 | LangSmith tracing and a ReAct trace for the radar | 3 | not set up or checked |
 | Choosing a model by testing a shortlist; single agent against graph | 3 | not done |
 
 ## 14. Testing
 
-**122 new tests** (all pass; with the 93 Sprint 3 tests in my working copy the suite had 215 passing). They use a **scripted fake AI** (and, for the last file, the same SQLite saver the app uses), so they are
-free and repeatable. They do **not** measure answer quality of a real model.
+**213 new tests** (212 run by default, 1 opt-in; with the 93 Sprint 3 tests in my working copy the suite had 305 passing and 1 skipped). They use a **scripted fake AI**
+and, where it matters, the same SQLite saver the app uses, so they are free and repeatable. They do **not** measure answer quality of a real model.
 
 | File | Tests | Covers |
 |---|---|---|
@@ -384,8 +468,11 @@ free and repeatable. They do **not** measure answer quality of a real model.
 | `test_cost_bridge_and_graph.py` | 16 | the bridge adds up; the graph names each planted cause; parallel merge; conditional edge to a human |
 | `test_privacy_and_glossary.py` | 8 | labeller recall and precision, renamed columns, masking, department-filtered search |
 | `test_agent_safety.py` | 54 | approval gate, both locks, role limits, 24 cross-department queries plus 5 sneaky ones, personal data, loops, number check, injection |
-| `test_page.py` | 2 | the page starts for an admin and for a user without a department |
 | `test_agent_with_real_checkpointer.py` | 13 | every tool and the email approval run through a REAL SQLite checkpointer; nothing numpy reaches it |
+| `test_intake_basics.py` | 44 | safe reading, formulas, hidden instructions, personal data, retrieval accuracy, prompt structure, validation, German numbers and dates, memory |
+| `test_intake_graph.py` | 40 (+1 opt-in) | approve, edit, reject, refused files, AI retry and fallback, remembered mappings, ambiguous dates, same table as the database, all on memory AND SQLite savers |
+| `test_intake_eval.py` | 6 | the evaluation harness: a perfect fake AI scores 100%, a useless one is caught |
+| `test_page.py` | 3 | the page starts for an admin, a user without a department, a Purchasing user (upload tab) and a Logistics user |
 
 ## 15. Ethics, privacy and limits
 

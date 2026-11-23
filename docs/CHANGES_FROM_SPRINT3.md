@@ -13,7 +13,7 @@ Generated databases (`data/*.duckdb`, `data/radar.db`) are not listed: create th
 
 None.
 
-## NEW files (44)
+## NEW files (60)
 
 | File | Lines | What it is |
 |---|---|---|
@@ -61,6 +61,22 @@ None.
 | `tests/radar/test_page.py` | 29 | tests for the capstone |
 | `tests/radar/test_privacy_and_glossary.py` | 113 | tests for the capstone |
 | `views/radar.py` | 197 | the Risk Radar Streamlit page |
+| `radar/intake/__init__.py` | 0 | package marker |
+| `radar/intake/schema.py` | 218 | target fields, synonyms in English and German, and the Pydantic models the AI must answer with |
+| `radar/intake/files.py` | 185 | safe CSV reading, formula and hidden-instruction scan, personal data masking, header fingerprint |
+| `radar/intake/retrieval.py` | 138 | candidate search per column: keyword + character similarity (+ optional embedder) |
+| `radar/intake/mapper.py` | 147 | the one AI step: structured output, few-shot, delimiters, five prompt variants, no-AI fallback |
+| `radar/intake/validate.py` | 79 | checks the proposal in code (invented columns, duplicates, required fields) |
+| `radar/intake/load.py` | 245 | German and English numbers and dates, duplicates, ambiguous dates never guessed |
+| `radar/intake/rules.py` | 58 | runs the two purchase-order rules on the uploaded data |
+| `radar/intake/graph.py` | 277 | the LangGraph intake workflow with a human step (interrupt, Command) |
+| `radar/intake/service.py` | 58 | start an upload, apply the person's decision |
+| `evaluation/intake_cases.py` | 332 | 12 test files with known answers (easy, hard, negative, attacks) |
+| `evaluation/run_intake_eval.py` | 128 | scores the intake; baseline without AI, or the real AI over prompt variants |
+| `evaluation/results/intake_baseline.md` | 18 | saved baseline results (generated) |
+| `tests/radar/test_intake_basics.py` | 413 | tests for the plain-code parts of the intake |
+| `tests/radar/test_intake_graph.py` | 388 | tests for the intake workflow (memory and SQLite savers) |
+| `tests/radar/test_intake_eval.py` | 84 | tests for the evaluation harness |
 
 ## The one edit you must make by hand in `streamlit_app.py`
 
@@ -74,3 +90,7 @@ Add this one line inside the `"Analyse"` group of the `pages` dictionary, after 
 ## The README
 
 Before copying, move your Sprint 3 README: `Move-Item README.md docs\README_sprint3.md` (create `docs` if needed). The package then adds the capstone `README.md`.
+
+## Files modified after the first package (all of them are new capstone files, none is a Sprint 3 file)
+
+`radar/store.py` (a `mappings` table and four functions), `views/radar.py` (the Upload a file tab), `tests/radar/test_page.py`, `README.md`.
