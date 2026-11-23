@@ -74,6 +74,7 @@ uv run streamlit run streamlit_app.py                # open the app, sign in, ch
 
 - The first admin assigns each user a **department and a role** on the Risk Radar page.
 - One slow test (a full-year replay, about 30 seconds) is skipped unless you set `$env:RADAR_SLOW_TESTS = "1"`.
+- The desks use "today" = 2026-09-30 (the end of the data). Set `$env:RADAR_TODAY = "2026-05-01"` to look at an earlier day.
 - To use the held-out factory: `$env:RADAR_DB = "data\ebike_heldout.duckdb"` before starting.
 - Emails are a **dry run** (written to the outbox table). To send real mail, set `RADAR_SMTP_HOST` (and optionally
   `RADAR_SMTP_PORT`, `RADAR_SMTP_USER`, `RADAR_SMTP_PASSWORD`, `RADAR_SMTP_FROM`) in `.env`.
@@ -194,7 +195,7 @@ identical every time). The agent calls the graph as **one tool** and explains th
 
 ## 10. The agent, its guards, and the human approval
 
-### The seven tools (function calling, "keep tools focused")
+### The tools (function calling, "keep tools focused"): 7 core tools and 7 desk tools
 
 | Tool | Does | Notes |
 |---|---|---|
@@ -205,6 +206,15 @@ identical every time). The agent calls the graph as **one tool** and explains th
 | `search_glossary` | business definitions | BM25, filtered by department (agentic RAG) |
 | `explain_cost_change` | the cost bridge | managers, stewards, admins; Production and Purchasing |
 | `send_alert_email` | **prepares** an email | needs a human; recipient fixed by code |
+| `list_overdue_orders` | open orders past their promised date, by vendor | Purchasing; see section 12c |
+| `draft_chase_email` | writes a 'where is my delivery?' email (by code) and saves a draft | Purchasing; nothing is sent |
+| `send_chase_email` | sends a saved draft to the vendor | Purchasing stewards; **a person must approve**; two locks |
+| `get_vendor_scorecard` | on-time delivery, lead time, price changes, defects, overdue orders, saved notes | Purchasing |
+| `add_vendor_note` | saves one short note to long-term memory | Purchasing; **a person must approve**; screened |
+| `run_what_if` | stock projection if a vendor's open orders arrive N days late; saves the scenario in the agent's **state** | Logistics |
+| `compare_scenarios` | the scenarios of this conversation side by side (reads the state) | Logistics |
+
+**Each department is only OFFERED its own tools** (`wrap_model_call` filters them), and the tool guard still refuses any other tool: Purchasing gets the Purchasing desk, Logistics gets the Planning desk, Production gets the core tools, admins get all 14.
 
 Every tool has two layers like in Sprint 3: a plain `_impl` function (testable with no AI) and a thin `@tool` wrapper whose docstring is the
 AI's manual. The user reaches each tool through `ToolRuntime` as a **hidden** parameter: the AI cannot see or change who it is talking to.
@@ -233,7 +243,9 @@ flowchart TD
 | dynamic prompt | the department's policy, the user's role and answer style (context, not state) |
 | `wrap_tool_call` | only stewards and admins may request emails; SQL may touch only the department's tables; **the 3rd identical call is stopped as a doom loop** (Part 5) |
 | `after_model` (number check) | closes the Sprint 3 gap "nothing checks the final answer": numbers in the answer that appear in no tool result are flagged |
-| `HumanInTheLoopMiddleware` | pauses before `send_alert_email` until a person approves or rejects |
+| `wrap_model_call` (tool filter) | offers the model only the tools of the user's department (request interception) |
+| custom state (`ScenarioMiddleware`) | adds a `scenarios` field to the agent's state; `run_what_if` writes it with `Command`, `compare_scenarios` reads it |
+| `HumanInTheLoopMiddleware` | pauses before `send_alert_email`, `send_chase_email` and `add_vendor_note` until a person approves or rejects |
 
 ### Human approval: two independent locks (Sprint 3, Part 4)
 
@@ -393,6 +405,57 @@ The harness itself is tested with a perfect and a useless fake AI. Paste your re
 - Only CSV; no Excel (`.xlsx`) yet.
 - The structured-output call (`llm.with_structured_output(...)`) is written to the course's pattern but has **never run against a real model**. A model or provider that does not support it will fall back to keyword matching.
 
+## 12c. The Purchasing desk and the Planning desk
+
+Three routines a factory really does, built on the data the radar already has. In each, **code does the work and the agent only decides when to call it**.
+
+| Routine | What it does | Course ideas |
+|---|---|---|
+| **PO chaser** | finds open orders past their promised date (3 days of grace), writes one 'where is my delivery?' email per vendor, a person approves before it is sent | ReAct (list, then draft, then send), human-in-the-loop, tools |
+| **Supplier scorecard with memory** | on-time delivery, lead time trend, price changes, defect rate, overdue orders, plus short notes that **survive new conversations** | long-term memory, human approval before saving, forget button |
+| **What-if planner** | "what if vendor V07 delivers 10 days late?": recalculates stock-out dates, lowest stock and safety-stock breaches; scenarios are kept in the agent's **state** and compared | custom agent state, a tool that writes state with `Command`, `ToolRuntime` |
+
+```mermaid
+flowchart LR
+    L["list_overdue_orders<br/>code"] --> D["draft_chase_email<br/>text written by code"]
+    D --> A{{"person approves<br/>(pause)"}}
+    A -->|"approve"| S["draft status = approved"]
+    S --> T["send_chase_email<br/>recipient chosen by code"]
+    T --> O[("outbox")]
+    A -->|"reject"| X(("nothing sent"))
+```
+
+### Safety, in code
+- **The code writes the email and chooses the recipient** (from the vendors table); the AI only passes a draft id.
+- **Two locks** on every chase email: the approval pause, and the draft's status must be `approved`. A steward or admin only; no personal data in the text; never sent twice.
+- **Notes are screened when saved and again when read.** A note with hidden instructions or personal data is refused, and one that got into memory some other way is skipped when read (a stored prompt injection would otherwise run in every future conversation). Notes are labelled "data, not instructions". At most 300 characters and 20 notes per vendor.
+- **No peeking into the future:** an order counts as received only from its posting date.
+- **Tools per department:** the model is only offered its department's tools, and every tool checks the department again.
+
+### The what-if model, stated plainly
+Start from today's stock. Each open order arrives on its **promised** date (an order whose promise has passed arrives tomorrow). Each day, arrivals are added first, then the average use of the last 14 days is taken away.
+The scenario delays every open order of one vendor. It models **no new orders**, so it asks "what if nothing else changes?". It is a calculator, **not a forecast**. The numbers come from code, never from the AI.
+Its unit tests use **hand-calculated cases** (worked out on paper) and a property that must hold for every vendor and delay: a delay never makes the stock level better or a stock-out later.
+
+### What the data shows
+| Finding | Number |
+|---|---|
+| The chaser first flags the slow vendor V04 | **2026-01-10**, nine days before the lead-time rule (2026-01-19) and 43 days after the slowdown began (2025-11-28) |
+| Ordinary late orders | the chaser also flags normal 4 to 5 day delays before the slowdown, which is the buyer's everyday chase list |
+| Scorecard V04 on 2026-03-01 | on-time 47% of 15 receipts; lead time 30.0 days (last 90) against 25.4 days before |
+| What-if V07 +10 days on 2026-05-01 | R18 at P1: stock-out 7 days earlier; R10 at P2 and P3: a **new safety-stock breach** |
+
+### Not built (and why)
+| Idea | Why not |
+|---|---|
+| Quality complaint assistant (8D) | needs a real embedding model and ChromaDB plus defect-case data; neither could be tested here |
+| Freight audit | needs new invoice and rate-card data (and a change to the data generator) |
+
+### Limits
+- **None of it has been run with a real AI model.** The tools, approvals and state are tested with a scripted fake AI; how a real model chooses between 14 tools is untested.
+- The what-if is a simple model on made-up data. The chaser's email list contains only what the data has; real vendors need real contact data.
+- The Desks tab buttons are tested only for rendering, not clicked through by automation.
+
 ## 13. Course concept map
 
 ### Sprint 1 (prompts, API, evaluation)
@@ -430,7 +493,11 @@ The harness itself is tested with a perfect and a useless fake AI. Paste your re
 | Agentic RAG | `search_glossary` is a tool the agent chooses to use |
 | Context vs state; `ToolRuntime` | `RadarContext`, hidden `runtime` parameter in every tool |
 | Middleware hooks | `before_agent`, dynamic prompt, `wrap_tool_call`, `after_model` |
-| Human-in-the-loop | `HumanInTheLoopMiddleware`, `radar/service.py` approve and reject |
+| Human-in-the-loop | `HumanInTheLoopMiddleware`, `radar/service.py` approve and reject (alert emails, chase emails, vendor notes) |
+| Custom agent state; a tool that writes state with `Command` | `ScenarioMiddleware` and `run_what_if` / `compare_scenarios` in `radar/desk.py` (the scenarios live per conversation) |
+| `wrap_model_call`: dynamic tool selection | `radar_tool_filter` offers each department its own tools |
+| ReAct chains | list overdue orders, draft, approve, send: each step depends on the last result |
+| Long-term memory with approval and a forget button | vendor notes (`radar/store.py`, own SQLite table; not the LangGraph store) |
 | LangGraph: state, reducers, nodes, edges, conditional edge | `radar/investigation_graph.py` |
 | Custom state, `interrupt()`, `Command(update, goto)`, a retry cycle | `radar/intake/graph.py` (a human step without the HITL middleware, as Part 4's stretch goal suggests) |
 | Long-term memory that survives new conversations | approved column mappings, `radar/store.py` (own SQLite table; not the LangGraph store) |
@@ -449,15 +516,14 @@ The harness itself is tested with a perfect and a useless fake AI. Paste your re
 | Embeddings and ChromaDB | 2 | not done; an optional embedder hook exists, never run with a real model |
 | MCP server or client | 2 | not done |
 | Evaluating tool calling with a real model | 2 | not done |
-| Custom state and `Command` inside the agent's tools | 3 | not used there (used in the intake graph) |
 | Built-in middleware (`PIIMiddleware`, `SummarizationMiddleware`) | 3 | not used; the masking is my own code. The intake's file guard is a graph node, not middleware |
-| Long-term memory for the radar CHAT agent | 3 | not wired in (only the intake remembers mappings) |
+| LangGraph's own memory store (`get_store`) | 3 | not used: notes and mappings live in the radar's own SQLite tables |
 | LangSmith tracing and a ReAct trace for the radar | 3 | not set up or checked |
 | Choosing a model by testing a shortlist; single agent against graph | 3 | not done |
 
 ## 14. Testing
 
-**213 new tests** (212 run by default, 1 opt-in; with the 93 Sprint 3 tests in my working copy the suite had 305 passing and 1 skipped). They use a **scripted fake AI**
+**262 new tests** (261 run by default, 1 opt-in; with the 93 Sprint 3 tests in my working copy the suite had 354 passing and 1 skipped). They use a **scripted fake AI**
 and, where it matters, the same SQLite saver the app uses, so they are free and repeatable. They do **not** measure answer quality of a real model.
 
 | File | Tests | Covers |
@@ -472,7 +538,8 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 | `test_intake_basics.py` | 44 | safe reading, formulas, hidden instructions, personal data, retrieval accuracy, prompt structure, validation, German numbers and dates, memory |
 | `test_intake_graph.py` | 40 (+1 opt-in) | approve, edit, reject, refused files, AI retry and fallback, remembered mappings, ambiguous dates, same table as the database, all on memory AND SQLite savers |
 | `test_intake_eval.py` | 6 | the evaluation harness: a perfect fake AI scores 100%, a useless one is caught |
-| `test_page.py` | 3 | the page starts for an admin, a user without a department, a Purchasing user (upload tab) and a Logistics user |
+| `test_desks.py` | 48 | overdue orders (no future peeking), chase emails, both locks, scorecard, note screening in and out, hand-calculated what-if cases, the 'a delay never helps' property, state per conversation, approvals through SQLite, tools per department |
+| `test_page.py` | 4 | the page starts for an admin (six tabs), a user without a department, a Purchasing and a Logistics user (their own desk only) |
 
 ## 15. Ethics, privacy and limits
 
@@ -494,6 +561,7 @@ The only existing code file touched is `streamlit_app.py`, with **one added line
 
 ## 17. What I would do next
 
+0. Build the two ideas left out: the 8D quality assistant (embeddings, ChromaDB) and the freight audit.
 1. Fix the two held-out weaknesses, then validate on a fresh third dataset.
 2. Add an "overdue open orders" rule for earlier vendor-delay detection.
 3. Add embeddings (ChromaDB) next to BM25 so glossary search finds meaning, not only words.

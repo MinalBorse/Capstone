@@ -13,7 +13,7 @@ Generated databases (`data/*.duckdb`, `data/radar.db`) are not listed: create th
 
 None.
 
-## NEW files (60)
+## NEW files (64)
 
 | File | Lines | What it is |
 |---|---|---|
@@ -77,6 +77,10 @@ None.
 | `tests/radar/test_intake_basics.py` | 413 | tests for the plain-code parts of the intake |
 | `tests/radar/test_intake_graph.py` | 388 | tests for the intake workflow (memory and SQLite savers) |
 | `tests/radar/test_intake_eval.py` | 84 | tests for the evaluation harness |
+| `radar/purchasing.py` | 206 | overdue orders, chase email text, vendor scorecard (plain code) |
+| `radar/whatif.py` | 214 | the what-if stock projection and the scenario texts (plain code) |
+| `radar/desk.py` | 271 | the 7 desk tools (Purchasing and Planning) in two layers, with notes screening and scenario state |
+| `tests/radar/test_desks.py` | 599 | tests for both desks, including hand-calculated what-if cases |
 
 ## The one edit you must make by hand in `streamlit_app.py`
 
@@ -93,4 +97,4 @@ Before copying, move your Sprint 3 README: `Move-Item README.md docs\README_spri
 
 ## Files modified after the first package (all of them are new capstone files, none is a Sprint 3 file)
 
-`radar/store.py` (a `mappings` table and four functions), `views/radar.py` (the Upload a file tab), `tests/radar/test_page.py`, `README.md`.
+`radar/store.py` (mappings, chase drafts, vendor notes), `radar/departments.py` (tools per department), `radar/middleware.py` (scenario state, tool filter, guard, approvals), `radar/prompts.py`, `radar/tools.py`, `radar/service.py` (approval of the new actions), `radar/config.py` (`SIM_TODAY`), `views/radar.py` (Upload and Desks tabs, generalised approval box), `tests/radar/test_page.py`, `README.md`.
