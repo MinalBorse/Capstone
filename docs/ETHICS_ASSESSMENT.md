@@ -1,5 +1,7 @@
 # Ethics and risk assessment: the Risk Radar
 
+*The security side (data privacy, access control, prompt injection) is in [SECURITY_ASSESSMENT.md](SECURITY_ASSESSMENT.md).*
+
 *Written for the capstone. It describes what the system actually does and where the evidence is. It is not legal advice.*
 
 ## 1. What the system is, and what it is not

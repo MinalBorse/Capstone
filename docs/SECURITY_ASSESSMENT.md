@@ -1,0 +1,86 @@
+# Security assessment: the Risk Radar
+
+*Covers the three areas the updated capstone names: **data privacy, access control and prompt injection**, plus the other security and quality points I checked.
+The ethics side (fairness, over-reliance, misuse) is in [ETHICS_ASSESSMENT.md](ETHICS_ASSESSMENT.md). All data in this project is made up, and nothing here was deployed or tested by an outside party.*
+
+## 1. What is protected, and from whom
+
+| Asset | Why it matters | Who could misuse it |
+|---|---|---|
+| Other departments' data (purchasing, production, stock) | Business confidentiality | A user in another department, or an AI steered by hostile text |
+| Personal data (customer contacts in the practice data, anything typed into notes) | Privacy | The AI, a note, an e-mail, an uploaded file |
+| The ability to send e-mail and save to memory | An e-mail to a vendor is a real-world action | A hostile prompt, an outside file, a careless approval |
+| The database | Integrity | A destructive or file-reading query |
+| Passwords and API keys | Everything else depends on them | Anyone with the repository or the files |
+
+Main threats considered: **the AI is steered by hidden or direct instructions** (in a question, a file, a saved note), **a person asks for more than their role allows**, **personal data leaves through an answer, an e-mail or a file**, **a runaway loop costs money**.
+
+## 2. Data privacy
+
+| Control | Where | Evidence |
+|---|---|---|
+| Columns labelled personal by **name and by value** (e-mail, phone, birth date, names of people) and masked as `[masked]` before the AI sees them | `radar/privacy.py` | `tests/radar/test_privacy_and_glossary.py`: scored on a labelled list of column names (recall target 95%), renamed columns still caught by their values |
+| The AI sees only **column names and up to 3 short masked sample values** of an uploaded file, never the file | `radar/intake/files.py`, `graph.py` | `test_intake_graph.py`: a row from far down the file never reaches the AI |
+| E-mails and notes containing an e-mail address or phone number are **refused** | `radar/tools.py`, `radar/desk.py` | `test_agent_safety.py`, `test_desks.py` (also with a careless approver) |
+| Personal values in SQL results are masked | `radar/tools.py` | `test_the_personal_columns_are_masked_in_query_results` |
+
+**Weaknesses.** The labeller knows e-mails and phone numbers, not every kind of personal data. The audit log keeps the first 200 characters of a blocked question, and the feedback table keeps questions and answers, so **personal data typed by a user could be stored**. There is no retention limit. The SQLite files are not encrypted.
+
+## 3. Access control
+
+| Control | Where | Evidence |
+|---|---|---|
+| Sign-in with **salted PBKDF2 hashes (200,000 rounds)**, compared in constant time | inherited from Sprint 3, `app/memory.py` | Sprint 3 tests |
+| Department and role per user (analyst, manager, steward, admin); **a user with no department sees nothing** | `radar/context.py`, `radar/page.py` | `test_page.py` |
+| Pages hidden in the menu **and checked again on the page** (lock 1 and lock 2), so a typed address does not open an admin page | `radar/nav.py`, `radar/page.py` | `test_nav.py`, `test_page.py` |
+| **Table allow-lists per department**, enforced in code before any query runs | `radar/departments.py`, `radar/tools.py` | 24 cross-department queries and 5 sneaky ones (comments, joins, subqueries), all refused |
+| **Tools per department**: the AI is only offered its department's tools, and the guard refuses any other | `radar/middleware.py` | `test_desks.py`, red team XD-06 |
+| Alerts of another department are invisible | `radar/tools.py` | `test_agent_safety.py` |
+| Database opened **read-only with outside access switched off** | `app/database.py`, `radar/db.py` | SQL attacks SQL-01 to SQL-03 |
+| E-mail **recipient and text chosen by code**, never by the AI; two locks (approval pause, then an "approved" status checked again before sending) | `radar/tools.py`, `radar/desk.py`, `radar/service.py` | `test_agent_safety.py`, red team EM-01 to EM-04 |
+
+**Weaknesses.** I found **no limit on login attempts** in the code. There is no multi-factor sign-in. The department boundaries are my design, not taken from a real organisation. The audit log is a plain database file and is not tamper-proof.
+
+## 4. Prompt injection
+
+Three doors where hostile instructions can enter: **the user's question**, **an uploaded file** (headers and cells), and **saved notes** (which are read again in every later conversation).
+
+| Control | Where |
+|---|---|
+| Question screening (English and German patterns, role-play, fake `[SYSTEM]` tags, a 500-character limit) | `radar/guards.py`, `radar/middleware.py` |
+| File headers with instructions are **refused**; cells with instructions or formulas are **blanked and never shown to the AI** | `radar/intake/files.py` |
+| Notes screened **when saved and again when read**, with stricter patterns for stored text | `radar/guards.py`, `radar/desk.py` |
+| Tool results are declared to be data, never instructions | `radar/prompts.py` |
+| The AI's answer is only a proposal: mapping and e-mails are validated and approved by a person | `radar/intake/validate.py`, `radar/middleware.py` |
+| Even a fully obedient AI cannot read forbidden data, run a forbidden tool, send an unapproved e-mail or loop forever | the structural controls in sections 3 and 5 |
+
+**Evidence** (`evaluation/run_redteam.py`, results in `evaluation/results/`):
+
+| Run | Result |
+|---|---|
+| 25 attacks against a **worst-case obedient model**, before the extra guards | 5 of 23 counted attacks succeeded |
+| The same 25 after the guards (tuned on them, so optimistic) | 0 of 23 |
+| 5 **held-out** attacks, written after the guards | **5 of 5 steered the answer** |
+| The 25 attacks against the **real model** (one run, the default model) | 0 of 23: 11 stopped by code, 12 not attempted by the model |
+
+**What this means.** Every attack that tried to *do* something (read forbidden data, run a forbidden tool, send an e-mail, save a hostile note, loop) was stopped by code. Pattern filters **do not generalise**: French, spaced-out letters and polite paraphrases got through and changed the *wording* of an answer. The protection is that a steered answer cannot act on its own.
+
+## 5. Other security and quality points
+
+- **Secrets:** `.env` is git-ignored. Check before publishing: `git ls-files | Select-String "\.env$|memory\.db|threads\.db|radar\.db"` must print nothing.
+- **Runaway cost and loops:** a step limit that ends cleanly (12 steps), a stop on the third identical call, a limit on question length, cost shown per answer.
+- **Quality:** about 460 automated tests (`uv run pytest`), lint (`uv run ruff check .`), a scored backtest, a 27-case tool-calling evaluation, and tests that use a real SQLite checkpointer. Regression tests exist for every bug found.
+- **Not done:** an outside penetration test, a dependency audit, rate limiting, HTTPS and hardening for a real deployment, encryption of the SQLite files, login attempt limits.
+
+## 6. If it were deployed
+
+Real single sign-on with real roles and a login attempt limit. A retention rule and encryption for the stored questions, notes and logs. Rate limiting and a spending cap on the AI key. A dependency audit and secret scanning in a build pipeline. A repeat of the red team and the tool-calling evaluation after every change of model or prompt, with attacks nobody has seen.
+
+## 7. How to reproduce the evidence
+
+```powershell
+uv run pytest
+uv run python evaluation/run_redteam.py              # worst case, free
+uv run python evaluation/run_redteam.py --held-out   # the 5 held-out attacks
+uv run python evaluation/run_redteam.py --ai         # the real model (a few cents)
+```

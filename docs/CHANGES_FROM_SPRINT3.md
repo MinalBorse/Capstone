@@ -16,7 +16,7 @@ Generated databases (`data/*.duckdb`, `data/radar.db`) are not listed: create th
 
 None.
 
-## NEW files (90)
+## NEW files (92)
 
 | File | Lines | What it is |
 |---|---|---|
@@ -107,9 +107,11 @@ None.
 | `tests/radar/test_guards_and_redteam.py` | 321 | tests for the guards, the red team, the trace, the clean stop and feedback |
 | `tests/radar/test_toolcall_eval.py` | 129 | tests for the tool-calling harness |
 | `radar/ui.py` | 45 | summary tiles and severity badges for the radar page |
+| `tests/radar/test_docs.py` | 40 | tests that the documents link only to files that exist and that the security assessment numbers match the saved results |
 | `tests/radar/test_theme.py` | 129 | tests for the theme: contrast, colours, safe HTML, tiles on the page |
 | `.streamlit/config.sprint3.toml` | 37 | the previous Sprint 3 look, kept so you can go back |
 | `docs/DESIGN.md` | 25 | the design: the canvas, what is applied and what is not |
+| `docs/SECURITY_ASSESSMENT.md` | 86 | the security assessment: data privacy, access control, prompt injection |
 
 ## Nothing to edit by hand any more
 

@@ -521,6 +521,44 @@ This is the evidence source for the user test (`docs/USER_TEST.md`). The ethics 
 
 A seven-screen design in the Radian design system, built from real example data: [docs/DESIGN.md](docs/DESIGN.md) (it links the design canvas and says what is applied in the app and what is not yet).
 
+## 12f. The updated capstone requirements
+
+The course updated the capstone (new example Case 5, a Security Assessment, showcase suggestions, new approximate weights). For students already working, the review criteria stay the same, so this section shows both views.
+
+### Where each criterion is covered (the new approximate weights)
+| Criterion | Weight | Where it is covered | Honest gaps |
+|---|---|---|---|
+| **Application and functionality** | about 46% | The Risk Radar: seven pages, alerts and causes, chase e-mails, vendor scorecard and notes, what-if planner, file upload with an AI mapping step. Tested end to end | Real ERP exports untested; the design's side-by-side panels are approximated in Streamlit |
+| **AI engineering techniques** | about 31% | Agent with 14 tools, LangGraph graphs (investigation, intake with a human step), structured output, few-shot prompts, RAG glossary, human-in-the-loop, custom agent state, evaluation (backtest, tool calling, prompt variants, red team) | No embeddings, MCP or local model (see the table at the end of section 13) |
+| **Security and quality** | about 15% | [docs/SECURITY_ASSESSMENT.md](docs/SECURITY_ASSESSMENT.md), about 460 tests, lint, regression tests for every bug | No outside penetration test; login attempts are not limited |
+| **Optional showcase submission** | about 8% | See the showcase table below | Showcase link and deployment still open |
+
+The README also states its purpose in the first paragraph (the updated criteria merge "project purpose" and "README").
+
+### Example Case 5: an agent harness for multi-step tasks
+The radar is built as a harness around a model, not only a prompt:
+
+| Harness idea | In this project |
+|---|---|
+| Step and loop limits | 12 steps per question, a clean stop (not an error), a stop on the third identical call |
+| Tool permissions | Each department is offered only its own tools; the guard refuses any other |
+| Human approval for risky actions | E-mails, vendor notes and file mappings pause until a person decides |
+| State | A saved conversation per thread; scenarios kept in the agent's state |
+| Safety in code, not in the prompt | Read-only locked-down database, recipient chosen by code, screening of outside text |
+| Observability | An answer trace (steps, seconds, tokens, cost) and an audit log of approvals and blocks |
+| Evaluation | A 27-case tool-calling evaluation, a 25-attack red team, a scored backtest |
+| Error handling | A fallback when the AI is unavailable, clear messages, a clean step-limit stop |
+
+### The showcase suggestions
+| Suggestion | Status |
+|---|---|
+| AI evaluations | **Done:** backtest on development and held-out data, tool-calling evaluation, five prompt variants compared, red team with held-out attacks |
+| AI safeguards | **Done:** input and file screening, access control in code, approval locks, masking, step limit |
+| Agentic workflows | **Done:** two LangGraph workflows, one with a human step |
+| LLM observability | **Partly:** answer trace and audit log; LangSmith tracing was not set up or checked for the radar |
+| Deployment | **Not done** |
+| Agentic coding techniques | **Not documented yet** |
+
 ## 13. Course concept map
 
 ### Sprint 1 (prompts, API, evaluation)
@@ -611,7 +649,7 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 
 ## 15. Ethics, privacy and limits
 
-**The full assessment is in [docs/ETHICS_ASSESSMENT.md](docs/ETHICS_ASSESSMENT.md)** (stakeholders, 10 risks with mitigation and residual risk, the red-team evidence, what the system must not be used for). The user-test plan is in [docs/USER_TEST.md](docs/USER_TEST.md).
+**The security assessment (data privacy, access control, prompt injection) is in [docs/SECURITY_ASSESSMENT.md](docs/SECURITY_ASSESSMENT.md). The ethics assessment is in [docs/ETHICS_ASSESSMENT.md](docs/ETHICS_ASSESSMENT.md)** (stakeholders, 10 risks with mitigation and residual risk, the red-team evidence, what the system must not be used for). The user-test plan is in [docs/USER_TEST.md](docs/USER_TEST.md).
 
 - **Synthetic data only.** The factory is invented. Results may not carry over to real, messier data. Nothing connects to SAP or any live system, and the
   column names are SAP-style ideas, not SAP content.
