@@ -41,7 +41,11 @@ def _refuse(ctx: RadarContext, side: str) -> str | None:
     if side not in delivery.SIDES:
         return "ERROR: side must be 'supplier' (purchase orders) or 'customer' (sales orders)."
     if ctx.department not in SIDE_DEPARTMENTS[side]:
-        who = "Purchasing and Logistics departments" if side == delivery.SUPPLIER else "Logistics department"
+        who = (
+            "Purchasing and Logistics departments"
+            if side == delivery.SUPPLIER
+            else "Logistics department"
+        )
         return f"ERROR: {side} delivery numbers are for the {who}."
     return None
 
@@ -54,6 +58,15 @@ def _period(from_date: str, to_date: str) -> tuple[pd.Timestamp, pd.Timestamp]:
     if end < start:
         raise ValueError("The end date is before the start date.")
     return start, end
+
+
+def _known_on(period_end: pd.Timestamp) -> pd.Timestamp:
+    """The day we look from: TODAY (or later, for a future period). The same rule as the page, so both show the same numbers.
+
+    Looking from the END of an old period would hide receipts that were booked a few days later, and the tool
+    would then print different numbers from the page for the same question.
+    """
+    return max(delivery.as_timestamp(config.SIM_TODAY), period_end)
 
 
 def _names(lines: pd.DataFrame) -> dict:
@@ -74,11 +87,11 @@ def delivery_summary_impl(
         return "ERROR: group_by can be empty, 'vendor', 'customer', 'material', 'plant' (suppliers only) or 'month'."
     try:
         start, end = _period(from_date, to_date)
-        lines = delivery.in_period(_lines(side, end), start, end)
+        lines = delivery.in_period(_lines(side, _known_on(end)), start, end)
     except ValueError as error:
         return f"ERROR: {error}"
     definition = delivery.Definition()
-    head = f"{side.capitalize()} delivery performance, {start:%Y-%m-%d} to {end:%Y-%m-%d} (as known on {end:%Y-%m-%d}). Definition: {definition.describe(side)}."
+    head = f"{side.capitalize()} delivery performance, {start:%Y-%m-%d} to {end:%Y-%m-%d} (as known on {_known_on(end):%Y-%m-%d}). Definition: {definition.describe(side)}."
     if lines.empty:
         return f"{head}\nNo lines in this period."
     k = delivery.kpis(lines)
@@ -134,11 +147,14 @@ def explain_delivery_change_impl(
             before, after = delivery.default_periods(config.SIM_TODAY, DEFAULT_DAYS)
         if before[1] >= after[0]:
             return "ERROR: the 'before' period must end before the 'after' period starts."
-        lines = _lines(side, after[1])
+        lines = _lines(side, _known_on(after[1]))
         result = delivery.bridge(lines, before, after)
     except ValueError as error:
         return f"ERROR: {error}"
-    text = [f"Definition: {delivery.Definition().describe(side)}.", result.as_text(_names(lines))]
+    text = [
+        f"Definition: {delivery.Definition().describe(side)}. Numbers as known on {_known_on(after[1]):%Y-%m-%d}.",
+        result.as_text(_names(lines)),
+    ]
     if side == delivery.SUPPLIER:
         text += [
             f"Fairness: {note}"
@@ -156,7 +172,7 @@ def worst_delivery_lines_impl(
         return denied
     try:
         start, end = _period(from_date, to_date)
-        lines = delivery.in_period(_lines(side, end), start, end)
+        lines = delivery.in_period(_lines(side, _known_on(end)), start, end)
     except ValueError as error:
         return f"ERROR: {error}"
     limit = max(1, min(int(limit), MAX_ROWS))

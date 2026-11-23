@@ -485,6 +485,24 @@ def test_the_why_tool_gives_the_exact_bridge_and_the_fairness_note(ebike_dev_pat
     assert "Fairness: V04" in text
 
 
+def test_the_tool_and_the_page_show_the_same_numbers_for_a_past_period(ebike_dev_path, tables):
+    """Regression: the tool used to look from the END of an old period and printed other numbers than the page."""
+    lines = delivery.in_period(
+        delivery.supplier_lines(tables, "2026-09-30", D), "2026-01-01", "2026-03-31"
+    )  # the page's way: look from today
+    k = delivery.kpis(lines)
+    text = tools.delivery_summary_impl(BUYER, "supplier", "2026-01-01", "2026-03-31")
+    assert f"Lines: {k['lines']}. OTIF {k['otif']:.1%}" in text and "as known on 2026-09-30" in text
+    page_bridge = delivery.bridge(
+        delivery.supplier_lines(tables, "2026-09-30", D),
+        ("2025-10-01", "2025-12-31"),
+        ("2026-02-01", "2026-04-30"),
+    )
+    assert f"to {page_bridge.otif_after:.1%}" in tools.explain_delivery_change_impl(
+        BOSS, "supplier", "2025-10-01", "2025-12-31", "2026-02-01", "2026-04-30"
+    )
+
+
 # ---------------------------------------------------------------- the charts (regressions found by looking at them)
 def datasets_of(chart):
     return chart.to_dict()["datasets"]
