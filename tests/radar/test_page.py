@@ -15,11 +15,11 @@ def _run_page(user_id):
     return at.run()
 
 
-def test_admin_sees_the_page_with_five_tabs():
+def test_admin_sees_the_page_with_six_tabs():
     memory.create_user("root", "Root Admin", "secret12345", "admin")
     at = _run_page("root")
     assert not at.exception
-    assert len(at.tabs) == 5
+    assert len(at.tabs) == 6
 
 
 def test_a_user_without_a_department_is_asked_to_contact_an_admin():
@@ -39,3 +39,25 @@ def test_a_purchasing_user_gets_the_upload_tab_and_a_logistics_user_is_told_it_i
     store.set_profile("lena", "Logistics", "analyst")
     at = _run_page("lena")
     assert not at.exception and any("Purchasing department" in info.value for info in at.info)
+
+
+def test_the_desks_tab_shows_each_department_its_own_desk():
+    from radar import store
+
+    for user_id, department, expected in (
+        ("buyer", "Purchasing", "Purchasing desk"),
+        ("planner", "Logistics", "Planning desk: what if a vendor is late?"),
+    ):
+        memory.create_user(user_id, user_id.title(), "secret12345", "manager")
+        store.set_profile(user_id, department, "steward")
+        at = _run_page(user_id)
+        assert not at.exception, at.exception
+        headers = [s.value for s in at.subheader]
+        assert expected in headers
+        assert ("Purchasing desk" in headers) == (
+            department == "Purchasing"
+        )  # a department sees only its own desk
+    memory.create_user("root2", "Root Two", "secret12345", "admin")
+    assert {"Purchasing desk", "Planning desk: what if a vendor is late?"} <= {
+        s.value for s in _run_page("root2").subheader
+    }

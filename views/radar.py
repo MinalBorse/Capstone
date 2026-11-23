@@ -26,12 +26,12 @@ import streamlit as st  # the front-end library
 from app import memory  # the list of users (for admins), and the checkpointer
 from app.ui.components import page_header  # the shared page title
 from app.ui.session import current_user  # who is signed in
-from radar import config, db, service, simulator, store
+from radar import config, db, desk, purchasing, service, simulator, store, whatif
 from radar import investigation_graph as graph_module
 from radar import tools as radar_tools
 from radar.agent import build_radar_agent
 from radar.context import context_for
-from radar.departments import DEPARTMENTS, ROLES
+from radar.departments import DEPARTMENTS, ROLES, ROLES_THAT_CAN_REQUEST_EMAIL
 from radar.intake import graph as intake_graph
 from radar.intake import service as intake_service
 from radar.intake.schema import FIELD_NAMES
@@ -73,8 +73,8 @@ if not config.EBIKE_DB_PATH.exists():  # the practice data has not been created 
     )
     st.stop()
 
-tab_alerts, tab_ask, tab_upload, tab_outbox, tab_results = st.tabs(
-    ["Alerts", "Ask the radar", "Upload a file", "Outbox and audit", "Results"]
+tab_alerts, tab_ask, tab_upload, tab_desks, tab_outbox, tab_results = st.tabs(
+    ["Alerts", "Ask the radar", "Upload a file", "Desks", "Outbox and audit", "Results"]
 )
 
 # ---------------------------------------------------------------------------
@@ -131,15 +131,43 @@ with tab_ask:
     pending = st.session_state.radar_pending
     if pending:  # the agent PAUSED: a person must decide
         args = pending["args"]
-        st.warning("The agent wants to send this alert email. Nothing is sent until you decide.")
-        st.markdown(
-            f"**To:** {config.DEPARTMENT_EMAILS.get(store.get_alert(args['alert_id'])['department'], '?')}  \n"
-            f"**Alert:** `{args['alert_id']}`  \n**Subject:** {args['subject']}"
-        )
-        st.text_area("Body", args["body"], disabled=True, key="radar_email_body")
+        if pending["tool"] == "send_chase_email":  # a chase email to a VENDOR
+            draft = store.get_chase_draft(args["draft_id"])
+            st.warning(
+                "The agent wants to send this chase email to a vendor. Nothing is sent until you decide."
+            )
+            if draft:
+                to = purchasing.vendor_email(
+                    desk.get_tables(str(config.EBIKE_DB_PATH)), draft["vendor_id"]
+                )
+                st.markdown(f"**To:** {to}  \n**Subject:** {draft['subject']}")
+                st.text_area(
+                    "Body", draft["body"], disabled=True, key="radar_email_body", height=260
+                )
+        elif pending["tool"] == "add_vendor_note":  # a note for the vendor's memory
+            st.warning(
+                "The agent wants to save this note to memory. It will show on the vendor's scorecard in future conversations."
+            )
+            st.markdown(f"**Vendor:** `{args['vendor_id']}`")
+            st.text_area("Note", args["note"], disabled=True, key="radar_note_body")
+            refused = desk.screen_note(args["note"])
+            if refused:
+                st.error(f"This note would be refused because it {refused}.")
+        else:  # an alert email to the department's data steward
+            st.warning(
+                "The agent wants to send this alert email. Nothing is sent until you decide."
+            )
+            st.markdown(
+                f"**To:** {config.DEPARTMENT_EMAILS.get(store.get_alert(args['alert_id'])['department'], '?')}  \n"
+                f"**Alert:** `{args['alert_id']}`  \n**Subject:** {args['subject']}"
+            )
+            st.text_area("Body", args["body"], disabled=True, key="radar_email_body")
         approve_col, reject_col = st.columns(2)
         decision = None
-        if approve_col.button("Approve and send", type="primary"):
+        if approve_col.button(
+            "Approve" if pending["tool"] == "add_vendor_note" else "Approve and send",
+            type="primary",
+        ):
             decision = True
         if reject_col.button("Reject"):
             decision = False
@@ -353,7 +381,107 @@ with tab_upload:
                     st.rerun()
 
 # ---------------------------------------------------------------------------
-# Tab 4: outbox and audit log
+# Tab 4: desks (no AI: the same code the agent's tools use, for people who just want the numbers)
+# ---------------------------------------------------------------------------
+with tab_desks:
+    tables = desk.get_tables(str(config.EBIKE_DB_PATH))
+    today = st.date_input(
+        "Today in the practice factory",
+        value=pd.Timestamp(config.SIM_TODAY).date(),
+        min_value=date(2025, 10, 2),
+        max_value=date(2026, 9, 30),
+        key="desk_day",
+    )
+    as_of = pd.Timestamp(today)
+    if ctx.department in ("Purchasing", "All"):
+        st.subheader("Purchasing desk")
+        late = purchasing.find_overdue(tables, as_of)
+        if late.empty:
+            st.info("No purchase order is more than 3 days past its promised date on this day.")
+        else:
+            summary = purchasing.overdue_by_vendor(late)
+            st.dataframe(pd.DataFrame(summary), hide_index=True, width="stretch")
+            vendor = st.selectbox(
+                "Write a chase email for",
+                [v["vendor_id"] for v in summary],
+                key="desk_chase_vendor",
+            )
+            draft = purchasing.draft_chase_email(tables, vendor, as_of)
+            st.text_input("To (chosen by code, not by the AI)", draft["recipient"], disabled=True)
+            st.text_input("Subject", draft["subject"], disabled=True)
+            st.text_area("Body (written by code)", draft["body"], height=260, disabled=True)
+            if ctx.role in ROLES_THAT_CAN_REQUEST_EMAIL:
+                if st.button("Approve and send this chase email", type="primary"):
+                    store.save_chase_draft(draft)
+                    store.set_chase_status(
+                        draft["draft_id"], "approved"
+                    )  # your click IS the approval
+                    store.log_event(user.user_id, "chase email approved", draft["draft_id"])
+                    message = desk.send_chase_email_impl(ctx, draft["draft_id"])
+                    (st.error if message.startswith("ERROR") else st.success)(message)
+            else:
+                st.caption("Only data stewards and admins may send chase emails.")
+        st.markdown("#### Vendor scorecard")
+        card_vendor = st.selectbox(
+            "Vendor", sorted(tables["vendors"]["vendor_id"]), key="desk_card_vendor"
+        )
+        st.text(desk.get_vendor_scorecard_impl(ctx, card_vendor, f"{as_of:%Y-%m-%d}"))
+        new_note = st.text_input(
+            "Add a short note about this vendor (no personal data)",
+            key="desk_note",
+            max_chars=desk.MAX_NOTE_CHARS,
+        )
+        if st.button("Save note") and new_note:
+            message = desk.add_vendor_note_impl(
+                ctx, card_vendor, new_note
+            )  # screened for hidden instructions and personal data
+            (st.error if message.startswith("ERROR") else st.success)(message)
+            st.rerun() if not message.startswith("ERROR") else None
+        for note in store.list_vendor_notes(card_vendor):
+            st.write(f"#{note['id']} ({note['created'][:10]}, {note['author']}): {note['note']}")
+            if st.button("Forget this note", key=f"forget_note_{note['id']}"):
+                store.forget_vendor_note(note["id"])
+                st.rerun()
+    if ctx.department in ("Logistics", "All"):
+        st.subheader("Planning desk: what if a vendor is late?")
+        st.caption(
+            "Open orders only, no new orders: this asks 'what if nothing else changes?'. It is a calculator, not a forecast."
+        )
+        what_vendor = st.selectbox(
+            "Vendor", sorted(tables["vendors"]["vendor_id"]), key="desk_whatif_vendor"
+        )
+        delay = st.slider("Days late", 1, 30, 7, key="desk_whatif_delay")
+        if st.button("Calculate", type="primary"):
+            result = whatif.what_if_vendor_delay(tables, as_of, what_vendor, delay)
+            if not result["rows"]:
+                st.info("This vendor has no stock data to project.")
+            else:
+                st.write(
+                    f"{result['materials_hurt']} of {result['materials_checked']} materials get worse."
+                )
+                columns = [
+                    "material_id",
+                    "plant_id",
+                    "stock_now",
+                    "daily_usage",
+                    "baseline_stockout",
+                    "scenario_stockout",
+                    "baseline_lowest",
+                    "scenario_lowest",
+                    "safety_stock",
+                    "effect",
+                ]
+                st.dataframe(
+                    pd.DataFrame(result["rows"])[columns], hide_index=True, width="stretch"
+                )
+    if ctx.department == "Production":
+        st.info(
+            "The desks are for Purchasing and Logistics. Production uses the Alerts and Ask tabs."
+        )
+
+
+# ---------------------------------------------------------------------------
+# Tab 5: outbox and audit log
 # ---------------------------------------------------------------------------
 with tab_outbox:
     if ctx.role in ("steward", "admin", "manager"):
@@ -366,7 +494,7 @@ with tab_outbox:
         st.info("Outbox and audit log are for managers, stewards and admins.")
 
 # ---------------------------------------------------------------------------
-# Tab 5: results of the backtest
+# Tab 6: results of the backtest
 # ---------------------------------------------------------------------------
 with tab_results:
     shown = False
