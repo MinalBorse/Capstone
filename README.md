@@ -445,6 +445,17 @@ Its unit tests use **hand-calculated cases** (worked out on paper) and a propert
 | Scorecard V04 on 2026-03-01 | on-time 47% of 15 receipts; lead time 30.0 days (last 90) against 25.4 days before |
 | What-if V07 +10 days on 2026-05-01 | R18 at P1: stock-out 7 days earlier; R10 at P2 and P3: a **new safety-stock breach** |
 
+### A live check with a real model (one session)
+A real model, asked in plain words in the **Ask the radar** tab as admin, called the right tools and every statement matched a recomputation by code:
+
+| Question | The model said | Checked against the code |
+|---|---|---|
+| Which orders are overdue and who should I chase? | 2 overdue orders on 2026-09-30: V04 (R06, 7 days late), V02 (R04, 4 days late); chase V04 first | identical |
+| What if V07 is 10 days late? | R18 at P1 stocks out 8 days earlier (2026-10-12); R10 at P2 and P3 newly fall below safety stock, stock-out dates unchanged | identical |
+| Compare that with 5 days late | R18 breaches safety stock but its stock-out date stays 2026-10-20; R10 at P2 and P3 stay above safety stock | identical (R10: lowest stock 521 and 517, safety 450 and 400) |
+
+It also said the scenarios assume nothing else changes and are not forecasts, as the prompt asks. The number check added no warning. This is **three questions in one session: an anecdote, not an evaluation.**
+
 ### Not built (and why)
 | Idea | Why not |
 |---|---|
@@ -452,7 +463,7 @@ Its unit tests use **hand-calculated cases** (worked out on paper) and a propert
 | Freight audit | needs new invoice and rate-card data (and a change to the data generator) |
 
 ### Limits
-- **None of it has been run with a real AI model.** The tools, approvals and state are tested with a scripted fake AI; how a real model chooses between 14 tools is untested.
+- **Only a little of it has been run with a real AI model** (see the live check above). The approval flows (chase email, vendor note), the scorecard and the saved notes are tested with a scripted fake AI but have **not been tried live**. How a real model chooses among 14 tools is measured on three questions only.
 - The what-if is a simple model on made-up data. The chaser's email list contains only what the data has; real vendors need real contact data.
 - The Desks tab buttons are tested only for rendering, not clicked through by automation.
 
