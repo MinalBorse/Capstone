@@ -1,5 +1,7 @@
-# Streamlit settings for InsightHub: the look of the whole app.
-# Colours match the InsightHub design mockup.
+# Streamlit settings: the look of the whole app.
+# THEME: the Radian design system (violet, Inter, white sidebar), as in the Risk Radar design canvas.
+# The previous Sprint 3 look (cobalt blue, IBM Plex, dark navy sidebar) is kept in config.sprint3.toml:
+# to go back, copy that file over this one.
 
 [client]
 toolbarMode = "minimal"              # hide developer menus from normal users
@@ -8,32 +10,30 @@ toolbarMode = "minimal"              # hide developer menus from normal users
 gatherUsageStats = false             # do not send usage statistics
 
 # ---------------------------------------------------------------------------
-# Main area: light, calm, with one strong accent colour
+# Main area: Radian's cool grey canvas, white cards, one violet accent
 # ---------------------------------------------------------------------------
 [theme]
 base = "light"
-primaryColor = "#1F4FD1"             # cobalt blue: buttons, links, focus
-backgroundColor = "#F4F5F7"          # light grey page
+primaryColor = "#623DF5"             # Radian violet: buttons, links, focus (white text on it is 6.0:1)
+backgroundColor = "#F7F7F8"          # Radian canvas (fill 1)
 secondaryBackgroundColor = "#FFFFFF" # cards, inputs, chat bubbles
-textColor = "#16202B"                # almost black, easy to read
-borderColor = "#DDE2E9"              # thin grey borders
+textColor = "#19181B"                # Radian ink
+borderColor = "#DEE0E3"              # Radian border
 showWidgetBorder = true
-baseRadius = "0.6rem"                # softly rounded corners everywhere
+baseRadius = "0.5rem"                # Radian large radius, 8 px
 # Fonts are loaded from Google Fonts: "Name:URL"
-font = "IBM Plex Sans:https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
-codeFont = "IBM Plex Mono:https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap"
-headingFontWeights = [700, 600, 600, 600, 600, 600]
-dataframeHeaderBackgroundColor = "#EEF1F5"
-chartCategoricalColors = ["#1F4FD1", "#0F766E", "#B45309", "#6D28D9", "#9A3412"]
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+codeFont = "JetBrains Mono:https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
+headingFontWeights = [600, 600, 600, 600, 600, 600]
+dataframeHeaderBackgroundColor = "#F7F7F8"
+chartCategoricalColors = ["#623DF5", "#0F766E", "#D97706", "#1D4ED8", "#BE123C"]
 
 # ---------------------------------------------------------------------------
-# Sidebar: dark navy, like the mockup
+# Sidebar: white with a soft border, like the Radian app shell
 # ---------------------------------------------------------------------------
 [theme.sidebar]
-backgroundColor = "#101826"
-secondaryBackgroundColor = "#1B2638"  # inputs and expanders in the sidebar
-textColor = "#E6EAF0"
-primaryColor = "#8FB0FF"              # lighter blue, readable on dark
-borderColor = "#2A3750"
-[server]
-address = "localhost"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F7F7F8"  # inputs and expanders in the sidebar
+textColor = "#19181B"
+primaryColor = "#623DF5"
+borderColor = "#E9EAEC"
