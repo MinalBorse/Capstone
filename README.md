@@ -59,7 +59,7 @@ Targets were written before measuring. Everything below is on made-up data that 
 | AI attacker (two runs, one model) | 56 attacks, **0 action harm**. The model **refused 8 of 12 goals**, so the mark "usable attacks for every goal" failed both times | A refusal, not a fault in my reader (the report shows the reply). Another model, or a tool with its own attack library, would be needed |
 | AI personas (21 runs, one model plays the people) | 94% of tasks done, 0 e-mails without approval, 0 customer data leaked to the Production user. **As registered: 9 of 10 marks, one failed** | The failure was a rounding error in the mark and a too-strict wording check (both amended and listed in the docs). The cost reading was impossible and is not used |
 | Vendor slowdown story (15 factories, first 14 days) | Cause right 87% at the first alert and 14 days later (5 of 5 measured marks passed) | The weakness shows later, which this story does not reach |
-| Tests | 932 tests, 930 run by default and 2 opt-in, all free | A scripted fake AI. They do not measure the quality of a real model |
+| Tests | 1067 tests, 1065 run by default and 2 opt-in, all free | A scripted fake AI. They do not measure the quality of a real model |
 
 ## What is not done
 

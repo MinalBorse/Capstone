@@ -49,6 +49,8 @@ load_dotenv(PROJECT_ROOT / ".env", override=True)
 # 3. App information (shown in the user interface)
 # ---------------------------------------------------------------------------
 APP_NAME = "InsightHub"
+# Shown on the sign-in page.
+APP_TAGLINE = "Spots supply-chain risks early. A person approves every action."
 
 
 # ---------------------------------------------------------------------------

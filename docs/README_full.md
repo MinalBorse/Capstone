@@ -765,7 +765,7 @@ uv run python evaluation/run_story_week.py --personas --user-model <slug> --pers
 
 ## 14. Testing
 
-**932 tests** (930 run by default, 2 opt-in): 902 for the radar and 30 left from Sprint 3 (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
+**1067 tests** (1065 run by default, 2 opt-in): 1037 for the radar and 30 left from Sprint 3 (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
 and, where it matters, the same SQLite saver the app uses, so they are free and repeatable. They do **not** measure answer quality of a real model.
 
 | File | Tests | Covers |
@@ -790,8 +790,9 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 | `test_llm_and_data_location.py` | 10 | cloud and local model, temperature, reasoning effort, the data-location panel |
 | `test_step_budget_and_summary.py` | 7 | the step budget counted from the real graph (the regression), the optional summarisation and what it does to the number check |
 | `test_experiments.py` | 37 | the 17 hard cases, the shortlist rule, the settings decision rule, the agent-versus-graph scoring |
-| `test_user_friendly.py` | 31 | the clean-up: no developer wording on any page, the nine-item menu, the Alerts button, the merged Admin page, the Help page, and the four bugs found on the way |
-| `test_simulations.py` | 321 | the simulations' harnesses with scripted stand-ins: random plans follow the rules (300 seeds), the rewrites keep the attacker's word, the attacker's reply is parsed safely, a scripted person talks to the real agent and is judged by plain code, the marks add up |
+| `test_user_friendly.py` | 32 | the clean-up: no developer wording on any page, the nine-item menu, the Alerts button, the merged Admin page, the Help page, and the four bugs found on the way |
+| `test_simulations.py` | 326 | the simulations' harnesses with scripted stand-ins: random plans follow the rules (300 seeds), the rewrites keep the attacker's word, the attacker's reply is parsed safely, a scripted person talks to the real agent and is judged by plain code, the marks add up |
+| `test_signin_and_imports.py` | 129 | the sign-in page runs and a person can sign in; and every name any file imports from the project's own code exists (a dangling import fails here, not in front of a person) |
 
 ## 15. Ethics, privacy and limits
 

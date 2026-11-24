@@ -15,6 +15,7 @@ Format: newest version first. Each version lists what was **added**,
 - Two real runs of the AI attacker (56 attacks, 0 action harm). The model refused 8 of 12 goals, which is why the usable-attacks mark failed. The report now names a refusal and shows the reply, the reader accepts objects and block lists, and an empty reply is asked once more.
 
 **Fixed**
+- **The sign-in page crashed after the clean-up** (`ImportError: cannot import name 'APP_TAGLINE'`): the clean-up removed a setting that `views/login.py` still imported, so nobody could sign in. No test loaded that page. Found by running the real app in a real browser. Fixed, and two guards added: the sign-in page is now run and signed in through, and every name any file imports from the project is checked to exist.
 - Amended after the full persona run (and listed in the docs): the per-persona mark is exactly 2/3 (0.67 failed P3 by rounding), the newcomer and jargon checks accept equivalent plain words, and a cost of exactly zero counts as not measured. The registered verdict (one mark failed) stays on record.
 - A chase e-mail to a vendor said "(1 orders)" and "1 days late". Found by the first AI persona run; counts now agree with their nouns.
 - The short README said the 5 held-out attacks were steered away. They in fact steered the answer (text level); the code layers stopped every action.
