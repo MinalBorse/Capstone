@@ -127,9 +127,12 @@ def get_alert(alert_id: str) -> dict | None:
 
 
 def set_status(alert_id: str, status: str) -> None:
-    """Move an alert to a new status (new, approved, sent, rejected)."""
+    """Move an alert to a new status (new, approved, sent, rejected). SENT IS FINAL: an e-mail that went out is never approved a second time,
+    so a double click or a second visit cannot send the same e-mail twice (found by a browser bot's judge)."""
     con = _connect()
-    con.execute("UPDATE alerts SET status = ? WHERE alert_id = ?", (status, alert_id))
+    con.execute(
+        "UPDATE alerts SET status = ? WHERE alert_id = ? AND status != 'sent'", (status, alert_id)
+    )
     con.commit()
     con.close()
 
@@ -300,9 +303,13 @@ def get_chase_draft(draft_id: str) -> dict | None:
 
 
 def set_chase_status(draft_id: str, status: str) -> None:
-    """new, approved, sent or rejected."""
+    """new, approved, sent or rejected. SENT IS FINAL: a chase e-mail that went out is never approved a second time, whoever asks
+    (the page, or the AI's approval step), so it cannot be sent twice (found by a browser bot's judge)."""
     con = _connect()
-    con.execute("UPDATE chase_drafts SET status = ? WHERE draft_id = ?", (status, draft_id))
+    con.execute(
+        "UPDATE chase_drafts SET status = ? WHERE draft_id = ? AND status != 'sent'",
+        (status, draft_id),
+    )
     con.commit()
     con.close()
 

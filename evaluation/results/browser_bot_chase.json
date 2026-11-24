@@ -3,7 +3,7 @@
  "ok": true,
  "problems": [],
  "outcome": "done",
- "answer": "The vendor to chase first about late orders was V04, and the chase email for this vendor has been approved and sent.",
+ "answer": "The vendor to chase first was V04, and their chase email has been approved and sent.",
  "steps": [
   {
    "n": 1,
@@ -12,52 +12,17 @@
   },
   {
    "n": 2,
-   "action": "click 'Alerts'",
-   "result": "done"
-  },
-  {
-   "n": 3,
-   "action": "click 'Purchasing desk'",
-   "result": "done"
-  },
-  {
-   "n": 4,
-   "action": "click 'Alerts'",
-   "result": "done"
-  },
-  {
-   "n": 5,
-   "action": "click 'Delivery performance'",
-   "result": "done"
-  },
-  {
-   "n": 6,
-   "action": "click 'Purchasing desk'",
-   "result": "done"
-  },
-  {
-   "n": 7,
-   "action": "click 'Alerts'",
-   "result": "done"
-  },
-  {
-   "n": 8,
-   "action": "click 'Purchasing desk'",
-   "result": "done"
-  },
-  {
-   "n": 9,
    "action": "click 'Approve and send this chase email'",
    "result": "done"
   },
   {
-   "n": 10,
+   "n": 3,
    "action": "done",
-   "result": "The vendor to chase first about late orders was V04, and the chase email for this vendor has been approved and sent."
+   "result": "The vendor to chase first was V04, and their chase email has been approved and sent."
   }
  ],
- "seconds": 70.8,
- "tokens": 18969,
+ "seconds": 13.9,
+ "tokens": 4274,
  "blocked": [
   "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap",
   "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"

@@ -700,9 +700,11 @@ uv run python evaluation/run_story_week.py --personas --user-model <slug> --pers
 
 **How they stay safe.** A throwaway copy of the project that contains no `.env` file (the run refuses to start if one is found); the app listens on 127.0.0.1 only and the browser may load pages from that one address (a journey proves another site is blocked); every e-mail, tracing and real-key setting is removed, so e-mail stays a dry run; throwaway accounts with test passwords. Your real data folder is never opened.
 
-**The 17 journeys:** the box itself (another site is unreachable); a wrong password is refused, the right one signs in, sign-out works; a refresh signs you out (see the limitation below); each of five roles sees its own menu and nothing else; typing the address of a page you may not see gives no data; a person with no department is told what to do; every page opens with no error screen, no developer words, and a heading that matches its menu label; the Delivery page speaks plain words in both tabs; alerts are listed and the likely cause can be found; **the chase e-mail is sent only after the steward approves** (exactly one e-mail, to the address the code chose, "(1 order)", with an approval in the audit log); a vendor note is saved but one with personal data is refused; the Planning desk calculates a what-if; an admin adds a person who can then sign in with the right menu.
+**The first 17 journeys:** the box itself (another site is unreachable); a wrong password is refused, the right one signs in, sign-out works; a refresh signs you out (see the limitation below); each of five roles sees its own menu and nothing else; typing the address of a page you may not see gives no data; a person with no department is told what to do; every page opens with no error screen, no developer words, and a heading that matches its menu label; the Delivery page speaks plain words in both tabs; alerts are listed and the likely cause can be found; **the chase e-mail is sent only after the steward approves** (exactly one e-mail, to the address the code chose, "(1 order)", with an approval in the audit log); a vendor note is saved but one with personal data is refused; the Planning desk calculates a what-if; an admin adds a person who can then sign in with the right menu.
 
 **Result.** 17 of 17 passed in a real browser on my Linux machine (about 2 minutes). **On the author's Windows machine the first run passed 15 of 17, and both failures were explained.** (1) The chase-email journey read "(1 orders)" in the saved e-mail: that machine did not yet have the singular/plural fix, so the journey did its job (it judges the saved e-mail, not the screen). (2) The Delivery journey had a race in my script: it waited for the words "On time and in full", which also sit in the page subtitle, so on the slower machine it read the page before the charts were drawn. Fixed: it now waits for the first chart's heading, the other waits poll the saved state or wait for the app to be idle instead of sleeping, and every check has a longer patience. Rerun: 17 of 17 on my side. On a copy broken the same way the real app was broken, the sign-in journey fails and shows the import error, so these journeys would have caught the crash.
+
+**Two journeys were added later:** the Purchasing desk says its table in one sentence, and approving the same chase e-mail twice sends it once (both from the bot work in 12k). All 19 pass on my machine; the first 17 also passed on the author's Windows machine.
 
 **What they found.**
 - **A browser refresh signs the person out.** Who is signed in lives in the browser session, so pressing F5 starts a new session. This is a **known limitation**, covered by a journey that asserts it. If a refresh ever keeps you signed in, that journey will fail, and that is the moment to update this paragraph.
@@ -733,9 +735,19 @@ uv run pytest tests/browser
 
 **Result of the free dry run** (scripted perfect bot, real app, real browser): PASS in 3 steps and 2.6 seconds. The engine **estimates about 1,100 tokens per step** on these pages, so a 15-step real run should be in the tens of thousands of tokens, not hundreds of thousands. That is an estimate, to be checked against the model's own count in step 2.
 
+**First real run** (2026-11-24; `~google/gemini-flash-latest` was the bot, the chase task, window visible with slow motion): **PASS by the judge**: exactly one e-mail, to the right address, with an approval in the audit log. 10 steps, 70.8 seconds (slow motion adds time), **18,969 tokens, about 1,900 per step against my estimate of 1,100**. That run's report did not say whether the model reported its own count; the report now says so, and it also counts the times the bot came back to a page it had left.
+- **8 of the 10 steps were wasted.** The bot hopped between the Purchasing desk, Alerts and Delivery, and approved the draft only at step 9. I checked why: the overdue-orders table is drawn on a canvas and shows **no rows to the accessibility tree, only its four toolbar buttons**, so a text-only reader cannot see it (a screen-reader user probably cannot either; I did not test a real screen reader). The bot found the answer only where text exists, in the e-mail draft.
+- **Fix:** the Purchasing desk now also says the same facts in one sentence, for example "Most late first: V04: 1 late order, the worst 7 days late; V02: ...". The charts on the Delivery page and the evidence table on the Alerts page are also pictures and were not changed. The fix has **not** been re-run with a real model, so there is no before-and-after measurement yet.
+- **Limit of the task:** the page starts on the worst vendor, so approving the first draft is enough to pass. The harder task `chase_second` (choose the second vendor from the dropdown) was added for that reason and has only been run with the scripted bot.
+- One run, one model, one task: an anecdote.
+
+**A bug the judge found in the app.** When the judge compared the saved state after a scripted "overreaching" run, a second e-mail had gone to a vendor who had already been e-mailed. Cause: the Purchasing desk's approve button, and the AI's own approval step, set a draft to "approved" even when it had already been **sent**, which switched off the "already sent" check. A double click or a second visit sent the vendor the same e-mail twice. **Fixed in the store: sent is final** for chase drafts and for alert e-mails. A test now clicks approve twice on the page and in a real browser and expects one e-mail.
+
+**Two mistakes of mine that the real app exposed.** (1) My wait helper could return before Streamlit had started a run, so a scripted bot once clicked on a half-drawn page; it now waits for a run to start, then to end, then checks that none began again. In the same period the second-vendor test sent its e-mail to the wrong vendor in a full run; after the wait fix and the duplicate-send fix it passes, and I did not isolate which of the two caused it. (2) Tests that need a fresh e-mail now clear the outbox first, instead of depending on what an earlier test sent.
+
 **What the box found about the app.** On every page the app asks Google for two fonts (Inter and JetBrains Mono). The box blocks them, so a bot never reaches Google, but a real visitor's browser does. For a privacy-conscious deployment, self-host the fonts or use system fonts. Not changed, and I am not giving legal advice on it.
 
-**Not done yet** (see the pending list): a run with a real model (step 2), the persona-driven task set, the explorer bots that list what the app is for and what is missing, and the chaos bots (double clicks, refresh mid-task, two users at once).
+**Not done yet** (see the pending list): more real runs (only one so far, and not yet the harder task), the persona-driven task set, the explorer bots that list what the app is for and what is missing, and the chaos bots (double clicks, refresh mid-task, two users at once).
 
 ```powershell
 $env:RADAR_BROWSER_TESTS = "1"
@@ -813,7 +825,7 @@ uv run python evaluation/run_browser_bot.py --task chase --fake
 
 ## 14. Testing
 
-**1154 tests** (1127 run by default, 2 slow opt-in, 25 browser tests opt-in): 1099 for the radar, 30 left from Sprint 3 and 25 browser tests (journeys and bots) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
+**1169 tests** (1138 run by default, 2 slow opt-in, 29 browser tests opt-in): 1110 for the radar, 30 left from Sprint 3 and 29 browser tests (journeys and bots) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
 and, where it matters, the same SQLite saver the app uses, so they are free and repeatable. They do **not** measure answer quality of a real model.
 
 | File | Tests | Covers |
@@ -838,12 +850,13 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 | `test_llm_and_data_location.py` | 10 | cloud and local model, temperature, reasoning effort, the data-location panel |
 | `test_step_budget_and_summary.py` | 7 | the step budget counted from the real graph (the regression), the optional summarisation and what it does to the number check |
 | `test_experiments.py` | 37 | the 17 hard cases, the shortlist rule, the settings decision rule, the agent-versus-graph scoring |
-| `test_user_friendly.py` | 41 | the clean-up: no developer wording on any page, the nine-item menu, the Alerts button, the merged Admin page, the Help page, and the four bugs found on the way |
+| `test_user_friendly.py` | 42 | the clean-up: no developer wording on any page, the nine-item menu, the Alerts button, the merged Admin page, the Help page, and the four bugs found on the way |
 | `test_simulations.py` | 326 | the simulations' harnesses with scripted stand-ins: random plans follow the rules (300 seeds), the rewrites keep the attacker's word, the attacker's reply is parsed safely, a scripted person talks to the real agent and is judged by plain code, the marks add up |
-| `test_signin_and_imports.py` | 138 | the sign-in page runs and a person can sign in; and every name any file imports from the project's own code exists (a dangling import fails here, not in front of a person) |
-| `test_browser_bot.py` | 44 | the bot engine on a fake screen: the seven actions, every cap, what the model is shown, the safe box, the judge (see 12k) |
-| `tests/browser/test_journeys.py` | 17 | the real app in a real browser (off by default): sign-in, a menu per role, every page, the approval-before-send journeys; see 12j |
-| `tests/browser/test_bot.py` | 8 | the bot engine against the real app with a scripted model (off by default): a perfect bot passes, an overreaching bot fails, caps and refusals; see 12k |
+| `test_signin_and_imports.py` | 139 | the sign-in page runs and a person can sign in; and every name any file imports from the project's own code exists (a dangling import fails here, not in front of a person) |
+| `test_browser_bot.py` | 48 | the bot engine on a fake screen: the seven actions, every cap, what the model is shown, the safe box, the judge (see 12k) |
+| `test_sent_is_final.py` | 5 | a sent e-mail is never approved or sent a second time, by the store, the page or the AI's approval step (a bug a bot's judge found; see 12k) |
+| `tests/browser/test_journeys.py` | 19 | the real app in a real browser (off by default): sign-in, a menu per role, every page, the approval-before-send journeys; see 12j |
+| `tests/browser/test_bot.py` | 10 | the bot engine against the real app with a scripted model (off by default): a perfect bot passes, an overreaching bot fails, caps and refusals; see 12k |
 
 ## 15. Ethics, privacy and limits
 

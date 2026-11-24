@@ -6,6 +6,17 @@ working MVP and was extended one step at a time.
 Format: newest version first. Each version lists what was **added**,
 **changed** or **fixed**, and why.
 
+## Browser bots, first real run (2026-11-24)
+
+**Fixed (found by the bot's judge)**
+- A chase e-mail, or an alert e-mail, that was already **sent** could be approved and sent again (a double click, a second visit, or the AI's approval step). Sent is now final, in the store.
+
+**Added**
+- The Purchasing desk says its overdue table in one sentence (the table is a picture to a screen reader or a text-only bot). The harder bot task `chase_second`. The bot report says whether tokens were reported or estimated and counts pages the bot came back to. Two journeys, five tests, and a clear-the-outbox step so e-mail tests do not depend on each other.
+
+**Changed**
+- The wait helper no longer returns before Streamlit has started a run.
+
 ## Browser bots, step 1 (2026-11-24)
 
 **Added**

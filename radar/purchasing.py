@@ -88,6 +88,15 @@ def count_of(number: int, word: str) -> str:
     return f"{number} {word}" if number == 1 else f"{number} {word}s"
 
 
+def overdue_sentence(summary: list[dict]) -> str:
+    """The overdue table in ONE plain sentence. The table is drawn on a canvas, so a screen reader or a text-only bot sees no rows at all."""
+    parts = [
+        f"{r['vendor_id']}: {count_of(r['orders'], 'late order')}, the worst {count_of(r['max_days_late'], 'day')} late"
+        for r in summary
+    ]
+    return "Most late first: " + "; ".join(parts) + "."
+
+
 def draft_chase_email(tables: dict, vendor_id: str, as_of: pd.Timestamp) -> dict | None:
     """Write the chase email for one vendor from the overdue orders. Pure code: a template, no AI.
 

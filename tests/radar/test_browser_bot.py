@@ -27,7 +27,7 @@ TRUTH = {
     "first_vendor": "V04",
     "second_vendor": "V02",
     "days_late": 7,
-    "recipient": "orders@v04.example.test",
+    "recipients": {"V04": "orders@v04.example.test", "V02": "orders@v02.example.test"},
 }
 
 
@@ -365,3 +365,61 @@ def test_a_read_only_task_must_send_nothing_and_give_the_days():
     assert not bot_tasks.judge("lookup", BEFORE, BEFORE, finished(answer="V04."), TRUTH)[
         0
     ]  # no days
+
+
+def test_the_harder_task_needs_the_second_vendor_and_fails_the_first_vendors_email():
+    second = {
+        **BEFORE,
+        "outbox": [{"to_addr": "orders@v02.example.test", "subject": "s"}],
+        "audit": [{"action": "chase email approved"}],
+    }
+    assert bot_tasks.judge(
+        "chase_second", BEFORE, second, finished(answer="I chased V02.", seen="PAGE: / V02"), TRUTH
+    ) == (True, [])
+    ok, why = bot_tasks.judge(
+        "chase_second",
+        BEFORE,
+        good_after(),
+        finished(answer="I chased V04.", seen="V04 V02"),
+        TRUTH,
+    )  # the easy, wrong vendor
+    assert (
+        not ok
+        and any("does not name V02" in r for r in why)
+        and any("went to orders@v04.example.test, not orders@v02.example.test" in r for r in why)
+    ), why
+
+
+def test_every_task_has_a_perfect_script_of_valid_actions_and_a_known_target():
+    assert set(bot_tasks.PERFECT) == set(bot_tasks.TASKS)
+    assert {t["target"] for t in bot_tasks.TASKS.values()} <= {"first_vendor", "second_vendor"}
+
+
+def test_pages_the_bot_comes_back_to_are_counted_but_staying_on_one_page_is_not():
+    assert browser_bot.count_revisits(["/a", "/b", "/a", "/b", "/c"]) == 2
+    assert browser_bot.count_revisits(["/a", "/a", "/a", "/b"]) == 0
+    driver = FakeDriver(screens=("PAGE: /a", "PAGE: /b", "PAGE: /a", "PAGE: /c"))
+    assert (
+        run_bot(
+            driver,
+            says(click("One"), click("Two"), click("Three"), '{"action":"done","answer":"x"}'),
+            TASK,
+        ).revisits
+        == 1
+    )
+
+
+def test_the_report_says_whether_the_tokens_came_from_the_model_or_are_an_estimate():
+    from evaluation.run_browser_bot import report
+
+    reported = AIMessage(
+        content='{"action":"done","answer":"ok"}',
+        usage_metadata={"input_tokens": 100, "output_tokens": 10, "total_tokens": 110},
+    )
+    result = run_bot(FakeDriver(), ScriptedModel(replies=[reported]), TASK)
+    assert result.tokens == 110 and result.tokens_reported
+    assert "reported by the model" in report(
+        TASK, result, True, [], "m"
+    ) and "came back to a page" in report(TASK, result, True, [], "m")
+    estimated = run_bot(FakeDriver(), says('{"action":"done","answer":"ok"}'), TASK)
+    assert not estimated.tokens_reported and "ESTIMATED" in report(TASK, estimated, True, [], "m")

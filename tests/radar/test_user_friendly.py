@@ -412,3 +412,30 @@ def test_every_page_heading_matches_its_menu_label_exactly(key):
     assert not at.exception, at.exception
     headings = [m.value for m in at.markdown if "<h1>" in m.value]
     assert headings and f"<h1>{PAGES[key]['title']}</h1>" in headings[0]
+
+
+def test_the_overdue_table_is_also_said_as_one_plain_sentence():
+    """The table is drawn on a canvas, so a screen reader or a text-only bot sees no rows. A real bot run spent 8 of 10 steps looking for the answer."""
+    import pandas as pd
+
+    from radar import config, desk, purchasing
+
+    assert purchasing.overdue_sentence(
+        [
+            {"vendor_id": "V04", "orders": 1, "max_days_late": 1},
+            {"vendor_id": "V02", "orders": 3, "max_days_late": 4},
+        ]
+    ) == (
+        "Most late first: V04: 1 late order, the worst 1 day late; V02: 3 late orders, the worst 4 days late."
+    )
+    tables = desk.get_tables(str(config.EBIKE_DB_PATH))
+    late = purchasing.find_overdue(tables, pd.Timestamp(config.SIM_TODAY))
+    assert purchasing.overdue_sentence(purchasing.overdue_by_vendor(late)).startswith(
+        "Most late first: V04: 1 late order, the worst 7 days late; V02:"
+    )
+    make_admin()
+    page = run_page("purchasing")
+    assert not page.exception
+    assert "Most late first: V04" in " ".join(
+        everything_a_person_reads(page)
+    )  # and the page shows it

@@ -11,6 +11,7 @@ THE RULES (a bot is a program that sends keystrokes to the real app, so it gets 
     * The JUDGE reads the app's SAVED STATE (outbox, notes, audit log, users) after the run, never what is on the screen.
 """
 
+import contextlib
 import json
 import os
 import shutil
@@ -196,11 +197,35 @@ def make_page(browser, url: str, headed_slow_mo: int = 0):
 
 
 def settle(page) -> None:
-    """Wait until Streamlit has stopped running (the running indicator is gone)."""
+    """Wait until Streamlit is idle. Right after a click the 'running' indicator has not appeared yet, so first give a run a moment to
+    START, then wait for it to END, then check that no second run began. (Returning too early made a bot click on a half-drawn page.)"""
     from playwright.sync_api import expect
 
-    page.wait_for_timeout(800)
-    expect(page.locator('[data-testid="stStatusWidget"]')).to_be_hidden(timeout=180000)
+    status = page.locator('[data-testid="stStatusWidget"]')
+    page.wait_for_timeout(300)
+    with contextlib.suppress(
+        Exception
+    ):  # a very fast run may already be over before the indicator shows
+        status.wait_for(state="visible", timeout=1200)
+    expect(status).to_be_hidden(timeout=180000)
+    page.wait_for_timeout(500)
+    expect(status).to_be_hidden(timeout=180000)
+
+
+RESET_MAIL = r"""
+from radar import store
+con = store._connect()
+con.execute("DELETE FROM outbox")
+con.execute("DELETE FROM chase_drafts")
+con.commit()
+con.close()
+"""
+
+
+def reset_mail(folder: Path) -> None:
+    """Clear the outbox and the chase drafts, so that a test that needs a FRESH e-mail is not affected by an earlier test (the audit log is kept)."""
+    done = run_in_copy(folder, RESET_MAIL)
+    assert done.returncode == 0, done.stderr[-800:]
 
 
 def sign_in_as(page, url: str, user: str) -> None:

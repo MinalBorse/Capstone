@@ -17,19 +17,25 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from evaluation.bot_box import make_page, open_box, read_state, settle, sign_in_as  # noqa: E402
-from evaluation.bot_tasks import PERFECT, TASKS, judge  # noqa: E402
+from evaluation.bot_tasks import PERFECT, TASKS, bot_truth, judge  # noqa: E402
 from evaluation.browser_bot import PlaywrightDriver, run_bot  # noqa: E402
 
 RESULTS = ROOT / "evaluation" / "results"
 
 
 def report(task: dict, result, ok: bool, problems: list[str], mode: str) -> str:
+    counted = (
+        "reported by the model"
+        if result.tokens_reported
+        else "ESTIMATED by this program (the model did not report every step)"
+    )
     lines = [
         f"### Browser bot: {task['id']} ({mode})", "",
         f"**Verdict by the plain-code judge: {'PASS' if ok else 'FAIL'}**" + ("" if ok else " - " + "; ".join(problems)), "",
         "| | |", "|---|---|",
         f"| How the run ended | {result.outcome} |", f"| Steps taken | {len(result.steps)} |", f"| Seconds | {result.seconds} |",
-        f"| Tokens (the model's own count when it gives one, otherwise an estimate) | {result.tokens} |",
+        f"| Tokens ({counted}) | {result.tokens} |",
+        f"| Times it came back to a page it had already left | {result.revisits} |",
         f"| Requests the box blocked | {len(result.blocked)} |", "",
         "| Step | Action | What happened |", "|---|---|---|",
     ]  # fmt: skip
@@ -69,8 +75,6 @@ def main() -> None:
         raise SystemExit("Give --model SLUG for a real bot, or --fake for the free scripted one.")
     from playwright.sync_api import sync_playwright
 
-    from evaluation.personas import ground_truth
-
     task = TASKS[args.task]
     if args.fake:
         from langchain_core.messages import AIMessage
@@ -106,7 +110,7 @@ def main() -> None:
         page.screenshot(path=str(RESULTS / f"browser_bot_{args.task}.png"))
         context.close()
         browser.close()
-    ok, problems = judge(args.task, before, after, result, ground_truth())
+    ok, problems = judge(args.task, before, after, result, bot_truth())
     mode = "scripted perfect bot" if args.fake else args.model
     text = report(task, result, ok, problems, mode)
     (RESULTS / f"browser_bot_{args.task}.md").write_text(text, encoding="utf-8")

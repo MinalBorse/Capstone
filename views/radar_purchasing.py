@@ -36,6 +36,9 @@ if late.empty:
     st.info("No purchase order is more than 3 days past its promised date on this day.")
 else:
     summary = purchasing.overdue_by_vendor(late)
+    st.write(
+        purchasing.overdue_sentence(summary)
+    )  # the same facts as text: the table below is a picture to a screen reader
     st.dataframe(pd.DataFrame(summary), hide_index=True, width="stretch")
     vendor = st.selectbox(
         "Write a chase email for",

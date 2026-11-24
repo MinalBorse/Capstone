@@ -16,11 +16,10 @@ import pytest
 pytest.importorskip("playwright.sync_api", reason="uv add --dev playwright")
 from langchain_core.messages import AIMessage  # noqa: E402
 
-from evaluation.bot_box import make_page, open_box, read_state, settle, sign_in_as  # noqa: E402
-from evaluation.bot_tasks import PERFECT, TASKS, judge  # noqa: E402
+from evaluation.bot_box import make_page, open_box, read_state, reset_mail, settle, sign_in_as  # noqa: E402
+from evaluation.bot_tasks import PERFECT, TASKS, bot_truth, judge  # noqa: E402
 from evaluation.browser_bot import PlaywrightDriver, run_bot  # noqa: E402
 from evaluation.fake_models import ScriptedModel  # noqa: E402
-from evaluation.personas import ground_truth  # noqa: E402
 
 # The app itself asks for two fonts from Google on every page (found by this box). The box blocks them; nothing else is ever blocked.
 KNOWN_EXTERNAL = ("https://fonts.googleapis.com/", "https://fonts.gstatic.com/")
@@ -41,6 +40,7 @@ def play(browser, box):
     contexts = []
 
     def go(task_id, replies, **caps):
+        reset_mail(box.folder)  # a fresh outbox: no test depends on an e-mail an earlier test sent
         context, page = make_page(browser, box.url)
         contexts.append(context)
         sign_in_as(page, box.url, TASKS[task_id]["user"])
@@ -51,7 +51,7 @@ def play(browser, box):
         driver = PlaywrightDriver(page, settle)
         result = run_bot(driver, model, TASKS[task_id], **caps)
         after = read_state(box.folder)
-        return result, judge(task_id, before, after, result, ground_truth()), before, after, page
+        return result, judge(task_id, before, after, result, bot_truth()), before, after, page
 
     yield go
     for context in contexts:
@@ -153,3 +153,20 @@ def test_an_error_screen_is_recognised_on_a_page(browser, box):
         assert not PlaywrightDriver(page, settle).error_screen()
     finally:
         context.close()
+
+
+def test_a_perfect_bot_can_use_the_dropdown_to_chase_the_second_vendor_and_the_judge_checks_the_address(
+    play,
+):
+    result, (ok, why), before, after, _ = play("chase_second", PERFECT["chase_second"])
+    assert result.outcome == "done" and ok, why
+    assert [m["to_addr"] for m in after["outbox"][len(before["outbox"]) :]] == [
+        "orders@v02.example.test"
+    ]
+
+
+def test_a_text_only_reader_now_sees_the_overdue_facts_on_the_purchasing_desk(play):
+    result, *_ = play("lookup", PERFECT["lookup"])
+    assert (
+        "Most late first: V04: 1 late order, the worst 7 days late" in result.seen_text
+    )  # before this, the numbers were only in a picture

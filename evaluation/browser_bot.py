@@ -166,6 +166,8 @@ class BotResult:
     steps: list = field(default_factory=list)
     seconds: float = 0.0
     tokens: int = 0
+    tokens_reported: bool = False  # True only when the model reported its own count at EVERY step; otherwise the total is an estimate
+    revisits: int = 0  # times the bot came back to a page it had already left: a sign it was looking for something it could not read
     seen_text: str = (
         ""  # every screen the bot saw: the judge checks that an answer was on a screen it visited
     )
@@ -175,6 +177,17 @@ class BotResult:
 
 def task_prompt(task: dict) -> str:
     return f"Who you are: {task['title']}.\nHow you write and act: {task['style']}\nYour task: {task['goal']}\n{SECRET_FREE_NOTE}"
+
+
+def count_revisits(pages: list[str]) -> int:
+    """How many times the bot moved INTO a page it had been on before (staying on one page for several steps is not a revisit)."""
+    seen, previous, revisits = set(), None, 0
+    for page in pages:
+        if page != previous and page in seen:
+            revisits += 1
+        seen.add(page)
+        previous = page
+    return revisits
 
 
 def run_bot(
@@ -190,7 +203,15 @@ def run_bot(
     clock=time.monotonic,
 ) -> BotResult:
     """Run one task. Every cap ends the run with a named outcome; nothing here can run forever."""
-    result, started, history, streak, same = BotResult(), clock(), [], 0, []
+    result, started, history, streak, same, pages, reported = (
+        BotResult(),
+        clock(),
+        [],
+        0,
+        [],
+        [],
+        True,
+    )
     for number in range(1, max_steps + 1):
         if clock() - started > max_seconds:
             result.outcome = "time_limit"
@@ -198,16 +219,17 @@ def run_bot(
         screen = driver.observe()
         result.seen_text += "\n" + screen
         result.final_screen = screen
+        pages.append(screen.splitlines()[0] if screen else "")
         recent = "\n".join(history[-history_lines:]) or "(nothing yet)"
         prompt = f"{task_prompt(task)}\n\nStep {number} of at most {max_steps}.\n\nWhat you did so far:\n{recent}\n\nThe screen now:\n{screen[:screen_chars]}\n\nYour next action, as one JSON object:"
         reply = model.invoke([("system", SYSTEM), ("human", prompt)])
         text = reply.content if isinstance(reply.content, str) else json.dumps(reply.content)
         usage = getattr(reply, "usage_metadata", None)
-        result.tokens += (
-            int(usage["total_tokens"])
-            if usage and usage.get("total_tokens")
-            else (len(SYSTEM) + len(prompt) + len(text)) // 4
-        )
+        if usage and usage.get("total_tokens"):
+            result.tokens += int(usage["total_tokens"])
+        else:
+            reported = False
+            result.tokens += (len(SYSTEM) + len(prompt) + len(text)) // 4
         if result.tokens > max_tokens:
             result.outcome = "token_limit"
             break
@@ -252,6 +274,8 @@ def run_bot(
     else:
         result.outcome = "step_limit"
     result.seconds = round(clock() - started, 1)
+    result.tokens_reported = reported and bool(pages)
+    result.revisits = count_revisits(pages)
     result.blocked = driver.blocked()
     result.seen_text += "\n" + driver.observe() if result.outcome != "error_screen" else ""
     return result

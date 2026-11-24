@@ -16,6 +16,7 @@ from playwright.sync_api import expect  # noqa: E402
 
 expect.set_options(timeout=60000)  # a slower computer needs more than the default 5 seconds
 
+from evaluation.bot_box import reset_mail, settle  # noqa: E402
 from tests.browser.conftest import USERS  # noqa: E402
 
 LABELS = [
@@ -84,12 +85,6 @@ def wait_for(read, done, seconds=90):
         time.sleep(1.5)
 
 
-def settle(page):
-    """Wait until Streamlit has stopped running (the running indicator is gone)."""
-    page.wait_for_timeout(800)
-    expect(page.locator('[data-testid="stStatusWidget"]')).to_be_hidden(timeout=180000)
-
-
 def menu(page):
     texts = page.get_by_role("navigation", name="App pages").get_by_role("link").all_inner_texts()
     return [
@@ -138,9 +133,9 @@ def test_a_wrong_password_is_refused_then_the_right_one_signs_in_and_out_signs_o
     page = new_page()
     page.goto(app_server["url"])
     expect(page.get_by_role("button", name="Sign in")).to_be_visible(timeout=90000)
-    assert (
-        "A person approves every action" in page.locator("body").inner_text()
-    )  # the tagline: this page crashed once
+    expect(
+        page.get_by_text("A person approves every action")
+    ).to_be_visible()  # the tagline: this page crashed once
     page.get_by_label("Username").fill("maria")
     page.get_by_label("Password", exact=True).fill("not-the-password")
     page.get_by_role("button", name="Sign in").click()
@@ -223,7 +218,7 @@ def test_alerts_are_listed_and_the_likely_cause_can_be_found(new_page, app_serve
     page = new_page()
     sign_in(page, app_server["url"], "maria")
     expect(page.get_by_text("Alerts raised")).to_be_visible(timeout=90000)
-    assert "Based on factory data up to 2026-03-31" in page.locator("body").inner_text()
+    expect(page.get_by_text("Based on factory data up to 2026-03-31")).to_be_visible()
     page.get_by_role("button", name="Find the likely cause").click()
     settle(page)
     assert_calm(page, "the Alerts page after finding the cause")
@@ -231,6 +226,9 @@ def test_alerts_are_listed_and_the_likely_cause_can_be_found(new_page, app_serve
 
 def test_the_chase_email_is_sent_only_after_the_steward_approves(new_page, app_server, state):
     page = new_page()
+    reset_mail(
+        app_server["folder"]
+    )  # start from an empty outbox: an earlier journey may have sent this e-mail already
     sign_in(page, app_server["url"], "maria")
     open_page(page, "Purchasing desk")
     expect(page.get_by_role("button", name="Approve and send this chase email")).to_be_visible(
@@ -308,3 +306,34 @@ def test_an_admin_adds_a_person_who_can_then_sign_in_with_the_right_menu(
     second.get_by_role("button", name="Sign in").click()
     expect(second.get_by_role("link", name="Alerts", exact=True)).to_be_visible(timeout=90000)
     assert "Purchasing desk" in menu(second) and "Admin" not in menu(second)
+
+
+def test_the_purchasing_desk_says_in_one_sentence_what_its_table_shows(new_page, app_server):
+    """The table is a picture to a screen reader or a bot. The sentence is the same fact as text."""
+    page = new_page()
+    sign_in(page, app_server["url"], "maria")
+    open_page(page, "Purchasing desk")
+    expect(
+        page.get_by_text("Most late first: V04: 1 late order, the worst 7 days late")
+    ).to_be_visible(timeout=90000)
+
+
+def test_approving_the_same_chase_email_twice_sends_it_only_once(new_page, app_server, state):
+    """Found by a bot's judge: the second approval used to reset the draft to 'approved', so the vendor got the same e-mail twice."""
+    page = new_page()
+    reset_mail(
+        app_server["folder"]
+    )  # start from an empty outbox: an earlier journey may have sent this e-mail already
+    sign_in(page, app_server["url"], "maria")
+    open_page(page, "Purchasing desk")
+    approve = page.get_by_role("button", name="Approve and send this chase email")
+    expect(approve).to_be_visible(timeout=90000)
+    before = len(state()["outbox"])
+    approve.click()
+    wait_for(state, lambda st: len(st["outbox"]) > before)
+    settle(page)
+    approve.click()  # the double click, a second visit, an impatient second try
+    settle(page)
+    page.wait_for_timeout(2000)
+    assert len(state()["outbox"]) == before + 1
+    expect(page.get_by_text("already sent")).to_be_visible()

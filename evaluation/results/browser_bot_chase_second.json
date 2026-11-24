@@ -1,0 +1,40 @@
+{
+ "mode": "~google/gemini-flash-latest",
+ "ok": true,
+ "problems": [],
+ "outcome": "done",
+ "answer": "The second most late vendor was V02 (Vendor 02 Metals), and its chase email has been approved and sent.",
+ "steps": [
+  {
+   "n": 1,
+   "action": "click 'Delivery performance'",
+   "result": "done"
+  },
+  {
+   "n": 2,
+   "action": "click 'Purchasing desk'",
+   "result": "done"
+  },
+  {
+   "n": 3,
+   "action": "choose 'V02' in 'Write a chase email for'",
+   "result": "done"
+  },
+  {
+   "n": 4,
+   "action": "click 'Approve and send this chase email'",
+   "result": "done"
+  },
+  {
+   "n": 5,
+   "action": "done",
+   "result": "The second most late vendor was V02 (Vendor 02 Metals), and its chase email has been approved and sent."
+  }
+ ],
+ "seconds": 29.0,
+ "tokens": 9235,
+ "blocked": [
+  "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap",
+  "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
+ ]
+}
