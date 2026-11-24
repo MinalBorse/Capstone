@@ -6,6 +6,15 @@ working MVP and was extended one step at a time.
 Format: newest version first. Each version lists what was **added**,
 **changed** or **fixed**, and why.
 
+## Browser bots, step 1 (2026-11-24)
+
+**Added**
+- `evaluation/bot_box.py` (the safe box, shared with the journeys), `browser_bot.py` (the engine: seven actions, six caps), `bot_tasks.py` (two tasks and the plain-code judge), `run_browser_bot.py` (`--fake` is free, `--model` is for step 2).
+- 44 tests that need no browser and no model, and 8 against the real app (opt-in).
+
+**Found**
+- The app asks Google for two fonts on every page. The safe box blocks them.
+
 ## Browser journeys (2026-11-24)
 
 **Added**

@@ -60,11 +60,12 @@ Targets were written before measuring. Everything below is on made-up data that 
 | AI personas (21 runs, one model plays the people) | 94% of tasks done, 0 e-mails without approval, 0 customer data leaked to the Production user. **As registered: 9 of 10 marks, one failed** | The failure was a rounding error in the mark and a too-strict wording check (both amended and listed in the docs). The cost reading was impossible and is not used |
 | Vendor slowdown story (15 factories, first 14 days) | Cause right 87% at the first alert and 14 days later (5 of 5 measured marks passed) | The weakness shows later, which this story does not reach |
 | Browser journeys (17, a script uses the real app in a real browser) | 17 of 17 passed, and they fail on a copy with the sign-in crash | Off by default, no AI pages. Found: a browser refresh signs you out (a known limitation) |
-| Tests | 1096 tests: 1077 run by default, 2 slow and 17 browser journeys on request, all free | A scripted fake AI. They do not measure the quality of a real model |
+| Browser bot engine (a model would use the real app one small action at a time; step 1 uses a scripted stand-in) | 44 + 8 tests: seven actions only, every cap ends a run with a named outcome, the judge fails a bot that does something extra. A free dry run passed in 3 steps | **No real model has used it yet.** The app loads two fonts from Google on every page (found by the box) |
+| Tests | 1154 tests: 1127 run by default, 2 slow and 25 browser tests on request, all free | A scripted fake AI. They do not measure the quality of a real model |
 
 ## What is not done
 
-- **Not run with real models yet:** the model shortlist, the model-settings experiment, the agent-against-graph comparison (agent side), and the real-model
+- **Not run with real models yet:** the browser bots with a real model, the model shortlist, the model-settings experiment, the agent-against-graph comparison (agent side), and the real-model
   results for the seven delivery cases and the 17 hard tool-calling cases. The code and the pass marks exist; the results do not.
 - **No user test yet.** The plan and pass marks are in [docs/USER_TEST.md](docs/USER_TEST.md).
 - **Not built:** embeddings with a vector database, MCP, and a scheduler or live data feed.

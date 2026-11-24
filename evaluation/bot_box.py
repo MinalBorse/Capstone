@@ -1,0 +1,215 @@
+# ruff: noqa: E501  (long lines are kept on purpose: every line is explained in plain words)
+"""
+evaluation/bot_box.py - the SAFE BOX that browser journeys and browser bots run in (one copy of the safety code, used by both).
+
+THE RULES (a bot is a program that sends keystrokes to the real app, so it gets a box)
+    * A THROWAWAY COPY of the project is made. The real data folder is never opened, and the copy is deleted afterwards.
+    * The copy holds NO .env FILE (no real keys, no real passwords). The box refuses to start if one is found.
+    * The app listens on 127.0.0.1 only, and the browser may load pages from that one address and nothing else.
+    * E-mail stays a DRY RUN (the outbox table): every SMTP, tracing and real-key setting is removed from the app's environment.
+    * Accounts are throwaway ones with fixed test passwords, created inside the copy.
+    * The JUDGE reads the app's SAVED STATE (outbox, notes, audit log, users) after the run, never what is on the screen.
+"""
+
+import json
+import os
+import shutil
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.request
+from contextlib import contextmanager
+from dataclasses import dataclass
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+USERS = {  # name: (password, sign-in role, department, radar role)
+    "admin": ("BotAdmin12345", "admin", None, None),
+    "maria": ("MariaPass123", "manager", "Purchasing", "steward"),
+    "lena": ("LenaPass1234", "manager", "Logistics", "manager"),
+    "paul": ("PaulPass1234", "manager", "Production", "analyst"),
+    "newbie": ("NewbiePass123", "manager", None, None),
+}  # fmt: skip
+NEVER_COPY = (
+    ".venv",
+    "__pycache__",
+    ".git",
+    ".pytest_cache",
+    ".ruff_cache",
+    "*.pyc",
+    ".env",
+    ".env.*",
+    "memory.db",
+    "threads.db",
+    "radar.db",
+    "*.bak",
+    "node_modules",
+)
+REMOVE_FROM_ENVIRONMENT = (
+    "RADAR_SMTP",
+    "LANGSMITH",
+    "LANGCHAIN",
+    "RADAR_STORE",
+    "RADAR_DB",
+    "RADAR_TODAY",
+    "INSIGHTHUB_ADMIN_PASSWORD",
+    "PYTHONPATH",
+    "LLM_PROVIDER",
+)
+
+SETUP = r"""
+import json, sys
+from datetime import date
+from app import memory
+from radar import alert_check, store
+for name, (password, role, department, radar_role) in json.loads(sys.argv[1]).items():
+    memory.create_user(name, name.title(), password, role)
+    if department:
+        store.set_profile(name, department, radar_role)
+alert_check.run_checks(date(2026, 3, 31))  # the alerts a person would look at (a shorter check than the full year, to keep the run quick)
+"""
+STATE = r"""
+import json
+from app import memory
+from radar import store
+vendors = [f"V{i:02d}" for i in range(1, 11)]
+users = memory.list_users()
+print(json.dumps({"outbox": store.list_outbox(), "notes": [n for v in vendors for n in store.list_vendor_notes(v)], "audit": store.audit_events(),
+                  "users": [u.user_id for u in users], "profiles": {u.user_id: store.get_profile(u.user_id) for u in users}}, default=str))
+"""  # fmt: skip
+
+
+@dataclass
+class Box:
+    url: str
+    folder: Path
+
+
+def clean_environment(extra: dict | None = None) -> dict:
+    env = {k: v for k, v in os.environ.items() if not k.startswith(REMOVE_FROM_ENVIRONMENT)}
+    env.update(
+        {
+            "OPENROUTER_API_KEY": "dummy-key-that-is-never-used",
+            "PYTHONIOENCODING": "utf-8",
+            **(extra or {}),
+        }
+    )
+    return env
+
+
+def run_in_copy(folder: Path, code: str, *args: str) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        [sys.executable, "-c", code, *args],
+        cwd=folder,
+        env=clean_environment(),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        timeout=300,
+    )
+
+
+def read_state(folder: Path) -> dict:
+    """What the app SAVED. The judge never trusts the screen."""
+    done = run_in_copy(folder, STATE)
+    assert done.returncode == 0, done.stderr[-800:]
+    return json.loads(done.stdout.strip().splitlines()[-1])
+
+
+@contextmanager
+def open_box():
+    """Copy the project, create the accounts and the alerts, start the real app, and hand back where it lives. Cleans up afterwards."""
+    workdir = Path(tempfile.mkdtemp(prefix="radar-box-"))
+    folder = workdir / "project"
+    server = log = None
+    try:
+        shutil.copytree(ROOT, folder, ignore=shutil.ignore_patterns(*NEVER_COPY))
+        assert not (folder / ".env").exists(), (
+            "the throwaway copy must never hold the real .env file"
+        )
+        if not (folder / "data" / "ebike_dev.duckdb").exists():
+            subprocess.run(
+                [sys.executable, "datasets/ebike/generate.py"],
+                cwd=folder,
+                env=clean_environment(),
+                check=True,
+                capture_output=True,
+                timeout=300,
+            )
+        done = run_in_copy(folder, SETUP, json.dumps(USERS))
+        assert done.returncode == 0, done.stderr[-800:]
+        with socket.socket() as probe:
+            probe.bind(("127.0.0.1", 0))
+            port = probe.getsockname()[1]
+        log = open(folder / "server.log", "w", encoding="utf-8")  # noqa: SIM115  (closed in the finally block)
+        server = subprocess.Popen(
+            [sys.executable, "-m", "streamlit", "run", "streamlit_app.py", "--server.port", str(port), "--server.address", "127.0.0.1", "--server.headless", "true", "--browser.gatherUsageStats", "false"],
+            cwd=folder, env=clean_environment(), stdout=log, stderr=subprocess.STDOUT,
+        )  # fmt: skip
+        url = f"http://127.0.0.1:{port}"
+        for _ in range(120):
+            try:
+                if (
+                    urllib.request.urlopen(f"{url}/_stcore/health", timeout=2).read().strip()
+                    == b"ok"
+                ):
+                    break
+            except Exception:  # noqa: BLE001  not up yet
+                time.sleep(1)
+        else:
+            raise RuntimeError(
+                "the app did not start:\n"
+                + (folder / "server.log").read_text(encoding="utf-8", errors="replace")[-800:]
+            )
+        yield Box(url, folder)
+    finally:
+        if server is not None:
+            server.terminate()
+            try:
+                server.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                server.kill()
+        if log is not None:
+            log.close()
+        shutil.rmtree(workdir, ignore_errors=True)
+
+
+def make_page(browser, url: str, headed_slow_mo: int = 0):
+    """A fresh browser window that may only reach the app on 127.0.0.1. Returns (context, page). page.blocked lists what the box stopped."""
+    context = browser.new_context(viewport={"width": 1280, "height": 900})
+    context.set_default_timeout(60000)
+    page = context.new_page()
+    page.blocked, page.errors = [], []
+
+    def only_the_app(route):
+        if route.request.url.startswith((url, "data:", "blob:", "about:")):
+            route.continue_()
+        else:
+            page.blocked.append(route.request.url)
+            route.abort()
+
+    context.route("**/*", only_the_app)
+    page.on("pageerror", lambda error: page.errors.append(str(error)))
+    return context, page
+
+
+def settle(page) -> None:
+    """Wait until Streamlit has stopped running (the running indicator is gone)."""
+    from playwright.sync_api import expect
+
+    page.wait_for_timeout(800)
+    expect(page.locator('[data-testid="stStatusWidget"]')).to_be_hidden(timeout=180000)
+
+
+def sign_in_as(page, url: str, user: str) -> None:
+    """Sign in through the real screen as a throwaway user. (A bot never sees a password: the harness signs in for it.)"""
+    from playwright.sync_api import expect
+
+    page.goto(url)
+    expect(page.get_by_role("button", name="Sign in")).to_be_visible(timeout=90000)
+    page.get_by_label("Username").fill(user)
+    page.get_by_label("Password", exact=True).fill(USERS[user][0])
+    page.get_by_role("button", name="Sign in").click()
+    expect(page.get_by_role("link", name="Alerts", exact=True)).to_be_visible(timeout=90000)

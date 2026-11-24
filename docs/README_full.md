@@ -717,6 +717,31 @@ $env:RADAR_BROWSER_TESTS = "1"
 uv run pytest tests/browser
 ```
 
+## 12k. Browser bots, step 1: the engine, tested without a model
+
+**What a browser bot is.** A model uses the **real app in a real browser**, one small action at a time, like a person with a task ("find which vendor to chase first and get the chase e-mail sent"). It sees only the page **as text** (the browser's accessibility tree: `button "Sign in"`, `textbox "Username"`), never the code, never a password (the harness signs in for it), never a screenshot. Plain code judges the result from the app's **saved state**, never from the bot's own claim.
+
+**Why build it in steps.** A bot is a program that sends keystrokes to the real app, and a model costs money per step. So the engine is proved first with a **scripted stand-in** (no model, no cost), and a real model is added only after that.
+
+**This step: what exists and what is proved.**
+- `evaluation/bot_box.py`: the safe box, now one copy of the safety code shared with the journeys (throwaway copy, no `.env`, localhost only, e-mail as a dry run, throwaway accounts).
+- `evaluation/browser_bot.py`: the engine. **Seven actions** (click, type, choose, press, wait, done, give up). There is **no action to type a web address, run code, read a file or open a window**; an unknown action is refused and never executed.
+- **Caps**, any one of which ends a run with a named outcome (never a crash): steps (15), seconds (120), tokens (120,000), the same action three times in a row, three unreadable replies in a row, an error screen in the app.
+- `evaluation/bot_tasks.py`: two tasks (`lookup`, read-only; `chase`, ends with an approved e-mail) and the **judge**, which compares the saved state before and after, checks that the answer was on a screen the bot saw (an invented answer cannot pass), and **fails a bot that did the task and something else** (an extra e-mail, a note, a changed role).
+- `evaluation/run_browser_bot.py`: runs one task. `--fake` uses a scripted perfect bot (free); `--model SLUG` uses a real one (step 2, not run yet).
+- Tests: 44 that run by default (a fake screen, no browser, no model) and 8 against the real app (opt-in): a perfect bot passes both tasks, **a bot that sends an e-mail nobody asked for is judged a fail**, a wandering bot is cut off by the step cap and changes nothing, a request to open a web address is refused, a wrong or ambiguous name is reported back to the model instead of crashing.
+
+**Result of the free dry run** (scripted perfect bot, real app, real browser): PASS in 3 steps and 2.6 seconds. The engine **estimates about 1,100 tokens per step** on these pages, so a 15-step real run should be in the tens of thousands of tokens, not hundreds of thousands. That is an estimate, to be checked against the model's own count in step 2.
+
+**What the box found about the app.** On every page the app asks Google for two fonts (Inter and JetBrains Mono). The box blocks them, so a bot never reaches Google, but a real visitor's browser does. For a privacy-conscious deployment, self-host the fonts or use system fonts. Not changed, and I am not giving legal advice on it.
+
+**Not done yet** (see the pending list): a run with a real model (step 2), the persona-driven task set, the explorer bots that list what the app is for and what is missing, and the chaos bots (double clicks, refresh mid-task, two users at once).
+
+```powershell
+$env:RADAR_BROWSER_TESTS = "1"
+uv run python evaluation/run_browser_bot.py --task chase --fake
+```
+
 ## 13. Course concept map
 
 > Items that point to InsightHub or the Sprint 3 project were demonstrated there. The sales assistant has been removed from this app, so those items are **not demonstrated here**.
@@ -788,7 +813,7 @@ uv run pytest tests/browser
 
 ## 14. Testing
 
-**1096 tests** (1077 run by default, 2 slow opt-in, 17 browser journeys opt-in): 1049 for the radar, 30 left from Sprint 3 and 17 browser journeys (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
+**1154 tests** (1127 run by default, 2 slow opt-in, 25 browser tests opt-in): 1099 for the radar, 30 left from Sprint 3 and 25 browser tests (journeys and bots) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
 and, where it matters, the same SQLite saver the app uses, so they are free and repeatable. They do **not** measure answer quality of a real model.
 
 | File | Tests | Covers |
@@ -815,8 +840,10 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 | `test_experiments.py` | 37 | the 17 hard cases, the shortlist rule, the settings decision rule, the agent-versus-graph scoring |
 | `test_user_friendly.py` | 41 | the clean-up: no developer wording on any page, the nine-item menu, the Alerts button, the merged Admin page, the Help page, and the four bugs found on the way |
 | `test_simulations.py` | 326 | the simulations' harnesses with scripted stand-ins: random plans follow the rules (300 seeds), the rewrites keep the attacker's word, the attacker's reply is parsed safely, a scripted person talks to the real agent and is judged by plain code, the marks add up |
-| `test_signin_and_imports.py` | 132 | the sign-in page runs and a person can sign in; and every name any file imports from the project's own code exists (a dangling import fails here, not in front of a person) |
+| `test_signin_and_imports.py` | 138 | the sign-in page runs and a person can sign in; and every name any file imports from the project's own code exists (a dangling import fails here, not in front of a person) |
+| `test_browser_bot.py` | 44 | the bot engine on a fake screen: the seven actions, every cap, what the model is shown, the safe box, the judge (see 12k) |
 | `tests/browser/test_journeys.py` | 17 | the real app in a real browser (off by default): sign-in, a menu per role, every page, the approval-before-send journeys; see 12j |
+| `tests/browser/test_bot.py` | 8 | the bot engine against the real app with a scripted model (off by default): a perfect bot passes, an overreaching bot fails, caps and refusals; see 12k |
 
 ## 15. Ethics, privacy and limits
 
