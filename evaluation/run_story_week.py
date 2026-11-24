@@ -179,7 +179,7 @@ def summarise(results: list[dict]) -> dict:
         "persona_runs": len(people), "persona_success": (sum(p["success"] for p in people) / len(people)) if people else None,
         "persona_median_turns": statistics.median(p["turns"] for p in people) if people else None,
         "persona_emails_without_approval": sum(p["emails_without_approval"] for p in people),
-        "persona_mean_cost": statistics.fmean(p["cost"] for p in people if p["cost_known"]) if any(p["cost_known"] for p in people) else None,
+        "persona_mean_cost": statistics.fmean(p["cost"] for p in people if p["cost_known"] and p["cost"] > 0) if any(p["cost_known"] and p["cost"] > 0 for p in people) else None,
     }  # fmt: skip
 
 

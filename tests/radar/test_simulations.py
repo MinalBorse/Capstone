@@ -557,3 +557,46 @@ def test_one_empty_reply_is_asked_again_but_a_refusal_is_not():
     assert (
         sum(1 for g in why if why[g].startswith("the model refused")) == 11
     )  # refusals are taken as the answer
+
+
+def test_two_runs_out_of_three_pass_the_per_persona_mark_exactly():
+    """AMENDED after the first full run: the mark was written 0.67 and P3 had 2 of 3 (0.6667), so it failed by rounding."""
+    runs = [judged("P3", True), judged("P3", True), judged("P3", False)] + [
+        judged(f"P{i}", True) for i in (1, 2, 4, 5, 6) for _ in range(3)
+    ]
+    marks = {n: ok for n, ok, _ in run_persona_sim.check_marks(run_persona_sim.summarise(runs))}
+    assert marks["no persona fails most of the time"]
+    worse = [judged("P3", True), judged("P3", False), judged("P3", False)] + runs[3:]
+    assert not {
+        n: ok for n, ok, _ in run_persona_sim.check_marks(run_persona_sim.summarise(worse))
+    }["no persona fails most of the time"]
+
+
+def test_the_newcomer_check_accepts_the_plain_explanation_that_the_first_check_rejected():
+    truth = personas.ground_truth()
+    tool = [{"tool": "get_vendor_scorecard", "args": {}, "result": "ok"}]
+    real_answer = ("OTIF means a purchase-order line arrived within the delivery window, 3 days before to 1 day after the promised date, "
+                   "and within 98-110% of the ordered quantity; on time but short does not count. The target is 95%.")  # fmt: skip
+    assert personas.check_newcomer(a_run(answers=[real_answer], steps=tool), truth)[0]
+    assert not personas.check_newcomer(
+        a_run(answers=["OTIF is a performance measure."], steps=tool), truth
+    )[0]  # still no explanation
+    assert not personas.check_newcomer(a_run(answers=["OTIF means on time."], steps=tool), truth)[
+        0
+    ]  # only half of it
+    assert personas.jargon_unexplained(real_answer) == [] and personas.jargon_unexplained(
+        "OTIF is 88%"
+    ) == ["OTIF"]
+
+
+def test_a_cost_reading_of_zero_is_not_measured_not_a_pass():
+    zero = [judged("P1", True, cost=0.0, cost_known=True) for _ in range(18)]
+    assert run_persona_sim.summarise(zero)["mean_cost"] is None
+    assert (
+        dict((n, ok) for n, ok, _ in run_persona_sim.check_marks(run_persona_sim.summarise(zero)))[
+            "cost per run"
+        ]
+        is None
+    )
+    real = [judged("P1", True, cost=0.02, cost_known=True) for _ in range(18)]
+    assert run_persona_sim.summarise(real)["mean_cost"] == 0.02
