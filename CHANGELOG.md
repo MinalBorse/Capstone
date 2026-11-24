@@ -16,6 +16,7 @@ Format: newest version first. Each version lists what was **added**,
 
 **Found**
 - A browser refresh signs the person out (known limitation, covered by a journey).
+- The first Windows run passed 15 of 17: one journey correctly saw "(1 orders)" in a saved e-mail (the fix had not been applied on that machine), and one had a timing race in my script. The waits now follow real conditions (the saved state, an idle app, the first chart) and not fixed sleeps.
 
 ## Simulations (2026-11-24)
 

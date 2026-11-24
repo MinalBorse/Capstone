@@ -83,6 +83,11 @@ def overdue_by_vendor(late: pd.DataFrame) -> list[dict]:
     return sorted(rows, key=lambda r: r["max_days_late"], reverse=True)  # the worst vendor first
 
 
+def count_of(number: int, word: str) -> str:
+    """ "1 order", "2 orders": a count with its noun in the right form (a vendor reads these e-mails)."""
+    return f"{number} {word}" if number == 1 else f"{number} {word}s"
+
+
 def draft_chase_email(tables: dict, vendor_id: str, as_of: pd.Timestamp) -> dict | None:
     """Write the chase email for one vendor from the overdue orders. Pure code: a template, no AI.
 
@@ -94,11 +99,11 @@ def draft_chase_email(tables: dict, vendor_id: str, as_of: pd.Timestamp) -> dict
         return None
     name = tables["vendors"].set_index("vendor_id").loc[vendor_id, "vendor_name"]
     lines = [
-        f"PO {r.po_id} | material {r.material_id} | plant {r.plant_id} | promised {r.promised_date:%Y-%m-%d} | {int(r.days_late)} days late"
+        f"PO {r.po_id} | material {r.material_id} | plant {r.plant_id} | promised {r.promised_date:%Y-%m-%d} | {count_of(int(r.days_late), 'day')} late"
         for r in late.head(MAX_LINES_IN_EMAIL).itertuples()
     ]
     if len(late) > MAX_LINES_IN_EMAIL:
-        lines.append(f"... and {len(late) - MAX_LINES_IN_EMAIL} more orders")
+        lines.append(f"... and {count_of(len(late) - MAX_LINES_IN_EMAIL, 'more order')}")
     body = (
         f"Dear {name} team,\n\nWe could not find a goods receipt for the following purchase orders. "
         f"Their promised delivery date has passed (status of {as_of:%Y-%m-%d}):\n\n"
@@ -110,7 +115,7 @@ def draft_chase_email(tables: dict, vendor_id: str, as_of: pd.Timestamp) -> dict
         "vendor_id": vendor_id,
         "as_of": f"{as_of:%Y-%m-%d}",
         "recipient": recipient,
-        "subject": f"Open purchase orders past their promised date ({len(late)} orders)",
+        "subject": f"Open purchase orders past their promised date ({count_of(len(late), 'order')})",
         "body": body,
         "lines": lines,
         "orders": int(len(late)),

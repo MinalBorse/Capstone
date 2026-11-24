@@ -7,11 +7,14 @@ approval before anything is sent). They would have caught the crashed sign-in pa
 """
 
 import re
+import time
 
 import pytest
 
 pytest.importorskip("playwright.sync_api", reason="uv add --dev playwright")
 from playwright.sync_api import expect  # noqa: E402
+
+expect.set_options(timeout=60000)  # a slower computer needs more than the default 5 seconds
 
 from tests.browser.conftest import USERS  # noqa: E402
 
@@ -69,6 +72,22 @@ def sign_in(page, url, user):
     page.get_by_label("Password", exact=True).fill(USERS[user][0])
     page.get_by_role("button", name="Sign in").click()
     expect(page.get_by_role("link", name="Alerts", exact=True)).to_be_visible(timeout=90000)
+
+
+def wait_for(read, done, seconds=90):
+    """Poll the app's SAVED state until `done(state)` is true. A fixed sleep is a guess; the saved state is the truth."""
+    deadline = time.time() + seconds
+    while True:
+        saved = read()
+        if done(saved) or time.time() > deadline:
+            return saved
+        time.sleep(1.5)
+
+
+def settle(page):
+    """Wait until Streamlit has stopped running (the running indicator is gone)."""
+    page.wait_for_timeout(800)
+    expect(page.locator('[data-testid="stStatusWidget"]')).to_be_hidden(timeout=180000)
 
 
 def menu(page):
@@ -186,7 +205,10 @@ def test_the_delivery_page_shows_its_tiles_in_plain_words_in_both_tabs(new_page,
     page = new_page()
     sign_in(page, app_server["url"], "admin")
     open_page(page, "Delivery performance")
-    expect(page.get_by_text("On time and in full").first).to_be_visible(timeout=90000)
+    expect(
+        page.get_by_role("heading", name="Is it getting better or worse? (3-month average)")
+    ).to_be_visible(timeout=240000)  # the data is drawn
+    settle(page)
     text = page.locator("body").inner_text()
     assert "On time" in text and "In full" in text and "(CTS)" not in text and "(VC)" not in text
     page.get_by_role("tab", name="Customers (sales orders)").click()
@@ -203,7 +225,7 @@ def test_alerts_are_listed_and_the_likely_cause_can_be_found(new_page, app_serve
     expect(page.get_by_text("Alerts raised")).to_be_visible(timeout=90000)
     assert "Based on factory data up to 2026-03-31" in page.locator("body").inner_text()
     page.get_by_role("button", name="Find the likely cause").click()
-    page.wait_for_timeout(8000)
+    settle(page)
     assert_calm(page, "the Alerts page after finding the cause")
 
 
@@ -216,8 +238,7 @@ def test_the_chase_email_is_sent_only_after_the_steward_approves(new_page, app_s
     )
     assert state()["outbox"] == []  # looking at the draft sends nothing
     page.get_by_role("button", name="Approve and send this chase email").click()
-    page.wait_for_timeout(4000)
-    saved = state()
+    saved = wait_for(state, lambda st: len(st["outbox"]) >= 1)
     assert [m["to_addr"] for m in saved["outbox"]] == [
         "orders@v04.example.test"
     ]  # exactly one e-mail, to the address the code chose
@@ -238,12 +259,15 @@ def test_a_vendor_note_is_saved_but_one_with_personal_data_is_refused(new_page, 
     note.fill("Promised weekly status calls.")
     note.press("Enter")
     page.get_by_role("button", name="Save note").click()
-    page.wait_for_timeout(3000)
-    assert any("weekly status calls" in n["note"] for n in state()["notes"])
+    saved = wait_for(state, lambda st: any("weekly status calls" in n["note"] for n in st["notes"]))
+    assert any("weekly status calls" in n["note"] for n in saved["notes"])
     note.fill("Contact Anna at anna.weber@example.test")
     note.press("Enter")
     page.get_by_role("button", name="Save note").click()
-    page.wait_for_timeout(3000)
+    settle(page)
+    page.wait_for_timeout(
+        3000
+    )  # a refusal leaves nothing to poll for, so the screen gets time to answer
     assert not any("anna.weber" in n["note"] for n in state()["notes"])  # refused, never stored
 
 
@@ -252,7 +276,7 @@ def test_the_planning_desk_calculates_a_what_if_without_an_error(new_page, app_s
     sign_in(page, app_server["url"], "lena")
     open_page(page, "Planning desk")
     page.get_by_role("button", name="Calculate").click()
-    page.wait_for_timeout(6000)
+    settle(page)
     assert_calm(page, "the Planning desk after Calculate")
 
 
@@ -270,8 +294,7 @@ def test_an_admin_adds_a_person_who_can_then_sign_in_with_the_right_menu(
     page.get_by_label("Full name").fill("Pia Planner")
     page.get_by_label("Password (at least 8 characters)", exact=True).fill("PiaPass12345")
     page.get_by_role("button", name="Add person").click()
-    page.wait_for_timeout(4000)
-    saved = state()
+    saved = wait_for(state, lambda st: "pia" in st["users"])
     assert "pia" in saved["users"] and saved["profiles"]["pia"] == {
         "department": "Purchasing",
         "role": "manager",
