@@ -6,13 +6,12 @@ Why one file?
     (like "25 steps"), changing a setting would mean hunting through
     the whole project. Here, every setting has ONE home.
 
-Other files do:   from app.config import DB_PATH, MODEL, ...
+Other files do:   from app.config import MODEL, MEMORY_DB_PATH, ...
 
 THE SPRINT 3 CONCEPTS USED HERE
     Harness: limits      -> section 6, "Safety limits": steps, rows, lengths (Part 5)
     Harness: time limits -> MODEL_TIMEOUT_SECONDS, MODEL_MAX_RETRIES          (Part 5)
     Two memory databases -> THREADS_DB_PATH and MEMORY_DB_PATH                (Part 4)
-    Knowledge base       -> CATALOG_PATH, for agentic RAG                     (Part 1)
     Choosing models      -> MODEL, the default; the admin can change it       (Part 5)
     Personalisation      -> ANSWER_STYLES                                     (optional task)
     Secrets stay secret  -> the API key and admin password come from .env,
@@ -50,7 +49,6 @@ load_dotenv(PROJECT_ROOT / ".env", override=True)
 # 3. App information (shown in the user interface)
 # ---------------------------------------------------------------------------
 APP_NAME = "InsightHub"
-APP_TAGLINE = "Ask questions about your company data in plain language."
 
 
 # ---------------------------------------------------------------------------
@@ -59,17 +57,11 @@ APP_TAGLINE = "Ask questions about your company data in plain language."
 # The "/" operator JOINS path parts when used on Path objects.
 DATA_DIR = PROJECT_ROOT / "data"
 
-# The company data the agent analyses (read-only for the agent).
-DB_PATH = DATA_DIR / "insighthub.duckdb"
-
 # Two small SQLite databases for MEMORY (the pattern from Sprint 3, Part 4):
 #   threads.db -> every conversation, saved automatically by LangGraph's checkpointer
 #   memory.db  -> our own tables: conversation titles, preferences, settings, security log
 THREADS_DB_PATH = DATA_DIR / "threads.db"
 MEMORY_DB_PATH = DATA_DIR / "memory.db"
-
-# The metric catalog: business definitions the agent can search (agentic RAG)
-CATALOG_PATH = DATA_DIR / "metric_catalog.md"
 
 
 # ---------------------------------------------------------------------------
@@ -119,9 +111,6 @@ MAX_CONVERSATIONS_LISTED = 10
 # How many of a user's recent "thumbs down" comments are added to the AI's
 # instructions, so it learns from them (feedback loop).
 MAX_FEEDBACK_LESSONS = 5
-
-# How many catalog entries the search_catalog tool returns.
-CATALOG_RESULTS = 3
 
 
 # ---------------------------------------------------------------------------

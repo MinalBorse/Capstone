@@ -101,12 +101,18 @@ def _trace(messages: list) -> dict:
         elif isinstance(message, ToolMessage) and message.tool_call_id in by_id:
             by_id[message.tool_call_id]["result"] = str(message.content)[:MAX_RESULT_CHARS]
     try:  # the Sprint 3 cost rule: the reported cost, else the admin's token prices, else unknown
-        from app.service import calculate_cost
+        from app.costs import calculate_cost
 
         cost_usd = calculate_cost(tokens_in, tokens_out, reported)
     except Exception:  # noqa: BLE001  the cost is a nice extra: never let it break an answer
         cost_usd = None
-    return {"steps": steps, "tokens": tokens_in + tokens_out, "cost_usd": cost_usd}
+    return {
+        "steps": steps,
+        "tokens": tokens_in + tokens_out,
+        "tokens_in": tokens_in,
+        "tokens_out": tokens_out,
+        "cost_usd": cost_usd,
+    }
 
 
 def _outcome(result: dict, started: float | None = None) -> dict:
@@ -125,6 +131,29 @@ def _outcome(result: dict, started: float | None = None) -> dict:
     return {"answer": str(last.content), "pending_email": None, **trace}
 
 
+def _log_usage(ctx: RadarContext, thread_id: str, outcome: dict) -> None:
+    """Record what one answer cost, so the admin's "AI model and cost" tab has real figures.
+
+    Never breaks an answer: the cost is a nice extra. Runs that report no tokens (the stand-in
+    models used in tests) are not recorded.
+    """
+    if not outcome.get("tokens"):
+        return
+    try:
+        from app import memory  # the Sprint 3 usage table (memory.db)
+
+        memory.log_usage(
+            ctx.user_id,
+            thread_id,
+            memory.current_model(),
+            outcome["tokens_in"],
+            outcome["tokens_out"],
+            outcome["cost_usd"],
+        )
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def ask(agent, question: str, thread_id: str, ctx: RadarContext) -> dict:
     """Ask one question. Returns the answer (or pending action) and the trace."""
     started = time.perf_counter()
@@ -136,7 +165,9 @@ def ask(agent, question: str, thread_id: str, ctx: RadarContext) -> dict:
             ctx.user_id, "personal data redacted", ", ".join(redacted)
         )  # the kinds, never the values
     result = _invoke(agent, {"messages": [{"role": "user", "content": clean}]}, thread_id, ctx)
-    return {**_outcome(result, started), "redacted": redacted}
+    outcome = _outcome(result, started)
+    _log_usage(ctx, thread_id, outcome)
+    return {**outcome, "redacted": redacted}
 
 
 def decide(
@@ -175,4 +206,6 @@ def decide(
         decision = {"type": "reject", "message": reason}  # the tool never runs
     started = time.perf_counter()
     result = _invoke(agent, Command(resume={"decisions": [decision]}), thread_id, ctx)
-    return _outcome(result, started)
+    outcome = _outcome(result, started)
+    _log_usage(ctx, thread_id, outcome)
+    return outcome

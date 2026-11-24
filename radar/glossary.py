@@ -5,7 +5,7 @@ THE COURSE IDEAS USED HERE
     RAG, step 1 "prepare"   (Sprint 2, Part 2): split a document into chunks.
                             Our chunks are the "## " sections of data/ebike_glossary.md.
     RAG, step 2 "retrieve"  (Sprint 2, Part 2): find the best chunks for a question.
-                            BM25 keyword search, the same method as app/catalog.py.
+                            BM25 keyword search (the Sprint 2 and 3 method).
     Agentic RAG             (Sprint 3, Part 1): the AGENT decides whether to search
                             and with which words (the search is just one more tool).
     A knowledge base per department: every entry says which departments may read it.
@@ -19,15 +19,28 @@ WHY BM25 AND NOT EMBEDDINGS?
     would find nothing). Embeddings with ChromaDB would fix that: see the README.
 """
 
+import re  # split text into words
 from dataclasses import dataclass  # a small record type
 from functools import lru_cache  # remember the result of a function
 
 from rank_bm25 import BM25Okapi  # the BM25 keyword search
 
-from app.catalog import _words  # reuse the word splitter (lowercase, no stop words)
 from radar.config import DATA_DIR  # where the glossary file lives
 
 GLOSSARY_PATH = DATA_DIR / "ebike_glossary.md"  # the knowledge base file
+
+# Very common words that say nothing about the topic. Leaving them out keeps the search focused
+# on the important words ("stop words"). (Moved here from the Sprint 3 metric catalog.)
+STOP_WORDS = {
+    "a", "an", "the", "is", "are", "was", "of", "in", "on", "for", "to", "and", "or", "what",
+    "how", "does", "do", "we", "our", "my", "me", "it", "by", "with", "vs", "from", "this",
+    "that", "be", "as", "at", "which", "mean", "means", "define",
+}  # fmt: skip
+
+
+def _words(text: str) -> list[str]:
+    """Lowercase words without stop words: "What is the safety stock?" -> ["safety", "stock"]."""
+    return [w for w in re.findall(r"[a-z0-9]+", text.lower()) if w not in STOP_WORDS]
 
 
 @dataclass

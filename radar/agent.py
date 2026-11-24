@@ -1,6 +1,6 @@
 # ruff: noqa: E501  (long lines are kept on purpose: every line is explained in plain words)
 """
-radar/agent.py - builds the Risk Radar agent (the same recipe as app/agents/analyst.py).
+radar/agent.py - builds the Risk Radar agent (the same recipe as the Sprint 3 analyst agent, which is not part of this app any more).
 
     create_agent(...)    -> the ReAct loop, built as a LangGraph graph           (Sprint 3, Parts 1 and 3)
     model=...            -> the brain                                           (Part 5: harness)

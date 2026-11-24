@@ -3,7 +3,7 @@
 radar/page.py - the start of every Risk Radar page: who is this, do they have a department, is the data there.
 
 Every radar page calls start() first. It draws the page title and returns (user, ctx), or stops the page with a
-plain message. The checks live in ONE place so that all seven pages behave the same.
+plain message. The checks live in ONE place so that all the pages behave the same.
 """
 
 import streamlit as st
@@ -14,8 +14,16 @@ from radar import config
 from radar.context import RadarContext, context_for
 
 
-def start(title: str, subtitle: str, need_data: bool = True, admin_only: bool = False):
-    """Draw the page title. Returns (user, ctx). Stops the page (st.stop) if the person may not be here."""
+def start(
+    title: str,
+    subtitle: str,
+    need_data: bool = True,
+    admin_only: bool = False,
+    need_department: bool = True,
+):
+    """Draw the page title. Returns (user, ctx). Stops the page (st.stop) if the person may not be here.
+
+    need_department=False is for pages everybody may read (Help): ctx can then be None."""
     user = current_user()  # streamlit_app.py only shows pages when someone is signed in
     page_header(title, subtitle, eyebrow="Risk Radar")
     if (
@@ -24,20 +32,13 @@ def start(title: str, subtitle: str, need_data: bool = True, admin_only: bool = 
         st.error("This page is for admins.")
         st.stop()
     ctx = context_for(user)  # the user WITH a department and a role
-    if ctx is None and not admin_only:  # a normal user nobody has assigned yet
-        st.info(
-            "You have no department yet. Ask an admin to assign one on the Departments and roles page."
-        )
+    if ctx is None and not admin_only and need_department:  # a normal user nobody has assigned yet
+        st.info("You have no department yet. Ask an admin to give you one on the Admin page.")
         st.stop()
-    if ctx is not None:
-        with st.sidebar:
-            st.caption(f"Risk Radar: **{ctx.department}**, role **{ctx.role}**")
     if (
         need_data and not config.EBIKE_DB_PATH.exists()
     ):  # the practice data has not been created yet
-        st.error(
-            "The e-bike data is missing. Create it with: `uv run python datasets/ebike/generate.py`"
-        )
+        st.error("The factory data isn't set up yet. Ask your admin to set it up.")
         st.stop()
     return user, ctx
 

@@ -10,7 +10,7 @@ THE COURSE IDEAS USED HERE
     Errors as text     (Sprint 3 Part 1: observation): a blocked or failed call returns a message the
                        agent can read and react to. Tools never raise.
 
-TWO LAYERS PER TOOL (the same pattern as app/tools.py)
+TWO LAYERS PER TOOL (the same pattern as the Sprint 3 tools)
     Layer 1: xxx_impl(ctx, ...)  plain Python: does the work, easy to test with no AI
     Layer 2: @tool xxx(...)      a thin wrapper: what the AI sees (its docstring is the AI's manual)
 

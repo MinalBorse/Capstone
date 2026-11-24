@@ -7,12 +7,10 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-# README_sprint3.md is the Sprint 3 README, kept for reference. Its links were written for the project root,
-# so they do not resolve from inside docs/. It is not rewritten here, so it is left out of this check.
-DOCS = [
-    ROOT / "README.md",
-    *(p for p in sorted((ROOT / "docs").glob("*.md")) if p.name != "README_sprint3.md"),
-]
+# docs/archive/README_sprint3.md is the Sprint 3 README, kept for reference. Its links describe the Sprint 3 project
+# and are not rewritten, so the archive folder is left out of this check (the glob does not look inside it).
+DOCS = [ROOT / "README.md", *sorted((ROOT / "docs").glob("*.md"))]
+FULL = ROOT / "docs" / "README_full.md"
 LINK = re.compile(r"\]\(([^)\s#]+)(?:#[^)]*)?\)")
 
 
@@ -48,8 +46,8 @@ def test_the_security_assessment_numbers_match_the_saved_red_team_results():
     )
 
 
-def test_the_readme_maps_the_updated_capstone_requirements():
-    text = (ROOT / "README.md").read_text(encoding="utf-8")
+def test_the_full_documentation_maps_the_updated_capstone_requirements():
+    text = FULL.read_text(encoding="utf-8")
     for needle in (
         "## 12f. The updated capstone requirements",
         "Application and functionality",
@@ -61,8 +59,8 @@ def test_the_readme_maps_the_updated_capstone_requirements():
         assert needle in text, needle
 
 
-def test_the_readme_says_plainly_which_experiments_have_not_been_run_with_real_models():
-    text = (ROOT / "README.md").read_text(encoding="utf-8")
+def test_the_full_documentation_says_plainly_which_experiments_have_not_been_run_with_real_models():
+    text = FULL.read_text(encoding="utf-8")
     section = text.split("## 12h.", 1)[1].split("## 13.", 1)[0]
     for needle in (
         "not yet run with real models",
@@ -72,10 +70,6 @@ def test_the_readme_says_plainly_which_experiments_have_not_been_run_with_real_m
         "Machinery tested, not run",
     ):
         assert needle in section, needle
-    assert (
-        ROOT / "evaluation" / "results" / "model_shortlist.md"
-    ).exists() is False  # no invented result: it appears only after YOU run it
-    assert (ROOT / "evaluation" / "results" / "settings_experiment.md").exists() is False
 
 
 def test_the_security_assessment_states_the_limits_of_the_redaction_and_the_tracing_door():
@@ -87,3 +81,41 @@ def test_the_security_assessment_states_the_limits_of_the_redaction_and_the_trac
         "Personal data TYPED into a question is hidden",
     ):
         assert needle in text, needle
+
+
+# ---- the clean-up: a short README, an archive, and no document that points at code that is gone
+def test_the_readme_is_short_and_points_to_the_full_documentation():
+    text = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert len(text.splitlines()) <= 150, "the README should be a page, not a book"
+    assert "docs/README_full.md" in text and "docs/SECURITY_ASSESSMENT.md" in text
+    assert "Only two of the nine pages use a language model" in text
+    assert "not run with real models yet" in text.lower() or "Not run with real models yet" in text
+
+
+def test_the_sprint_3_readme_is_archived_with_a_note_and_not_left_in_docs():
+    assert not (ROOT / "docs" / "README_sprint3.md").exists()
+    archived = (ROOT / "docs" / "archive" / "README_sprint3.md").read_text(encoding="utf-8")
+    assert archived.startswith("> **Archive.**") and "no longer part of this app" in archived
+
+
+def test_the_full_documentation_says_the_sales_assistant_was_removed():
+    text = FULL.read_text(encoding="utf-8")
+    assert "removed from this app" in text and "not demonstrated here" in text
+
+
+GONE = (
+    "app/tools.py", "app/service.py", "app/catalog.py", "app/prompts.py", "app/middleware.py",
+    "app/analytics.py", "app/agents", "views/ask.py", "views/admin.py", "views/overview.py",
+    "views/guide.py", "views/metric_catalog.py", "evaluation/golden_set.py", "evaluation/judge.py",
+    "evaluation/run_evaluation.py", "seed_mini.py", "insighthub.duckdb", "metric_catalog.md",
+)  # fmt: skip
+
+
+@pytest.mark.parametrize(
+    "document", [d for d in DOCS if d.name != "CHANGES_FROM_SPRINT3.md"], ids=lambda p: p.name
+)
+def test_no_document_describes_removed_code_as_if_it_still_existed(document):
+    """CHANGES_FROM_SPRINT3.md lists the removed files on purpose; every other document must not mention them."""
+    text = document.read_text(encoding="utf-8")
+    found = [name for name in GONE if name in text]
+    assert found == [], f"{document.name} still mentions removed files: {found}"

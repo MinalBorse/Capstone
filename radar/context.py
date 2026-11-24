@@ -28,11 +28,19 @@ class RadarContext:
     answer_style: str = "short"  # "short" or "detailed"
 
 
+def radar_answer_style(saved: str) -> str:
+    """The radar knows two answer lengths: "Detailed answers" gives "detailed", all else "short"."""
+    return "detailed" if saved == "detailed" else "short"
+
+
 def context_for(user: UserContext) -> RadarContext | None:
     """Build the radar context for a signed-in user, or None if they have no department yet."""
+    style = radar_answer_style(user.answer_style)  # the user card's choice reaches the radar
     profile = store.get_profile(user.user_id)  # saved by an admin
     if profile is not None:  # an admin assigned a department and role
-        return RadarContext(user.user_id, user.display_name, profile["role"], profile["department"])
+        return RadarContext(
+            user.user_id, user.display_name, profile["role"], profile["department"], style
+        )
     if user.role == "admin":  # the Sprint 3 admin may see everything
-        return RadarContext(user.user_id, user.display_name, "admin", "All")
+        return RadarContext(user.user_id, user.display_name, "admin", "All", style)
     return None  # nobody assigned this user: the page tells them to ask an admin

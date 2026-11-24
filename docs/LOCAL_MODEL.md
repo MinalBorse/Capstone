@@ -24,7 +24,7 @@ No API key is needed. The admin's cloud model choice and the cloud-only reasonin
 
 ## 3. Check where the data goes
 
-Open **Departments and roles** (admin). The panel "Where does the data go?" shows:
+Open **Admin** and its **Data and privacy** tab (admins only). The panel "Where does the data go?" shows:
 
 - green: *Company data stays on this computer* (the model runs here and no tracing service gets the prompts)
 - amber: lists every door the data still leaves through. **LangSmith tracing sends every prompt and tool result to a cloud service**, so a local model is not enough while `LANGSMITH_TRACING=true`.

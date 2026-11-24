@@ -6,6 +6,26 @@ working MVP and was extended one step at a time.
 Format: newest version first. Each version lists what was **added**,
 **changed** or **fixed**, and why.
 
+## Capstone clean-up (2026-11-24): one product, plain words
+
+**Removed**
+- The Sprint 3 sales assistant: its Ask, Data overview, Metric catalog and How it works pages, its agent, tools, prompts, middleware, evaluation and sample data.
+  The Sprint 3 project is still complete in its own repository.
+
+**Changed**
+- The menu has nine items instead of thirteen. The two admin pages are one Admin page with five tabs. A short Help page replaced How it works.
+- Alerts needs no date and no command: one button the first time, then the alerts, with a "Data up to" line. The date moved to Admin.
+- Plain words: "On time and in full", "On time", "In full" (not OTIF, CTS, VC), "Could be chance" and "Likely real", tooltips on the labels, and the target stated once.
+- The Delivery page shows four things first; the deeper charts are folded into "More analysis".
+- One status row and one identity line in the sidebar; the data status now checks the e-bike data.
+- The README is short; the long one moved to `docs/README_full.md`; the Sprint 3 README moved to `docs/archive/`.
+
+**Fixed**
+- The answer-style setting was ignored by the radar. It is now "Short answers" or "Detailed answers" and works.
+- Signing out left the radar chat and the file review in the browser session for the next person.
+- The "what changed" text said OTIF even for "On time" or "In full".
+- The radar never wrote the tokens and cost of its answers to the usage log, so the Admin cost table was always empty.
+
 ## Version 8 (2026-10-29): a professional look
 
 The app now follows the InsightHub design mockup.

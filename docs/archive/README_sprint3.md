@@ -1,3 +1,7 @@
+> **Archive.** This is the README of the Sprint 3 project (InsightHub, a sales analyst for a made-up bike seller).
+> That project is a separate repository. Its pages, agent, tools and data are **no longer part of this app**, so the file
+> names and links below describe the Sprint 3 project, not this one. The current documentation is in [../../README.md](../../README.md).
+
 # InsightHub: an AI data analyst for managers
 
 ![Tests](https://img.shields.io/badge/tests-96%20passing-2952CC)

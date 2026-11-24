@@ -9,6 +9,7 @@ import streamlit as st  # the front-end library
 from app import memory  # the list of users (for admins), and the checkpointer
 from radar import page as radar_page
 from radar import store
+from radar import ui as radar_ui
 from radar.intake import graph as intake_graph
 from radar.intake import service as intake_service
 from radar.intake.schema import FIELD_NAMES
@@ -29,8 +30,8 @@ def build_intake(use_ai: bool):
             from app.llm import get_llm  # the same model and settings as the rest of the app
 
             llm = get_llm()
-        except Exception as error:  # noqa: BLE001  no key, no internet: the page must still work
-            st.warning(f"The AI is not available ({error}). Keyword matching is used instead.")
+        except Exception:  # noqa: BLE001  no key, no internet: the page must still work
+            st.warning("The AI isn't available right now, so a simpler method matches the columns.")
     return intake_graph.build_intake_graph(llm=llm, checkpointer=memory.get_checkpointer())
 
 
@@ -72,8 +73,9 @@ else:
     if review:  # the graph is PAUSED: show the proposal and wait for a person
         findings = review["findings"]
         st.caption(
-            f"{review['info']['rows']:,} rows, {review['info']['columns']} columns, delimiter '{review['info']['delimiter']}', "
-            f"{review['info']['encoding']}. Mapping source: {review['ai_note']}."
+            f"{review['info']['rows']:,} rows and {review['info']['columns']} columns "
+            f"(read as {review['info']['encoding']}, columns separated by '{review['info']['delimiter']}'). "
+            f"Columns matched by: {review['ai_note']}."
         )
         if findings["formula_cells"] or findings["injection_cells"]:
             st.warning(
@@ -156,18 +158,34 @@ else:
             report = result["report"]
             st.success(
                 f"Loaded {report['rows_out']:,} of {report['rows_in']:,} rows ({report['duplicates_removed']} duplicates removed). "
-                f"Rules run: {', '.join(result['rules_run'])}. Alerts raised: {len(result['alerts'])}."
+                f"Checks run: {', '.join(radar_ui.ALERT_TYPE_LABELS.get(r, r) for r in result['rules_run'])}. "
+                f"Alerts raised: {len(result['alerts'])}."
             )
             if result["alerts"]:
+                new_alerts = pd.DataFrame(result["alerts"])[
+                    ["first_detected", "severity", "alert_type", "entity", "message"]
+                ]
+                new_alerts["severity"] = new_alerts["severity"].map(
+                    lambda v: radar_ui.SEVERITY_LABELS.get(v, v)
+                )
+                new_alerts["alert_type"] = new_alerts["alert_type"].map(
+                    lambda v: radar_ui.ALERT_TYPE_LABELS.get(v, v)
+                )
                 st.dataframe(
-                    pd.DataFrame(result["alerts"])[
-                        ["first_detected", "severity", "alert_type", "entity", "message"]
-                    ],
+                    new_alerts.rename(
+                        columns={
+                            "first_detected": "First detected",
+                            "severity": "Severity",
+                            "alert_type": "Alert",
+                            "entity": "Applies to",
+                            "message": "Message",
+                        }
+                    ),
                     hide_index=True,
                     width="stretch",
                 )
             st.caption(
-                "These alerts also appear in the Alerts tab and can be investigated and e-mailed like the factory alerts."
+                "These alerts also appear on the Alerts page and can be investigated and e-mailed like the factory alerts."
             )
         elif result["status"] == "needs_date_decision":
             st.error(result["error"] + " Choose day first or month first and approve again.")

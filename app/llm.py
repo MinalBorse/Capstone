@@ -23,7 +23,7 @@ THE SPRINT 3 CONCEPTS USED HERE
 
 WHO CALLS IT
     agents/analyst.py   -> the agent's brain
-    evaluation/judge.py -> the AI judge (a different model family)
+    the AI judge         -> was in the Sprint 3 evaluation (a different model family)
 """
 
 from langchain_openai import ChatOpenAI  # LangChain client for OpenAI-style APIs

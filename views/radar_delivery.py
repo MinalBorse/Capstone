@@ -1,14 +1,14 @@
 # ruff: noqa: E501  (long lines are kept on purpose: every line is explained in plain words)
 """
-views/radar_delivery.py - Delivery performance: OTIF, schedule compliance (CTS) and volume compliance (VC).
+views/radar_delivery.py - Delivery performance: how often orders arrive on time and in full, and why it changed.
 
-THE PAGE READS TOP TO BOTTOM AS THE QUESTIONS A MANAGER ASKS
-    How are we doing?                    four tiles: OTIF, on time, in full, number of lines (with the target and the change)
+THE PAGE READS TOP TO BOTTOM AS THE QUESTIONS A MANAGER ASKS (the first screen answers the first four)
+    How are we doing?                    four tiles: on time and in full, on time, in full, number of lines
     Is it getting better or worse?       the trend by month
-    Who is worst? Why do lines miss?     bars per vendor or customer, the reasons, how late
-    When did it go wrong, and for whom?  the heat map
-    What changed?                        the bridge: exact points per vendor or customer
+    Who is worst?                        bars per vendor or customer
+    What changed?                        the exact points per vendor or customer
     Which lines were worst?              a table with document numbers
+    More analysis (folded away)          why lines missed, how late, and when it went wrong (the heat map)
 
 PLAIN CODE, NO AI: every number comes from radar/delivery.py. The agent reaches the same numbers through three tools.
 """
@@ -24,8 +24,8 @@ from radar import page as radar_page
 from radar import ui as radar_ui
 
 user, ctx = radar_page.start(
-    "Delivery Performance",
-    "On time, in full, and why it changed. One calculation for suppliers (purchase orders) and customers (sales orders).",
+    "Delivery performance",
+    "How often orders arrive on time and in full, and why it changed. Suppliers (purchase orders) and customers (sales orders).",
 )
 
 sides = []  # which tabs this department may see (the same rule as the agent tools)
@@ -59,9 +59,8 @@ def cached_lines(
 
 
 # ---------------------------------------------------------------------------
-# The controls: the definition is ALWAYS visible, because OTIF depends heavily on the delivery window
+# The controls: the definition is ALWAYS visible, because the result depends heavily on the delivery window
 # ---------------------------------------------------------------------------
-st.caption(f"Data: {Path(DB_PATH).name} (made-up practice factory)")
 with st.expander("Period, delivery window and target", expanded=False):
     c1, c2, c3 = st.columns(3)
     as_of = c1.date_input(
@@ -77,10 +76,34 @@ with st.expander("Period, delivery window and target", expanded=False):
         index=2,
         key="dlv_days",
     )
-    target = c3.slider("OTIF target (%)", 50, 100, 95, key="dlv_target") / 100
+    target = (
+        c3.slider(
+            "Target for on time and in full (%)",
+            50,
+            100,
+            95,
+            key="dlv_target",
+            help="The share of lines that should arrive on time and in full.",
+        )
+        / 100
+    )
     c4, c5, c6, c7 = st.columns(4)
-    early = c4.number_input("Suppliers: days early still on time", 0, 14, 3, key="dlv_early")
-    late = c5.number_input("Days late still on time", 0, 14, 1, key="dlv_late")
+    early = c4.number_input(
+        "Suppliers: days early still on time",
+        0,
+        14,
+        3,
+        key="dlv_early",
+        help="Arriving this many days before the promised date still counts as on time.",
+    )
+    late = c5.number_input(
+        "Days late still on time",
+        0,
+        14,
+        1,
+        key="dlv_late",
+        help="Arriving this many days after the promised date still counts as on time.",
+    )
     low = c6.number_input("In full: from % of the order", 80, 100, 98, key="dlv_low") / 100
     high = c7.number_input("In full: up to % of the order", 100, 200, 110, key="dlv_high") / 100
 
@@ -122,23 +145,28 @@ def draw(side: str) -> None:
     radar_ui.delivery_tiles(
         [
             {
-                "label": "OTIF (on time in full)",
+                "label": "On time and in full",
+                "help": "The share of lines that arrived on time and with the right quantity (also called OTIF).",
                 "rate": k["otif"],
                 "target": definition.target,
                 "change": moved("otif"),
                 "previous_label": prev_label,
             },
             {
-                "label": "On time (CTS)",
+                "label": "On time",
+                "help": "The share of lines that arrived inside the allowed delivery window.",
                 "rate": k["cts"],
                 "target": definition.target,
+                "show_target": False,
                 "change": moved("cts"),
                 "previous_label": prev_label,
             },
             {
-                "label": "In full (VC)",
+                "label": "In full",
+                "help": "The share of lines that arrived with the right quantity.",
                 "rate": k["vc"],
                 "target": definition.target,
+                "show_target": False,
                 "change": moved("vc"),
                 "previous_label": prev_label,
             },
@@ -153,50 +181,25 @@ def draw(side: str) -> None:
     )
     if k["vc"] == 1.0:
         st.caption(
-            f"Every {'line' if side == delivery.SUPPLIER else 'order'} was in full, so OTIF and on time are the same number here."
+            f'Every {"line" if side == delivery.SUPPLIER else "order"} was in full, so "on time and in full" and "on time" are the same number here.'
         )
 
     names = dict(zip(lines["entity"], lines["entity_name"], strict=True))
 
-    st.subheader("Is it getting better or worse?")
+    st.subheader("Is it getting better or worse? (3-month average)")
     st.altair_chart(
         charts.trend_chart(delivery.monthly(lines, rolling=3), definition.target), width="stretch"
     )
-    st.caption(
-        "Each month shows that month and the two before it (3-month rolling), so a few lines cannot swing the picture."
-    )
 
-    st.subheader("Who is worst? Why do lines miss?")
-    left, right = st.columns(2)
-    with left:
-        st.markdown(f"**OTIF per {who}**, {after[0]:%d %b} to {after[1]:%d %b %Y}")
-        st.altair_chart(
-            charts.entity_chart(delivery.by_entity(now), definition.target, names), width="stretch"
-        )
-        st.caption("A pale bar means fewer than 10 lines: a hint, not a fact.")
-    with right:
-        st.markdown("**Why lines missed, by month**")
-        if lines["otif"].all():
-            st.info("No line missed.")
-        else:
-            st.altair_chart(charts.reasons_chart(lines), width="stretch")
-        st.markdown("**How late?**")
-        st.altair_chart(
-            charts.lateness_chart(now, definition.early_days, definition.late_days, side),
-            width="stretch",
-        )
-
-    st.subheader("When did it go wrong, and for whom?")
+    st.subheader("Who is worst?")
+    st.markdown(f"**On time and in full per {who}**, {after[0]:%d %b} to {after[1]:%d %b %Y}")
     st.altair_chart(
-        charts.heatmap_chart(delivery.heatmap_data(lines), definition.target, names),
-        width="stretch",
+        charts.entity_chart(delivery.by_entity(now), definition.target, names), width="stretch"
     )
-    st.caption(
-        "The number is the OTIF of that month. A faded cell has fewer than 3 lines and no number."
-    )
+    st.caption("A pale bar means fewer than 10 lines: a hint, not a fact.")
 
     st.subheader("What changed?")
-    options = {"OTIF": "otif", "On time (CTS)": "on_time", "In full (VC)": "in_full"}
+    options = {"On time and in full": "otif", "On time": "on_time", "In full": "in_full"}
     measure = options[
         st.radio("Explain the change in", list(options), horizontal=True, key=f"dlv_measure_{side}")
     ]
@@ -211,7 +214,8 @@ def draw(side: str) -> None:
         with right:
             st.markdown(result.as_text(names).replace("$", "\\$"))
         st.caption(
-            "Written by code, not by the AI: the parts add up to the total change. A pale bar could be chance. A solid bar is unlikely to be chance for that one vendor, but with about ten vendors compared an occasional false alarm is normal, so treat a bar as a lead to check, not as proof."
+            "Calculated by code, not by the AI, so the parts add up to the total change. A pale bar could be chance. "
+            f"Treat any bar as a lead to check, not as proof, because with many {who}s an occasional false alarm is normal."
         )
 
     if side == delivery.SUPPLIER:
@@ -241,6 +245,26 @@ def draw(side: str) -> None:
             }
         )
         st.dataframe(table, hide_index=True, width="stretch")
+
+    with st.expander("More analysis: why lines missed, how late, and when it went wrong"):
+        st.markdown("**Why lines missed, by month**")
+        if lines["otif"].all():
+            st.info("No line missed.")
+        else:
+            st.altair_chart(charts.reasons_chart(lines), width="stretch")
+        st.markdown("**How late?**")
+        st.altair_chart(
+            charts.lateness_chart(now, definition.early_days, definition.late_days, side),
+            width="stretch",
+        )
+        st.markdown(f"**When did it go wrong, and for which {who}?**")
+        st.altair_chart(
+            charts.heatmap_chart(delivery.heatmap_data(lines), definition.target, names),
+            width="stretch",
+        )
+        st.caption(
+            "The number is the share on time and in full in that month. A faded cell has fewer than 3 lines and no number."
+        )
 
 
 for tab, side in zip(tabs, sides, strict=True):

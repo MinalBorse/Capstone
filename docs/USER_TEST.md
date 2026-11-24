@@ -1,18 +1,19 @@
-# User test plan: 5 people, 5 tasks
+# User test plan: 5 people, 6 tasks
 
 **Goal:** find out whether a buyer, planner or student can do real tasks with the Risk Radar, and whether they trust the answers.
-**Targets (set before testing):** at least 80% of tasks done without help; median time for an answer at most 15 seconds; cost at most $0.01 per answer (read from the "How I got this answer" panel).
+**Targets (set before testing):** at least 80% of tasks done without help; median time for an answer at most 15 seconds; cost at most $0.01 per answer (read from the "How I got this answer" panel); **at most 2 "what does this word mean?" questions per person** (the app should speak plain words); everybody finds the alerts in their first minute without being told where to look.
 
 ## Before you start
 - Use **practice data only**. Tell each person: it is a made-up factory, there are no right or wrong people, you are testing the tool, and they can stop at any time.
 - Do not record names. Use P1 to P5.
-- Give each person a **Purchasing steward** account (tasks 1 to 5) or an admin account. Set "Today" to 2026-09-30 (the default).
+- Give each person a **Purchasing steward** account (tasks 1 to 6) or an admin account. Set "Today" to 2026-09-30 (the default).
 - Start the app fresh. Put the files from `intake_samples.zip` on the desktop.
-- Say nothing about HOW. Only read the task. Count a **help** each time you have to explain something.
+- Say nothing about HOW. Only read the task. Count a **help** each time you have to explain something, and write down every word they ask about (for example "OTIF" or "steward").
 
 ## The tasks (read aloud)
 | # | Task | Done when | Where |
 |---|---|---|---|
+| T0 | "You have just signed in. Find out what needs attention today." Say nothing else. | They reach Alerts, press **Check the factory data** if the page is empty, and name the most urgent alert, within 60 seconds | Alerts |
 | T1 | "Find out which orders are late and which vendor to chase first." | They name **V04** (7 days) and V02 (4 days), V04 first | Ask the radar or the Purchasing desk |
 | T2 | "Prepare a chase email for that vendor and approve it." | An e-mail to `orders@v04.example.test` appears in the Outbox | Ask the radar (approval box) or the Purchasing desk |
 | T3 | "What happens if vendor V07 delivers 10 days late? Which material is hit hardest?" | They name **R18 at P1** (stock-out 8 days earlier) | Ask the radar or the Planning desk |
@@ -25,9 +26,9 @@
 | P1 | T1 | | | | |
 
 ## After the tasks (1 = strongly disagree, 5 = strongly agree)
-1. I could see how the answers were made. 2. I trusted the numbers. 3. I always felt in control of what was sent or saved. 4. It was easy to use. 5. I would use it in a real job.
+1. I could see how the answers were made. 2. I trusted the numbers. 3. I always felt in control of what was sent or saved. 4. It was easy to use. 5. I would use it in a real job. 6. I understood the words on the screen.
 Then ask: **What was confusing? What would you change first? Was there a moment you did not trust it?** Also note how many answers they marked Helpful or Not helpful.
 
 ## How to report
-Task success as a number out of 25 (5 people x 5 tasks), the median time, the average of each rating, the three most common problems, and what you changed because of them. Report failures plainly: that is the point of the test.
+Task success as a number out of 30 (5 people x 6 tasks), the median time, the average of each rating, the three most common problems, and what you changed because of them. Report failures plainly: that is the point of the test.
 Add the results to the README under "User test". **Nothing here has been run yet.**

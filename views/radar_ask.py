@@ -86,7 +86,7 @@ if pending:  # the agent PAUSED: a person must decide
     if pending["tool"] == "send_chase_email":  # a chase email to a VENDOR
         draft = store.get_chase_draft(args["draft_id"])
         st.warning(
-            "The agent wants to send this chase email to a vendor. Nothing is sent until you decide."
+            "The radar wants to send this chase email to a vendor. Nothing is sent until you decide."
         )
         if draft:
             to = purchasing.vendor_email(
@@ -96,7 +96,7 @@ if pending:  # the agent PAUSED: a person must decide
             st.text_area("Body", draft["body"], disabled=True, key="radar_email_body", height=260)
     elif pending["tool"] == "add_vendor_note":  # a note for the vendor's memory
         st.warning(
-            "The agent wants to save this note to memory. It will show on the vendor's scorecard in future conversations."
+            "The radar wants to save this note. It will show on the vendor's scorecard in future conversations."
         )
         st.markdown(f"**Vendor:** `{args['vendor_id']}`")
         st.text_area("Note", args["note"], disabled=True, key="radar_note_body")
@@ -104,7 +104,7 @@ if pending:  # the agent PAUSED: a person must decide
         if refused:
             st.error(f"This note would be refused because it {refused}.")
     else:  # an alert email to the department's data steward
-        st.warning("The agent wants to send this alert email. Nothing is sent until you decide.")
+        st.warning("The radar wants to send this alert email. Nothing is sent until you decide.")
         st.markdown(
             f"**To:** {config.DEPARTMENT_EMAILS.get(store.get_alert(args['alert_id'])['department'], '?')}  \n"
             f"**Alert:** `{args['alert_id']}`  \n**Subject:** {args['subject']}"

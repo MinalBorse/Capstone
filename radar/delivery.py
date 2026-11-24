@@ -332,9 +332,13 @@ def worst_lines(lines: pd.DataFrame, limit: int = 10) -> pd.DataFrame:
     return missed.drop(columns="_rank")
 
 
+# The plain words for the three measures (what people read). The short codes stay inside the code.
+MEASURE_WORDS = {"otif": "On time and in full", "on_time": "On time", "in_full": "In full"}
+
+
 @dataclass
 class Bridge:
-    """The exact split of a change in OTIF. rows: one line per entity, in points (1.0 = one percentage point)."""
+    """The exact split of a change in one measure (default OTIF). rows: one line per entity, in points (1.0 = one percentage point)."""
 
     rows: pd.DataFrame
     otif_before: float
@@ -343,6 +347,7 @@ class Bridge:
     lines_after: int
     before: tuple
     after: tuple
+    measure: str = "otif"  # which measure was explained: otif, on_time or in_full
 
     @property
     def change_points(self) -> float:
@@ -360,8 +365,11 @@ class Bridge:
             return "none" if pd.isna(value) else f"{value:.{digits}%}"
 
         direction = "fell" if self.change_points < 0 else "rose"
+        word = MEASURE_WORDS.get(
+            self.measure, "On time and in full"
+        )  # plain words, the right measure
         head = (
-            f"OTIF {direction} from {self.otif_before:.1%} ({self.before[0]:%Y-%m-%d} to {self.before[1]:%Y-%m-%d}, {self.lines_before} lines) "
+            f"{word} {direction} from {self.otif_before:.1%} ({self.before[0]:%Y-%m-%d} to {self.before[1]:%Y-%m-%d}, {self.lines_before} lines) "
             f"to {self.otif_after:.1%} ({self.after[0]:%Y-%m-%d} to {self.after[1]:%Y-%m-%d}, {self.lines_after} lines): {self.change_points:+.1f} points."
         )
         rows = self.rows.sort_values("total_points")
@@ -379,10 +387,13 @@ class Bridge:
             )
             return (
                 f"- {who}: {r.total_points:+.1f} points (its own performance {r.performance_points:+.1f}, "
-                f"its share of the lines {r.mix_points:+.1f}); OTIF {pct(r.otif_before)} -> {pct(r.otif_after)}, lines {r.lines_before} -> {r.lines_after}{note}."
+                f"its share of the lines {r.mix_points:+.1f}); {word} {pct(r.otif_before)} -> {pct(r.otif_after)}, lines {r.lines_before} -> {r.lines_after}{note}."
             )
 
-        parts = [head, "Biggest drops:" if biggest else "No entity lowered OTIF."]
+        parts = [
+            head,
+            "Biggest drops:" if biggest else f"No entity lowered {word[0].lower() + word[1:]}.",
+        ]
         parts += [describe(r) for r in biggest]
         if gains:
             parts += ["Biggest gains:"] + [describe(r) for r in gains]
@@ -464,6 +475,7 @@ def bridge(lines: pd.DataFrame, before: tuple, after: tuple, measure: str = "oti
         len(second),
         (as_timestamp(before[0]), as_timestamp(before[1])),
         (as_timestamp(after[0]), as_timestamp(after[1])),
+        measure,
     )
 
 

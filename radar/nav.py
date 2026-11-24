@@ -11,7 +11,8 @@ THE RULES (from the design canvas)
     Performance  Delivery performance (OTIF, schedule and volume compliance): Purchasing, Logistics and admins.
                  The customers' numbers inside it are for Logistics and admins only.
     Desks        Purchasing desk and Upload a file: Purchasing and admins. Planning desk: Logistics and admins.
-    Governance   Approvals and audit: managers, stewards and admins. Departments and roles: admins only.
+    Governance   Approvals and audit: managers, stewards and admins. Admin (people, AI model, data, safety): admins only.
+    Help         How it works: everybody.
 Hiding a page is the FIRST lock. Each page checks again by itself, because someone can type a page address.
 """
 
@@ -62,21 +63,29 @@ PAGES = {
     },
     "admin": {
         "group": "Governance",
-        "title": "Departments and roles",
+        "title": "Admin",
         "path": "views/radar_admin.py",
-        "icon": ":material/shield_person:",
+        "icon": ":material/admin_panel_settings:",
+    },
+    "help": {
+        "group": "Help",
+        "title": "How it works",
+        "path": "views/radar_help.py",
+        "icon": ":material/help:",
     },
 }
-GROUP_ORDER = ("Monitor", "Performance", "Desks", "Governance")
+GROUP_ORDER = ("Monitor", "Performance", "Desks", "Governance", "Help")
 
 
 def visible_page_keys(ctx: RadarContext | None, is_admin: bool) -> list[str]:
     """The keys of the pages this person sees, in menu order."""
     if ctx is None:  # nobody has given this user a department yet
-        return ["alerts"] + (["admin"] if is_admin else [])
+        return ["alerts"] + (["admin"] if is_admin else []) + ["help"]
     keys = ["alerts", "ask"]
     if ctx.department in ("Purchasing", "Logistics", "All"):
-        keys += ["delivery"]  # OTIF: suppliers for Purchasing and Logistics, customers for Logistics only (checked on the page)
+        keys += [
+            "delivery"
+        ]  # OTIF: suppliers for Purchasing and Logistics, customers for Logistics only (checked on the page)
     if ctx.department in ("Purchasing", "All"):
         keys += ["purchasing", "upload"]
     if ctx.department in ("Logistics", "All"):
@@ -85,7 +94,7 @@ def visible_page_keys(ctx: RadarContext | None, is_admin: bool) -> list[str]:
         keys += ["approvals"]
     if is_admin:
         keys += ["admin"]
-    return keys
+    return keys + ["help"]  # everybody may read how the radar works
 
 
 def page_specs(ctx: RadarContext | None, is_admin: bool) -> list[dict]:

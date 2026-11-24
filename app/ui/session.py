@@ -6,8 +6,8 @@ answer style) is read fresh from memory.db, so a change (for example a new
 answer style) shows up straight away.
 
 THE CONCEPTS USED HERE
-    Context (the source)  -> current_user() builds the UserContext that service.py
-                             passes to the agent with every question  (Sprint 3, Part 2)
+    Context (the source)  -> current_user() builds the UserContext that the radar passes
+                             to its agent with every question            (Sprint 3, Part 2)
     Authentication        -> sign_in / sign_out                       (optional task)
     Least information     -> only the USERNAME lives in the browser session; the
                              role is read from the database every time, so it
@@ -15,7 +15,7 @@ THE CONCEPTS USED HERE
 
 WHAT DOES NOT SURVIVE A RESTART
     st.session_state lives in the browser session: after a restart, users sign
-    in again. Their chats, preferences and ratings are safe in the databases.
+    in again. Their saved settings and the audit trail are safe in the databases.
 """
 
 import streamlit as st
@@ -23,18 +23,27 @@ import streamlit as st
 from app import memory
 from app.context import UserContext
 
+# Everything a page keeps in the browser session for ONE person starts with one of these prefixes
+# (the radar chat, the file-upload review). They must never survive a sign-out or a new sign-in,
+# or the next person on the same screen would see the previous person's conversation.
+PERSONAL_KEY_PREFIXES = ("radar_", "intake_")
+
+
+def _forget_personal_state() -> None:
+    for key in [k for k in st.session_state if str(k).startswith(PERSONAL_KEY_PREFIXES)]:
+        st.session_state.pop(key, None)
+
 
 def sign_in(user_id: str) -> None:
-    """Remember who signed in, and start them with an empty chat."""
+    """Remember who signed in, and start them with a clean slate."""
+    _forget_personal_state()
     st.session_state.user_id = user_id
-    st.session_state.pop("thread_id", None)  # pop = remove if present
-    st.session_state.chat = []
 
 
 def sign_out() -> None:
     """Forget everything about the signed-in user in this browser tab."""
-    for key in ("user_id", "thread_id", "chat", "pending"):
-        st.session_state.pop(key, None)
+    _forget_personal_state()
+    st.session_state.pop("user_id", None)
 
 
 def current_user() -> UserContext | None:

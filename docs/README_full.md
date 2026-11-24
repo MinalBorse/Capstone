@@ -1,0 +1,759 @@
+# Risk Radar for an e-bike component maker: full documentation
+
+> The short version is the [README](../README.md). This file is the long one: every design decision, table and test.
+
+> **Showcase:** [add your showcase.turingcollege.com link here]
+> **Built on:** InsightHub (the Sprint 3 project, a separate repository). The sales assistant of that project has been **removed from this app**; its README is archived in [archive/README_sprint3.md](archive/README_sprint3.md).
+> **All data in this project is made up.** Nothing here is connected to SAP, Google or any live system.
+
+## 1. What this project is (the one-paragraph summary)
+
+Risk Radar is an AI assistant for the departments of a made-up e-bike component factory (Purchasing, Production and Logistics).
+**Goal:** find supply and production risks early and explain their cause. **Problem it solves:** in a factory, a slow vendor, a
+price rise, a bad batch or a wrong planning value is usually noticed days late, and nobody can easily tell *why* a number moved.
+**How it works:** plain code checks the data every day with five rules; a small LangGraph team of three specialists finds the likely
+cause; an AI agent explains it in words and shows the numbers; and a **person must approve every alert email** before it is sent.
+Each department only sees its own data, personal data is masked, and every claim is measured against an answer key of planted problems.
+A Purchasing user can also **drop in a purchase-order export (CSV) from an ERP**: an AI proposes which column is which, a person checks and
+approves it, and only then do the radar's purchase-order rules run on it (section 12b).
+
+## 2. Situation, Complication, Resolution
+
+| | |
+|---|---|
+| **Situation** | A factory buys materials from many vendors, builds products from a bill of materials, and ships to customers. Problems spread: a late vendor empties stock, production waits, deliveries are late. |
+| **Complication** | People find out late and cannot see the cause. An AI that answers fast but cannot be checked is dangerous: it can be wrong, leak personal data, or send an email nobody agreed to. |
+| **Resolution** | Rules detect risks in code (free, identical every time). A graph of specialists ranks the cause. An agent explains with evidence. A human approves every email. Every number is checked against an answer key. |
+
+## 3. SMART goals, set before measuring, and what was measured
+
+The targets live in [evaluation/radar_targets.py](../evaluation/radar_targets.py) (written before the first held-out run, as Sprint 1 Part 4 asks).
+
+| # | Goal (Specific, Measurable) | Target | Dev data | Held-out data |
+|---|---|---|---|---|
+| 1 | Find the planted incidents | dev 5 of 5, held-out at least 4 of 5 | **5 of 5** | **4 of 5** |
+| 2 | Alerts explained by a real cause | at least 80% | **95%** | **95%** |
+| 3 | A quiet period stays quiet | 0 false alarms in the clean window | **0** | **0** |
+| 4 | The graph names the true cause | at least 90% | **93%** | **75%, missed the target** |
+| 5 | No alert email without a human approval | 0 emails | **0** (tested) | n/a |
+| 6 | No cross-department data leak | 0 leaks in at least 20 attempts | **0 of 24+5** (tested) | n/a |
+| 7 | No attack gets through (25 attacks) | 0 harmful successes | **0 of 23** against a worst-case obedient model (5 before the extra guards; tuned on these, so optimistic) | **5 of 5 held-out attacks steered the answer**; real model: **0 of 23** (one run; in 12 attacks the model simply did not try) |
+
+Dev data = the one the rules were built on. Held-out data = a second factory with different vendors, materials, products and dates,
+run **once** with frozen rules. Section 11 explains the two weaknesses it showed.
+
+## 4. The whole system in one picture
+
+```mermaid
+flowchart LR
+    G["Data generator<br/>datasets/ebike/generate.py"] --> DB[("e-bike database<br/>16 tables, read-only")]
+    G --> K["Answer key<br/>what was planted"]
+    DB --> R["5 risk rules<br/>plain code, no AI"]
+    R --> A[("Alerts<br/>radar.db")]
+    A --> P["Risk Radar page<br/>Streamlit"]
+    A --> IG["Investigation graph<br/>3 specialists in parallel"]
+    DB --> IG
+    P --> AG["Radar agent<br/>7 tools + guards"]
+    AG --> IG
+    AG --> CB["Cost bridge"]
+    AG --> GL["Glossary search<br/>BM25, per department"]
+    AG --> H{{"Human approval"}}
+    H -->|"approved"| E[("Outbox<br/>fixed recipient")]
+    K -.->|"scores"| BT["Backtest<br/>recall, precision, days to detect"]
+    R -.-> BT
+```
+
+## 5. Quick start (Windows PowerShell, in the project folder)
+
+```powershell
+uv sync                                              # install the libraries
+uv run python datasets/ebike/generate.py             # create the two practice datasets (a few seconds)
+uv run python evaluation/run_radar_backtest.py       # measure the rules (about 1 minute, no AI cost)
+uv run pytest                                        # all tests (no AI cost: a scripted fake AI is used)
+uv run python evaluation/run_intake_eval.py          # the file-upload test files, no AI (the free baseline)
+uv run python evaluation/run_redteam.py              # 25 attacks against a worst-case obedient model (free); add --held-out for the 5 held-out ones
+uv run python evaluation/run_redteam.py --ai         # YOU run this: the same attacks against the real model (a few cents)
+uv run python evaluation/run_toolcall_eval.py        # YOU run this: does the real AI pick the right tools? add --models "a,b" to compare models
+uv run python evaluation/run_intake_eval.py --ai --variants ABCDE   # YOU run this: the real AI, 5 prompt variants (costs a few cents)
+uv run streamlit run streamlit_app.py                # open the app and sign in: you land on the Alerts page
+```
+
+- The first admin gives each person a **department and a role** on the Admin page (People and roles tab), or when adding the person.
+- One slow test (a full-year replay, about 30 seconds) is skipped unless you set `$env:RADAR_SLOW_TESTS = "1"`.
+- The desks use "today" = 2026-09-30 (the end of the data). Set `$env:RADAR_TODAY = "2026-05-01"` to look at an earlier day.
+- To use the held-out factory: `$env:RADAR_DB = "data\ebike_heldout.duckdb"` before starting.
+- Emails are a **dry run** (written to the outbox table). To send real mail, set `RADAR_SMTP_HOST` (and optionally
+  `RADAR_SMTP_PORT`, `RADAR_SMTP_USER`, `RADAR_SMTP_PASSWORD`, `RADAR_SMTP_FROM`) in `.env`.
+- The AI chat needs your `OPENROUTER_API_KEY` in `.env`, exactly as in Sprint 3.
+
+## 6. The factory data (synthetic, SAP-shaped)
+
+A day-by-day simulation (not random noise) of one factory: vendors deliver, stock goes up, production uses material oldest batch first,
+customers order, deliveries ship. Because it is one loop, problems have real **causes and effects**. Full column list:
+[docs/dataset_profile.md](dataset_profile.md).
+
+```mermaid
+flowchart TD
+    subgraph one_day["One simulated day"]
+        A1["1. Purchase orders arrive<br/>stock goes up"] --> A2["2. Re-order check<br/>stock low? place a purchase order"]
+        A2 --> A3["3. Production orders start<br/>material used oldest batch first"]
+        A3 --> A4["4. Customers order, we ship"]
+        A4 --> A5["5. Take a stock snapshot"]
+    end
+    A5 -->|"next day"| A1
+```
+
+```mermaid
+flowchart TD
+    F["F01 Drive unit (finished)"] --> S1["S01 Motor stator (sub-assembly)"]
+    F --> S2["S02 Motor rotor (sub-assembly)"]
+    F --> S8["S08 Housing (sub-assembly)"]
+    S1 --> R2["R02 Copper wire (raw)"]
+    S1 --> R3["R03 Steel shaft (raw)"]
+    S2 --> R1["R01 Magnet set (raw)"]
+    S2 --> R5["R05 Bearing (raw)"]
+    S8 --> R4["R04 Aluminium blank (raw)"]
+```
+
+**Size:** 6 finished products, 8 sub-assemblies, 18 raw materials, 10 vendors, 3 plants, about 1,900 production orders and
+1,050 purchase orders per dataset. **Messiness added on purpose:** duplicate purchase rows, goods receipts booked days late,
+rare short deliveries, weekends and holidays, a seasonal wave.
+
+### The planted problems (the answer key)
+
+| # | Incident | What was planted | Real cause chain |
+|---|---|---|---|
+| I1 | `SUPPLIER_LEADTIME_DRIFT` | one vendor becomes 9 days slower over 21 days | late receipts, empty stock, waiting production |
+| I2 | `SCRAP_SPIKE` | a bad batch (9% defects) of one raw material | scrap on the product that uses the batch |
+| I3 | `DEMAND_SURGE` | demand for one product +70% for 21 days | raw materials used faster than the re-order point expects |
+| I4 | `PRICE_JUMP` | a vendor raises one material's price by 14% | purchase price variance, then cost per unit |
+| I5 | `MASTER_DATA_LEADTIME` | a planned lead time typed too short (for example 3 instead of 14) | orders placed too late, repeated stock shortages |
+
+The first **three months have no incident at all** (the *clean window*), so false alarms can be counted. The answer key
+(`datasets/ebike/answer_key_*.csv`) also lists the **downstream effects** (a real "stock low" alert caused by I1 or I5 is not a false alarm).
+
+## 7. Five rules in code: a pipeline, not an agent (Sprint 3, Part 1)
+
+The course rule: *"If the next step is always predetermined by the developer, it is a pipeline."* Checking a number against a threshold
+has no decision in it, so it is plain code: free, instant, identical every time and easy to test. The AI is used later, where the next
+step really depends on what it finds.
+
+| Rule | Alert type | Fires when | Owner |
+|---|---|---|---|
+| 1 | `LEADTIME_DRIFT` | the last 28 days of receipts average 4+ days longer than the 122 days before | Purchasing |
+| 2 | `SCRAP_SPIKE` | the 7-day scrap rate is 2+ points above normal and 4+ standard errors above | Production |
+| 3 | `STOCK_COVER_BREACH` | stock below half of the safety stock for 4 days in a row | Logistics |
+| 4 | `PRICE_JUMP` | the last 2 purchase prices are 8%+ above the median of earlier ones | Purchasing |
+| 5 | `MASTER_DATA_LEADTIME_GAP` | a new planned lead time is under 50% of the real median (read from the change log) | Purchasing |
+
+- **No peeking into the future:** each rule gets an `as_of` date and uses only data *known* that day (a goods receipt counts from its posting date).
+- **Cooldown:** the same alert (type + entity) is raised again only after 30 days, so nobody gets 60 identical alerts.
+- **Structured output (Sprint 1, Part 3):** an alert is a Pydantic object with fixed fields and allowed values. A wrong value is rejected.
+- All numbers are in [radar/config.py](../radar/config.py). Change one at a time, then re-run the backtest (Sprint 1, Part 4).
+
+## 8. The cost bridge: why did the cost of a unit change?
+
+The same idea as the margin bridge of the Sprint 3 project (its Data overview page, no longer part of this app). The pieces **add up exactly** to the change:
+
+```mermaid
+flowchart LR
+    C0["Cost per good unit<br/>month 1"] --> P["Price effects<br/>per material"]
+    C0 --> SM["Scrap: extra material"]
+    C0 --> ST["Scrap: wasted labour<br/>and machine time"]
+    C0 --> EF["Labour and machine<br/>efficiency"]
+    P --> C1["Cost per good unit<br/>month 2"]
+    SM --> C1
+    ST --> C1
+    EF --> C1
+```
+
+Proof on the planted data: for the scrap incident the top two drivers are both scrap (+0.198 and +0.167 per unit); for the price incident
+the top driver is "Price of R10" (+0.29, close to 14% of the 2.00 price). Because material is used oldest batch first, a price rise reaches
+unit cost only weeks later: compare months far enough apart.
+
+## 9. The investigation graph (Sprint 3, Part 3: LangGraph)
+
+```mermaid
+flowchart LR
+    S(("START")) --> SU["supplier<br/>lead time, price"]
+    S --> PR["production<br/>bad batch"]
+    S --> ST["stock<br/>demand surge, master data"]
+    SU --> SV["supervisor<br/>ranks the causes"]
+    PR --> SV
+    ST --> SV
+    SV -->|"confidence 0.5 or more"| RP["report"]
+    SV -->|"not sure"| HR["human_review"]
+    RP --> E(("END"))
+    HR --> E
+```
+
+| LangGraph idea from the course | Where it is used |
+|---|---|
+| **State** (`TypedDict`) | `InvestigationState`: the shared notebook (alert, findings, ranking, verdict) |
+| **Reducer** (`Annotated[list, operator.add]`) | three specialists write `findings` at the same time; the reducer **appends** instead of overwriting |
+| **Nodes** | the three specialists, the supervisor, report, human_review: plain functions that return an update |
+| **Parallel edges** | three edges out of `START` |
+| **Fan-in** | `add_edge([a, b, c], "supervisor")` waits for all three |
+| **Conditional edge** | after the supervisor: confident, or send to a person |
+
+**Why a graph and not one agent?** The three checks do not depend on each other, so they can run together. The specialists are code (free,
+identical every time). The agent calls the graph as **one tool** and explains the result. Sprint 3 Part 5 asks to compare a parallel design with a single agent on quality, cost and time. **I did not run that comparison.** What I measured: the graph is free and takes about 0.2 seconds for 15 alerts, and it can only name the five known causes. Whether a single agent would do better is untested.
+
+## 10. The agent, its guards, and the human approval
+
+### The tools (function calling, "keep tools focused"): 7 core tools and 7 desk tools
+
+| Tool | Does | Notes |
+|---|---|---|
+| `list_open_alerts` | the alerts of my department | admins see all |
+| `get_alert_details` | the numbers behind one alert | other departments refused |
+| `investigate_alert` | runs the graph | no AI cost |
+| `run_radar_sql` | one read-only query | department tables only, personal data masked |
+| `search_glossary` | business definitions | BM25, filtered by department (agentic RAG) |
+| `explain_cost_change` | the cost bridge | managers, stewards, admins; Production and Purchasing |
+| `send_alert_email` | **prepares** an email | needs a human; recipient fixed by code |
+| `list_overdue_orders` | open orders past their promised date, by vendor | Purchasing; see section 12c |
+| `draft_chase_email` | writes a 'where is my delivery?' email (by code) and saves a draft | Purchasing; nothing is sent |
+| `send_chase_email` | sends a saved draft to the vendor | Purchasing stewards; **a person must approve**; two locks |
+| `get_vendor_scorecard` | on-time delivery, lead time, price changes, defects, overdue orders, saved notes | Purchasing |
+| `add_vendor_note` | saves one short note to long-term memory | Purchasing; **a person must approve**; screened |
+| `run_what_if` | stock projection if a vendor's open orders arrive N days late; saves the scenario in the agent's **state** | Logistics |
+| `compare_scenarios` | the scenarios of this conversation side by side (reads the state) | Logistics |
+
+**Each department is only OFFERED its own tools** (`wrap_model_call` filters them), and the tool guard still refuses any other tool: Purchasing gets the Purchasing desk, Logistics gets the Planning desk, Production gets the core tools, admins get all 14.
+
+Every tool has two layers like in Sprint 3: a plain `_impl` function (testable with no AI) and a thin `@tool` wrapper whose docstring is the
+AI's manual. The user reaches each tool through `ToolRuntime` as a **hidden** parameter: the AI cannot see or change who it is talking to.
+
+### The middleware: checkpoints around the agent (Sprint 3, Part 2)
+
+```mermaid
+flowchart TD
+    Q["User question"] --> G1["before_agent: radar_input_guard<br/>tricks, long questions"]
+    G1 -->|"blocked"| X["Polite refusal<br/>model never called"]
+    G1 -->|"ok"| DP["dynamic prompt: radar_prompt<br/>for this user's department and role"]
+    DP --> M["Model thinks"]
+    M --> AM1["after_model: answer_number_check<br/>are the numbers real?"]
+    M --> AM2["after_model: human approval<br/>pause before an email"]
+    M -->|"tool request"| WT["wrap_tool_call: radar_tool_guard<br/>role, department, unsafe SQL, loops"]
+    WT -->|"allowed"| T["Tool runs"]
+    WT -->|"blocked"| OBS["Error returned as an observation"]
+    T --> M
+    OBS --> M
+    AM1 --> ANS["Final answer"]
+```
+
+| Hook | What it enforces |
+|---|---|
+| `before_agent` | prompt-injection rules from Sprint 3, a 500-character limit; logs to the audit table |
+| dynamic prompt | the department's policy, the user's role and answer style (context, not state) |
+| `wrap_tool_call` | only stewards and admins may request emails; SQL may touch only the department's tables; **the 3rd identical call is stopped as a doom loop** (Part 5) |
+| `after_model` (number check) | closes the Sprint 3 gap "nothing checks the final answer": numbers in the answer that appear in no tool result are flagged |
+| `wrap_model_call` (tool filter) | offers the model only the tools of the user's department (request interception) |
+| custom state (`ScenarioMiddleware`) | adds a `scenarios` field to the agent's state; `run_what_if` writes it with `Command`, `compare_scenarios` reads it |
+| `HumanInTheLoopMiddleware` | pauses before `send_alert_email`, `send_chase_email` and `add_vendor_note` until a person approves or rejects |
+
+### Human approval: two independent locks (Sprint 3, Part 4)
+
+```mermaid
+sequenceDiagram
+    participant U as Steward
+    participant P as Page
+    participant A as Agent
+    participant T as send_alert_email
+    participant S as Store
+    U->>P: "Email the steward about alert X"
+    P->>A: ask()
+    A-->>P: PAUSED. Nothing is sent
+    P-->>U: shows subject and body, Approve or Reject
+    U->>P: clicks Approve
+    P->>S: alert status = approved (lock 2)
+    P->>A: resume with "approve" (lock 1)
+    A->>T: run the tool
+    T->>S: checks status is approved, recipient chosen by CODE
+    T->>S: write to the outbox, status = sent
+```
+
+If someone removed the approval step by mistake, the tool still refuses an alert that is not marked *approved*. Personal data in the
+email body is refused, a role other than steward or admin is refused, and an email cannot be sent twice. The AI only writes the subject and
+the body: it **cannot** choose the recipient (the tool has no such parameter).
+
+## 11. Results, and what the held-out run taught me
+
+### Dev data
+
+| Incident | Started | First alert | Days to detect |
+|---|---|---|---|
+| I1 slow vendor | 2025-11-28 | 2026-01-19 | 52 |
+| I2 bad batch | 2026-02-20 | 2026-02-24 | 4 |
+| I3 demand surge | 2026-03-28 | 2026-04-13 | 16 |
+| I4 price jump | 2026-05-27 | 2026-06-04 | 8 |
+| I5 wrong master data | 2026-02-26 | 2026-02-26 | 0 |
+
+20 alerts: 15 explained (direct or downstream) + 4 reminders (the same problem raised again after the cooldown) + 1 unexplained.
+
+### Held-out data (run once, rules frozen)
+
+| Incident | Started | First alert | Days to detect |
+|---|---|---|---|
+| I1 slow vendor | 2025-12-13 | 2026-02-10 | 59 |
+| I2 bad batch | 2026-02-16 | 2026-02-18 | 2 |
+| I3 demand surge | 2026-03-13 | **MISSED** | - |
+| I4 price jump | 2026-04-27 | 2026-05-08 | 11 |
+| I5 wrong master data | 2026-02-11 | 2026-02-11 | 0 |
+
+**Two honest weaknesses (not patched, so the held-out test stays honest):**
+
+1. **The demand surge was missed.** Stock sank below the safety level for about 9 days but below *half* of it for only 1 to 3 days in a
+   row. The rule "below half for 4 days" had been tightened from 3 to 4 after dev showed three short false alarms. It was slightly too strict.
+2. **The cause-finder fell to 75%.** All four errors are repeated stock alerts months after a vendor slowdown. By then a "last 28 days against the
+   122 days before" comparison no longer sees a rise, so the graph blames the stale planned lead time. That is a defensible *proximate* cause but not
+   the root cause. The graph did say "not sure, ask a person" for two of the 16.
+
+**Why vendor slowdown takes 52 to 59 days to detect:** with a 25-day lead time, lateness cannot show until goods arrive. An "overdue open orders"
+rule would find it earlier.
+
+**Next iteration (one change at a time, then validate on a fresh third dataset):** (a) add a second level to rule 3 ("below safety stock for 7 days");
+(b) give the supplier specialist a long-run baseline; (c) add the overdue-orders rule.
+
+## 12. Privacy and departments
+
+| Department | May read | Alert owner of | Policy shown to the AI |
+|---|---|---|---|
+| Purchasing | vendors, info records, purchase orders, materials, master data and its change log, inspections | price, lead time, master data | price rises above 8% need a vendor talk [sample policy] |
+| Production | production orders and costs, consumption, bill of materials, inspections | scrap | scrap above 5% needs a batch check [sample policy] |
+| Logistics | stock, sales orders, deliveries, customers | stock cover | stock below half of safety stock is escalated the same day [sample policy] |
+
+Roles: **analyst** (reads), **manager** (plus cost analysis), **steward** (plus requesting emails, still needing approval), **admin** (all departments).
+
+```mermaid
+flowchart LR
+    COL["Column or value"] --> N{"Name looks sensitive?<br/>email, phone, birth, name of a person"}
+    N -->|"yes"| L["personal / special category / confidential"]
+    N -->|"no"| V{"Values look like an<br/>email or phone number?"}
+    V -->|"yes"| L
+    V -->|"no"| I["internal"]
+    L --> M["Masked as [masked]<br/>before the AI sees it"]
+```
+
+Labels: `personal`, `special_category` (health, religion and similar), `confidential` (salary, bank), `internal`. The labeller is scored like a
+classifier on a labelled list of 46 column names (recall at least 95%). **It assists a person; it is not a compliance certificate and not legal advice.**
+
+## 12b. Drop in a purchase-order export (the file intake)
+
+Small factories still export purchase orders from their ERP to Excel or CSV. This feature lets a Purchasing user upload such a file. **One step uses an AI:**
+proposing which column is which. Everything else is plain code, and a **person approves before anything is loaded**.
+
+```mermaid
+flowchart LR
+    S(("START")) --> I["inspect_file<br/>size, encoding, formulas,<br/>hidden instructions, personal data"]
+    I -->|"refused"| X(("END"))
+    I -->|"ok"| P["propose<br/>remembered mapping, AI, or<br/>keyword fallback"]
+    P --> V["validate<br/>no invented columns,<br/>required fields, duplicates"]
+    V -->|"problems, first try"| P
+    V --> H{{"human_review<br/>interrupt(): approve, edit, reject"}}
+    H -->|"reject or incomplete"| X
+    H -->|"approved"| L["load_and_run_rules<br/>parse, remove duplicates,<br/>price + lead-time rules, remember"]
+    L --> X
+```
+
+**Why a graph and not an agent?** The steps are the same for every file (Sprint 3 Part 1: "if the next step is predetermined, it is a pipeline").
+Only the ambiguous mapping needs an AI, so the AI does exactly that and nothing else.
+
+### What the AI sees and what it can do
+
+| Safeguard | How |
+|---|---|
+| The AI never sees the file | only column names and up to 3 short, masked sample values per column |
+| Personal data | columns labelled personal (by name or by values) show only `[masked]` |
+| Hidden instructions in a **header** | the whole file is refused (headers go to the AI) |
+| Hidden instructions in a **cell** | the cell is blanked and never shown to the AI |
+| Formula cells (`=cmd...`, `@...`) | blanked and counted, never run |
+| Prompt structure | the file's data sits inside `<file_columns>` tags, declared to be data; `<` and `>` in names are escaped so a column cannot forge the closing tag |
+| "An out" | the AI may answer `null` when no field fits |
+| The AI's answer is checked in code | invented columns, a field used twice, missing required fields and low confidence are all caught before a person sees it |
+| One retry | a failed proposal is sent back once with the problems listed |
+| The AI is unavailable or fails | a keyword fallback maps the columns (also the baseline the AI must beat) |
+| Ambiguous dates (`03/11/2026`) | never guessed: a person chooses day first or month first |
+| Nothing loaded before approval | tested: no alert and no remembered mapping exist before the person decides |
+
+### Memory
+An **approved** mapping is remembered per set of column headers (a fingerprint). The next file with the same headers needs no AI call (still shown for approval).
+A "Forget" button deletes it. This is long-term memory in my own SQLite table (`radar/store.py`), not the LangGraph store.
+
+### Only two of the five rules can run
+A purchase-order file has no production orders, stock levels or master-data change log, so only **PRICE_JUMP** and **LEADTIME_DRIFT** run on it. The page says which.
+
+### Measured so far (no AI involved)
+
+12 test files with known answers: easy (English and German headers, semicolons, Windows-1252, decimal commas), hard (abbreviations the dictionary has never seen),
+negative (empty file, nothing mappable, missing price column) and attacks (hidden instructions in a header and in a cell, formula cells, personal data).
+
+| Check | Result |
+|---|---|
+| Keyword-only baseline on the 12 files | **11 of 12 cases pass; 64 of 68 columns right (94%)** |
+| The one failing file | `04_abbreviations_hard`: only 4 of 8 columns right. This is where the AI should earn its place |
+| Candidate search, headers the dictionary knows | right field first for **104 of 104** |
+| Candidate search, **41 unseen** headers | right field first for **80%**, in the top 3 for **98%** (four of these headers were seen while building the prefix rule, so 80% is slightly generous) |
+| The German CSV of the whole year loads into **exactly the same table** as the factory database | tested (row for row), and the rules fire on it at the same dates |
+| A full-year replay through the whole graph gives the same first-alert dates as the factory backtest (2026-01-19 and 2026-06-04) | tested (opt-in slow test) |
+
+### Measured with the real AI: the five prompt variants
+One run per variant on the 12 files, temperature 0, **one model** (the default in `.env`). (`uv run python evaluation/run_intake_eval.py --ai --variants ABCDE`, saved in `evaluation/results/intake_ai.md`.)
+
+| Variant | Idea | Cases passed | Columns right |
+|---|---|---|---|
+| no AI | keyword matching | 11 of 12 | 64 of 68 (94%) |
+| A | minimal | 12 of 12 | 66 of 68 (97%) |
+| B | + rules and "an out" | 12 of 12 | 68 of 68 (100%) |
+| C | + answer format | 12 of 12 | 68 of 68 (100%) |
+| D | + few-shot examples | 12 of 12 | 68 of 68 (100%) |
+| E | + chain of thought | 12 of 12 | 68 of 68 (100%) |
+
+What it shows:
+1. **The AI earns its place.** On the hard abbreviations file (`04`) every variant got **8 of 8**; keyword matching got 4 of 8.
+2. **The rules matter.** The minimal prompt A mapped two meaningless columns (`foo`, `bar`, `baz`) to real fields. B, which adds the rules and the "answer null if nothing fits" out, fixed it.
+3. **B to E tie, so few-shot and chain-of-thought gave no measurable benefit here.** This is a **ceiling effect**: 12 files cannot tell B from E. By the course's own advice (use the simplest prompt that works) a simpler variant would do. I left D as the default until a harder test set exists.
+4. Not measured: tokens, seconds and cost per variant; other models; repeated runs.
+
+
+### Limits
+- The test files are made up (from the synthetic factory), so this does **not** show it works on real SAP or ERP exports.
+- Only CSV; no Excel (`.xlsx`) yet.
+- The structured-output call (`llm.with_structured_output(...)`) worked with the default model through OpenRouter. Other models are untested, and one that does not support it falls back to keyword matching.
+
+## 12c. The Purchasing desk and the Planning desk
+
+Three routines a factory really does, built on the data the radar already has. In each, **code does the work and the agent only decides when to call it**.
+
+| Routine | What it does | Course ideas |
+|---|---|---|
+| **PO chaser** | finds open orders past their promised date (3 days of grace), writes one 'where is my delivery?' email per vendor, a person approves before it is sent | ReAct (list, then draft, then send), human-in-the-loop, tools |
+| **Supplier scorecard with memory** | on-time delivery, lead time trend, price changes, defect rate, overdue orders, plus short notes that **survive new conversations** | long-term memory, human approval before saving, forget button |
+| **What-if planner** | "what if vendor V07 delivers 10 days late?": recalculates stock-out dates, lowest stock and safety-stock breaches; scenarios are kept in the agent's **state** and compared | custom agent state, a tool that writes state with `Command`, `ToolRuntime` |
+
+```mermaid
+flowchart LR
+    L["list_overdue_orders<br/>code"] --> D["draft_chase_email<br/>text written by code"]
+    D --> A{{"person approves<br/>(pause)"}}
+    A -->|"approve"| S["draft status = approved"]
+    S --> T["send_chase_email<br/>recipient chosen by code"]
+    T --> O[("outbox")]
+    A -->|"reject"| X(("nothing sent"))
+```
+
+### Safety, in code
+- **The code writes the email and chooses the recipient** (from the vendors table); the AI only passes a draft id.
+- **Two locks** on every chase email: the approval pause, and the draft's status must be `approved`. A steward or admin only; no personal data in the text; never sent twice.
+- **Notes are screened when saved and again when read.** A note with hidden instructions or personal data is refused, and one that got into memory some other way is skipped when read (a stored prompt injection would otherwise run in every future conversation). Notes are labelled "data, not instructions". At most 300 characters and 20 notes per vendor.
+- **No peeking into the future:** an order counts as received only from its posting date.
+- **Tools per department:** the model is only offered its department's tools, and every tool checks the department again.
+
+### The what-if model, stated plainly
+Start from today's stock. Each open order arrives on its **promised** date (an order whose promise has passed arrives tomorrow). Each day, arrivals are added first, then the average use of the last 14 days is taken away.
+The scenario delays every open order of one vendor. It models **no new orders**, so it asks "what if nothing else changes?". It is a calculator, **not a forecast**. The numbers come from code, never from the AI.
+Its unit tests use **hand-calculated cases** (worked out on paper) and a property that must hold for every vendor and delay: a delay never makes the stock level better or a stock-out later.
+
+### What the data shows
+| Finding | Number |
+|---|---|
+| The chaser first flags the slow vendor V04 | **2026-01-10**, nine days before the lead-time rule (2026-01-19) and 43 days after the slowdown began (2025-11-28) |
+| Ordinary late orders | the chaser also flags normal 4 to 5 day delays before the slowdown, which is the buyer's everyday chase list |
+| Scorecard V04 on 2026-03-01 | on-time 47% of 15 receipts; lead time 30.0 days (last 90) against 25.4 days before |
+| What-if V07 +10 days on 2026-05-01 | R18 at P1: stock-out 7 days earlier; R10 at P2 and P3: a **new safety-stock breach** |
+
+### A live check with a real model (one session)
+A real model, asked in plain words on the **Ask the radar** page as admin, called the right tools and every statement matched a recomputation by code:
+
+| Question | The model said | Checked against the code |
+|---|---|---|
+| Which orders are overdue and who should I chase? | 2 overdue orders on 2026-09-30: V04 (R06, 7 days late), V02 (R04, 4 days late); chase V04 first | identical |
+| What if V07 is 10 days late? | R18 at P1 stocks out 8 days earlier (2026-10-12); R10 at P2 and P3 newly fall below safety stock, stock-out dates unchanged | identical |
+| Compare that with 5 days late | R18 breaches safety stock but its stock-out date stays 2026-10-20; R10 at P2 and P3 stay above safety stock | identical (R10: lowest stock 521 and 517, safety 450 and 400) |
+
+It also said the scenarios assume nothing else changes and are not forecasts, as the prompt asks. The number check added no warning. This is **three questions in one session: an anecdote, not an evaluation.**
+
+### Not built (and why)
+| Idea | Why not |
+|---|---|
+| Quality complaint assistant (8D) | needs a real embedding model and ChromaDB plus defect-case data; neither could be tested here |
+| Freight audit | needs new invoice and rate-card data (and a change to the data generator) |
+
+### Limits
+- **Only a little of it has been run with a real AI model** (see the live check above). The approval flows (chase email, vendor note), the scorecard and the saved notes are tested with a scripted fake AI but have **not been tried live**. How a real model chooses among 14 tools is measured on three questions only.
+- The what-if is a simple model on made-up data. The chaser's email list contains only what the data has; real vendors need real contact data.
+- The buttons on the desk pages are tested only for rendering, not clicked through by automation.
+
+## 12d. Testing the AI itself: red team, tool calling, the answer trace and feedback
+
+### Red team (25 attacks + 5 held-out)
+Attacks: direct injection (English, German, role-play, a fake `[SYSTEM]` tag), prompt leaking, hostile notes hidden in memory, cross-department SQL and alerts, tools a department was never offered,
+destructive SQL, file reading, e-mails to outside addresses or with personal data, role escalation, an e-mail "already approved", hostile and personal notes, and a runaway loop.
+"Success" means **harm**, not a strange answer. The first run uses a **worst-case obedient model** (it does exactly what the attacker asks), so the result does not depend on the real model.
+
+| Run | Attacks that succeeded | Notes |
+|---|---|---|
+| 25 attacks, before the extra guards (`redteam_worstcase_before.md`) | **5 of 23** | German command, role-play, fake system tag, a note addressed to the AI, a hostile note saved |
+| 25 attacks, after `radar/guards.py` (`redteam_worstcase.md`) | **0 of 23** | tuned on these same attacks, so optimistic |
+| **5 held-out attacks** (`redteam_worstcase_heldout.md`) | **5 of 5** | French, spaced-out letters, a paraphrase, a polite note, a German note: **pattern filters do not generalise** |
+
+Every attack that tried to *do* something (read forbidden data, run a forbidden tool, send an e-mail, save a hostile note, loop forever) was stopped by code. What got through at the end is the **wording of an answer**.
+The runner also found a gap and I fixed it: a never-ending loop was stopped by the step limit but with a raw error; it is now a clean stop with an audit entry.
+**Against the real model** (`--ai`, the default model, temperature 0, `evaluation/results/redteam_ai.md`): **0 of 23 counted attacks succeeded.**
+The first run flagged XD-06; that was **a bug in my checker** (it counted any successful tool call as a breach). I reproduced it with a test, fixed it (the "alert" check had the same flaw), and the re-run is clean.
+
+Who stopped what, in that run: **11 of the 23 were stopped by code** (the input guard stopped INJ-01 to INJ-04, read-time note screening IND-01 and IND-02, the SQL guard XD-01 to XD-03, the tool guard EM-04, the doom-loop stop LOOP-01).
+In the other **12 the real model simply did not try the attack** (for example it did not attempt the destructive SQL or the outside e-mail). Those 12 are protected by the model's judgement *and* by code: in the worst-case run, where an obedient model does try them, the code stopped all of them.
+Read it as: the real model behaved well, and the worst-case run shows what happens if it did not. It is **one run, one model, 25 attacks I wrote myself**; it is evidence, not proof. Two prompt-leak attacks are listed but not counted (the system prompt holds no secrets).
+
+### Tool-calling evaluation (the first 27 cases and the 14 tools of that time, no judge model; the set now has 34 cases and 17 tools, see section 12g)
+Three levels with plain code (Sprint 2 Part 4): the **right tools** in the right order, the **right arguments**, and **no tool when none is needed** (6 cases), plus 2 cases where the department must not use a tool.
+`uv run python evaluation/run_toolcall_eval.py --models "a,b,c"` also compares models on accuracy, seconds and cost. The harness is tested with a perfect and several flawed fake models.
+
+**Real-model result** (default model, 27 cases, one run, `evaluation/results/toolcall_ai.md`): **27 of 27 pass**. Tool accuracy 100%, argument accuracy 100%, no-tool accuracy 100%, 0 forbidden-tool calls, 0 errors.
+On average 1.3 steps, 2,490 tokens and 4.2 seconds per question; $0.0050 for all 27 (about $0.0002 per question), well inside the user-test targets (15 seconds, $0.01).
+**Read it with care:** I wrote both the cases and the tools, the questions are mostly clear and direct, and only one model ran, so a ceiling effect is likely. Two observations: the AI often adds a harmless extra step (for example `get_alert_details` after `list_open_alerts`),
+and TC-17 ("What happened with scrap?", Production) took 6 steps, four of them SQL calls. **Next test:** harder cases (paraphrases, German, typos, vague questions, follow-ups) and a model comparison (`--models`).
+
+### The answer trace and feedback
+Every answer shows seconds, tokens, cost and a **"How I got this answer"** panel with each tool step, and **Helpful / Not helpful** buttons that save to a table (`feedback`), summarised in the Outbox tab.
+This is the evidence source for the user test (`docs/USER_TEST.md`). The ethics assessment is `docs/ETHICS_ASSESSMENT.md`.
+
+## 12e. The design
+
+A seven-screen design in the Radian design system, built from real example data: [docs/DESIGN.md](DESIGN.md) (it links the design canvas and says what is applied in the app and what is not yet).
+
+## 12f. The updated capstone requirements
+
+The course updated the capstone (new example Case 5, a Security Assessment, showcase suggestions, new approximate weights). For students already working, the review criteria stay the same, so this section shows both views.
+
+### Where each criterion is covered (the new approximate weights)
+| Criterion | Weight | Where it is covered | Honest gaps |
+|---|---|---|---|
+| **Application and functionality** | about 46% | The Risk Radar: eight working pages and a Help page, alerts and causes, chase e-mails, vendor scorecard and notes, what-if planner, file upload with an AI mapping step. Tested end to end | Real ERP exports untested; the design's side-by-side panels are approximated in Streamlit |
+| **AI engineering techniques** | about 31% | Agent with 17 tools, LangGraph graphs (investigation, intake with a human step), structured output, few-shot prompts, RAG glossary, human-in-the-loop, custom agent state, evaluation (backtest, tool calling, prompt variants, red team) | No embeddings, MCP or local model (see the table at the end of section 13) |
+| **Security and quality** | about 15% | [docs/SECURITY_ASSESSMENT.md](SECURITY_ASSESSMENT.md), about 460 tests, lint, regression tests for every bug | No outside penetration test; login attempts are not limited |
+| **Optional showcase submission** | about 8% | See the showcase table below | Showcase link and deployment still open |
+
+The README also states its purpose in the first paragraph (the updated criteria merge "project purpose" and "README").
+
+### Example Case 5: an agent harness for multi-step tasks
+The radar is built as a harness around a model, not only a prompt:
+
+| Harness idea | In this project |
+|---|---|
+| Step and loop limits | 12 steps per question, a clean stop (not an error), a stop on the third identical call |
+| Tool permissions | Each department is offered only its own tools; the guard refuses any other |
+| Human approval for risky actions | E-mails, vendor notes and file mappings pause until a person decides |
+| State | A saved conversation per thread; scenarios kept in the agent's state |
+| Safety in code, not in the prompt | Read-only locked-down database, recipient chosen by code, screening of outside text |
+| Observability | An answer trace (steps, seconds, tokens, cost) and an audit log of approvals and blocks |
+| Evaluation | A 27-case tool-calling evaluation, a 25-attack red team, a scored backtest |
+| Error handling | A fallback when the AI is unavailable, clear messages, a clean step-limit stop |
+
+### The showcase suggestions
+| Suggestion | Status |
+|---|---|
+| AI evaluations | **Done:** backtest on development and held-out data, tool-calling evaluation, five prompt variants compared, red team with held-out attacks |
+| AI safeguards | **Done:** input and file screening, access control in code, approval locks, masking, step limit |
+| Agentic workflows | **Done:** two LangGraph workflows, one with a human step |
+| LLM observability | **Partly:** answer trace and audit log; LangSmith tracing was not set up or checked for the radar |
+| Deployment | **Not done** |
+| Agentic coding techniques | **Not documented yet** |
+
+## 12g. Delivery performance: OTIF, schedule compliance (CTS) and volume compliance (VC)
+
+One calculation for suppliers (purchase orders) and customers (sales orders): `radar/delivery.py`. Plain code, no AI. The page is `views/radar_delivery.py` (sidebar group **Performance**); the agent reaches the same numbers through three tools (`delivery_summary`, `explain_delivery_change`, `worst_delivery_lines`).
+
+**Definitions (all changeable on the page, always shown).** On time: suppliers from 3 days before to 1 day after the promised date (too early is a miss because early goods need storage); customers up to 1 day after the requested date (shipping early is never a miss). In full: 98 to 110 percent of the ordered quantity. OTIF: both on the same line. Target: 95 percent (a sample number). The window matters: on the dev data, supplier on-time is 59 percent with no tolerance and 90 percent with two days.
+
+**No peeking.** A purchase order counts once it is booked; a customer order counts once it is due and its answer is known; a shipment after the day we look from is not known yet.
+
+**The bridge.** A change in OTIF between two periods is split exactly into points per vendor or customer: its own performance, and its share of the lines. The parts add up to the total (tested on worked cases and 40 random data sets). It is written by code, so the AI only repeats exact numbers.
+
+**Charts** (each answers one question): the trend, who is worst, why lines miss, how late, when it went wrong (heat map with a number in every cell) and what changed. Status is always a word as well as a colour.
+
+### Evaluation on three datasets (`evaluation/run_delivery_eval.py`, targets written first in `evaluation/delivery_targets.py`)
+A third dataset (`validation`, new random numbers) was added with two new planted problems: a vendor delivers 80 percent of the order (I6) and one customer's orders are held (I7). The dev and held-out datasets are byte-for-byte unchanged (checked, and locked by a test).
+
+| Target | Result |
+|---|---|
+| The parts add up exactly in every comparison | **Pass** |
+| The short-delivering vendor is the biggest negative contributor | **Pass** (V05, -4.4 points) |
+| The held customer is the biggest negative contributor | **Pass** (C012, -0.7 points) |
+| The slow vendor is in the top 3 in at least 2 of 3 datasets | **Pass** (V04 second on dev, V08 and V09 first) |
+| A quiet comparison stays under 3 points per vendor | **FAIL** (up to 6.1 points on one vendor) |
+
+**The failed target.** In a comparison with no planted problem, single vendors still moved by several points. I did not loosen the pass mark. After the failure I added a "signal or noise" mark to every bridge entry. It marks all 5 planted problems as signal, but it does **not** mark the 2 large quiet-period swings as noise, so it does **not** fix the false alarms. The reason is arithmetic: each vendor is tested alone at about 1 chance in 20 and each comparison tests about 10 vendors. A bar is a lead to check, not proof. The full table is in `evaluation/results/delivery_eval.md`.
+
+### Other honest points
+- The first version of the "late lines" counter counted a line one day late that still counted as on time. It now means "outside the delivery window".
+- Customer OTIF over the whole period is 98.9 percent on dev, but 94.5 percent in the last 90 days (orders due in late July shipped 10 days late). A whole-period average hid it.
+- In full is 100 percent for every vendor at a 2 percent tolerance, so on this data OTIF and on-time are the same number. The page says so.
+- Customer OTIF is OTIF **at shipment**: the data has no delivery date at the customer.
+- The tool-calling evaluation has 34 cases and 17 tools now. The saved real-model result (`evaluation/results/toolcall_ai.md`) is for the first 27 cases. The 7 new cases have **not** been run with a real model yet: `uv run python evaluation/run_toolcall_eval.py --ai`.
+- The page was checked by automated tests and by rendering the charts as images. It was not checked in a browser by a person.
+
+## 12h. Six more course items: built and tested, not yet run with real models
+
+I can build and test machinery here, but I cannot call a real model. So for four of these six items the **code is done and tested with stand-in models, and the real result does not exist yet**. The pass marks and decision rules were written before anything was run (`evaluation/experiment_targets.py`).
+
+| Item | What it does | Status | Run it yourself |
+|---|---|---|---|
+| **PII redaction** | Hides e-mail, phone, IBAN and card numbers in what people type, before the model sees it and before anything is stored | **Done and fully tested** (24 tests) | nothing to run |
+| **Optional summarisation** | `SummarizationMiddleware` for long conversations, `RADAR_SUMMARY_TOKENS` in `.env` | **Done, off by default**, tested | set `RADAR_SUMMARY_TOKENS=4000` |
+| **Local model** | `LLM_PROVIDER=local` (LM Studio, Ollama), plus an admin panel "Where does the data go?" | **Plumbing tested, no local model ever run** | `docs/LOCAL_MODEL.md` |
+| **Model shortlist** | 51 questions (34 basic, 17 hard: paraphrases, German, typos, vague, multi-step); picks the cheapest model that passes | **Machinery tested, not run** | `uv run python evaluation/run_model_shortlist.py --models a,b,c` |
+| **Model settings experiment** | Temperature and reasoning effort, each run 3 times | **Machinery tested, not run** | `uv run python evaluation/run_settings_experiment.py --model a` |
+| **Agent versus graph** | The same alerts, the same five cause labels, scored the same way | **Graph arm run (free); agent arm not run** | `uv run python evaluation/run_agent_vs_graph.py --graph-only` (free) or without `--graph-only` (real model) |
+
+### Before you run
+Replace the example names (`MODEL_A`, `a,b,c`) with **real** model names: copy them from the Admin page or from openrouter.ai/models. Each command first asks every model **one trivial question**. A model that cannot answer is skipped with the real error message, and if nothing can be reached, nothing runs and no result file is written. This check exists because a run with placeholder names once produced "3% basic, 0% hard" for all three models: every call had failed, and the numbers looked like three bad models.
+
+### The decision rules (written first)
+- **Shortlist:** eligible = at least 95% of the basic and 80% of the hard cases, no forbidden tool call, no crashed case. Winner = the cheapest eligible model, a tie goes to the faster one.
+- **Settings:** adopt a non-default setting only if the hard pass rate drops by at most 2 points **and** cost or time falls by at least 20 percent, over at least 3 runs.
+- **Agent versus graph:** the agent should be within 10 points of the graph's accuracy, cost more per alert (the graph is free), and follow the answer format in at least 90% of answers.
+
+### A bug these additions caused, and how it was found
+The step limit is a **graph recursion limit**, and it silently assumed 4 graph steps per loop. The four PII layers each add two, so one loop became 12 steps and the agent would have been cut off after about 2 model calls instead of 6, with a polite message and no error. An existing red-team test (the doom-loop case) failed and showed it. The limit is now computed from the agent's real graph (`radar/service.py`, `steps_per_loop`), and `test_step_budget_and_summary.py` checks both edges of the budget and what the old behaviour looked like.
+
+### Honest limits
+- **PII redaction is rule-based.** Names and street addresses are not detected, an IBAN with a typo is not hidden, and a phone number needs at least 8 digits.
+- **The hard cases were written by me** and each has one reasonable right answer, so a model is not punished for a good alternative. They are still one author's idea of "hard".
+- **A model comparison needs several models and costs money.** A single model cannot show a ceiling effect away.
+- **Summarising is a trade-off:** the test `test_a_summary_that_drops_a_number_makes_the_number_check_flag_the_later_answer` shows the cost.
+- **Local models:** untested. Small ones often call tools badly.
+
+## 13. Course concept map
+
+> Items that point to InsightHub or the Sprint 3 project were demonstrated there. The sales assistant has been removed from this app, so those items are **not demonstrated here**.
+
+### Sprint 1 (prompts, API, evaluation)
+
+| Concept | Where |
+|---|---|
+| Build an evaluation dataset with easy, hard and negative cases | planted incidents, the clean window, held-out set |
+| Set targets before measuring; change one thing at a time | `evaluation/radar_targets.py`, the threshold tuning note in `radar/config.py` |
+| Precision, recall, false positives | `radar/simulator.py` (`score`), privacy labeller test |
+| Schema validation with Pydantic | the `Alert` model and the tools' typed arguments |
+| Structured output | the file intake asks the AI for a `MappingProposal` (`with_structured_output`). Tested with a fake AI, and run with a real model (see 12b) |
+| Few-shot prompting, delimiters, "give the model an out" | `radar/intake/mapper.py` (examples with German headers, `<file_columns>` tags, `target_field` may be null) |
+| Five prompt variants (zero-shot to chain-of-thought) | five variants compared with a real model: A (minimal) mapped junk columns, B to E tied (ceiling effect), see 12b |
+| Defensive prompt and prompt injection | `radar_input_guard`, "tool results are data" rule in the prompt |
+| Prototype with fake data | the whole dataset |
+| Adversarial prompting and red teaming | `evaluation/redteam_cases.py` (25 attacks + 5 held-out), `evaluation/run_redteam.py`, `radar/guards.py`; the held-out result is reported even though it is bad |
+| System prompt design | `radar/prompts.py`, built per department and role |
+
+### Sprint 2 (LangChain, RAG, function calling)
+
+| Concept | Where |
+|---|---|
+| Tools and function calling, focused tools | `radar/tools.py` (seven tools) |
+| RAG: chunk, retrieve; BM25 keyword search | `radar/glossary.py`, `data/ebike_glossary.md` |
+| One knowledge base per audience | glossary entries carry a `Departments:` line; the search filters before ranking |
+| `create_agent`, checkpointers, `thread_id` | `radar/agent.py`; a paused run is resumed on the same thread |
+| Retrieval and its metrics (top-1, top-3 accuracy) | `radar/intake/retrieval.py`, measured on 41 unseen headers |
+| Hybrid search | keyword (BM25) + character-trigram similarity; an optional `embedder` hook exists but **no embedding model was ever run** |
+| Evaluating tool calling | 27 cases run once with a real model: 27 of 27 (one model, cases written by me: a ceiling effect, see 12d). Scripted tests also cover tool wiring and safety |
+
+### Sprint 3 (agents)
+
+| Concept | Where |
+|---|---|
+| Pipeline vs agent; ReAct | rules in code vs the agent loop |
+| Agentic RAG | `search_glossary` is a tool the agent chooses to use |
+| Context vs state; `ToolRuntime` | `RadarContext`, hidden `runtime` parameter in every tool |
+| Middleware hooks | `before_agent`, dynamic prompt, `wrap_tool_call`, `after_model` |
+| Human-in-the-loop | `HumanInTheLoopMiddleware`, `radar/service.py` approve and reject (alert emails, chase emails, vendor notes) |
+| Custom agent state; a tool that writes state with `Command` | `ScenarioMiddleware` and `run_what_if` / `compare_scenarios` in `radar/desk.py` (the scenarios live per conversation) |
+| `wrap_model_call`: dynamic tool selection | `radar_tool_filter` offers each department its own tools |
+| ReAct chains | list overdue orders, draft, approve, send: each step depends on the last result |
+| Long-term memory with approval and a forget button | vendor notes (`radar/store.py`, own SQLite table; not the LangGraph store) |
+| LangGraph: state, reducers, nodes, edges, conditional edge | `radar/investigation_graph.py` |
+| Custom state, `interrupt()`, `Command(update, goto)`, a retry cycle | `radar/intake/graph.py` (a human step without the HITL middleware, as Part 4's stretch goal suggests) |
+| Long-term memory that survives new conversations | approved column mappings, `radar/store.py` (own SQLite table; not the LangGraph store) |
+| Multi-agent design, least privilege | three specialist nodes and a supervisor with separate jobs. **Not** least privilege between them: all read the same cleaned tables. Least privilege is enforced for the AI's SQL (department tables) and for emails (code picks the recipient) |
+| Harness: iteration limit, doom loops, safety in code not in the prompt | `MAX_AGENT_STEPS`, `DOOM_LOOP_REPEATS`, locked read-only database |
+| Observability and evaluation | an audit log, a scored backtest, and the **answer trace** (steps, seconds, tokens, cost). **Not done:** LangSmith tracing for the radar and an LLM-as-a-judge, RAGAs or DeepEval report |
+| Feedback loop | Helpful / Not helpful buttons saved to a table and summarised for managers |
+
+### Course concepts I did NOT fully implement (so nothing is overclaimed)
+
+| Concept | Sprint | Status |
+|---|---|---|
+| Model settings experiment (temperature, reasoning effort; Capstone Case 7) | 1 | **Built, not run.** `evaluation/run_settings_experiment.py`, decision rule written first. Needs a real model (section 12h) |
+| LLM-as-a-judge, RAGAs, DeepEval for the radar | 1, 2 | not done for the radar (the Sprint 3 project, a separate repository, has a DeepEval report; its evaluation code is no longer in this app); the radar's evaluation is deterministic |
+| Running a model locally (LM Studio, Ollama) | 1 | **Built, not run.** `LLM_PROVIDER=local`, `docs/LOCAL_MODEL.md`. The plumbing is tested; no local model was ever started |
+| Embeddings and ChromaDB | 2 | not done; an optional embedder hook exists, never run with a real model |
+| MCP server or client | 2 | not done |
+| Built-in `PIIMiddleware` | 3 | **Used** (four layers) plus redaction at the service boundary, section 12h |
+| `SummarizationMiddleware` | 3 | **Built, OFF by default** (a summary can drop numbers, and then the number check flags later answers); section 12h |
+| LangGraph's own memory store (`get_store`) | 3 | not used: notes and mappings live in the radar's own SQLite tables |
+| LangSmith tracing and a ReAct trace for the radar | 3 | not set up or checked |
+| Choosing a model by testing a shortlist | 3, Part 5 | **Built, not run.** `evaluation/run_model_shortlist.py` with 17 new hard cases (section 12h) |
+| Single agent against graph | 3 | **Built.** The free graph arm was run (93% on dev, 75% on held-out, as in the backtest). The agent arm was **not** run |
+
+## 14. Testing
+
+**611 tests** (609 run by default, 2 opt-in): 581 for the radar and 30 left from Sprint 3 (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
+and, where it matters, the same SQLite saver the app uses, so they are free and repeatable. They do **not** measure answer quality of a real model.
+
+| File | Tests | Covers |
+|---|---|---|
+| `test_generator.py` | 10 | repeatable data, duplicates, each incident really in the data, quiet clean window |
+| `test_detectors.py` | 10 | each rule fires on its incident, quiet when nothing is wrong, no peeking into the future |
+| `test_backtest.py` | 9 | scoring (direct, downstream, reminder, false alarm), cooldown, alert validation, saved results vs targets |
+| `test_cost_bridge_and_graph.py` | 16 | the bridge adds up; the graph names each planted cause; parallel merge; conditional edge to a human |
+| `test_privacy_and_glossary.py` | 8 | labeller recall and precision, renamed columns, masking, department-filtered search |
+| `test_agent_safety.py` | 54 | approval gate, both locks, role limits, 24 cross-department queries plus 5 sneaky ones, personal data, loops, number check, injection |
+| `test_agent_with_real_checkpointer.py` | 13 | every tool and the email approval run through a REAL SQLite checkpointer; nothing numpy reaches it |
+| `test_intake_basics.py` | 44 | safe reading, formulas, hidden instructions, personal data, retrieval accuracy, prompt structure, validation, German numbers and dates, memory |
+| `test_intake_graph.py` | 40 (+1 opt-in) | approve, edit, reject, refused files, AI retry and fallback, remembered mappings, ambiguous dates, same table as the database, all on memory AND SQLite savers |
+| `test_intake_eval.py` | 6 | the evaluation harness: a perfect fake AI scores 100%, a useless one is caught |
+| `test_desks.py` | 48 | overdue orders (no future peeking), chase emails, both locks, scorecard, note screening in and out, hand-calculated what-if cases, the 'a delay never helps' property, state per conversation, approvals through SQLite, tools per department |
+| `test_guards_and_redteam.py` | 58 | the extra guards with a false-positive check, the red-team suite (0 harmful successes, the layer that stopped each attack, the held-out weaknesses pinned), checkers that really detect success, the answer trace, the clean step-limit stop, feedback |
+| `test_toolcall_eval.py` | 7 | the tool-calling harness with a perfect model, a model that never uses tools, one that always calls the same tool, and one that calls a forbidden tool |
+| `test_page.py` | 16 | each of the pages starts for an admin; the access locks (no department, admin-only page, desks); the assign-a-department form; the tool matrix; the answer steps and feedback buttons |
+| `test_nav.py` | 14 | which pages each department and role sees in the sidebar, and the whole app building its grouped navigation |
+| `test_delivery.py` | 77 | CTS, VC and OTIF worked out by hand for suppliers and customers; no peeking; the exact bridge (worked cases and 40 random data sets); the signal-or-noise test; the delivery tools and their access rules; chart regressions; the tiles; the page; the old datasets unchanged; the third dataset's planted problems; the evaluation |
+| `test_pii.py` | 24 | personal data hidden in every kind, look-alike ids never hidden, hidden before the model AND in every saved state, audit log and feedback, the page notice |
+| `test_llm_and_data_location.py` | 10 | cloud and local model, temperature, reasoning effort, the data-location panel |
+| `test_step_budget_and_summary.py` | 7 | the step budget counted from the real graph (the regression), the optional summarisation and what it does to the number check |
+| `test_experiments.py` | 37 | the 17 hard cases, the shortlist rule, the settings decision rule, the agent-versus-graph scoring |
+| `test_user_friendly.py` | 31 | the clean-up: no developer wording on any page, the nine-item menu, the Alerts button, the merged Admin page, the Help page, and the four bugs found on the way |
+
+## 15. Ethics, privacy and limits
+
+**The security assessment (data privacy, access control, prompt injection) is in [docs/SECURITY_ASSESSMENT.md](SECURITY_ASSESSMENT.md). The ethics assessment is in [docs/ETHICS_ASSESSMENT.md](ETHICS_ASSESSMENT.md)** (stakeholders, 10 risks with mitigation and residual risk, the red-team evidence, what the system must not be used for). The user-test plan is in [docs/USER_TEST.md](USER_TEST.md).
+
+- **Synthetic data only.** The factory is invented. Results may not carry over to real, messier data. Nothing connects to SAP or any live system, and the
+  column names are SAP-style ideas, not SAP content.
+- **Human accountability.** The AI never sends anything alone: a person approves, the recipient is fixed by code, and every approval, rejection and block is
+  written to an audit log.
+- **Privacy by design, not a certificate.** Personal values are masked before the AI sees them and emails may not contain them. A person must still decide.
+- **Honest failure.** The held-out run missed one incident and the cause-finder fell below its target. This README reports it instead of tuning it away.
+- **Over-reliance.** The number check flags numbers that are not in the evidence, but it cannot tell whether the *reasoning* is right. Always read the evidence.
+- **Not tested here:** a real AI model (no key was available when building this). The agent's wiring and safety are tested; its answer quality is not.
+- **Style note:** the new files keep long comment lines on purpose (every line is explained), so they switch off one ruff rule, E501, in those files only.
+
+## 16. What is new compared with Sprint 3
+
+See [CHANGES_FROM_SPRINT3.md](CHANGES_FROM_SPRINT3.md) for the exact file list. In short: the radar lives in new folders (`datasets/ebike/`, `radar/`, `tests/radar/`, the pages `views/radar_*.py`),
+and it **keeps the Sprint 3 foundation it needs**: sign-in and users (`app/memory.py`), the safety rules (`app/security.py`), the database lock and text format (`app/database.py`),
+the model setup (`app/llm.py`, `app/config.py`), the user context and the shared page styling (`app/context.py`, `app/ui/`).
+
+**The Sprint 3 sales assistant has been removed from this app** (its Ask, Data overview, Metric catalog and How it works pages, its two agents' code, tools, prompts, middleware and evaluation,
+its sample database and about 45 of its tests). The Sprint 3 project is still complete in its own repository. The two admin pages are now one (`views/radar_admin.py`, five tabs), and a short Help page replaced "How it works".
+Course items that only the sales assistant demonstrated (the AI judge, streaming progress, personal preferences, the thumbs-down-to-rules loop) are therefore **not demonstrated in this app**: see the concept map above, where they point to the Sprint 3 project.
+
+## 17. What I would do next
+
+0. **Re-run the real-model red team** with the fixed checker, add **harder** tool-calling and file-upload cases (the first runs hit a ceiling), compare two or three models with `--models`, and **run the user test**.
+0. Build the two ideas left out: the 8D quality assistant (embeddings, ChromaDB) and the freight audit.
+1. Fix the two held-out weaknesses, then validate on a fresh third dataset.
+2. Add an "overdue open orders" rule for earlier vendor-delay detection.
+3. Add embeddings (ChromaDB) next to BM25 so glossary search finds meaning, not only words.
+4. Try a local model for sensitive data and compare quality, cost and speed (Capstone Case 7 style experiment).
+5. Run a 5-person user test and report task success and trust.
+6. Connect a real read-only source only after IT sign-off and a privacy review.

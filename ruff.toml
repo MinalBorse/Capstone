@@ -20,7 +20,6 @@ select = [
 
 [lint.per-file-ignores]
 # The evaluation runner must set an environment variable BEFORE importing DeepEval.
-"evaluation/run_evaluation.py" = ["E402"]
 
 [format]
 quote-style = "double"

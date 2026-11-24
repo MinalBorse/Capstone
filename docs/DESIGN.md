@@ -4,7 +4,7 @@
 It uses real example data from the dev database (alerts, overdue orders, a vendor scorecard, a what-if). Every screen is marked "Sample data".
 
 ## The seven screens
-Alerts, Ask the radar, Purchasing desk, Planning desk, Upload a file, Approvals and audit, Departments and roles.
+Alerts, Ask the radar, Purchasing desk, Planning desk, Upload a file, Approvals and audit, Departments and roles (these last two screens became the Admin page, which has five tabs; a short Help page was added after the design).
 Navigation is grouped by job (Monitor, Desks, Governance). Anything that sends or saves something is shown as an approval card with exactly what will happen.
 
 ## What is applied in the app now

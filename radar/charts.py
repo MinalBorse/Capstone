@@ -53,6 +53,12 @@ def _label(frame: pd.DataFrame, names: dict | None) -> pd.Series:
     return frame["entity"].map(lambda e: f"{e} {names[e]}" if e in names else e)
 
 
+# The words people read on the charts (the short codes stay inside the code).
+LABEL_OTIF = "On time and in full"
+LABEL_ON_TIME = "On time"
+LABEL_IN_FULL = "In full"
+
+
 def trend_chart(months: pd.DataFrame, target: float) -> alt.Chart:
     """OTIF, CTS and VC by month, plus a dashed target line. OTIF is drawn LAST so it is never hidden behind the others."""
     data = months.dropna(subset=["otif"]).melt(
@@ -62,10 +68,10 @@ def trend_chart(months: pd.DataFrame, target: float) -> alt.Chart:
         value_name="rate",
     )
     data["measure"] = data["measure"].map(
-        {"otif": "OTIF", "cts": "On time (CTS)", "vc": "In full (VC)"}
+        {"otif": LABEL_OTIF, "cts": LABEL_ON_TIME, "vc": LABEL_IN_FULL}
     )
     scale = alt.Scale(
-        domain=["OTIF", "On time (CTS)", "In full (VC)"], range=[VIOLET, VIOLET_SOFT, GREY_SOFT]
+        domain=[LABEL_OTIF, LABEL_ON_TIME, LABEL_IN_FULL], range=[VIOLET, VIOLET_SOFT, GREY_SOFT]
     )
     x = alt.X("month:N", title=None, axis=alt.Axis(labelAngle=-45))
     y = alt.Y(
@@ -110,9 +116,9 @@ def trend_chart(months: pd.DataFrame, target: float) -> alt.Chart:
     )
     # drawn in this order: the weakest first, OTIF (the one that matters) on top
     return (
-        layer("In full (VC)", 1.8)
-        + layer("On time (CTS)", 2, [5, 3])
-        + layer("OTIF", 3.5)
+        layer(LABEL_IN_FULL, 1.8)
+        + layer(LABEL_ON_TIME, 2, [5, 3])
+        + layer(LABEL_OTIF, 3.5)
         + rule
         + label
     ).properties(height=300)
@@ -147,9 +153,9 @@ def entity_chart(table: pd.DataFrame, target: float, names: dict | None = None) 
             opacity=alt.condition(alt.datum.small, alt.value(0.45), alt.value(1.0)),
             tooltip=[
                 alt.Tooltip("who:N", title="who"),
-                alt.Tooltip("otif:Q", format=".1%", title="OTIF"),
-                alt.Tooltip("cts:Q", format=".1%", title="on time"),
-                alt.Tooltip("vc:Q", format=".1%", title="in full"),
+                alt.Tooltip("otif:Q", format=".1%", title=LABEL_OTIF),
+                alt.Tooltip("cts:Q", format=".1%", title=LABEL_ON_TIME),
+                alt.Tooltip("vc:Q", format=".1%", title=LABEL_IN_FULL),
                 alt.Tooltip("lines:Q", title="lines"),
             ],
         )
@@ -181,12 +187,12 @@ def heatmap_chart(heat: pd.DataFrame, target: float, names: dict | None = None) 
         x=alt.X("month:N", title=None, axis=alt.Axis(labelAngle=-45)), y=alt.Y("who:N", title=None)
     )
     cells = base.mark_rect(stroke="white", strokeWidth=2).encode(
-        color=alt.Color("otif:Q", scale=colour, legend=alt.Legend(title="OTIF", format="%")),
+        color=alt.Color("otif:Q", scale=colour, legend=alt.Legend(title=LABEL_OTIF, format="%")),
         opacity=alt.condition(alt.datum.lines < 3, alt.value(0.25), alt.value(1.0)),
         tooltip=[
             alt.Tooltip("who:N", title="who"),
             alt.Tooltip("month:N"),
-            alt.Tooltip("otif:Q", format=".1%", title="OTIF"),
+            alt.Tooltip("otif:Q", format=".1%", title=LABEL_OTIF),
             alt.Tooltip("lines:Q", title="lines"),
         ],
     )
@@ -285,12 +291,17 @@ def bridge_chart(rows: pd.DataFrame, names: dict | None = None, top: int = 10) -
     parts["part"] = parts["part"].map(
         {"performance_points": "Its own performance", "mix_points": "Its share of the lines"}
     )
+    parts["real_change"] = parts[
+        "signal"
+    ].map(  # plain words for the tooltip (the codes stay in the data)
+        {"signal": "Likely real", "within noise": "Could be chance", "new or gone": "New or gone"}
+    )
     bars = (
         alt.Chart(parts)
         .mark_bar()
         .encode(
             y=alt.Y("who:N", sort=order, title=None),
-            x=alt.X("points:Q", title="points of OTIF (percentage points)"),
+            x=alt.X("points:Q", title="Change in percentage points"),
             color=alt.Color(
                 "part:N",
                 scale=alt.Scale(
@@ -306,7 +317,7 @@ def bridge_chart(rows: pd.DataFrame, names: dict | None = None, top: int = 10) -
                 alt.Tooltip("who:N", title="who"),
                 alt.Tooltip("part:N"),
                 alt.Tooltip("points:Q", format="+.2f"),
-                alt.Tooltip("signal:N", title="real change?"),
+                alt.Tooltip("real_change:N", title="Real change?"),
             ],
         )
     )

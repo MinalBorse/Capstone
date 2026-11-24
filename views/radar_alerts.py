@@ -1,14 +1,17 @@
 # ruff: noqa: E501  (long lines are kept on purpose: every line is explained in plain words)
 """
 views/radar_alerts.py - Alerts: the daily rules, the alert list and the likely cause (a PIPELINE: no AI, no cost).
+
+What a person sees: the numbers first, then the list, then one alert in detail. Nothing here needs a date or a
+command. The first time, one button runs the check. Admins can pick another day on the Admin page.
 """
 
-from datetime import date  # the replay end date
+import json  # evidence values that are lists or dictionaries
 
 import pandas as pd  # tables for display
 import streamlit as st  # the front-end library
 
-from radar import config, db, simulator, store
+from radar import alert_check, config, store
 from radar import investigation_graph as graph_module
 from radar import page as radar_page
 from radar import tools as radar_tools
@@ -19,27 +22,35 @@ user, ctx = radar_page.start(
     "Risks found by the daily rules, each with its likely cause. Opening an alert never sends anything.",
 )
 
-st.markdown("The radar replays the factory day by day with only the data known on each day.")
-end_date = st.date_input(
-    "Replay up to",
-    value=date(2026, 4, 30),
-    min_value=date(2025, 10, 2),
-    max_value=date(2026, 9, 30),
-)
-if st.button("Run the radar over the past", type="primary"):
-    with st.spinner("Replaying the factory day by day (about 20 seconds for 8 months)..."):
-        tables = db.load_tables(config.EBIKE_DB_PATH)  # read the factory data
-        found = simulator.replay(
-            tables, "2025-10-01", end_date.isoformat()
-        )  # the five rules, every day
-        new = store.save_alerts(found)  # keep the alerts
-    st.success(f"{len(found)} alerts raised, {new} of them new.")
+if flash := st.session_state.pop(
+    "radar_flash", None
+):  # a message left by the button on the last run
+    st.success(flash)
+
+
+def run_the_check() -> None:
+    """The one button. Keeps a message for the next run, then redraws the page with the alerts."""
+    with st.spinner("Checking the factory data. This takes about 20 seconds."):
+        found, new = alert_check.run_checks(alert_check.DEFAULT_CHECK_UNTIL)
+    st.session_state["radar_flash"] = f"Check finished: {found} alerts found, {new} of them new."
+    st.rerun()
+
 
 alerts = store.list_alerts(ctx.department)  # only this user's department (admins: all)
 if not alerts:
-    st.info("No alerts yet. Click the button above.")
+    st.info(
+        "No alerts yet. The radar hasn't looked at the factory data. It goes through it day by day, "
+        "using only what was known on each day."
+    )
+    if st.button("Check the factory data", type="primary"):
+        run_the_check()
 else:
     urgent = sum(1 for a in alerts if a["severity"] == "urgent")
+    until = alert_check.checked_until() or max(a["first_detected"] for a in alerts)
+    note, again = st.columns([4, 1], vertical_alignment="center")
+    note.caption(f"Based on factory data up to {until}.")
+    if again.button("Check again", help="Runs the daily rules over the factory data once more."):
+        run_the_check()
     radar_ui.kpi_tiles(
         [
             {"label": "Alerts raised", "value": len(alerts), "caption": "in your view"},
@@ -64,27 +75,44 @@ else:
     st.dataframe(
         radar_ui.alerts_frame(alerts), hide_index=True, width="stretch"
     )  # plain-word headings
-    chosen_id = st.selectbox("Look at one alert", [a["alert_id"] for a in alerts])
+
+    def describe(alert: dict) -> str:
+        """One readable line per alert for the picker (not an internal ID)."""
+        word = radar_ui.SEVERITY_LABELS.get(alert["severity"], "Other")  # words, never colour alone
+        text = alert["message"].replace("\n", " ")
+        return f"{word} · {alert['first_detected']} · {text[:70]}{'…' if len(text) > 70 else ''}"
+
+    labels = {a["alert_id"]: describe(a) for a in alerts}
+    chosen_id = st.selectbox(
+        "Look at one alert", list(labels), format_func=lambda alert_id: labels[alert_id]
+    )
     alert = store.get_alert(chosen_id)
     with st.container(border=True):  # the detail card from the design
         st.markdown(
             f"{radar_ui.severity_badge(alert['severity'])} {alert['department']} · first detected {alert['first_detected']}"
         )
         st.markdown(f"**{alert['message']}**".replace("$", "\\$"))
-        with st.expander("Evidence: the numbers behind it"):
-            st.json(alert["evidence"])
-        if st.button("Find the likely cause (three specialists in parallel, no AI cost)"):
+        with st.expander("The numbers behind it"):
+            st.dataframe(
+                pd.DataFrame(
+                    [
+                        {
+                            "What": str(name).replace("_", " "),
+                            "Value": value
+                            if isinstance(value, (str, int, float))
+                            else json.dumps(value, default=str),
+                        }
+                        for name, value in alert["evidence"].items()
+                    ]
+                ).astype(str),
+                hide_index=True,
+                width="stretch",
+            )
+        if st.button(
+            "Find the likely cause",
+            help="Three specialists look at the data at the same time. No AI cost.",
+        ):
             _, graph = radar_tools._investigator(str(config.EBIKE_DB_PATH))  # the cached graph
             run = graph_module.investigate(graph, alert)
             st.write(run["summary"])
             st.dataframe(pd.DataFrame(run["ranking"]), hide_index=True, width="stretch")
-
-with st.expander("How well does the radar find problems? (backtest results)"):
-    shown = False
-    for name in ("dev", "heldout"):
-        path = config.PROJECT_ROOT / "evaluation" / "results" / f"radar_{name}.md"
-        if path.exists():
-            st.markdown(path.read_text(encoding="utf-8"))
-            shown = True
-    if not shown:
-        st.info("Run `uv run python evaluation/run_radar_backtest.py` to create the results.")

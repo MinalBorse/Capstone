@@ -516,7 +516,11 @@ def test_the_trend_chart_draws_otif_last_so_it_is_never_hidden_and_marks_the_tar
         for layer in spec["layer"]
         if layer.get("mark", {}).get("type") == "line"
     ]
-    assert measures == ["In full (VC)", "On time (CTS)", "OTIF"]  # OTIF is drawn on top
+    assert measures == [
+        "In full",
+        "On time",
+        "On time and in full",
+    ]  # the main measure is drawn on top
     rule = next(layer for layer in spec["layer"] if layer.get("mark", {}).get("type") == "rule")
     assert spec["datasets"][rule["data"]["name"]][0]["target"] == 0.95
 

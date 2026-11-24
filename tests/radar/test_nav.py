@@ -14,23 +14,23 @@ def who(department, role="analyst"):
 @pytest.mark.parametrize(
     "department,role,expected",
     [
-        ("Purchasing", "analyst", ["alerts", "ask", "delivery", "purchasing", "upload"]),
+        ("Purchasing", "analyst", ["alerts", "ask", "delivery", "purchasing", "upload", "help"]),
         (
             "Purchasing",
             "steward",
-            ["alerts", "ask", "delivery", "purchasing", "upload", "approvals"],
+            ["alerts", "ask", "delivery", "purchasing", "upload", "approvals", "help"],
         ),
-        ("Logistics", "analyst", ["alerts", "ask", "delivery", "planning"]),
-        ("Logistics", "manager", ["alerts", "ask", "delivery", "planning", "approvals"]),
-        ("Production", "analyst", ["alerts", "ask"]),
-        ("Production", "steward", ["alerts", "ask", "approvals"]),
+        ("Logistics", "analyst", ["alerts", "ask", "delivery", "planning", "help"]),
+        ("Logistics", "manager", ["alerts", "ask", "delivery", "planning", "approvals", "help"]),
+        ("Production", "analyst", ["alerts", "ask", "help"]),
+        ("Production", "steward", ["alerts", "ask", "approvals", "help"]),
     ],
 )
 def test_each_department_and_role_sees_its_own_pages(department, role, expected):
     assert visible_page_keys(who(department, role), is_admin=False) == expected
 
 
-def test_an_admin_sees_all_eight_pages_and_nobody_else_sees_the_admin_page():
+def test_an_admin_sees_all_nine_pages_and_nobody_else_sees_the_admin_page():
     assert visible_page_keys(who("All", "admin"), is_admin=True) == [
         "alerts",
         "ask",
@@ -40,6 +40,7 @@ def test_an_admin_sees_all_eight_pages_and_nobody_else_sees_the_admin_page():
         "planning",
         "approvals",
         "admin",
+        "help",
     ]
     for department in ("Purchasing", "Logistics", "Production"):
         for role in ("analyst", "manager", "steward"):
@@ -50,11 +51,12 @@ def test_production_does_not_see_the_delivery_page():
     assert "delivery" not in visible_page_keys(who("Production", "steward"), is_admin=False)
 
 
-def test_a_user_without_a_department_sees_only_alerts_which_tells_them_to_ask_an_admin():
-    assert visible_page_keys(None, is_admin=False) == ["alerts"]
+def test_a_user_without_a_department_sees_only_alerts_and_help_and_is_told_to_ask_an_admin():
+    assert visible_page_keys(None, is_admin=False) == ["alerts", "help"]
     assert visible_page_keys(None, is_admin=True) == [
         "alerts",
         "admin",
+        "help",
     ]  # an admin must be able to assign departments
 
 
@@ -69,8 +71,9 @@ def test_the_specs_are_grouped_like_the_design_and_have_unique_addresses():
         "Desks",
         "Governance",
         "Governance",
+        "Help",
     ]
-    assert list(GROUP_ORDER) == ["Monitor", "Performance", "Desks", "Governance"]
+    assert list(GROUP_ORDER) == ["Monitor", "Performance", "Desks", "Governance", "Help"]
     assert len({s["url_path"] for s in specs}) == len(specs) and all(
         s["url_path"].startswith("radar-") for s in specs
     )
@@ -103,3 +106,46 @@ def test_the_whole_app_builds_the_grouped_sidebar_and_lands_on_alerts():
     assert (
         "Alerts" in page_text and "Risk Radar" in page_text
     )  # the default page is the radar's Alerts page
+
+
+def test_the_menu_has_nine_items_for_an_admin_instead_of_thirteen_and_no_sales_pages():
+    """The sales assistant is gone: every menu item is a radar page, and the two admin pages are one."""
+    specs = page_specs(who("All", "admin"), is_admin=True)
+    assert len(specs) == 9
+    assert [s["title"] for s in specs if s["group"] == "Governance"] == [
+        "Approvals and audit",
+        "Admin",
+    ]
+    assert {p["path"] for p in PAGES.values()} <= {
+        f"views/radar_{name}.py"
+        for name in (
+            "alerts",
+            "ask",
+            "delivery",
+            "purchasing",
+            "planning",
+            "upload",
+            "approvals",
+            "admin",
+            "help",
+        )
+    }
+
+
+def test_the_old_sales_pages_and_their_code_are_gone():
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[2]
+    for gone in (
+        "views/ask.py",
+        "views/overview.py",
+        "views/catalog.py",
+        "views/metric_catalog.py",
+        "views/guide.py",
+        "views/admin.py",
+        "app/agents",
+        "app/tools.py",
+        "app/analytics.py",
+        "app/service.py",
+    ):
+        assert not (root / gone).exists(), gone

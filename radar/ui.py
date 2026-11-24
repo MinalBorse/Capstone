@@ -70,7 +70,7 @@ def alerts_frame(alerts: list[dict]) -> pd.DataFrame:
                 ALERT_TYPE_LABELS.get(a["alert_type"], a["alert_type"].replace("_", " ").title())
                 for a in rows
             ],
-            "Entity": [a["entity"] for a in rows],
+            "Applies to": [a["entity"] for a in rows],
             "Department": [a["department"] for a in rows],
             "First detected": [a["first_detected"] for a in rows],
             "Status": [a["status"].title() for a in rows],
@@ -101,14 +101,18 @@ def delivery_tiles_html(items: list[dict]) -> str:
 
     Each item: label, rate (0..1 or None), target (0..1 or None), change (points vs the previous period, or None),
     previous_label (text), and for a plain count tile: value and caption instead of rate and target.
+    Optional: help (a tooltip on the label) and show_target=False (draw the tick but do not repeat "target 95%").
     The status is a word (On target, Close to target, Below target) so that colour is never the only signal.
     """
     tiles = []
     for item in items:
         label = html.escape(str(item["label"]))
+        tip = (  # a hover tooltip that explains the label in plain words
+            f" title='{html.escape(str(item['help']), quote=True)}'" if item.get("help") else ""
+        )
         if item.get("rate") is None and "value" in item:  # a plain count tile
             tiles.append(
-                f"<div class='rr-kpi'><div class='rr-kpi-label'>{label}</div>"
+                f"<div class='rr-kpi'><div class='rr-kpi-label'{tip}>{label}</div>"
                 f"<div class='rr-kpi-value'>{html.escape(str(item['value']))}</div>"
                 f"<div class='rr-kpi-caption'>{html.escape(str(item.get('caption', '')))}</div></div>"
             )
@@ -130,9 +134,11 @@ def delivery_tiles_html(items: list[dict]) -> str:
                 + ("" if change == 0 else f" {abs(change):.1f} points")
                 + f" vs {html.escape(str(item.get('previous_label', 'the period before')))}"
             )
-        goal = "" if target is None else f" · target {target:.0%}"
+        goal = (  # say the target once (on the first tile): the tick on every bar still shows it
+            "" if target is None or item.get("show_target") is False else f" · target {target:.0%}"
+        )
         tiles.append(
-            f"<div class='rr-kpi'><div class='rr-kpi-label'>{label}</div>"
+            f"<div class='rr-kpi'><div class='rr-kpi-label'{tip}>{label}</div>"
             f"<div class='rr-kpi-value'>{_percent(rate)}</div>"
             f"<div class='rr-bar'><div class='rr-bar-fill {css}' style='width:{width:.1f}%'></div>{tick}</div>"
             f"<div class='rr-kpi-caption'><span class='rr-status {css}'>{html.escape(word)}</span>{html.escape(goal)}{moved}</div></div>"

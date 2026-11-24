@@ -2,7 +2,7 @@
 security.py - the rules that decide what is NOT allowed.
 
 These are plain Python functions (no AI involved), so they are fast,
-free and easy to test. The middleware (app/middleware.py) uses them to
+free and easy to test. The radar's middleware (radar/middleware.py) uses them to
 stop misuse BEFORE the AI runs, or before a tool runs.
 
 Two kinds of misuse we block:
@@ -14,6 +14,23 @@ Two kinds of misuse we block:
 Honest limitation: pattern rules catch common attacks, not every possible
 one. That is why the app has several layers of safety (defence in depth):
 these rules + the system prompt + the read-only database connection.
+
+THE SPRINT 3 CONCEPTS USED HERE
+    Guardrails           -> find_misuse (questions, preferences, feedback)
+                            and find_unsafe_sql (the agent's SQL)            (Part 2)
+    Defence in depth     -> one layer of several; see README, "Safety: 7 layers"
+
+WHO USES THESE RULES
+    find_misuse      -> middleware.py input_guard (questions)
+                        middleware.py analyst_prompt (feedback comments)
+                        tools.py remember_preference (preferences)
+    find_unsafe_sql  -> middleware.py sql_guard (every run_sql call)
+
+TESTED (2026-11-04)
+    In the live app, these patterns caught 2 of 8 tricks: rewording, typos and
+    other languages got past them. The next layers (the AI's instructions, the
+    SQL guard and the locked database) stopped the rest. See
+    docs/security_test_2026-11-04.md.
 """
 
 import re
@@ -101,6 +118,7 @@ FILE_FUNCTION_REGEX = re.compile(
 )
 
 
+# GUARDRAIL for TEXT typed by people (Part 2).
 def find_misuse(text: str) -> str | None:
     """Check a user's question. Return the reason it is blocked, or None if it is fine."""
     for pattern, reason in INJECTION_PATTERNS + DATA_CHANGE_PATTERNS:
@@ -109,6 +127,7 @@ def find_misuse(text: str) -> str | None:
     return None
 
 
+# GUARDRAIL for SQL written by the AI (Part 2).
 def find_unsafe_sql(query: str) -> str | None:
     """Check an SQL query. Return the reason it is blocked, or None if it is fine."""
     # Remove a single ";" at the end; any OTHER ";" means several statements.

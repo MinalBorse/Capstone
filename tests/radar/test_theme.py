@@ -192,7 +192,7 @@ def test_the_alert_table_uses_plain_words_and_puts_urgent_first():
     assert list(frame.columns) == [
         "Severity",
         "Alert",
-        "Entity",
+        "Applies to",
         "Department",
         "First detected",
         "Status",
