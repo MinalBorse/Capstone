@@ -6,6 +6,17 @@ working MVP and was extended one step at a time.
 Format: newest version first. Each version lists what was **added**,
 **changed** or **fixed**, and why.
 
+## Browser journeys (2026-11-24)
+
+**Added**
+- `tests/browser/`: 17 scripted journeys that use the real app in a real browser, in a throwaway copy with no `.env`, localhost-only, e-mail as a dry run. Off by default (`$env:RADAR_BROWSER_TESTS = "1"`). They would have caught the sign-in crash.
+
+**Changed**
+- Five page headings are in sentence case like their menu labels ("Purchasing desk"), with a test.
+
+**Found**
+- A browser refresh signs the person out (known limitation, covered by a journey).
+
 ## Simulations (2026-11-24)
 
 **Added**

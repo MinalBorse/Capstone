@@ -12,7 +12,7 @@ from radar import config, desk, whatif
 from radar import page as radar_page
 
 user, ctx = radar_page.start(
-    "Planning Desk",
+    "Planning desk",
     "Ask what happens to stock if a vendor delivers late. This is a calculator for the open orders, not a forecast.",
 )
 

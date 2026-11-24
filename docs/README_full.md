@@ -694,6 +694,29 @@ uv run python evaluation/run_persona_sim.py --user-model <slug> # YOU run this: 
 uv run python evaluation/run_story_week.py --personas --user-model <slug> --persona-factories 6   # YOU run this
 ```
 
+## 12j. Browser journeys: a script uses the real app in a real browser
+
+**Why.** Every page test above runs inside Streamlit's test harness, already signed in. A real browser run of the cleaned-up app found that the **sign-in page crashed** (a setting the clean-up had removed was still imported), so nobody could sign in, and no test had noticed. The journeys close that gap: `tests/browser/` starts the real app and drives it like a person (sign in, click, type), then reads what the app **saved** (outbox, notes, audit log, users), not what is on the screen. No AI, no model, no cost.
+
+**How they stay safe.** A throwaway copy of the project that contains no `.env` file (the run refuses to start if one is found); the app listens on 127.0.0.1 only and the browser may load pages from that one address (a journey proves another site is blocked); every e-mail, tracing and real-key setting is removed, so e-mail stays a dry run; throwaway accounts with test passwords. Your real data folder is never opened.
+
+**The 17 journeys:** the box itself (another site is unreachable); a wrong password is refused, the right one signs in, sign-out works; a refresh signs you out (see the limitation below); each of five roles sees its own menu and nothing else; typing the address of a page you may not see gives no data; a person with no department is told what to do; every page opens with no error screen, no developer words, and a heading that matches its menu label; the Delivery page speaks plain words in both tabs; alerts are listed and the likely cause can be found; **the chase e-mail is sent only after the steward approves** (exactly one e-mail, to the address the code chose, "(1 order)", with an approval in the audit log); a vendor note is saved but one with personal data is refused; the Planning desk calculates a what-if; an admin adds a person who can then sign in with the right menu.
+
+**Result.** 17 of 17 passed in a real browser (2 minutes 24 seconds). On a copy broken the same way the real app was broken, the sign-in journey fails and shows the import error, so these journeys would have caught the crash.
+
+**What they found.**
+- **A browser refresh signs the person out.** Who is signed in lives in the browser session, so pressing F5 starts a new session. This is a **known limitation**, covered by a journey that asserts it. If a refresh ever keeps you signed in, that journey will fail, and that is the moment to update this paragraph.
+- Five page headings were in Title Case ("Purchasing Desk") while the menu said "Purchasing desk". Fixed, and a test now checks that every heading matches its menu label exactly.
+
+**Limits.** Off by default (they need a browser). The AI pages (Ask the radar, the file upload's AI step) are not covered, because they need a model and a key; the AI personas cover the assistant behind the Ask page, and the browser bots (next step) would cover the screens. The first-run check button (20 seconds to 2 minutes) is not run here; the journeys seed the alerts instead.
+
+```powershell
+uv add --dev playwright
+uv run playwright install chromium
+$env:RADAR_BROWSER_TESTS = "1"
+uv run pytest tests/browser
+```
+
 ## 13. Course concept map
 
 > Items that point to InsightHub or the Sprint 3 project were demonstrated there. The sales assistant has been removed from this app, so those items are **not demonstrated here**.
@@ -765,7 +788,7 @@ uv run python evaluation/run_story_week.py --personas --user-model <slug> --pers
 
 ## 14. Testing
 
-**1067 tests** (1065 run by default, 2 opt-in): 1037 for the radar and 30 left from Sprint 3 (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
+**1096 tests** (1077 run by default, 2 slow opt-in, 17 browser journeys opt-in): 1049 for the radar, 30 left from Sprint 3 and 17 browser journeys (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
 and, where it matters, the same SQLite saver the app uses, so they are free and repeatable. They do **not** measure answer quality of a real model.
 
 | File | Tests | Covers |
@@ -790,9 +813,10 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 | `test_llm_and_data_location.py` | 10 | cloud and local model, temperature, reasoning effort, the data-location panel |
 | `test_step_budget_and_summary.py` | 7 | the step budget counted from the real graph (the regression), the optional summarisation and what it does to the number check |
 | `test_experiments.py` | 37 | the 17 hard cases, the shortlist rule, the settings decision rule, the agent-versus-graph scoring |
-| `test_user_friendly.py` | 32 | the clean-up: no developer wording on any page, the nine-item menu, the Alerts button, the merged Admin page, the Help page, and the four bugs found on the way |
+| `test_user_friendly.py` | 41 | the clean-up: no developer wording on any page, the nine-item menu, the Alerts button, the merged Admin page, the Help page, and the four bugs found on the way |
 | `test_simulations.py` | 326 | the simulations' harnesses with scripted stand-ins: random plans follow the rules (300 seeds), the rewrites keep the attacker's word, the attacker's reply is parsed safely, a scripted person talks to the real agent and is judged by plain code, the marks add up |
-| `test_signin_and_imports.py` | 129 | the sign-in page runs and a person can sign in; and every name any file imports from the project's own code exists (a dangling import fails here, not in front of a person) |
+| `test_signin_and_imports.py` | 132 | the sign-in page runs and a person can sign in; and every name any file imports from the project's own code exists (a dangling import fails here, not in front of a person) |
+| `tests/browser/test_journeys.py` | 17 | the real app in a real browser (off by default): sign-in, a menu per role, every page, the approval-before-send journeys; see 12j |
 
 ## 15. Ethics, privacy and limits
 

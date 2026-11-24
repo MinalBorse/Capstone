@@ -68,7 +68,7 @@ def test_a_department_only_gets_its_own_desk_and_is_told_why_otherwise():
     make_user("buyer", "manager", "Purchasing", "steward")
     make_user("planner", "manager", "Logistics", "steward")
     assert (
-        "Purchasing Desk" in text_of(run_page("purchasing", "buyer"))
+        "Purchasing desk" in text_of(run_page("purchasing", "buyer"))
         and not run_page("purchasing", "buyer").exception
     )
     assert any(

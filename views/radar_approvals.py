@@ -10,7 +10,7 @@ from radar import page as radar_page
 from radar import store
 
 user, ctx = radar_page.start(
-    "Approvals and Audit",
+    "Approvals and audit",
     "Everything the AI wanted to do that needed a person, and a record of everything that happened.",
 )
 

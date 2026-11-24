@@ -15,7 +15,7 @@ from radar.intake import service as intake_service
 from radar.intake.schema import FIELD_NAMES
 
 user, ctx = radar_page.start(
-    "Upload a File",
+    "Upload a file",
     "Drop a purchase-order export (CSV). The AI proposes which column is which. You check it before anything is loaded.",
 )
 

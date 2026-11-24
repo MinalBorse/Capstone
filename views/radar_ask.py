@@ -11,7 +11,7 @@ from radar import page as radar_page
 from radar.agent import build_radar_agent
 
 user, ctx = radar_page.start(
-    "Ask the Radar",
+    "Ask the radar",
     "Ask in plain words. Every answer shows the steps behind it, and nothing is sent without your approval.",
 )
 

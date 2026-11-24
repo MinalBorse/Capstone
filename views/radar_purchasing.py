@@ -13,7 +13,7 @@ from radar import page as radar_page
 from radar.departments import ROLES_THAT_CAN_REQUEST_EMAIL
 
 user, ctx = radar_page.start(
-    "Purchasing Desk",
+    "Purchasing desk",
     "Chase late orders and prepare for vendor meetings. The text of every email is written by the system, never by the AI.",
 )
 

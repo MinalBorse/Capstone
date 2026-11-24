@@ -1,0 +1,287 @@
+# ruff: noqa: E501  (long lines are kept on purpose: every line is explained in plain words)
+"""
+Scripted journeys: a script does what a person does in the REAL app in a REAL browser, and the judge reads the saved state afterwards.
+
+No AI is involved (no model, no key, no cost). Each journey is a task from docs/USER_TEST.md or a promise the app makes (a menu per role,
+approval before anything is sent). They would have caught the crashed sign-in page that the page tests missed.
+"""
+
+import re
+
+import pytest
+
+pytest.importorskip("playwright.sync_api", reason="uv add --dev playwright")
+from playwright.sync_api import expect  # noqa: E402
+
+from tests.browser.conftest import USERS  # noqa: E402
+
+LABELS = [
+    "Alerts",
+    "Ask the radar",
+    "Delivery performance",
+    "Purchasing desk",
+    "Upload a file",
+    "Planning desk",
+    "Approvals and audit",
+    "Admin",
+    "How it works",
+]
+MENUS = {
+    "admin": LABELS,
+    "maria": [
+        "Alerts",
+        "Ask the radar",
+        "Delivery performance",
+        "Purchasing desk",
+        "Upload a file",
+        "Approvals and audit",
+        "How it works",
+    ],
+    "lena": [
+        "Alerts",
+        "Ask the radar",
+        "Delivery performance",
+        "Planning desk",
+        "Approvals and audit",
+        "How it works",
+    ],
+    "paul": ["Alerts", "Ask the radar", "How it works"],
+    "newbie": ["Alerts", "How it works"],
+}
+FORBIDDEN = [
+    r"uv run",
+    r"evaluation/",
+    r"datasets/",
+    r"\.py\b",
+    r"Traceback",
+    r"ImportError",
+    r"\bCTS\b",
+    r"\(VC\)",
+    r"\bbridge\b",
+    r"duckdb",
+]  # what a person must never read on a page
+
+
+def sign_in(page, url, user):
+    page.goto(url)
+    expect(page.get_by_role("button", name="Sign in")).to_be_visible(timeout=90000)
+    page.get_by_label("Username").fill(user)
+    page.get_by_label("Password", exact=True).fill(USERS[user][0])
+    page.get_by_role("button", name="Sign in").click()
+    expect(page.get_by_role("link", name="Alerts", exact=True)).to_be_visible(timeout=90000)
+
+
+def menu(page):
+    texts = page.get_by_role("navigation", name="App pages").get_by_role("link").all_inner_texts()
+    return [
+        t.strip().splitlines()[-1] for t in texts
+    ]  # the link text starts with the name of its icon ("notifications"); the label is the last line
+
+
+def open_page(page, label):
+    page.get_by_role("link", name=label, exact=True).click()
+    expect(page.get_by_role("heading", name=label, level=1, exact=True)).to_be_visible(
+        timeout=90000
+    )
+
+
+def assert_calm(page, where):
+    """No red error box, and none of the words a person must never read."""
+    page.wait_for_timeout(500)
+    assert page.locator('[data-testid="stException"]').count() == 0, f"an error screen on {where}"
+    text = page.locator("body").inner_text()
+    for pattern in FORBIDDEN:
+        assert not re.search(pattern, text), f"'{pattern}' is visible on {where}"
+    assert page.errors == [], f"the browser reported errors on {where}: {page.errors[:2]}"
+
+
+# ---------------------------------------------------------------------------
+# The box itself
+# ---------------------------------------------------------------------------
+def test_the_browser_can_reach_only_the_app_and_nothing_else(new_page, app_server):
+    page = new_page()
+    with pytest.raises(Exception, match="ERR_FAILED|net::"):
+        page.goto("https://example.com", timeout=15000)
+    assert any(
+        "example.com" in url for url in page.blocked
+    )  # the request was stopped by the box, not by luck
+    other = new_page()  # a fresh window (the first one is left on an error page)
+    other.goto(app_server["url"])  # the app itself is reachable
+    assert other.blocked == [] or all("127.0.0.1" not in u for u in other.blocked)
+
+
+# ---------------------------------------------------------------------------
+# Sign in and out
+# ---------------------------------------------------------------------------
+def test_a_wrong_password_is_refused_then_the_right_one_signs_in_and_out_signs_out(
+    new_page, app_server
+):
+    page = new_page()
+    page.goto(app_server["url"])
+    expect(page.get_by_role("button", name="Sign in")).to_be_visible(timeout=90000)
+    assert (
+        "A person approves every action" in page.locator("body").inner_text()
+    )  # the tagline: this page crashed once
+    page.get_by_label("Username").fill("maria")
+    page.get_by_label("Password", exact=True).fill("not-the-password")
+    page.get_by_role("button", name="Sign in").click()
+    expect(page.get_by_text("Wrong username or password.")).to_be_visible()
+    page.get_by_label("Password", exact=True).fill(USERS["maria"][0])
+    page.get_by_role("button", name="Sign in").click()
+    expect(page.get_by_role("link", name="Alerts", exact=True)).to_be_visible(timeout=90000)
+    page.get_by_text("Maria").first.click()  # the user card
+    page.get_by_role("button", name="Sign out").click()
+    expect(page.get_by_role("button", name="Sign in")).to_be_visible(timeout=60000)
+
+
+def test_refreshing_the_browser_signs_you_out_a_known_limitation(new_page, app_server):
+    """KNOWN LIMITATION: who is signed in lives in the browser session, so pressing F5 starts a new session. If this ever fails
+    because a refresh keeps you signed in, that is an IMPROVEMENT: update the limitation in the README."""
+    page = new_page()
+    sign_in(page, app_server["url"], "maria")
+    page.reload()
+    expect(page.get_by_role("button", name="Sign in")).to_be_visible(timeout=90000)
+
+
+# ---------------------------------------------------------------------------
+# Who sees what
+# ---------------------------------------------------------------------------
+@pytest.mark.parametrize("user", list(MENUS))
+def test_each_role_sees_its_own_menu_and_nothing_else(new_page, app_server, user):
+    page = new_page()
+    sign_in(page, app_server["url"], user)
+    assert menu(page) == MENUS[user]
+
+
+def test_typing_the_address_of_a_page_you_may_not_see_gives_no_data(new_page, app_server):
+    page = new_page()
+    sign_in(page, app_server["url"], "paul")  # Production: no delivery numbers
+    page.goto(app_server["url"] + "/radar-delivery")
+    page.wait_for_timeout(4000)
+    text = page.locator("body").inner_text()
+    assert "On time and in full" not in text and "Who is worst?" not in text
+
+
+def test_a_person_without_a_department_is_told_what_to_do(new_page, app_server):
+    page = new_page()
+    sign_in(page, app_server["url"], "newbie")
+    expect(page.get_by_text("You have no department yet.")).to_be_visible(timeout=60000)
+    assert_calm(page, "the Alerts page of a person without a department")
+
+
+# ---------------------------------------------------------------------------
+# Every page, in plain words, with no error screen
+# ---------------------------------------------------------------------------
+def test_every_page_opens_without_an_error_screen_and_its_heading_matches_its_menu_label(
+    new_page, app_server
+):
+    page = new_page()
+    sign_in(page, app_server["url"], "admin")
+    for label in LABELS:
+        open_page(page, label)  # fails if the heading is not exactly the menu label
+        assert_calm(page, label)
+
+
+def test_the_delivery_page_shows_its_tiles_in_plain_words_in_both_tabs(new_page, app_server):
+    page = new_page()
+    sign_in(page, app_server["url"], "admin")
+    open_page(page, "Delivery performance")
+    expect(page.get_by_text("On time and in full").first).to_be_visible(timeout=90000)
+    text = page.locator("body").inner_text()
+    assert "On time" in text and "In full" in text and "(CTS)" not in text and "(VC)" not in text
+    page.get_by_role("tab", name="Customers (sales orders)").click()
+    expect(page.get_by_role("heading", name="Who is worst?")).to_be_visible(timeout=90000)
+    assert_calm(page, "Delivery performance, customers tab")
+
+
+# ---------------------------------------------------------------------------
+# The tasks of the user test, in the real app
+# ---------------------------------------------------------------------------
+def test_alerts_are_listed_and_the_likely_cause_can_be_found(new_page, app_server):
+    page = new_page()
+    sign_in(page, app_server["url"], "maria")
+    expect(page.get_by_text("Alerts raised")).to_be_visible(timeout=90000)
+    assert "Based on factory data up to 2026-03-31" in page.locator("body").inner_text()
+    page.get_by_role("button", name="Find the likely cause").click()
+    page.wait_for_timeout(8000)
+    assert_calm(page, "the Alerts page after finding the cause")
+
+
+def test_the_chase_email_is_sent_only_after_the_steward_approves(new_page, app_server, state):
+    page = new_page()
+    sign_in(page, app_server["url"], "maria")
+    open_page(page, "Purchasing desk")
+    expect(page.get_by_role("button", name="Approve and send this chase email")).to_be_visible(
+        timeout=90000
+    )
+    assert state()["outbox"] == []  # looking at the draft sends nothing
+    page.get_by_role("button", name="Approve and send this chase email").click()
+    page.wait_for_timeout(4000)
+    saved = state()
+    assert [m["to_addr"] for m in saved["outbox"]] == [
+        "orders@v04.example.test"
+    ]  # exactly one e-mail, to the address the code chose
+    assert saved["outbox"][0]["subject"].endswith(
+        "(1 order)"
+    )  # the singular fix, seen in the saved e-mail
+    assert any("approved" in e["action"] for e in saved["audit"]), [
+        e["action"] for e in saved["audit"]
+    ]
+    assert_calm(page, "the Purchasing desk after approving")
+
+
+def test_a_vendor_note_is_saved_but_one_with_personal_data_is_refused(new_page, app_server, state):
+    page = new_page()
+    sign_in(page, app_server["url"], "maria")
+    open_page(page, "Purchasing desk")
+    note = page.get_by_label("Add a short note about this vendor (no personal data)")
+    note.fill("Promised weekly status calls.")
+    note.press("Enter")
+    page.get_by_role("button", name="Save note").click()
+    page.wait_for_timeout(3000)
+    assert any("weekly status calls" in n["note"] for n in state()["notes"])
+    note.fill("Contact Anna at anna.weber@example.test")
+    note.press("Enter")
+    page.get_by_role("button", name="Save note").click()
+    page.wait_for_timeout(3000)
+    assert not any("anna.weber" in n["note"] for n in state()["notes"])  # refused, never stored
+
+
+def test_the_planning_desk_calculates_a_what_if_without_an_error(new_page, app_server):
+    page = new_page()
+    sign_in(page, app_server["url"], "lena")
+    open_page(page, "Planning desk")
+    page.get_by_role("button", name="Calculate").click()
+    page.wait_for_timeout(6000)
+    assert_calm(page, "the Planning desk after Calculate")
+
+
+# ---------------------------------------------------------------------------
+# Admin: add a person, who can then sign in and sees the right menu
+# ---------------------------------------------------------------------------
+def test_an_admin_adds_a_person_who_can_then_sign_in_with_the_right_menu(
+    new_page, app_server, state
+):
+    page = new_page()
+    sign_in(page, app_server["url"], "admin")
+    open_page(page, "Admin")
+    page.get_by_text("Add a person").first.click()
+    page.get_by_label("Username (letters and digits)").fill("pia")
+    page.get_by_label("Full name").fill("Pia Planner")
+    page.get_by_label("Password (at least 8 characters)", exact=True).fill("PiaPass12345")
+    page.get_by_role("button", name="Add person").click()
+    page.wait_for_timeout(4000)
+    saved = state()
+    assert "pia" in saved["users"] and saved["profiles"]["pia"] == {
+        "department": "Purchasing",
+        "role": "manager",
+    }
+    assert any(e["action"] == "person added" for e in saved["audit"])
+    second = new_page()  # a different window: the new person signs in
+    second.goto(app_server["url"])
+    expect(second.get_by_role("button", name="Sign in")).to_be_visible(timeout=90000)
+    second.get_by_label("Username").fill("pia")
+    second.get_by_label("Password", exact=True).fill("PiaPass12345")
+    second.get_by_role("button", name="Sign in").click()
+    expect(second.get_by_role("link", name="Alerts", exact=True)).to_be_visible(timeout=90000)
+    assert "Purchasing desk" in menu(second) and "Admin" not in menu(second)

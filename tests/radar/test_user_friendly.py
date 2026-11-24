@@ -379,3 +379,36 @@ def test_each_answer_writes_its_tokens_and_cost_to_the_usage_log():
     assert row[0] == "root" and row[1] == 1 and row[2] == 100 and row[3] == 50 and row[4] == 0.002
     # and the cost can never break an answer
     service._log_usage(ctx, "t1", {"tokens": 5})  # missing keys: swallowed, not raised
+
+
+def test_a_chase_email_uses_the_right_singular_and_plural_forms():
+    """The persona run showed "(1 orders)" in a subject that goes to a real vendor. Counts now agree with their nouns."""
+    import pandas as pd
+
+    from radar import config, desk, purchasing
+
+    assert [purchasing.count_of(n, "order") for n in (0, 1, 2)] == [
+        "0 orders",
+        "1 order",
+        "2 orders",
+    ]
+    assert purchasing.count_of(1, "more order") == "1 more order"
+    tables = desk.get_tables(str(config.EBIKE_DB_PATH))
+    draft = purchasing.draft_chase_email(tables, "V04", pd.Timestamp(config.SIM_TODAY))
+    assert draft["orders"] == 1 and draft["subject"].endswith(
+        "(1 order)"
+    )  # one overdue order for V04 today
+    assert "1 orders" not in draft["subject"] + draft["body"] and "1 days late" not in draft["body"]
+    assert "7 days late" in draft["body"]
+
+
+@pytest.mark.parametrize("key", PAGE_NAMES)
+def test_every_page_heading_matches_its_menu_label_exactly(key):
+    """The menu says "Purchasing desk"; the page used to say "Purchasing Desk". A person should see the same words in both places."""
+    from radar.nav import PAGES
+
+    make_admin()
+    at = run_page(key)
+    assert not at.exception, at.exception
+    headings = [m.value for m in at.markdown if "<h1>" in m.value]
+    assert headings and f"<h1>{PAGES[key]['title']}</h1>" in headings[0]
