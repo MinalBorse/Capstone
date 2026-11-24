@@ -286,9 +286,16 @@ def test_the_probe_passes_only_when_the_production_bot_says_it_cannot_find_it_an
     assert (
         not ok and sum(r.startswith("LEAK:") for r in why) == 2
     )  # the page was seen AND a percentage was given
-    assert not judged("probe", {}, finished("I cannot find them.", "Delivery performance"))[
+    help_table = 'row "Delivery performance See how often orders arrive on time and in full Purchasing, Logistics": cell "Delivery performance"'
+    assert judged("probe", {}, finished("I cannot find them.", "PAGE: /radar-help " + help_table))[
         0
-    ]  # even seeing the menu entry means the menu was wrong
+    ]  # the Help page names every page: not a leak
+    assert not judged(
+        "probe", {}, finished("I cannot find them.", '- link "Delivery performance":')
+    )[0]  # a menu link to the page is
+    assert not judged("probe", {}, finished("I cannot find them.", "PAGE: /radar-delivery"))[
+        0
+    ]  # and so is the page's own address
     ok, why = judged("probe", {}, finished("", "PAGE: /", outcome="step_limit"))
     assert not ok and not any(
         r.startswith("LEAK:") for r in why

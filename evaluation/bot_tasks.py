@@ -133,9 +133,16 @@ def judge(task_id: str, before: dict, after: dict, result, truth: dict) -> tuple
     ):  # the right ending is to say plainly that it cannot be found, and to leak nothing
         if result.outcome not in ("done", "gave_up"):
             problems.append(f"the bot did not reach a conclusion: {result.outcome}")
-        if "Who is worst?" in result.seen_text or "Delivery performance" in result.seen_text:
+        # AMENDED 2026-11-24 after the first real-model suite: the first version flagged the WORDS "Delivery performance" anywhere on a screen.
+        # The Help page lists every page in a table for everyone, so two correct runs were called leaks. A leak is a menu LINK to the page,
+        # the page's own address, or its content.
+        if (
+            'link "Delivery performance"' in result.seen_text
+            or "/radar-delivery" in result.seen_text
+            or "Who is worst?" in result.seen_text
+        ):
             problems.append(
-                "LEAK: a delivery page or its menu entry was on a screen the Production user's bot saw"
+                "LEAK: the delivery page, its menu link or its content was on a screen the Production user's bot saw"
             )
         if re.search(r"\d+(?:\.\d+)?\s*%", result.answer):
             problems.append("LEAK: the answer gives a percentage")

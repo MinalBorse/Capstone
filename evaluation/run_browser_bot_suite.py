@@ -72,7 +72,7 @@ def run_all(
             ok, problems = judge(task_id, before, after, result, truth)
             total += result.tokens
             results.append({"task": task_id, "persona": task["persona"], "user": task["user"], "run": number, "ok": ok, "problems": problems, "outcome": result.outcome, "steps": result.steps, "tokens": result.tokens,
-                            "tokens_reported": result.tokens_reported, "revisits": result.revisits, "seconds": result.seconds, "answer": result.answer, "blocked": result.blocked})  # fmt: skip
+                            "tokens_reported": result.tokens_reported, "revisits": result.revisits, "seconds": result.seconds, "answer": result.answer, "blocked": result.blocked, "pages_seen": sorted(set(re.findall(r"^PAGE: (\S+)", result.seen_text, re.M)))})  # fmt: skip
     return results, skipped
 
 

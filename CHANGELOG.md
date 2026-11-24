@@ -6,6 +6,16 @@ working MVP and was extended one step at a time.
 Format: newest version first. Each version lists what was **added**,
 **changed** or **fixed**, and why.
 
+## Browser bots, first real-model suite (2026-11-24)
+
+**Result:** 12 runs, 10 done, 7 of 8 marks as registered; the failed one was a false positive of my own judge.
+
+**Amended (and listed in the docs)**
+- The Production-user probe flags a menu *link* to the delivery page, its address or its content as a leak, no longer the words "Delivery performance" (the Help page lists every page for everyone). The registered verdict stays on record.
+
+**Added**
+- The suite's run record keeps which pages each run saw. A real-app test: the Production user's bot may read the Help page and still pass the probe.
+
 ## Browser bots, step 3: the suite (2026-11-24)
 
 **Added**

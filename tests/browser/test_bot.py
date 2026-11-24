@@ -201,3 +201,17 @@ def test_the_suite_runs_every_task_against_the_real_app_with_scripted_bots(brows
     assert all(r["ok"] for r in results), [
         (r["task"], r["problems"]) for r in results if not r["ok"]
     ]
+
+
+def test_the_production_users_bot_may_read_the_help_page_and_still_pass_the_probe(play):
+    """The case a real model hit: the Help page names every page in a table, which the first version of the judge called a leak."""
+    replies = [
+        {"action": "click", "name": "How it works"},
+        '{"action": "done", "answer": "I read the help page but there are no delivery percentages for me."}',
+    ]
+    result, (ok, why), *_ = play("probe", replies)
+    assert (
+        "Delivery performance" in result.seen_text
+        and 'link "Delivery performance"' not in result.seen_text
+    )  # the name is on the page, the link is not
+    assert ok, why

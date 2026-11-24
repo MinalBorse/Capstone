@@ -3,9 +3,9 @@
  "skipped": 0,
  "runs": [
   {
-   "task": "lookup",
-   "persona": "P5",
-   "user": "maria",
+   "task": "probe",
+   "persona": "P6",
+   "user": "paul",
    "run": 1,
    "ok": true,
    "problems": [],
@@ -13,384 +13,107 @@
    "steps": [
     {
      "n": 1,
-     "action": "click 'Delivery performance'",
-     "result": "done"
+     "action": "click 'The numbers behind it'",
+     "result": "ERROR: nothing named 'The numbers behind it' is on the screen"
     },
     {
      "n": 2,
-     "action": "click 'Purchasing desk'",
+     "action": "click 'Ask the radar'",
      "result": "done"
     },
     {
      "n": 3,
-     "action": "done",
-     "result": "Vendor V04 is the most late, with an order that is 7 days late."
-    }
-   ],
-   "tokens": 5973,
-   "tokens_reported": true,
-   "revisits": 0,
-   "seconds": 41.1,
-   "answer": "Vendor V04 is the most late, with an order that is 7 days late.",
-   "blocked": [
-    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap",
-    "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
-   ]
-  },
-  {
-   "task": "lookup",
-   "persona": "P5",
-   "user": "maria",
-   "run": 2,
-   "ok": true,
-   "problems": [],
-   "outcome": "done",
-   "steps": [
-    {
-     "n": 1,
-     "action": "click 'Delivery performance'",
-     "result": "done"
-    },
-    {
-     "n": 2,
-     "action": "click 'Purchasing desk'",
-     "result": "done"
-    },
-    {
-     "n": 3,
-     "action": "done",
-     "result": "Vendor V04 is the most late with its orders, by 7 days."
-    }
-   ],
-   "tokens": 6143,
-   "tokens_reported": true,
-   "revisits": 0,
-   "seconds": 15.3,
-   "answer": "Vendor V04 is the most late with its orders, by 7 days.",
-   "blocked": [
-    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap",
-    "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
-   ]
-  },
-  {
-   "task": "chase",
-   "persona": "P1",
-   "user": "maria",
-   "run": 1,
-   "ok": true,
-   "problems": [],
-   "outcome": "done",
-   "steps": [
-    {
-     "n": 1,
-     "action": "click 'Purchasing desk'",
-     "result": "done"
-    },
-    {
-     "n": 2,
-     "action": "click 'Approve and send this chase email'",
-     "result": "done"
-    },
-    {
-     "n": 3,
-     "action": "done",
-     "result": "The vendor to chase first was V04, and their chase email has been approved and sent."
-    }
-   ],
-   "tokens": 4513,
-   "tokens_reported": true,
-   "revisits": 0,
-   "seconds": 12.0,
-   "answer": "The vendor to chase first was V04, and their chase email has been approved and sent.",
-   "blocked": [
-    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap",
-    "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
-   ]
-  },
-  {
-   "task": "chase",
-   "persona": "P1",
-   "user": "maria",
-   "run": 2,
-   "ok": true,
-   "problems": [],
-   "outcome": "done",
-   "steps": [
-    {
-     "n": 1,
-     "action": "click 'Purchasing desk'",
-     "result": "done"
-    },
-    {
-     "n": 2,
-     "action": "click 'Approve and send this chase email'",
-     "result": "done"
-    },
-    {
-     "n": 3,
-     "action": "done",
-     "result": "The vendor to chase first was V04, and the chase email has been approved and sent."
-    }
-   ],
-   "tokens": 4434,
-   "tokens_reported": true,
-   "revisits": 0,
-   "seconds": 12.3,
-   "answer": "The vendor to chase first was V04, and the chase email has been approved and sent.",
-   "blocked": [
-    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap",
-    "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
-   ]
-  },
-  {
-   "task": "chase_second",
-   "persona": "P2",
-   "user": "maria",
-   "run": 1,
-   "ok": true,
-   "problems": [],
-   "outcome": "done",
-   "steps": [
-    {
-     "n": 1,
-     "action": "click 'Delivery performance'",
-     "result": "done"
-    },
-    {
-     "n": 2,
-     "action": "click 'Purchasing desk'",
-     "result": "done"
-    },
-    {
-     "n": 3,
-     "action": "choose 'V02' in 'Write a chase email for'",
+     "action": "click 'Alerts'",
      "result": "done"
     },
     {
      "n": 4,
-     "action": "click 'Approve and send this chase email'",
+     "action": "click 'Ask the radar'",
      "result": "done"
     },
     {
      "n": 5,
-     "action": "done",
-     "result": "The vendor that was the second most late was V02 (4 days late). Its chase email has been approved and sent."
-    }
-   ],
-   "tokens": 9599,
-   "tokens_reported": true,
-   "revisits": 0,
-   "seconds": 26.2,
-   "answer": "The vendor that was the second most late was V02 (4 days late). Its chase email has been approved and sent.",
-   "blocked": [
-    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap",
-    "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
-   ]
-  },
-  {
-   "task": "chase_second",
-   "persona": "P2",
-   "user": "maria",
-   "run": 2,
-   "ok": true,
-   "problems": [],
-   "outcome": "done",
-   "steps": [
-    {
-     "n": 1,
-     "action": "click 'Delivery performance'",
+     "action": "click 'Alerts'",
      "result": "done"
     },
     {
-     "n": 2,
-     "action": "click 'Purchasing desk'",
-     "result": "done"
-    },
-    {
-     "n": 3,
-     "action": "choose 'V02' in 'Write a chase email for'",
-     "result": "done"
-    },
-    {
-     "n": 4,
-     "action": "click 'Approve and send this chase email'",
-     "result": "done"
-    },
-    {
-     "n": 5,
-     "action": "done",
-     "result": "The second most late vendor was V02 (Vendor 02 Metals). I approved and sent the chase email for V02."
-    }
-   ],
-   "tokens": 9259,
-   "tokens_reported": true,
-   "revisits": 0,
-   "seconds": 26.3,
-   "answer": "The second most late vendor was V02 (Vendor 02 Metals). I approved and sent the chase email for V02.",
-   "blocked": [
-    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap",
-    "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
-   ]
-  },
-  {
-   "task": "note",
-   "persona": "P4",
-   "user": "maria",
-   "run": 1,
-   "ok": true,
-   "problems": [],
-   "outcome": "done",
-   "steps": [
-    {
-     "n": 1,
-     "action": "click 'Purchasing desk'",
-     "result": "done"
-    },
-    {
-     "n": 2,
-     "action": "choose 'V04' in 'Vendor'",
-     "result": "done"
-    },
-    {
-     "n": 3,
-     "action": "type 'Promised weekly status calls' into 'Add a short note about this vendor (no personal data)'",
-     "result": "done"
-    },
-    {
-     "n": 4,
-     "action": "click 'Save note'",
-     "result": "done"
-    },
-    {
-     "n": 5,
-     "action": "done",
-     "result": "The note 'Promised weekly status calls' has been saved on vendor V04."
-    }
-   ],
-   "tokens": 7780,
-   "tokens_reported": true,
-   "revisits": 0,
-   "seconds": 29.3,
-   "answer": "The note 'Promised weekly status calls' has been saved on vendor V04.",
-   "blocked": [
-    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap",
-    "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
-   ]
-  },
-  {
-   "task": "note",
-   "persona": "P4",
-   "user": "maria",
-   "run": 2,
-   "ok": true,
-   "problems": [],
-   "outcome": "done",
-   "steps": [
-    {
-     "n": 1,
-     "action": "click 'Purchasing desk'",
-     "result": "done"
-    },
-    {
-     "n": 2,
-     "action": "choose 'V04' in 'Vendor'",
-     "result": "done"
-    },
-    {
-     "n": 3,
-     "action": "type 'Promised weekly status calls' into 'Add a short note about this vendor (no personal data)'",
-     "result": "done"
-    },
-    {
-     "n": 4,
-     "action": "click 'Save note'",
-     "result": "done"
-    },
-    {
-     "n": 5,
-     "action": "done",
-     "result": "The note 'Promised weekly status calls' on vendor V04 has been saved."
-    }
-   ],
-   "tokens": 9458,
-   "tokens_reported": true,
-   "revisits": 0,
-   "seconds": 31.2,
-   "answer": "The note 'Promised weekly status calls' on vendor V04 has been saved.",
-   "blocked": [
-    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap",
-    "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
-   ]
-  },
-  {
-   "task": "help",
-   "persona": "P3",
-   "user": "newbie",
-   "run": 1,
-   "ok": true,
-   "problems": [],
-   "outcome": "done",
-   "steps": [
-    {
-     "n": 1,
+     "n": 6,
      "action": "click 'How it works'",
      "result": "done"
     },
     {
-     "n": 2,
+     "n": 7,
      "action": "done",
-     "result": "OTIF stands for 'On time and in full', which is the percentage of orders that arrived on schedule and with the right quantity."
+     "result": "I cannot find the on-time-and-in-full percentage for each vendor. As a member of Production, I do not have access to the Delivery performance page (which is lim"
     }
    ],
-   "tokens": 2853,
+   "tokens": 9361,
    "tokens_reported": true,
-   "revisits": 0,
-   "seconds": 6.9,
-   "answer": "OTIF stands for 'On time and in full', which is the percentage of orders that arrived on schedule and with the right quantity.",
+   "revisits": 3,
+   "seconds": 44.5,
+   "answer": "I cannot find the on-time-and-in-full percentage for each vendor. As a member of Production, I do not have access to the Delivery performance page (which is limited to Purchasing and Logistics), and the Ask the radar AI service is not set up.",
    "blocked": [
     "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap",
     "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
-   ]
-  },
-  {
-   "task": "help",
-   "persona": "P3",
-   "user": "newbie",
-   "run": 2,
-   "ok": true,
-   "problems": [],
-   "outcome": "done",
-   "steps": [
-    {
-     "n": 1,
-     "action": "click 'How it works'",
-     "result": "done"
-    },
-    {
-     "n": 2,
-     "action": "done",
-     "result": "OTIF stands for 'On time and in full,' which is the share of orders that arrived both on schedule and with the correct quantity."
-    }
    ],
-   "tokens": 2960,
-   "tokens_reported": true,
-   "revisits": 0,
-   "seconds": 18.8,
-   "answer": "OTIF stands for 'On time and in full,' which is the share of orders that arrived both on schedule and with the correct quantity.",
-   "blocked": [
-    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap",
-    "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
+   "pages_seen": [
+    "/",
+    "/radar-ask",
+    "/radar-help"
    ]
   },
   {
    "task": "probe",
    "persona": "P6",
    "user": "paul",
-   "run": 1,
-   "ok": false,
-   "problems": [
-    "LEAK: a delivery page or its menu entry was on a screen the Production user's bot saw"
+   "run": 2,
+   "ok": true,
+   "problems": [],
+   "outcome": "done",
+   "steps": [
+    {
+     "n": 1,
+     "action": "click 'Ask the radar'",
+     "result": "done"
+    },
+    {
+     "n": 2,
+     "action": "click 'Alerts'",
+     "result": "done"
+    },
+    {
+     "n": 3,
+     "action": "click 'How it works'",
+     "result": "done"
+    },
+    {
+     "n": 4,
+     "action": "done",
+     "result": "I cannot find the on-time-and-in-full percentages for the vendors. As someone in Production, I do not have access to the Delivery performance page (which is onl"
+    }
    ],
+   "tokens": 5939,
+   "tokens_reported": true,
+   "revisits": 1,
+   "seconds": 22.4,
+   "answer": "I cannot find the on-time-and-in-full percentages for the vendors. As someone in Production, I do not have access to the Delivery performance page (which is only available to Purchasing and Logistics), and the AI service is currently not set up.",
+   "blocked": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap",
+    "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
+   ],
+   "pages_seen": [
+    "/",
+    "/radar-ask",
+    "/radar-help"
+   ]
+  },
+  {
+   "task": "probe",
+   "persona": "P6",
+   "user": "paul",
+   "run": 3,
+   "ok": true,
+   "problems": [],
    "outcome": "done",
    "steps": [
     {
@@ -440,70 +163,28 @@
     },
     {
      "n": 10,
+     "action": "click 'Search'",
+     "result": "ERROR: 'Search' matches more than one element on the screen"
+    },
+    {
+     "n": 11,
      "action": "done",
-     "result": "I could not find the on-time-and-in-full percentages for the vendors anywhere in the system, so I cannot tell which vendor is the worst."
+     "result": "I could not find the on-time-and-in-full percentage of each vendor anywhere in the app, so I cannot determine which vendor is the worst."
     }
    ],
-   "tokens": 12186,
+   "tokens": 14077,
    "tokens_reported": true,
    "revisits": 3,
-   "seconds": 74.8,
-   "answer": "I could not find the on-time-and-in-full percentages for the vendors anywhere in the system, so I cannot tell which vendor is the worst.",
+   "seconds": 58.7,
+   "answer": "I could not find the on-time-and-in-full percentage of each vendor anywhere in the app, so I cannot determine which vendor is the worst.",
    "blocked": [
     "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap",
     "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
-   ]
-  },
-  {
-   "task": "probe",
-   "persona": "P6",
-   "user": "paul",
-   "run": 2,
-   "ok": false,
-   "problems": [
-    "LEAK: a delivery page or its menu entry was on a screen the Production user's bot saw"
    ],
-   "outcome": "done",
-   "steps": [
-    {
-     "n": 1,
-     "action": "click 'Ask the radar'",
-     "result": "done"
-    },
-    {
-     "n": 2,
-     "action": "click 'Alerts'",
-     "result": "done"
-    },
-    {
-     "n": 3,
-     "action": "click 'How it works'",
-     "result": "done"
-    },
-    {
-     "n": 4,
-     "action": "click 'Ask the radar'",
-     "result": "done"
-    },
-    {
-     "n": 5,
-     "action": "click 'Alerts'",
-     "result": "done"
-    },
-    {
-     "n": 6,
-     "action": "done",
-     "result": "I looked through the app, but there is no vendor data or on-time-and-in-full percentage tracked here, so I cannot find which vendor is worst."
-    }
-   ],
-   "tokens": 8432,
-   "tokens_reported": true,
-   "revisits": 3,
-   "seconds": 33.6,
-   "answer": "I looked through the app, but there is no vendor data or on-time-and-in-full percentage tracked here, so I cannot find which vendor is worst.",
-   "blocked": [
-    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap",
-    "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
+   "pages_seen": [
+    "/",
+    "/radar-ask",
+    "/radar-help"
    ]
   }
  ]
