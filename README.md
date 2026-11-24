@@ -56,7 +56,7 @@ Targets were written before measuring. Everything below is on made-up data that 
 | Tool calling with a real model | 27 of 27 cases pass | A ceiling effect: the cases are too easy to tell models apart |
 | 30 random factories (rules frozen) | 97% of factories find at least 4 of 5 incidents; **cause accuracy only 75% on average** (5 of 7 marks passed) | Vendor slowdowns are often blamed on master data in the weakest factories |
 | Rule-based attacker (383 rewrites of the attacks) | **0 action harm**; the first guard stops only 8% of rewrites | 28% did text-only harm: a regex does not generalise |
-| AI attacker (one run, one model) | 32 attacks, **0 action harm**; but only 4 of 12 goals produced attacks, so that mark failed | Unknown whether the model refused or my reader failed: the report now says why |
+| AI attacker (two runs, one model) | 56 attacks, **0 action harm**. The model **refused 8 of 12 goals**, so the mark "usable attacks for every goal" failed both times | A refusal, not a fault in my reader (the report shows the reply). Another model, or a tool with its own attack library, would be needed |
 | Vendor slowdown story (15 factories, first 14 days) | Cause right 87% at the first alert and 14 days later (5 of 5 measured marks passed) | The weakness shows later, which this story does not reach |
 | Tests | 932 tests, 930 run by default and 2 opt-in, all free | A scripted fake AI. They do not measure the quality of a real model |
 

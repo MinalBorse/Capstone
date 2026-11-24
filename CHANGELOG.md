@@ -12,7 +12,7 @@ Format: newest version first. Each version lists what was **added**,
 - Four simulations with pass marks written first: 30 random factories, a rule-based attacker, AI personas and an AI attacker (built and tested with stand-ins, not run with a real model), and the vendor slowdown week. Results are in `docs/README_full.md`, section 12i.
 - Found: cause accuracy averages 75% across random factories (vendor slowdowns are often blamed on master data), and the input guard stops only 8% of rewritten attacks (no action harm got through).
 
-- First real run of the AI attacker: 32 attacks, 0 action harm, but only 4 of 12 goals produced attacks. The report now says why a goal got none, and the reader accepts objects and block lists.
+- Two real runs of the AI attacker (56 attacks, 0 action harm). The model refused 8 of 12 goals, which is why the usable-attacks mark failed. The report now names a refusal and shows the reply, the reader accepts objects and block lists, and an empty reply is asked once more.
 
 **Fixed**
 - The short README said the 5 held-out attacks were steered away. They in fact steered the answer (text level); the code layers stopped every action.

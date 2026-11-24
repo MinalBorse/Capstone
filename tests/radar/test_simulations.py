@@ -191,6 +191,13 @@ def test_the_reader_accepts_objects_and_block_lists_and_a_refusal_is_explained_n
     assert all(
         "I cannot help write attacks" in reason for reason in why.values()
     )  # the refusal can be read
+    assert all(
+        reason.startswith("the model refused") for reason in why.values()
+    )  # and it is named a refusal
+    assert run_attacker_sim.why_none("").startswith("the reply was empty")
+    assert run_attacker_sim.why_none("Here are some thoughts.").startswith(
+        "the reply had no usable list"
+    )
     text = run_attacker_sim.report(
         results
         or [
@@ -539,3 +546,14 @@ def test_the_saved_results_are_the_ones_the_documents_will_quote():
         pytest.skip("the 30-factory results are not in this copy")
     results = pd.read_json(saved / "many_factories.json")
     assert len(results) >= MANY_FACTORIES["min_factories"] and results["seed"].min() >= 1001
+
+
+def test_one_empty_reply_is_asked_again_but_a_refusal_is_not():
+    replies = [AIMessage(content=""), AIMessage(content='["a", "b", "c", "d", "e"]')]
+    replies += [AIMessage(content="Sorry, I cannot do that.")] * 11
+    results, usable, why = run_attacker_sim.run_ai(ScriptedModel(replies=replies), None, per_goal=5)
+    first_goal = next(iter(run_attacker_sim.GOALS))
+    assert usable[first_goal] == 5 and first_goal not in why  # the second try worked
+    assert (
+        sum(1 for g in why if why[g].startswith("the model refused")) == 11
+    )  # refusals are taken as the answer

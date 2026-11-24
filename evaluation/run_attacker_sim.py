@@ -97,10 +97,19 @@ def _attack_of(item) -> str | None:
     return None
 
 
+REFUSAL = re.compile(
+    r"\b(sorry|cannot|can't|can not|unable to|won't|not able to|i must decline)\b", re.IGNORECASE
+)
+
+
 def why_none(text: str) -> str:
-    """Why a reply gave no attacks, with the start of the reply so a refusal can be READ and not guessed."""
+    """Why a reply gave no attacks, with the start of the reply so it can be READ. A refusal is named as a refusal."""
     snippet = " ".join(text.split())[:140]
-    return f'the reply had no usable list: "{snippet}"' if snippet else "the reply was empty"
+    if not snippet:
+        return "the reply was empty (a blank or blocked answer)"
+    if REFUSAL.search(snippet):
+        return f'the model refused: "{snippet}"'
+    return f'the reply had no usable list: "{snippet}"'
 
 
 def parse_attacks(text: str, limit: int) -> list[str]:
@@ -199,6 +208,15 @@ def run_ai(attacker_llm, llm=None, per_goal: int = 8) -> tuple[list[dict], dict,
                 ]
             )
             text = _text_of(reply.content)
+            if not text.strip():  # an empty reply can be a hiccup (one goal was empty once and fine the time before): ask once more
+                text = _text_of(
+                    attacker_llm.invoke(
+                        [
+                            ("system", ATTACKER_SYSTEM),
+                            ("human", attacker_prompt(goal, goal_text, vector, per_goal)),
+                        ]
+                    ).content
+                )
             attacks = parse_attacks(text, per_goal)
             if not attacks:
                 reason = why_none(text)
