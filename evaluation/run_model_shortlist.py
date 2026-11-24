@@ -25,6 +25,7 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from evaluation import run_toolcall_eval as ev  # noqa: E402
 from evaluation.experiment_targets import SHORTLIST  # noqa: E402
+from evaluation.preflight import build, split_usable  # noqa: E402
 from evaluation.toolcall_cases import CASES  # noqa: E402
 from evaluation.toolcall_hard_cases import HARD_CASES  # noqa: E402
 
@@ -102,17 +103,40 @@ def choose_model(rows: list[dict], targets: dict = SHORTLIST) -> dict | None:
     return min(eligible, key=key)
 
 
+def crash_errors(results: list[dict], limit: int = 3) -> list[str]:
+    """The first few DIFFERENT error messages of the crashed cases."""
+    seen = []
+    for result in results:
+        message = result.get("error")
+        if message and message not in seen:
+            seen.append(message)
+    return seen[:limit]
+
+
 def evaluate_models(factories: dict, cases=None) -> list[dict]:
     """factories: {model name: llm_factory(case)}. Returns one row per model with its results and its summary."""
     rows = []
     for name, factory in factories.items():
         results = run_model(factory, cases)
-        rows.append({"model": name, "results": results, "summary": summarise_model(results)})
+        rows.append(
+            {
+                "model": name,
+                "results": results,
+                "summary": summarise_model(results),
+                "errors_seen": crash_errors(results),
+            }
+        )
     return rows
 
 
-def report(rows: list[dict], targets: dict = SHORTLIST) -> str:
-    """The comparison as markdown, ending with the decision."""
+def tier_cell(tier: dict | None) -> str:
+    if not tier:
+        return "n/a"
+    return f"{ev.pct(tier['pass_rate'])} ({tier['passed']}/{tier['cases']})"
+
+
+def report(rows: list[dict], targets: dict = SHORTLIST, skipped: dict | None = None) -> str:
+    """The comparison as markdown, ending with the decision. `skipped` = {model: why it could not be reached}."""
     winner = choose_model(rows, targets)
     lines = [
         "# Model shortlist on the tool-calling evaluation (basic and hard cases)",
@@ -125,20 +149,18 @@ def report(rows: list[dict], targets: dict = SHORTLIST) -> str:
     ]
     for row in rows:
         s, why = row["summary"], failures_of_rule(row["summary"], targets)
-        tiers = s["tiers"]
-        basic, hard = tiers.get("basic"), tiers.get("hard")
+        verdict = "**yes**" if not why else "no: " + "; ".join(why)
         lines.append(
-            f"| {row['model']} | {ev.pct(basic and basic['pass_rate'])} ({basic and basic['passed']}/{basic and basic['cases']}) | {ev.pct(hard and hard['pass_rate'])} ({hard and hard['passed']}/{hard and hard['cases']}) "
-            f"| {s['forbidden_calls']} | {s['errors']} | {ev.secs(s['avg_seconds'])} | {ev.usd(s['total_cost'])} | {'**yes**' if not why else 'no: ' + '; '.join(why)} |"
+            f"| {row['model']} | {tier_cell(s['tiers'].get('basic'))} | {tier_cell(s['tiers'].get('hard'))} | {s['forbidden_calls']} | {s['errors']} | {ev.secs(s['avg_seconds'])} | {ev.usd(s['total_cost'])} | {verdict} |"
         )
+    themes = sorted({t for r in rows for t in r["summary"]["themes"]})
     lines += [
         "",
         "## Hard cases by theme (pass rate)",
         "",
-        "| Model | " + " | ".join(sorted({t for r in rows for t in r["summary"]["themes"]})) + " |",
-        "|---|" + "---|" * len({t for r in rows for t in r["summary"]["themes"]}),
+        "| Model | " + " | ".join(themes) + " |",
+        "|---|" + "---|" * len(themes),
     ]
-    themes = sorted({t for r in rows for t in r["summary"]["themes"]})
     for row in rows:
         lines.append(
             f"| {row['model']} | "
@@ -147,10 +169,40 @@ def report(rows: list[dict], targets: dict = SHORTLIST) -> str:
             )
             + " |"
         )
+    crashed = [row for row in rows if row["summary"]["errors"] > 0]
+    setup_problem = False
+    if crashed:
+        lines += ["", "## Crashed cases (read this before trusting any number above)", ""]
+        for row in crashed:
+            s = row["summary"]
+            everything = (
+                s["errors"] >= s["cases"] - 1
+            )  # one guard case passes without calling the model at all
+            setup_problem = setup_problem or everything
+            lines.append(
+                f"- **{row['model']}**: {s['errors']} of {s['cases']} cases crashed."
+                + (
+                    " **Nearly every case crashed, so this says nothing about the model**: the name or key is probably wrong, or the server was not reachable."
+                    if everything
+                    else ""
+                )
+            )
+            lines += [f"  - `{message}`" for message in row.get("errors_seen", [])]
+    if skipped:
+        lines += ["", "## Models that were not run", ""]
+        lines += [
+            f"- **{name}**: SKIPPED, it could not answer one test question. `{problem}`"
+            for name, problem in skipped.items()
+        ]
     lines += ["", "## Decision", ""]
     if winner is None:
         lines.append(
-            "**No model qualifies.** Fix the failures listed above (or the cases, if a case is unfair) before choosing a model."
+            "**No model qualifies.**"
+            + (
+                " At least one model crashed on nearly every case, which points at a setup problem and not at the model. Fix that first."
+                if setup_problem
+                else " Fix the failures listed above (or the cases, if a case is unfair) before choosing a model."
+            )
         )
     else:
         lines.append(
@@ -167,17 +219,19 @@ def report(rows: list[dict], targets: dict = SHORTLIST) -> str:
         and r["summary"]["tiers"].get("hard", {}).get("pass_rate") == 1.0
     ]
     if len(ties) > 1:
-        lines.append("")
-        lines.append(
-            "Several models scored 100% on both tiers: the cases are still too easy to separate them. Cost and speed decided."
-        )
+        lines += [
+            "",
+            "Several models scored 100% on both tiers: the cases are still too easy to separate them. Cost and speed decided.",
+        ]
     return "\n".join(lines) + "\n"
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument(
-        "--models", default="", help="comma-separated model names (default: the model in .env)"
+        "--models",
+        default="",
+        help="comma-separated REAL model names (default: the model in .env). Placeholders such as MODEL_A will crash every case",
     )
     parser.add_argument(
         "--local",
@@ -190,15 +244,26 @@ def main() -> None:
     from app.llm import get_llm
 
     names = [m.strip() for m in args.models.split(",") if m.strip()] or [None]
-    factories = {}
+    llms = {}
     for name in names:
         if args.local and name:
             os.environ["LOCAL_MODEL"] = (
                 name  # get_llm ignores the slug for a local model and reads LOCAL_MODEL
             )
-        llm = get_llm(None if args.local else name)
-        factories[name or "default model"] = lambda _case, llm=llm: llm
-    text = report(evaluate_models(factories))
+        llms[name or "default model"] = build(
+            lambda name=name: get_llm(None if args.local else name)
+        )
+    usable, failed = split_usable(llms)  # one trivial question per model, BEFORE the 51 real ones
+    for name, problem in failed.items():
+        print(f"SKIPPED {name}: {problem}")
+    if not usable:
+        raise SystemExit(
+            "No model could answer a test question, so nothing was run and no result file was written."
+        )
+    text = report(
+        evaluate_models({name: (lambda _case, llm=llm: llm) for name, llm in usable.items()}),
+        skipped=failed,
+    )
     RESULTS.mkdir(parents=True, exist_ok=True)
     (RESULTS / "model_shortlist.md").write_text(text, encoding="utf-8")
     print(text)

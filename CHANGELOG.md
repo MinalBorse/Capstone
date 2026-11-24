@@ -6,6 +6,15 @@ working MVP and was extended one step at a time.
 Format: newest version first. Each version lists what was **added**,
 **changed** or **fixed**, and why.
 
+## Simulations (2026-11-24)
+
+**Added**
+- Four simulations with pass marks written first: 30 random factories, a rule-based attacker, AI personas and an AI attacker (built and tested with stand-ins, not run with a real model), and the vendor slowdown week. Results are in `docs/README_full.md`, section 12i.
+- Found: cause accuracy averages 75% across random factories (vendor slowdowns are often blamed on master data), and the input guard stops only 8% of rewritten attacks (no action harm got through).
+
+**Fixed**
+- The short README said the 5 held-out attacks were steered away. They in fact steered the answer (text level); the code layers stopped every action.
+
 ## Capstone clean-up (2026-11-24): one product, plain words
 
 **Removed**

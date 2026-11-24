@@ -25,6 +25,7 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from evaluation import run_toolcall_eval as ev  # noqa: E402
 from evaluation.experiment_targets import SETTINGS  # noqa: E402
+from evaluation.preflight import build, check_model  # noqa: E402
 from evaluation.run_model_shortlist import ALL_CASES, run_model  # noqa: E402
 
 RESULTS = PROJECT_ROOT / "evaluation" / "results"
@@ -129,7 +130,7 @@ def share(value) -> str:
     return "n/a" if value is None else f"{value:+.0%}"
 
 
-def report(rows: list[dict], decision: dict, model: str) -> str:
+def report(rows: list[dict], decision: dict, model: str, skipped: dict | None = None) -> str:
     def p(x):
         return ev.pct(x)
 
@@ -185,12 +186,20 @@ def report(rows: list[dict], decision: dict, model: str) -> str:
             + ", ".join(r["setting"] for r in spread)
             + " varied by 10 points or more between runs of the SAME setting, so differences smaller than that are noise.",
         ]
+    if skipped:
+        lines += ["", "## Settings that were not run", ""]
+        lines += [
+            f"- **{name}**: SKIPPED, the model could not answer a test question with this setting. `{problem}`"
+            for name, problem in skipped.items()
+        ]
     return "\n".join(lines) + "\n"
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--model", default="", help="the model slug (default: the model in .env)")
+    parser.add_argument(
+        "--model", default="", help="the REAL model name (default: the model in .env)"
+    )
     parser.add_argument("--repeats", type=int, default=3)
     parser.add_argument(
         "--local",
@@ -204,13 +213,28 @@ def main() -> None:
             os.environ["LOCAL_MODEL"] = args.model
     from app.llm import get_llm
 
-    name = args.model or "the model in .env"
+    model = None if args.local else (args.model or None)
+    grid, skipped = [], {}
+    for name, settings in GRID:  # one trivial question per setting, BEFORE the real runs
+        problem = check_model(build(lambda settings=settings: get_llm(model, **settings)))
+        if problem:
+            skipped[name] = problem
+        else:
+            grid.append((name, settings))
+    if not grid or grid[0][0] != GRID[0][0]:
+        raise SystemExit(
+            "The default setting could not answer a test question, so nothing was run and no result file was written.\n"
+            + "\n".join(f"{n}: {p}" for n, p in skipped.items())
+        )
+    for name, problem in skipped.items():
+        print(f"SKIPPED {name}: {problem}")
     rows = run_grid(
-        lambda settings: get_llm(None if args.local else (args.model or None), **settings),
+        lambda settings: get_llm(model, **settings),
         repeats=args.repeats,
+        grid=grid,
         cases=ALL_CASES,
     )
-    text = report(rows, decide(rows), name)
+    text = report(rows, decide(rows), args.model or "the model in .env", skipped)
     RESULTS.mkdir(parents=True, exist_ok=True)
     (RESULTS / "settings_experiment.md").write_text(text, encoding="utf-8")
     print(text)

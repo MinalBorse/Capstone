@@ -36,15 +36,22 @@ RESULTS_DIR = PROJECT_ROOT / "evaluation" / "results"  # where results are saved
 
 def evaluate(dataset: str) -> dict:
     """Run the whole evaluation for one dataset and return the numbers."""
-    tables = db.load_tables(DATA_DIR / f"ebike_{dataset}.duckdb")  # load the factory data
-    key_rows = simulator.load_answer_key(
-        PROJECT_ROOT / "datasets" / "ebike" / f"answer_key_{dataset}.csv"
+    return evaluate_paths(
+        DATA_DIR / f"ebike_{dataset}.duckdb",
+        PROJECT_ROOT / "datasets" / "ebike" / f"answer_key_{dataset}.csv",
     )
+
+
+def evaluate_paths(db_path, key_path) -> dict:
+    """The same evaluation for any factory file and its answer key (the random factories use this)."""
+    tables = db.load_tables(db_path)  # load the factory data
+    key_rows = simulator.load_answer_key(key_path)
     alerts = simulator.replay(tables, REPLAY_START, REPLAY_END)  # the time-lapse
     result = simulator.score(alerts, key_rows)  # recall, precision, false alarms ...
     prepared = detectors.prepare(tables)  # clean tables for the graph
     graph = graph_module.build_investigation_graph(prepared)  # build the cause finder once
     correct, total, uncertain = 0, 0, 0  # counters for the cause accuracy
+    details = []  # one line per explained alert: what was true and what the graph answered
     for alert in alerts:  # every alert
         incident = simulator.explaining_incident(alert, key_rows)  # which incident explains it?
         if incident is None:
@@ -54,9 +61,13 @@ def evaluate(dataset: str) -> dict:
         got = run["ranking"][0]["cause"] if run["ranking"] else None  # the graph's top cause
         total += 1
         correct += int(got == want)
+        details.append(
+            {"incident": incident["incident_type"], "alert_type": alert.alert_type, "want": want, "got": got}
+        )
         uncertain += int(run["verdict"] == "human_review")  # the graph asked for a person
     result["cause_accuracy"] = correct / total if total else 0.0
     result["cause_checked"] = total
+    result["cause_details"] = details
     result["cause_sent_to_human"] = uncertain
     return result
 

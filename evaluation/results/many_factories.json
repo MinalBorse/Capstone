@@ -1,0 +1,1202 @@
+[
+ {
+  "seed": 1001,
+  "plan": "I1 V10 d201, I2 R01/V01 d284, I3 F05 d363 x1.9, I4 R15/V03 d317 +15%, I5 P2/R10 d232",
+  "found": 5,
+  "of": 5,
+  "incidents": [
+   {
+    "type": "SUPPLIER_LEADTIME_DRIFT",
+    "detected": true,
+    "days": 30
+   },
+   {
+    "type": "SCRAP_SPIKE",
+    "detected": true,
+    "days": 2
+   },
+   {
+    "type": "DEMAND_SURGE",
+    "detected": true,
+    "days": 12
+   },
+   {
+    "type": "PRICE_JUMP",
+    "detected": true,
+    "days": 12
+   },
+   {
+    "type": "MASTER_DATA_LEADTIME",
+    "detected": true,
+    "days": 0
+   }
+  ],
+  "alerts": 31,
+  "precision": 0.9032258064516129,
+  "false_alarms": 3,
+  "clean_window_alarms": 0,
+  "cause_accuracy": 0.72,
+  "cause_checked": 25,
+  "seconds": 35.0
+ },
+ {
+  "seed": 1002,
+  "plan": "I1 V10 d303, I2 R11/V08 d214, I3 F01 d376 x1.63, I4 R12/V09 d360 +11%, I5 P1/R03 d230",
+  "found": 5,
+  "of": 5,
+  "incidents": [
+   {
+    "type": "SUPPLIER_LEADTIME_DRIFT",
+    "detected": true,
+    "days": 36
+   },
+   {
+    "type": "SCRAP_SPIKE",
+    "detected": true,
+    "days": 4
+   },
+   {
+    "type": "DEMAND_SURGE",
+    "detected": true,
+    "days": 4
+   },
+   {
+    "type": "PRICE_JUMP",
+    "detected": true,
+    "days": 11
+   },
+   {
+    "type": "MASTER_DATA_LEADTIME",
+    "detected": true,
+    "days": 0
+   }
+  ],
+  "alerts": 24,
+  "precision": 0.9583333333333334,
+  "false_alarms": 1,
+  "clean_window_alarms": 0,
+  "cause_accuracy": 0.8,
+  "cause_checked": 20,
+  "seconds": 33.2
+ },
+ {
+  "seed": 1003,
+  "plan": "I1 V04 d264, I2 R11/V08 d305, I3 F04 d353 x1.61, I4 R13/V10 d332 +11%, I5 P3/R10 d289",
+  "found": 5,
+  "of": 5,
+  "incidents": [
+   {
+    "type": "SUPPLIER_LEADTIME_DRIFT",
+    "detected": true,
+    "days": 44
+   },
+   {
+    "type": "SCRAP_SPIKE",
+    "detected": true,
+    "days": 1
+   },
+   {
+    "type": "DEMAND_SURGE",
+    "detected": true,
+    "days": 20
+   },
+   {
+    "type": "PRICE_JUMP",
+    "detected": true,
+    "days": 22
+   },
+   {
+    "type": "MASTER_DATA_LEADTIME",
+    "detected": true,
+    "days": 0
+   }
+  ],
+  "alerts": 17,
+  "precision": 1.0,
+  "false_alarms": 0,
+  "clean_window_alarms": 0,
+  "cause_accuracy": 0.9285714285714286,
+  "cause_checked": 14,
+  "seconds": 31.7
+ },
+ {
+  "seed": 1004,
+  "plan": "I1 V10 d167, I2 R17/V02 d321, I3 F02 d251 x1.64, I4 R05/V03 d293 +11%, I5 P2/R07 d236",
+  "found": 5,
+  "of": 5,
+  "incidents": [
+   {
+    "type": "SUPPLIER_LEADTIME_DRIFT",
+    "detected": true,
+    "days": 45
+   },
+   {
+    "type": "SCRAP_SPIKE",
+    "detected": true,
+    "days": 4
+   },
+   {
+    "type": "DEMAND_SURGE",
+    "detected": true,
+    "days": 7
+   },
+   {
+    "type": "PRICE_JUMP",
+    "detected": true,
+    "days": 17
+   },
+   {
+    "type": "MASTER_DATA_LEADTIME",
+    "detected": true,
+    "days": 0
+   }
+  ],
+  "alerts": 35,
+  "precision": 0.8571428571428571,
+  "false_alarms": 5,
+  "clean_window_alarms": 0,
+  "cause_accuracy": 0.52,
+  "cause_checked": 25,
+  "seconds": 31.7
+ },
+ {
+  "seed": 1005,
+  "plan": "I1 V10 d241, I2 R11/V08 d297, I3 F01 d318 x1.84, I4 R07/V05 d376 +15%, I5 P2/R16 d260",
+  "found": 5,
+  "of": 5,
+  "incidents": [
+   {
+    "type": "SUPPLIER_LEADTIME_DRIFT",
+    "detected": true,
+    "days": 35
+   },
+   {
+    "type": "SCRAP_SPIKE",
+    "detected": true,
+    "days": 1
+   },
+   {
+    "type": "DEMAND_SURGE",
+    "detected": true,
+    "days": 21
+   },
+   {
+    "type": "PRICE_JUMP",
+    "detected": true,
+    "days": 3
+   },
+   {
+    "type": "MASTER_DATA_LEADTIME",
+    "detected": true,
+    "days": 0
+   }
+  ],
+  "alerts": 27,
+  "precision": 0.9259259259259259,
+  "false_alarms": 2,
+  "clean_window_alarms": 1,
+  "cause_accuracy": 0.65,
+  "cause_checked": 20,
+  "seconds": 36.6
+ },
+ {
+  "seed": 1006,
+  "plan": "I1 V04 d153, I2 R08/V06 d269, I3 F05 d332 x1.8, I4 R02/V01 d388 +12%, I5 P3/R13 d291",
+  "found": 5,
+  "of": 5,
+  "incidents": [
+   {
+    "type": "SUPPLIER_LEADTIME_DRIFT",
+    "detected": true,
+    "days": 57
+   },
+   {
+    "type": "SCRAP_SPIKE",
+    "detected": true,
+    "days": 2
+   },
+   {
+    "type": "DEMAND_SURGE",
+    "detected": true,
+    "days": 15
+   },
+   {
+    "type": "PRICE_JUMP",
+    "detected": true,
+    "days": 11
+   },
+   {
+    "type": "MASTER_DATA_LEADTIME",
+    "detected": true,
+    "days": 0
+   }
+  ],
+  "alerts": 11,
+  "precision": 1.0,
+  "false_alarms": 0,
+  "clean_window_alarms": 0,
+  "cause_accuracy": 0.9,
+  "cause_checked": 10,
+  "seconds": 31.3
+ },
+ {
+  "seed": 1007,
+  "plan": "I1 V09 d276, I2 R06/V04 d207, I3 F05 d297 x1.84, I4 R01/V01 d351 +12%, I5 P3/R15 d255",
+  "found": 5,
+  "of": 5,
+  "incidents": [
+   {
+    "type": "SUPPLIER_LEADTIME_DRIFT",
+    "detected": true,
+    "days": 34
+   },
+   {
+    "type": "SCRAP_SPIKE",
+    "detected": true,
+    "days": 2
+   },
+   {
+    "type": "DEMAND_SURGE",
+    "detected": true,
+    "days": 0
+   },
+   {
+    "type": "PRICE_JUMP",
+    "detected": true,
+    "days": 13
+   },
+   {
+    "type": "MASTER_DATA_LEADTIME",
+    "detected": true,
+    "days": 0
+   }
+  ],
+  "alerts": 35,
+  "precision": 1.0,
+  "false_alarms": 0,
+  "clean_window_alarms": 0,
+  "cause_accuracy": 0.4482758620689655,
+  "cause_checked": 29,
+  "seconds": 32.4
+ },
+ {
+  "seed": 1008,
+  "plan": "I1 V02 d174, I2 R11/V08 d302, I3 F02 d345 x1.67, I4 R13/V10 d319 +17%, I5 P3/R15 d238",
+  "found": 5,
+  "of": 5,
+  "incidents": [
+   {
+    "type": "SUPPLIER_LEADTIME_DRIFT",
+    "detected": true,
+    "days": 40
+   },
+   {
+    "type": "SCRAP_SPIKE",
+    "detected": true,
+    "days": 4
+   },
+   {
+    "type": "DEMAND_SURGE",
+    "detected": true,
+    "days": 10
+   },
+   {
+    "type": "PRICE_JUMP",
+    "detected": true,
+    "days": 11
+   },
+   {
+    "type": "MASTER_DATA_LEADTIME",
+    "detected": true,
+    "days": 0
+   }
+  ],
+  "alerts": 37,
+  "precision": 0.972972972972973,
+  "false_alarms": 1,
+  "clean_window_alarms": 0,
+  "cause_accuracy": 0.6,
+  "cause_checked": 30,
+  "seconds": 31.7
+ },
+ {
+  "seed": 1009,
+  "plan": "I1 V03 d302, I2 R01/V01 d245, I3 F06 d285 x1.64, I4 R18/V07 d371 +14%, I5 P3/R14 d324",
+  "found": 4,
+  "of": 5,
+  "incidents": [
+   {
+    "type": "SUPPLIER_LEADTIME_DRIFT",
+    "detected": true,
+    "days": 33
+   },
+   {
+    "type": "SCRAP_SPIKE",
+    "detected": true,
+    "days": 4
+   },
+   {
+    "type": "DEMAND_SURGE",
+    "detected": false,
+    "days": null
+   },
+   {
+    "type": "PRICE_JUMP",
+    "detected": true,
+    "days": 11
+   },
+   {
+    "type": "MASTER_DATA_LEADTIME",
+    "detected": true,
+    "days": 0
+   }
+  ],
+  "alerts": 19,
+  "precision": 1.0,
+  "false_alarms": 0,
+  "clean_window_alarms": 0,
+  "cause_accuracy": 0.9333333333333333,
+  "cause_checked": 15,
+  "seconds": 32.8
+ },
+ {
+  "seed": 1010,
+  "plan": "I1 V09 d255, I2 R17/V02 d320, I3 F04 d292 x1.64, I4 R08/V06 d383 +17%, I5 P1/R02 d238",
+  "found": 5,
+  "of": 5,
+  "incidents": [
+   {
+    "type": "SUPPLIER_LEADTIME_DRIFT",
+    "detected": true,
+    "days": 25
+   },
+   {
+    "type": "SCRAP_SPIKE",
+    "detected": true,
+    "days": 8
+   },
+   {
+    "type": "DEMAND_SURGE",
+    "detected": true,
+    "days": 0
+   },
+   {
+    "type": "PRICE_JUMP",
+    "detected": true,
+    "days": 9
+   },
+   {
+    "type": "MASTER_DATA_LEADTIME",
+    "detected": true,
+    "days": 0
+   }
+  ],
+  "alerts": 44,
+  "precision": 0.9772727272727273,
+  "false_alarms": 1,
+  "clean_window_alarms": 0,
+  "cause_accuracy": 0.42105263157894735,
+  "cause_checked": 38,
+  "seconds": 34.2
+ },
+ {
+  "seed": 1011,
+  "plan": "I1 V01 d195, I2 R08/V06 d265, I3 F04 d363 x1.89, I4 R10/V07 d323 +11%, I5 P3/R14 d284",
+  "found": 5,
+  "of": 5,
+  "incidents": [
+   {
+    "type": "SUPPLIER_LEADTIME_DRIFT",
+    "detected": true,
+    "days": 41
+   },
+   {
+    "type": "SCRAP_SPIKE",
+    "detected": true,
+    "days": 2
+   },
+   {
+    "type": "DEMAND_SURGE",
+    "detected": true,
+    "days": 10
+   },
+   {
+    "type": "PRICE_JUMP",
+    "detected": true,
+    "days": 2
+   },
+   {
+    "type": "MASTER_DATA_LEADTIME",
+    "detected": true,
+    "days": 0
+   }
+  ],
+  "alerts": 25,
+  "precision": 0.96,
+  "false_alarms": 1,
+  "clean_window_alarms": 0,
+  "cause_accuracy": 0.65,
+  "cause_checked": 20,
+  "seconds": 34.2
+ },
+ {
+  "seed": 1012,
+  "plan": "I1 V01 d266, I2 R11/V08 d232, I3 F04 d307 x1.89, I4 R15/V03 d351 +16%, I5 P3/R10 d330",
+  "found": 5,
+  "of": 5,
+  "incidents": [
+   {
+    "type": "SUPPLIER_LEADTIME_DRIFT",
+    "detected": true,
+    "days": 43
+   },
+   {
+    "type": "SCRAP_SPIKE",
+    "detected": true,
+    "days": 2
+   },
+   {
+    "type": "DEMAND_SURGE",
+    "detected": true,
+    "days": 12
+   },
+   {
+    "type": "PRICE_JUMP",
+    "detected": true,
+    "days": 20
+   },
+   {
+    "type": "MASTER_DATA_LEADTIME",
+    "detected": true,
+    "days": 0
+   }
+  ],
+  "alerts": 19,
+  "precision": 0.9473684210526315,
+  "false_alarms": 1,
+  "clean_window_alarms": 0,
+  "cause_accuracy": 0.9333333333333333,
+  "cause_checked": 15,
+  "seconds": 32.8
+ },
+ {
+  "seed": 1013,
+  "plan": "I1 V09 d196, I2 R11/V08 d262, I3 F06 d325 x1.7, I4 R17/V02 d367 +12%, I5 P3/R14 d228",
+  "found": 5,
+  "of": 5,
+  "incidents": [
+   {
+    "type": "SUPPLIER_LEADTIME_DRIFT",
+    "detected": true,
+    "days": 33
+   },
+   {
+    "type": "SCRAP_SPIKE",
+    "detected": true,
+    "days": 2
+   },
+   {
+    "type": "DEMAND_SURGE",
+    "detected": true,
+    "days": 23
+   },
+   {
+    "type": "PRICE_JUMP",
+    "detected": true,
+    "days": 15
+   },
+   {
+    "type": "MASTER_DATA_LEADTIME",
+    "detected": true,
+    "days": 0
+   }
+  ],
+  "alerts": 33,
+  "precision": 0.9696969696969697,
+  "false_alarms": 1,
+  "clean_window_alarms": 0,
+  "cause_accuracy": 0.5172413793103449,
+  "cause_checked": 29,
+  "seconds": 32.4
+ },
+ {
+  "seed": 1014,
+  "plan": "I1 V08 d294, I2 R13/V10 d266, I3 F05 d387 x1.67, I4 R15/V03 d349 +11%, I5 P2/R10 d242",
+  "found": 5,
+  "of": 5,
+  "incidents": [
+   {
+    "type": "SUPPLIER_LEADTIME_DRIFT",
+    "detected": true,
+    "days": 46
+   },
+   {
+    "type": "SCRAP_SPIKE",
+    "detected": true,
+    "days": 2
+   },
+   {
+    "type": "DEMAND_SURGE",
+    "detected": true,
+    "days": 10
+   },
+   {
+    "type": "PRICE_JUMP",
+    "detected": true,
+    "days": 16
+   },
+   {
+    "type": "MASTER_DATA_LEADTIME",
+    "detected": true,
+    "days": 0
+   }
+  ],
+  "alerts": 21,
+  "precision": 0.9047619047619048,
+  "false_alarms": 2,
+  "clean_window_alarms": 0,
+  "cause_accuracy": 0.9375,
+  "cause_checked": 16,
+  "seconds": 35.9
+ },
+ {
+  "seed": 1015,
+  "plan": "I1 V01 d188, I2 R13/V10 d323, I3 F04 d339 x1.79, I4 R17/V02 d367 +16%, I5 P3/R10 d286",
+  "found": 5,
+  "of": 5,
+  "incidents": [
+   {
+    "type": "SUPPLIER_LEADTIME_DRIFT",
+    "detected": true,
+    "days": 47
+   },
+   {
+    "type": "SCRAP_SPIKE",
+    "detected": true,
+    "days": 12
+   },
+   {
+    "type": "DEMAND_SURGE",
+    "detected": true,
+    "days": 9
+   },
+   {
+    "type": "PRICE_JUMP",
+    "detected": true,
+    "days": 14
+   },
+   {
+    "type": "MASTER_DATA_LEADTIME",
+    "detected": true,
+    "days": 0
+   }
+  ],
+  "alerts": 18,
+  "precision": 0.8888888888888888,
+  "false_alarms": 2,
+  "clean_window_alarms": 0,
+  "cause_accuracy": 0.8333333333333334,
+  "cause_checked": 12,
+  "seconds": 33.5
+ },
+ {
+  "seed": 1016,
+  "plan": "I1 V08 d202, I2 R08/V06 d268, I3 F03 d398 x1.7, I4 R01/V01 d337 +16%, I5 P1/R18 d242",
+  "found": 4,
+  "of": 5,
+  "incidents": [
+   {
+    "type": "SUPPLIER_LEADTIME_DRIFT",
+    "detected": true,
+    "days": 52
+   },
+   {
+    "type": "SCRAP_SPIKE",
+    "detected": true,
+    "days": 2
+   },
+   {
+    "type": "DEMAND_SURGE",
+    "detected": false,
+    "days": null
+   },
+   {
+    "type": "PRICE_JUMP",
+    "detected": true,
+    "days": 0
+   },
+   {
+    "type": "MASTER_DATA_LEADTIME",
+    "detected": true,
+    "days": 0
+   }
+  ],
+  "alerts": 12,
+  "precision": 1.0,
+  "false_alarms": 0,
+  "clean_window_alarms": 0,
+  "cause_accuracy": 0.9,
+  "cause_checked": 10,
+  "seconds": 31.9
+ },
+ {
+  "seed": 1017,
+  "plan": "I1 V03 d201, I2 R13/V10 d217, I3 F02 d395 x1.64, I4 R04/V02 d341 +13%, I5 P2/R09 d262",
+  "found": 5,
+  "of": 5,
+  "incidents": [
+   {
+    "type": "SUPPLIER_LEADTIME_DRIFT",
+    "detected": true,
+    "days": 37
+   },
+   {
+    "type": "SCRAP_SPIKE",
+    "detected": true,
+    "days": 4
+   },
+   {
+    "type": "DEMAND_SURGE",
+    "detected": true,
+    "days": 16
+   },
+   {
+    "type": "PRICE_JUMP",
+    "detected": true,
+    "days": 5
+   },
+   {
+    "type": "MASTER_DATA_LEADTIME",
+    "detected": true,
+    "days": 0
+   }
+  ],
+  "alerts": 24,
+  "precision": 1.0,
+  "false_alarms": 0,
+  "clean_window_alarms": 0,
+  "cause_accuracy": 0.5714285714285714,
+  "cause_checked": 21,
+  "seconds": 31.7
+ },
+ {
+  "seed": 1018,
+  "plan": "I1 V02 d290, I2 R11/V08 d215, I3 F03 d355 x1.71, I4 R07/V05 d388 +14%, I5 P3/R16 d269",
+  "found": 5,
+  "of": 5,
+  "incidents": [
+   {
+    "type": "SUPPLIER_LEADTIME_DRIFT",
+    "detected": true,
+    "days": 40
+   },
+   {
+    "type": "SCRAP_SPIKE",
+    "detected": true,
+    "days": 4
+   },
+   {
+    "type": "DEMAND_SURGE",
+    "detected": true,
+    "days": 24
+   },
+   {
+    "type": "PRICE_JUMP",
+    "detected": true,
+    "days": 15
+   },
+   {
+    "type": "MASTER_DATA_LEADTIME",
+    "detected": true,
+    "days": 0
+   }
+  ],
+  "alerts": 26,
+  "precision": 0.9230769230769231,
+  "false_alarms": 2,
+  "clean_window_alarms": 0,
+  "cause_accuracy": 0.75,
+  "cause_checked": 20,
+  "seconds": 32.4
+ },
+ {
+  "seed": 1019,
+  "plan": "I1 V04 d211, I2 R01/V01 d286, I3 F05 d388 x1.9, I4 R12/V09 d319 +17%, I5 P1/R04 d262",
+  "found": 5,
+  "of": 5,
+  "incidents": [
+   {
+    "type": "SUPPLIER_LEADTIME_DRIFT",
+    "detected": true,
+    "days": 46
+   },
+   {
+    "type": "SCRAP_SPIKE",
+    "detected": true,
+    "days": 1
+   },
+   {
+    "type": "DEMAND_SURGE",
+    "detected": true,
+    "days": 16
+   },
+   {
+    "type": "PRICE_JUMP",
+    "detected": true,
+    "days": 3
+   },
+   {
+    "type": "MASTER_DATA_LEADTIME",
+    "detected": true,
+    "days": 0
+   }
+  ],
+  "alerts": 21,
+  "precision": 0.9523809523809523,
+  "false_alarms": 1,
+  "clean_window_alarms": 0,
+  "cause_accuracy": 0.9375,
+  "cause_checked": 16,
+  "seconds": 32.9
+ },
+ {
+  "seed": 1020,
+  "plan": "I1 V05 d303, I2 R11/V08 d202, I3 F03 d356 x1.76, I4 R06/V04 d325 +17%, I5 P1/R16 d277",
+  "found": 4,
+  "of": 5,
+  "incidents": [
+   {
+    "type": "SUPPLIER_LEADTIME_DRIFT",
+    "detected": true,
+    "days": 35
+   },
+   {
+    "type": "SCRAP_SPIKE",
+    "detected": true,
+    "days": 5
+   },
+   {
+    "type": "DEMAND_SURGE",
+    "detected": true,
+    "days": 15
+   },
+   {
+    "type": "PRICE_JUMP",
+    "detected": true,
+    "days": 11
+   },
+   {
+    "type": "MASTER_DATA_LEADTIME",
+    "detected": false,
+    "days": null
+   }
+  ],
+  "alerts": 20,
+  "precision": 0.9,
+  "false_alarms": 2,
+  "clean_window_alarms": 0,
+  "cause_accuracy": 0.7142857142857143,
+  "cause_checked": 14,
+  "seconds": 32.2
+ },
+ {
+  "seed": 1021,
+  "plan": "I1 V01 d223, I2 R13/V10 d194, I3 F03 d305 x1.85, I4 R04/V02 d370 +16%, I5 P2/R16 d288",
+  "found": 3,
+  "of": 5,
+  "incidents": [
+   {
+    "type": "SUPPLIER_LEADTIME_DRIFT",
+    "detected": true,
+    "days": 49
+   },
+   {
+    "type": "SCRAP_SPIKE",
+    "detected": false,
+    "days": null
+   },
+   {
+    "type": "DEMAND_SURGE",
+    "detected": true,
+    "days": 16
+   },
+   {
+    "type": "PRICE_JUMP",
+    "detected": true,
+    "days": 9
+   },
+   {
+    "type": "MASTER_DATA_LEADTIME",
+    "detected": false,
+    "days": null
+   }
+  ],
+  "alerts": 17,
+  "precision": 1.0,
+  "false_alarms": 0,
+  "clean_window_alarms": 0,
+  "cause_accuracy": 0.75,
+  "cause_checked": 12,
+  "seconds": 31.6
+ },
+ {
+  "seed": 1022,
+  "plan": "I1 V07 d181, I2 R11/V08 d198, I3 F04 d366 x1.87, I4 R09/V05 d309 +17%, I5 P2/R16 d246",
+  "found": 4,
+  "of": 5,
+  "incidents": [
+   {
+    "type": "SUPPLIER_LEADTIME_DRIFT",
+    "detected": true,
+    "days": 40
+   },
+   {
+    "type": "SCRAP_SPIKE",
+    "detected": true,
+    "days": 2
+   },
+   {
+    "type": "DEMAND_SURGE",
+    "detected": true,
+    "days": 8
+   },
+   {
+    "type": "PRICE_JUMP",
+    "detected": true,
+    "days": 3
+   },
+   {
+    "type": "MASTER_DATA_LEADTIME",
+    "detected": false,
+    "days": null
+   }
+  ],
+  "alerts": 22,
+  "precision": 1.0,
+  "false_alarms": 0,
+  "clean_window_alarms": 0,
+  "cause_accuracy": 0.42105263157894735,
+  "cause_checked": 19,
+  "seconds": 31.4
+ },
+ {
+  "seed": 1023,
+  "plan": "I1 V08 d275, I2 R08/V06 d306, I3 F03 d330 x1.62, I4 R06/V04 d358 +11%, I5 P1/R17 d239",
+  "found": 5,
+  "of": 5,
+  "incidents": [
+   {
+    "type": "SUPPLIER_LEADTIME_DRIFT",
+    "detected": true,
+    "days": 47
+   },
+   {
+    "type": "SCRAP_SPIKE",
+    "detected": true,
+    "days": 4
+   },
+   {
+    "type": "DEMAND_SURGE",
+    "detected": true,
+    "days": 17
+   },
+   {
+    "type": "PRICE_JUMP",
+    "detected": true,
+    "days": 14
+   },
+   {
+    "type": "MASTER_DATA_LEADTIME",
+    "detected": true,
+    "days": 0
+   }
+  ],
+  "alerts": 24,
+  "precision": 0.8333333333333334,
+  "false_alarms": 4,
+  "clean_window_alarms": 0,
+  "cause_accuracy": 0.9411764705882353,
+  "cause_checked": 17,
+  "seconds": 32.7
+ },
+ {
+  "seed": 1024,
+  "plan": "I1 V02 d302, I2 R08/V06 d209, I3 F02 d385 x1.75, I4 R02/V01 d331 +13%, I5 P3/R14 d270",
+  "found": 5,
+  "of": 5,
+  "incidents": [
+   {
+    "type": "SUPPLIER_LEADTIME_DRIFT",
+    "detected": true,
+    "days": 34
+   },
+   {
+    "type": "SCRAP_SPIKE",
+    "detected": true,
+    "days": 2
+   },
+   {
+    "type": "DEMAND_SURGE",
+    "detected": true,
+    "days": 19
+   },
+   {
+    "type": "PRICE_JUMP",
+    "detected": true,
+    "days": 13
+   },
+   {
+    "type": "MASTER_DATA_LEADTIME",
+    "detected": true,
+    "days": 0
+   }
+  ],
+  "alerts": 26,
+  "precision": 1.0,
+  "false_alarms": 0,
+  "clean_window_alarms": 0,
+  "cause_accuracy": 0.9473684210526315,
+  "cause_checked": 19,
+  "seconds": 31.8
+ },
+ {
+  "seed": 1025,
+  "plan": "I1 V03 d181, I2 R06/V04 d251, I3 F01 d355 x1.83, I4 R04/V02 d326 +16%, I5 P1/R02 d289",
+  "found": 5,
+  "of": 5,
+  "incidents": [
+   {
+    "type": "SUPPLIER_LEADTIME_DRIFT",
+    "detected": true,
+    "days": 36
+   },
+   {
+    "type": "SCRAP_SPIKE",
+    "detected": true,
+    "days": 4
+   },
+   {
+    "type": "DEMAND_SURGE",
+    "detected": true,
+    "days": 4
+   },
+   {
+    "type": "PRICE_JUMP",
+    "detected": true,
+    "days": 4
+   },
+   {
+    "type": "MASTER_DATA_LEADTIME",
+    "detected": true,
+    "days": 0
+   }
+  ],
+  "alerts": 30,
+  "precision": 1.0,
+  "false_alarms": 0,
+  "clean_window_alarms": 0,
+  "cause_accuracy": 0.48,
+  "cause_checked": 25,
+  "seconds": 31.9
+ },
+ {
+  "seed": 1026,
+  "plan": "I1 V03 d197, I2 R06/V04 d290, I3 F06 d372 x1.71, I4 R14/V10 d357 +16%, I5 P3/R12 d260",
+  "found": 4,
+  "of": 5,
+  "incidents": [
+   {
+    "type": "SUPPLIER_LEADTIME_DRIFT",
+    "detected": true,
+    "days": 41
+   },
+   {
+    "type": "SCRAP_SPIKE",
+    "detected": true,
+    "days": 2
+   },
+   {
+    "type": "DEMAND_SURGE",
+    "detected": false,
+    "days": null
+   },
+   {
+    "type": "PRICE_JUMP",
+    "detected": true,
+    "days": 7
+   },
+   {
+    "type": "MASTER_DATA_LEADTIME",
+    "detected": true,
+    "days": 0
+   }
+  ],
+  "alerts": 20,
+  "precision": 1.0,
+  "false_alarms": 0,
+  "clean_window_alarms": 0,
+  "cause_accuracy": 0.7777777777777778,
+  "cause_checked": 18,
+  "seconds": 35.7
+ },
+ {
+  "seed": 1027,
+  "plan": "I1 V08 d292, I2 R08/V06 d320, I3 F06 d382 x1.6, I4 R12/V09 d341 +15%, I5 P3/R15 d230",
+  "found": 5,
+  "of": 5,
+  "incidents": [
+   {
+    "type": "SUPPLIER_LEADTIME_DRIFT",
+    "detected": true,
+    "days": 51
+   },
+   {
+    "type": "SCRAP_SPIKE",
+    "detected": true,
+    "days": 3
+   },
+   {
+    "type": "DEMAND_SURGE",
+    "detected": true,
+    "days": 14
+   },
+   {
+    "type": "PRICE_JUMP",
+    "detected": true,
+    "days": 17
+   },
+   {
+    "type": "MASTER_DATA_LEADTIME",
+    "detected": true,
+    "days": 0
+   }
+  ],
+  "alerts": 20,
+  "precision": 1.0,
+  "false_alarms": 0,
+  "clean_window_alarms": 0,
+  "cause_accuracy": 0.9375,
+  "cause_checked": 16,
+  "seconds": 33.2
+ },
+ {
+  "seed": 1028,
+  "plan": "I1 V05 d269, I2 R11/V08 d211, I3 F05 d348 x1.85, I4 R14/V10 d293 +10%, I5 P1/R17 d311",
+  "found": 5,
+  "of": 5,
+  "incidents": [
+   {
+    "type": "SUPPLIER_LEADTIME_DRIFT",
+    "detected": true,
+    "days": 34
+   },
+   {
+    "type": "SCRAP_SPIKE",
+    "detected": true,
+    "days": 4
+   },
+   {
+    "type": "DEMAND_SURGE",
+    "detected": true,
+    "days": 15
+   },
+   {
+    "type": "PRICE_JUMP",
+    "detected": true,
+    "days": 17
+   },
+   {
+    "type": "MASTER_DATA_LEADTIME",
+    "detected": true,
+    "days": 0
+   }
+  ],
+  "alerts": 29,
+  "precision": 0.9310344827586207,
+  "false_alarms": 2,
+  "clean_window_alarms": 0,
+  "cause_accuracy": 0.64,
+  "cause_checked": 25,
+  "seconds": 31.9
+ },
+ {
+  "seed": 1029,
+  "plan": "I1 V02 d287, I2 R11/V08 d271, I3 F06 d315 x1.72, I4 R08/V06 d341 +18%, I5 P3/R15 d231",
+  "found": 5,
+  "of": 5,
+  "incidents": [
+   {
+    "type": "SUPPLIER_LEADTIME_DRIFT",
+    "detected": true,
+    "days": 34
+   },
+   {
+    "type": "SCRAP_SPIKE",
+    "detected": true,
+    "days": 2
+   },
+   {
+    "type": "DEMAND_SURGE",
+    "detected": true,
+    "days": 16
+   },
+   {
+    "type": "PRICE_JUMP",
+    "detected": true,
+    "days": 11
+   },
+   {
+    "type": "MASTER_DATA_LEADTIME",
+    "detected": true,
+    "days": 0
+   }
+  ],
+  "alerts": 28,
+  "precision": 1.0,
+  "false_alarms": 0,
+  "clean_window_alarms": 0,
+  "cause_accuracy": 0.9130434782608695,
+  "cause_checked": 23,
+  "seconds": 32.5
+ },
+ {
+  "seed": 1030,
+  "plan": "I1 V10 d317, I2 R01/V01 d226, I3 F04 d380 x1.88, I4 R15/V03 d340 +16%, I5 P2/R04 d282",
+  "found": 5,
+  "of": 5,
+  "incidents": [
+   {
+    "type": "SUPPLIER_LEADTIME_DRIFT",
+    "detected": true,
+    "days": 39
+   },
+   {
+    "type": "SCRAP_SPIKE",
+    "detected": true,
+    "days": 5
+   },
+   {
+    "type": "DEMAND_SURGE",
+    "detected": true,
+    "days": 18
+   },
+   {
+    "type": "PRICE_JUMP",
+    "detected": true,
+    "days": 14
+   },
+   {
+    "type": "MASTER_DATA_LEADTIME",
+    "detected": true,
+    "days": 0
+   }
+  ],
+  "alerts": 24,
+  "precision": 0.9166666666666666,
+  "false_alarms": 2,
+  "clean_window_alarms": 0,
+  "cause_accuracy": 0.9473684210526315,
+  "cause_checked": 19,
+  "seconds": 31.9
+ }
+]

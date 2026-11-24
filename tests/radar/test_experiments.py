@@ -438,3 +438,188 @@ def test_the_graph_arm_reproduces_the_backtest_numbers_in_the_readme():
     assert (
         len(cases) == 15 and round(sum(c["graph_correct"] for c in cases) / len(cases), 2) == 0.93
     )
+
+
+# ---------------------------------------------------------------- a wrong model name must never look like a bad model
+# Real incident: the example commands were run with the placeholders MODEL_A, MODEL_B, MODEL_C. Every call failed, and the report said
+# "3% basic, 0% hard", which looks like a bad model. The truth was "the model was never reached".
+class Unreachable(ScriptedModel):
+    def _generate(self, messages, stop=None, run_manager=None, **kwargs):
+        raise RuntimeError("Error code: 400 - 'MODEL_A is not a valid model ID'")
+
+
+def working():
+    return ScriptedModel(replies=[])  # answers OK. to everything
+
+
+def test_the_preflight_passes_a_working_model_and_explains_a_broken_one():
+    from evaluation import preflight
+
+    assert preflight.check_model(working()) is None
+    problem = preflight.check_model(Unreachable(replies=[]))
+    assert (
+        "MODEL_A is not a valid model ID" in problem and "model name is probably wrong" in problem
+    )
+    assert "API key" in preflight.hint_for(
+        "Error code: 401 - Unauthorized"
+    ) and "cannot be reached" in preflight.hint_for("Connection error.")
+    assert (
+        "Too many requests" in preflight.hint_for("Error 429 rate limit")
+        and preflight.hint_for("something else") == ""
+    )
+    usable, failed = preflight.split_usable({"good": working(), "MODEL_A": Unreachable(replies=[])})
+    assert list(usable) == ["good"] and list(failed) == ["MODEL_A"]
+
+
+def test_a_missing_key_stops_the_run_with_the_real_message_and_not_a_traceback():
+    from app.config import ConfigError
+    from evaluation import preflight
+
+    def no_key():
+        raise ConfigError("Your OpenRouter API key is missing or invalid.")
+
+    with pytest.raises(SystemExit, match="API key is missing"):
+        preflight.build(no_key)
+
+
+def test_the_report_says_that_nearly_every_case_crashing_means_a_setup_problem_and_shows_the_error():
+    rows = short.evaluate_models({"MODEL_A": lambda case: Unreachable(replies=[])})
+    summary = rows[0]["summary"]
+    assert (
+        summary["errors"] == 50 and summary["tiers"]["basic"]["passed"] == 1
+    )  # only the guard case passes: it never needs a model
+    text = short.report(rows)
+    assert (
+        "Crashed cases" in text
+        and "says nothing about the model" in text
+        and "MODEL_A is not a valid model ID" in text
+    )
+    assert "setup problem and not at the model" in text and short.choose_model(rows) is None
+
+
+def test_a_few_crashes_are_listed_but_not_called_a_setup_problem():
+    weak = row("flaky", basic=0.9, errors=2)
+    weak["errors_seen"] = ["TimeoutError: the call took too long"]
+    text = short.report([weak, row("fine", cost=0.01)])
+    assert (
+        "2 of 51 cases crashed" in text
+        and "TimeoutError" in text
+        and "says nothing about the model" not in text
+    )
+    assert "**fine** is the cheapest" in text
+
+
+def test_the_shortlist_command_skips_an_unreachable_model_and_runs_the_others(
+    monkeypatch, tmp_path, capsys
+):
+    import sys
+
+    import app.llm
+
+    monkeypatch.setattr(short, "RESULTS", tmp_path)
+    monkeypatch.setattr(sys, "argv", ["run_model_shortlist.py", "--models", "REAL_ONE,MODEL_A"])
+    monkeypatch.setattr(
+        app.llm,
+        "get_llm",
+        lambda name=None: working() if name == "REAL_ONE" else Unreachable(replies=[]),
+    )
+    short.main()
+    text = (tmp_path / "model_shortlist.md").read_text(encoding="utf-8")
+    assert (
+        "SKIPPED MODEL_A" in capsys.readouterr().out
+        and "Models that were not run" in text
+        and "| REAL_ONE |" in text
+        and "| MODEL_A |" not in text
+    )
+
+
+def test_the_shortlist_command_writes_no_result_file_when_no_model_can_be_reached(
+    monkeypatch, tmp_path
+):
+    import sys
+
+    import app.llm
+
+    monkeypatch.setattr(short, "RESULTS", tmp_path)
+    monkeypatch.setattr(
+        sys, "argv", ["run_model_shortlist.py", "--models", "MODEL_A,MODEL_B,MODEL_C"]
+    )
+    monkeypatch.setattr(app.llm, "get_llm", lambda name=None: Unreachable(replies=[]))
+    with pytest.raises(SystemExit, match="no result file was written"):
+        short.main()
+    assert not (tmp_path / "model_shortlist.md").exists()
+
+
+def settings_rows():
+    base = {"repeats": 3, "hard_min": 0.8, "hard_max": 0.8, "all_mean": 0.9, "tokens": 100.0}
+    return [
+        {
+            **base,
+            "setting": "default (temperature 0)",
+            "hard_mean": 0.8,
+            "seconds": 10.0,
+            "cost": 1.0,
+        },
+        {**base, "setting": "temperature 0.7", "hard_mean": 0.8, "seconds": 9.5, "cost": 0.9},
+        {**base, "setting": "reasoning effort low", "hard_mean": 0.8, "seconds": 6.0, "cost": 0.6},
+    ]
+
+
+def test_the_settings_command_skips_a_setting_the_model_rejects_and_says_so(monkeypatch, tmp_path):
+    import sys
+
+    import app.llm
+
+    seen = []
+    monkeypatch.setattr(rse, "RESULTS", tmp_path)
+    monkeypatch.setattr(sys, "argv", ["run_settings_experiment.py", "--model", "REAL_ONE"])
+    monkeypatch.setattr(
+        app.llm,
+        "get_llm",
+        lambda model=None, **settings: (
+            Unreachable(replies=[]) if settings.get("reasoning_effort") == "high" else working()
+        ),
+    )
+    monkeypatch.setattr(
+        rse,
+        "run_grid",
+        lambda model_for, repeats, grid, cases: (
+            seen.append([name for name, _ in grid]) or settings_rows()
+        ),
+    )
+    rse.main()
+    text = (tmp_path / "settings_experiment.md").read_text(encoding="utf-8")
+    assert "reasoning effort high" not in seen[0] and len(seen[0]) == 3
+    assert "Settings that were not run" in text and "**reasoning effort high**: SKIPPED" in text
+
+
+def test_the_settings_command_writes_nothing_when_even_the_default_cannot_run(
+    monkeypatch, tmp_path
+):
+    import sys
+
+    import app.llm
+
+    monkeypatch.setattr(rse, "RESULTS", tmp_path)
+    monkeypatch.setattr(sys, "argv", ["run_settings_experiment.py", "--model", "MODEL_A"])
+    monkeypatch.setattr(app.llm, "get_llm", lambda model=None, **settings: Unreachable(replies=[]))
+    with pytest.raises(SystemExit, match="no result file was written"):
+        rse.main()
+    assert not (tmp_path / "settings_experiment.md").exists()
+
+
+def test_the_agent_versus_graph_command_stops_before_any_work_when_the_model_is_unreachable(
+    monkeypatch, tmp_path
+):
+    import sys
+
+    import app.llm
+
+    monkeypatch.setattr(avg, "RESULTS", tmp_path)
+    monkeypatch.setattr(
+        sys, "argv", ["run_agent_vs_graph.py", "--model", "MODEL_A", "--datasets", "dev"]
+    )
+    monkeypatch.setattr(app.llm, "get_llm", lambda name=None: Unreachable(replies=[]))
+    with pytest.raises(SystemExit, match="could not answer a test question"):
+        avg.main()  # fast: it stops before the 20-second replay
+    assert not (tmp_path / "agent_vs_graph.md").exists()

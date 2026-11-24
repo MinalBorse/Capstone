@@ -24,6 +24,8 @@ The list further down describes the tree **before** this clean-up. After it:
 **Four bugs found and fixed on the way:** the saved answer style was ignored by the radar; signing out did not clear the radar chat or the file review (the next person on the same screen could see them);
 the "what changed" explanation always said "OTIF", even for "On time" or "In full"; and the radar never wrote its answers' tokens and cost to the usage log.
 
+**New simulations (after the clean-up):** `evaluation/simulation_targets.py` (pass marks first), `evaluation/random_factories.py`, `run_many_factories.py`, `attack_mutations.py`, `run_attacker_sim.py`, `personas.py`, `persona_runner.py`, `run_persona_sim.py`, `run_story_week.py`, `tests/radar/test_simulations.py`. `datasets/ebike/generate.py` accepts an optional incident plan (the default is unchanged) and `evaluation/run_radar_backtest.py` can score any factory file (`evaluate_paths`).
+
 ---
 
 *What follows is the state before the clean-up.*

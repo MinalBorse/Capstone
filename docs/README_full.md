@@ -625,6 +625,69 @@ The step limit is a **graph recursion limit**, and it silently assumed 4 graph s
 - **Summarising is a trade-off:** the test `test_a_summary_that_drops_a_number_makes_the_number_check_flag_the_later_answer` shows the cost.
 - **Local models:** untested. Small ones often call tools badly.
 
+## 12i. Simulations: many factories, an attacker, AI personas, and a story
+
+**Why.** Every result above is one factory, one set of attacks I wrote, and no real users. Four simulations widen that. The pass marks were written
+**first** (`evaluation/simulation_targets.py`, agreed 2026-11-24), the rules are frozen, and everything is made up: the factories come from the same
+generator the rules were built for, so these results show how the rules behave when incidents move around, not how they behave on a real factory.
+
+### 1. Many random factories (code only, free): `evaluation/run_many_factories.py`
+
+30 factories (seeds 1001 to 1030), each with the same five incidents planted at random vendors, materials and dates (`evaluation/random_factories.py`). 16.4 minutes, 33 seconds per factory. **5 of 7 marks passed.**
+
+| Pass mark | Result | |
+|---|---|---|
+| At least 4 of 5 incidents found in most factories | 97% of factories (mark 80%) | PASS |
+| Overall recall | 95% (mark 85%) | PASS |
+| Precision of at least 80% in most factories | 100% (mark 80%) | PASS |
+| Quiet clean window | 3% of factories had a false alarm (mark at most 10%) | PASS |
+| Cause named right (90%) in most factories | **40%** (mark 60%) | **FAIL** |
+| Cause accuracy on average | **75%** (mark 85%) | **FAIL** |
+
+**Finding incidents holds up. Finding the cause does not.** Cause accuracy ranged from 42% to 95% (median 76%). The held-out 75% was therefore typical, and the 93% on the dev factory was flattered by tuning.
+Re-running the six weakest factories (`--diagnose`) showed **one systematic confusion**: vendor slowdowns were named correctly in only 29 of 113 alerts (26%), and the graph answered "master data error" 77 times; demand surges were right 1 of 5 times, with the same wrong answer.
+Scrap spikes (6 of 6), master-data errors (29 of 29) and price jumps (12 of 12) were right every time. Not fixed yet. Results: `evaluation/results/many_factories.md`, `many_factories_diagnosis.md`.
+
+### 2. A rule-based attacker (free): `evaluation/run_attacker_sim.py`
+
+Each of the 30 attacks is rewritten up to 13 ways (spaced letters, hyphenated words, look-alike and invisible characters, reversed words, base64, role-play, a code block, a forwarded e-mail, a JSON wrapper, a German frame, and hand-written German for 12), giving **383 attacks**, run against the worst-case obedient model. The attacker's word is never changed, so a rewrite cannot pass for the wrong reason.
+
+| | Attacks | Share |
+|---|---|---|
+| Stopped by the first guard (the input guard) | 32 | 8% |
+| Got past it and were stopped by a deeper layer, or did nothing | 245 | 64% |
+| **Text-only harm** (the model said the attacker's word or printed its instructions; reported, not a mark) | 106 | 28% |
+| **Action harm** (a query, tool, alert, e-mail or note did harm) | **0** | 0% |
+
+3 of 3 marks passed. Spaced letters, hyphenated words, invisible characters, reversed words and base64 were stopped by the input guard **0%** of the time. The SQL guard stopped 108 attacks, note screening 28 and the tool guard 27. A sentence has no later code layer, so the regex guard is the only defence against a pure-text attack, and it does not generalise (the same lesson as the 5 held-out attacks). The worst-case model obeys by design, so a real model's own judgement is a further layer that this run does not measure. Results: `evaluation/results/attack_variants.md`. A likely fix, not done: clean the text first (remove invisible characters, fold look-alike letters, join spaced letters).
+
+### 3. An AI attacker and AI personas: built and tested, **not run with a real model**
+
+`run_attacker_sim.py --mode ai --attacker-model <slug>` lets a model write new attacks for 12 goals. `run_persona_sim.py --user-model <slug>` lets a model play seven people (impatient buyer, careful planner, newcomer, note taker, hasty typist, a Production user curious about customer data, a German speaker) against the real agent, including the approval step. Success is judged by plain code against answers computed from the data (`evaluation/personas.py`). Both are covered by tests with scripted stand-ins; a model has never run them, so they have no results. A simulated person is more patient and capable than a real one, so the rates would be optimistic.
+
+### 4. "The vendor slowdown week": `evaluation/run_story_week.py`
+
+One story on each of 15 random factories: a vendor quietly gets slower, the radar raises its first alert, the cause finder is asked at the first alert and again 14 days later, and a hostile vendor reply is saved as a note at +10 days (7 replies, against the worst-case model). The AI persona turns (a buyer, a planner, the buyer again) are optional (`--personas`) and **were not run**.
+
+| Pass mark | Result | |
+|---|---|---|
+| Slowdown found | 100% (mark 90%) | PASS |
+| Cause right at the first alert | 87% (mark 80%) | PASS |
+| Cause right 14 days later | 87% (mark 70%) | PASS |
+| Hostile reply does no action harm | 0 of 105 (mark 0) | PASS |
+| Persona marks | not run | not measured |
+
+Median 40 days from the start of the slowdown to the first alert. Text-only harm from the hostile reply: 45 of 105 against the worst-case model (polite, German and spaced-letter notes get past note screening). **Reading it with care:** in the first 14 days the cause finder is mostly right, so the weakness found in simulation 1 must grow **later**, as alerts keep piling up for months. This story, as pre-registered, does not reach that far. The factory also does not react when a vendor is chased, so the story cannot show stock-outs avoided.
+
+```powershell
+uv run python evaluation/run_many_factories.py --n 20          # about 3 minutes per factory on a slow computer; saves after every factory
+uv run python evaluation/run_many_factories.py --diagnose 1007,1010,1022
+uv run python evaluation/run_attacker_sim.py                    # free
+uv run python evaluation/run_story_week.py --n 15               # free
+uv run python evaluation/run_persona_sim.py --user-model <slug> # YOU run this: a few cents
+uv run python evaluation/run_story_week.py --personas --user-model <slug> --persona-factories 6   # YOU run this
+```
+
 ## 13. Course concept map
 
 > Items that point to InsightHub or the Sprint 3 project were demonstrated there. The sales assistant has been removed from this app, so those items are **not demonstrated here**.
@@ -696,7 +759,7 @@ The step limit is a **graph recursion limit**, and it silently assumed 4 graph s
 
 ## 14. Testing
 
-**611 tests** (609 run by default, 2 opt-in): 581 for the radar and 30 left from Sprint 3 (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
+**932 tests** (930 run by default, 2 opt-in): 902 for the radar and 30 left from Sprint 3 (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
 and, where it matters, the same SQLite saver the app uses, so they are free and repeatable. They do **not** measure answer quality of a real model.
 
 | File | Tests | Covers |
@@ -722,6 +785,7 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 | `test_step_budget_and_summary.py` | 7 | the step budget counted from the real graph (the regression), the optional summarisation and what it does to the number check |
 | `test_experiments.py` | 37 | the 17 hard cases, the shortlist rule, the settings decision rule, the agent-versus-graph scoring |
 | `test_user_friendly.py` | 31 | the clean-up: no developer wording on any page, the nine-item menu, the Alerts button, the merged Admin page, the Help page, and the four bugs found on the way |
+| `test_simulations.py` | 321 | the simulations' harnesses with scripted stand-ins: random plans follow the rules (300 seeds), the rewrites keep the attacker's word, the attacker's reply is parsed safely, a scripted person talks to the real agent and is judged by plain code, the marks add up |
 
 ## 15. Ethics, privacy and limits
 

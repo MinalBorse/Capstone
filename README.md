@@ -52,13 +52,16 @@ Targets were written before measuring. Everything below is on made-up data that 
 | Rules on held-out data (run once, rules frozen) | 4 of 5 found, cause accuracy **75%**, below the 90% target | The demand surge was missed. I did not patch it, so the test stays honest |
 | Delivery performance (on time and in full) | Exact split of a change by vendor: pass. Planted slow vendor found: pass | One planned check failed: quiet periods can swing by up to 6 points |
 | File upload on 12 test files | 11 of 12 pass with plain keyword matching; the real AI was compared on 5 prompt variants | One model, files written by me |
-| Red team (25 attacks) | 0 of 23 succeeded against a worst-case obedient model | Tuned on these attacks. 5 held-out attacks were steered away |
+| Red team (25 attacks) | 0 of 23 succeeded against a worst-case obedient model | Tuned on these attacks. **5 of 5 held-out attacks got through at the text level** (French, spaced letters, polite wording changed an answer). Code layers still stopped every action |
 | Tool calling with a real model | 27 of 27 cases pass | A ceiling effect: the cases are too easy to tell models apart |
-| Tests | 611 tests, 609 run by default and 2 opt-in, all free | A scripted fake AI. They do not measure the quality of a real model |
+| 30 random factories (rules frozen) | 97% of factories find at least 4 of 5 incidents; **cause accuracy only 75% on average** (5 of 7 marks passed) | Vendor slowdowns are often blamed on master data in the weakest factories |
+| Rule-based attacker (383 rewrites of the attacks) | **0 action harm**; the first guard stops only 8% of rewrites | 28% did text-only harm: a regex does not generalise |
+| Vendor slowdown story (15 factories, first 14 days) | Cause right 87% at the first alert and 14 days later (5 of 5 measured marks passed) | The weakness shows later, which this story does not reach |
+| Tests | 932 tests, 930 run by default and 2 opt-in, all free | A scripted fake AI. They do not measure the quality of a real model |
 
 ## What is not done
 
-- **Not run with real models yet:** the model shortlist, the model-settings experiment, the agent-against-graph comparison (agent side), and the real-model
+- **Not run with real models yet:** the AI attacker and the AI personas (built and tested with stand-ins), the model shortlist, the model-settings experiment, the agent-against-graph comparison (agent side), and the real-model
   results for the seven delivery cases and the 17 hard tool-calling cases. The code and the pass marks exist; the results do not.
 - **No user test yet.** The plan and pass marks are in [docs/USER_TEST.md](docs/USER_TEST.md).
 - **Not built:** embeddings with a vector database, MCP, and a scheduler or live data feed.

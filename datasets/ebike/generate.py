@@ -64,9 +64,12 @@ def season(day: date) -> float:
     return 1 + 0.15 * math.sin(2 * math.pi * (day_of_year - 60) / 365)
 
 
-def simulate(dataset: str = "dev", seed: int = 42):
-    """Run the whole factory and return (tables, answer_key_rows)."""
-    plan = cat.INCIDENT_PLANS[dataset]  # which problems to plant
+def simulate(dataset: str = "dev", seed: int = 42, plan: dict | None = None):
+    """Run the whole factory and return (tables, answer_key_rows).
+
+    plan=None plants the incidents of cat.INCIDENT_PLANS[dataset]. A random factory passes its own plan.
+    """
+    plan = plan if plan is not None else cat.INCIDENT_PLANS[dataset]  # which problems to plant
     rng = random.Random(seed)  # our own random generator, repeatable
     start = date(*cat.START_DATE)  # day 0
 
@@ -615,9 +618,11 @@ def simulate(dataset: str = "dev", seed: int = 42):
     return tables, key_rows
 
 
-def write_dataset(dataset: str, seed: int, data_dir: Path, key_dir: Path) -> Path:
+def write_dataset(
+    dataset: str, seed: int, data_dir: Path, key_dir: Path, plan: dict | None = None
+) -> Path:
     """Simulate one dataset and write its DuckDB file and its answer key."""
-    tables, key_rows = simulate(dataset, seed)  # run the factory
+    tables, key_rows = simulate(dataset, seed, plan)  # run the factory
     data_dir.mkdir(parents=True, exist_ok=True)  # make sure the folder exists
     db_path = data_dir / f"ebike_{dataset}.duckdb"  # e.g. data/ebike_dev.duckdb
     if db_path.exists():

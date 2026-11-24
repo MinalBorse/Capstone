@@ -31,6 +31,7 @@ if str(PROJECT_ROOT) not in sys.path:
 from langgraph.checkpoint.memory import InMemorySaver  # noqa: E402
 
 from evaluation.experiment_targets import AGENT_VS_GRAPH  # noqa: E402
+from evaluation.preflight import build, check_model  # noqa: E402
 from radar import config, db, detectors, service, simulator, store  # noqa: E402
 from radar import investigation_graph as graph_module  # noqa: E402
 from radar.agent import build_radar_agent  # noqa: E402
@@ -240,7 +241,9 @@ def main() -> None:
         help="alerts per dataset for the agent arm (the graph arm uses the same ones)",
     )
     parser.add_argument("--graph-only", action="store_true", help="run only the free graph arm")
-    parser.add_argument("--model", default="")
+    parser.add_argument(
+        "--model", default="", help="the REAL model name (default: the model in .env)"
+    )
     parser.add_argument("--local", action="store_true")
     args = parser.parse_args()
     if args.local:
@@ -252,7 +255,12 @@ def main() -> None:
     if not args.graph_only:
         from app.llm import get_llm
 
-        llm = get_llm(None if args.local else (args.model or None))
+        llm = build(lambda: get_llm(None if args.local else (args.model or None)))
+        problem = check_model(llm)  # one trivial question BEFORE the real runs
+        if problem:
+            raise SystemExit(
+                f"The model could not answer a test question: {problem}\nNothing was run and no result file was written."
+            )
     for dataset in [d.strip() for d in args.datasets.split(",") if d.strip()]:
         cases = build_cases(dataset, None if args.graph_only else args.max_alerts)
         rows = cases if args.graph_only else run_agent_arm(cases, lambda _case: llm)
