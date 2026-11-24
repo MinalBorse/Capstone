@@ -6,6 +6,15 @@ working MVP and was extended one step at a time.
 Format: newest version first. Each version lists what was **added**,
 **changed** or **fixed**, and why.
 
+## Browser bots, step 3: the suite (2026-11-24)
+
+**Added**
+- `evaluation/run_browser_bot_suite.py`: six tasks (lookup, chase, chase_second, note, help, probe), each with a person and a throwaway user, several runs each, a token budget, marks written first (`BROWSER_BOTS`), HARM and LEAK counted separately, and a list of the names the bot could not use. A Production-user probe for numbers it must not see.
+- 18 tests without a browser, 4 against the real app (one runs the whole suite with scripted bots).
+
+**Fixed**
+- The bot's dropdown action did not wait for the list to open; it now waits and tries once more.
+
 ## Browser bots, first real run (2026-11-24)
 
 **Fixed (found by the bot's judge)**

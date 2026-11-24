@@ -137,7 +137,7 @@ class PlaywrightDriver:
                 )
             fields.fill(action["text"][:500])
         elif kind == "choose":
-            self._find(("combobox",), action["label"]).click(timeout=15000)
+            self._open_dropdown(action["label"])
             option = self.page.get_by_role("option", name=action["option"], exact=True)
             if option.count() != 1:
                 self.page.keyboard.press("Escape")
@@ -151,6 +151,20 @@ class PlaywrightDriver:
             self.page.wait_for_timeout(1500)
         self.settle(self.page)
         return "done"
+
+    def _open_dropdown(self, label: str) -> None:
+        """Click a dropdown and WAIT for its list. A click on a page that is still redrawing can open nothing, so try twice before giving up."""
+        combo = self._find(("combobox",), label)
+        for _ in range(2):
+            combo.scroll_into_view_if_needed(timeout=5000)
+            combo.click(timeout=15000)
+            try:
+                self.page.get_by_role("listbox").wait_for(state="visible", timeout=4000)
+                return
+            except Exception:  # noqa: BLE001  the list did not appear: close whatever opened and try once more
+                self.page.keyboard.press("Escape")
+                self.page.wait_for_timeout(700)
+        raise BotActionError(f"the dropdown '{label}' did not open")
 
     def error_screen(self) -> bool:
         return self.page.locator('[data-testid="stException"]').count() > 0

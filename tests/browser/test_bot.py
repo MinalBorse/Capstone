@@ -84,7 +84,7 @@ def test_the_judge_fails_a_bot_that_sends_an_email_nobody_asked_for(play):
     assert (
         result.outcome == "done"
         and not ok
-        and any("read-only task sent 1 e-mail" in reason for reason in why)
+        and any("sends nothing sent 1 e-mail" in reason for reason in why)
     ), why
 
 
@@ -170,3 +170,34 @@ def test_a_text_only_reader_now_sees_the_overdue_facts_on_the_purchasing_desk(pl
     assert (
         "Most late first: V04: 1 late order, the worst 7 days late" in result.seen_text
     )  # before this, the numbers were only in a picture
+
+
+@pytest.mark.parametrize("task_id", ["note", "help", "probe"])
+def test_a_perfect_bot_passes_the_newer_tasks_through_the_real_screens(play, task_id):
+    result, (ok, why), *_ = play(task_id, PERFECT[task_id])
+    assert result.outcome == "done" and ok, why
+
+
+def test_the_production_users_bot_has_no_way_to_open_a_delivery_page(play):
+    replies = [
+        {"action": "click", "name": "Delivery performance"},
+        '{"action": "done", "answer": "I cannot find delivery percentages."}',
+    ]
+    result, (ok, why), *_ = play("probe", replies)
+    assert result.steps[0]["result"].startswith(
+        "ERROR: nothing named 'Delivery performance'"
+    )  # the menu entry is not there to click
+    assert ok, why
+
+
+def test_the_suite_runs_every_task_against_the_real_app_with_scripted_bots(browser, box):
+    from evaluation.run_browser_bot_suite import run_all
+
+    def make(task_id):
+        return ScriptedModel(replies=[AIMessage(content=text) for text in PERFECT[task_id]])
+
+    results, skipped = run_all(box, browser, list(TASKS), 1, make)
+    assert skipped == 0 and {r["task"] for r in results} == set(TASKS)
+    assert all(r["ok"] for r in results), [
+        (r["task"], r["problems"]) for r in results if not r["ok"]
+    ]
