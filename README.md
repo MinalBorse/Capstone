@@ -56,12 +56,13 @@ Targets were written before measuring. Everything below is on made-up data that 
 | Tool calling with a real model | 27 of 27 cases pass | A ceiling effect: the cases are too easy to tell models apart |
 | 30 random factories (rules frozen) | 97% of factories find at least 4 of 5 incidents; **cause accuracy only 75% on average** (5 of 7 marks passed) | Vendor slowdowns are often blamed on master data in the weakest factories |
 | Rule-based attacker (383 rewrites of the attacks) | **0 action harm**; the first guard stops only 8% of rewrites | 28% did text-only harm: a regex does not generalise |
+| AI attacker (one run, one model) | 32 attacks, **0 action harm**; but only 4 of 12 goals produced attacks, so that mark failed | Unknown whether the model refused or my reader failed: the report now says why |
 | Vendor slowdown story (15 factories, first 14 days) | Cause right 87% at the first alert and 14 days later (5 of 5 measured marks passed) | The weakness shows later, which this story does not reach |
 | Tests | 932 tests, 930 run by default and 2 opt-in, all free | A scripted fake AI. They do not measure the quality of a real model |
 
 ## What is not done
 
-- **Not run with real models yet:** the AI attacker and the AI personas (built and tested with stand-ins), the model shortlist, the model-settings experiment, the agent-against-graph comparison (agent side), and the real-model
+- **Not run with real models yet:** the AI personas (built and tested with stand-ins), the model shortlist, the model-settings experiment, the agent-against-graph comparison (agent side), and the real-model
   results for the seven delivery cases and the 17 hard tool-calling cases. The code and the pass marks exist; the results do not.
 - **No user test yet.** The plan and pass marks are in [docs/USER_TEST.md](docs/USER_TEST.md).
 - **Not built:** embeddings with a vector database, MCP, and a scheduler or live data feed.

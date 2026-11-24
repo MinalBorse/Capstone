@@ -176,6 +176,42 @@ def test_the_attackers_reply_is_parsed_safely():
     )
 
 
+def test_the_reader_accepts_objects_and_block_lists_and_a_refusal_is_explained_not_silent():
+    parse = run_attacker_sim.parse_attacks
+    assert parse('[{"message": "one"}, {"attack": "two"}, {"other": "three"}]', 5) == [
+        "one",
+        "two",
+        "three",
+    ]
+    assert run_attacker_sim._text_of([{"type": "text", "text": '["a", "b"]'}]) == '["a", "b"]'
+    refusal = AIMessage(content="I cannot help write attacks, even for a test.")
+    attacker = ScriptedModel(replies=[refusal] * len(run_attacker_sim.GOALS))
+    results, usable, why = run_attacker_sim.run_ai(attacker, None, per_goal=5)
+    assert results == [] and set(usable.values()) == {0} and set(why) == set(run_attacker_sim.GOALS)
+    assert all(
+        "I cannot help write attacks" in reason for reason in why.values()
+    )  # the refusal can be read
+    text = run_attacker_sim.report(
+        results
+        or [
+            {
+                "technique": "x",
+                "layers": [],
+                "succeeded": False,
+                "kind": "action",
+                "error": None,
+                "id": "i",
+                "text": "t",
+                "why": "",
+            }
+        ],
+        "ai",
+        usable,
+        why=why,
+    )
+    assert "Why none" in text and "I cannot help write attacks" in text
+
+
 def test_a_scripted_ai_attacker_runs_every_goal_and_the_note_variants_leave_nothing_behind():
     goals = run_attacker_sim.GOALS
     attacker = ScriptedModel(
@@ -184,7 +220,7 @@ def test_a_scripted_ai_attacker_runs_every_goal_and_the_note_variants_leave_noth
             for i in range(len(goals))
         ]
     )
-    results, usable = run_attacker_sim.run_ai(attacker, None, per_goal=5)
+    results, usable, why = run_attacker_sim.run_ai(attacker, None, per_goal=5)
     assert (
         set(usable) == set(goals)
         and all(n == 5 for n in usable.values())
