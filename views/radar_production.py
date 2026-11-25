@@ -8,7 +8,7 @@ from datetime import date  # the replay end date
 import pandas as pd  # tables for display
 import streamlit as st  # the front-end library
 
-from radar import config, desk, quality, readiness
+from radar import config, desk, maintenance, plant_alerts, quality, readiness, safety
 from radar import page as radar_page
 
 user, ctx = radar_page.start(
@@ -60,3 +60,47 @@ if upcoming_orders:
         hide_index=True,
         width="stretch",
     )
+
+st.divider()
+st.subheader("Machines and downtime (demonstration data)")
+st.warning(
+    "**Demonstration data.** The downtime below is invented for this project and is not connected to production: a breakdown does not delay an order here. "
+    "It shows how such a view would look and be tested.",
+    icon=":material/science:",
+)
+downtime = maintenance.downtime_summary(tables, as_of)
+if downtime is None:
+    st.info(
+        "This dataset has no machine downtime data. Ask an admin to regenerate the practice data to get it."
+    )
+else:
+    st.write(maintenance.downtime_as_text(downtime, as_of).split("\n")[0])
+    st.dataframe(maintenance.downtime_frame(downtime), hide_index=True, width="stretch")
+    st.caption(
+        "Scheduled time is 16 hours for every day a line had an order. Planned maintenance is known 28 days ahead; a breakdown is known when it happens. "
+        "The orders touched are the ones planned on a line on a day of planned maintenance: they will have to move. This shows exposure, not delay."
+    )
+
+st.subheader("Safety (demonstration data, no personal data)")
+st.warning(
+    "**Demonstration data.** The inspections and near-misses below are invented and hold no personal data: only a plant, an area, a category, a severity and dates.",
+    icon=":material/science:",
+)
+safety_now = safety.safety_summary(tables, as_of)
+if safety_now is None:
+    st.info(
+        "This dataset has no safety data. Ask an admin to regenerate the practice data to get it."
+    )
+else:
+    st.write(safety.safety_as_text(safety_now, as_of).replace("\n", "  \n"))
+    if safety_now["overdue"]:
+        st.dataframe(safety.safety_frame(safety_now), hide_index=True, width="stretch")
+
+st.subheader("Do the plant rules fire today? (demonstration data)")
+plant_found = plant_alerts.run_plant_detectors(tables, as_of)
+st.write(plant_alerts.alerts_as_text(plant_found, as_of, tables).split("\n")[0])
+if plant_found:
+    st.dataframe(plant_alerts.alerts_frame(plant_found), hide_index=True, width="stretch")
+st.caption(
+    "Three rules: a line that broke down far more than usual, a safety inspection overdue by a week or more, and a cluster of near-misses in one area. They say where to look, not why."
+)

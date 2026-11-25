@@ -1,0 +1,74 @@
+{
+ "tuning": {
+  "seeds": [
+   5001,
+   5002,
+   5003,
+   5004,
+   5005,
+   5006
+  ],
+  "incidents": 18,
+  "recall": 1.0,
+  "recall_by_kind": {
+   "MACHINE_BREAKDOWNS": [
+    1.0,
+    6
+   ],
+   "INSPECTION_LAPSE": [
+    1.0,
+    6
+   ],
+   "NEAR_MISS_CLUSTER": [
+    1.0,
+    6
+   ]
+  },
+  "false_alarms_per_factory": 0.0,
+  "alerts_per_factory": 11.5,
+  "median_days_to_detect": 4.0,
+  "seconds_max": 0.088,
+  "exact": 36,
+  "exact_cases": 36,
+  "personal_data_hits": 0,
+  "misses": []
+ },
+ "confirm": {
+  "seeds": [
+   6001,
+   6002,
+   6003,
+   6004,
+   6005,
+   6006,
+   6007,
+   6008,
+   6009,
+   6010
+  ],
+  "incidents": 30,
+  "recall": 1.0,
+  "recall_by_kind": {
+   "MACHINE_BREAKDOWNS": [
+    1.0,
+    10
+   ],
+   "INSPECTION_LAPSE": [
+    1.0,
+    10
+   ],
+   "NEAR_MISS_CLUSTER": [
+    1.0,
+    10
+   ]
+  },
+  "false_alarms_per_factory": 0.0,
+  "alerts_per_factory": 12.2,
+  "median_days_to_detect": 6.0,
+  "seconds_max": 0.038,
+  "exact": 60,
+  "exact_cases": 60,
+  "personal_data_hits": 0,
+  "misses": []
+ }
+}

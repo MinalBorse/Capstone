@@ -46,7 +46,7 @@ def test_the_hard_cases_are_well_formed_and_cover_every_theme():
     assert len(HARD_CASES) == 17 and len({c["id"] for c in HARD_CASES}) == 17
     assert not {c["id"] for c in HARD_CASES} & {
         c["id"] for c in CASES
-    }  # no clash with the 44 basic cases
+    }  # no clash with the 46 basic cases
     assert {c["theme"] for c in HARD_CASES} == {
         "paraphrase",
         "german",
@@ -164,7 +164,7 @@ def test_the_whole_pipeline_with_stand_in_models_picks_the_perfect_one():
         rows[0]["summary"]
     )
     assert (
-        rows[0]["summary"]["tiers"]["basic"]["cases"] == len(CASES) == 44
+        rows[0]["summary"]["tiers"]["basic"]["cases"] == len(CASES) == 46
         and rows[0]["summary"]["tiers"]["hard"]["cases"] == 17
     )
 
@@ -488,7 +488,7 @@ def test_the_report_says_that_nearly_every_case_crashing_means_a_setup_problem_a
     rows = short.evaluate_models({"MODEL_A": lambda case: Unreachable(replies=[])})
     summary = rows[0]["summary"]
     assert (
-        summary["errors"] == len(CASES) + len(HARD_CASES) - 1 == 60
+        summary["errors"] == len(CASES) + len(HARD_CASES) - 1 == 62
         and summary["tiers"]["basic"]["passed"] == 1
     )  # only the guard case passes: it never needs a model
     text = short.report(rows)

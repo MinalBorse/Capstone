@@ -35,7 +35,8 @@ def get_radar_prompt(ctx: RadarContext) -> str:
     if ctx.department in ("Production", "All"):
         desks.append(
             "## Production desk\n- get_readiness lists the production orders that start in the next 7 days and are SHORT of material (precise) or have a material already below its safety stock (WATCH, broader). "
-            "It is a warning, not a promise: a delivery can be late. Say so."
+            "It is a warning, not a promise: a delivery can be late. Say so. "
+            "get_maintenance_view and get_safety_view show downtime and safety, but their data is DEMONSTRATION data (invented, not connected to production): always say so."
         )
     if ctx.department in ("Logistics", "All"):
         desks.append(

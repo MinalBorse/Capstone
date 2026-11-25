@@ -1,3 +1,4 @@
+# ruff: noqa: E501  (long lines are kept on purpose: every line is explained in plain words)
 """The generated data must be repeatable, complete, and must really contain the planted problems."""
 
 from datasets.ebike.generate import simulate
@@ -21,9 +22,19 @@ EXPECTED_TABLES = {
     "stock_snapshot",
 }
 
+DEMONSTRATION_TABLES = {
+    "machine_downtime",
+    "safety_inspections",
+    "near_misses",
+}  # invented demonstration data, added in batch E
+
 
 def test_all_tables_exist_and_are_not_empty(raw_tables):
-    assert set(raw_tables) == EXPECTED_TABLES
+    extra = set(raw_tables) - EXPECTED_TABLES
+    assert set(raw_tables) >= EXPECTED_TABLES
+    assert (
+        extra in (set(), DEMONSTRATION_TABLES)
+    )  # none of the three invented maintenance and safety tables (a database made before batch E) or all three (after regenerating), never some of them
     assert all(len(frame) > 0 for name, frame in raw_tables.items() if name != "material_changes")
 
 

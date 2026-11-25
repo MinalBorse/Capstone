@@ -148,6 +148,10 @@ READINESS_TOOLS = {"get_readiness"}  # Production and admins
 INVENTORY_TOOLS = {"get_inventory_advice"}  # Logistics and admins: it advises, a person decides
 BRIEFING_TOOLS = {"get_daily_briefing"}  # every department: each sees only its own numbers
 LOGISTICS_ALERT_TOOLS = {"get_logistics_alerts"}  # Logistics and admins
+PLANT_DEMO_TOOLS = {
+    "get_maintenance_view",
+    "get_safety_view",
+}  # Production and admins: DEMONSTRATION data, invented, not connected to production
 TOOLS_BY_DEPARTMENT = {
     "Purchasing": (
         BASE_TOOLS
@@ -159,7 +163,14 @@ TOOLS_BY_DEPARTMENT = {
         | QUALITY_TOOLS
         | BRIEFING_TOOLS
     ),
-    "Production": (BASE_TOOLS | COST_TOOLS | QUALITY_TOOLS | READINESS_TOOLS | BRIEFING_TOOLS),
+    "Production": (
+        BASE_TOOLS
+        | COST_TOOLS
+        | QUALITY_TOOLS
+        | READINESS_TOOLS
+        | BRIEFING_TOOLS
+        | PLANT_DEMO_TOOLS
+    ),
     "Logistics": (
         BASE_TOOLS
         | PLANNING_TOOLS
@@ -187,6 +198,7 @@ ALL_TOOLS = (
     | INVENTORY_TOOLS
     | BRIEFING_TOOLS
     | LOGISTICS_ALERT_TOOLS
+    | PLANT_DEMO_TOOLS
 )
 
 

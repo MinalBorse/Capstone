@@ -6,7 +6,7 @@ Every run of the chaos, browser-bot and persona scripts is saved in `evaluation/
 
 | Date and time (UTC) | Script | Mode | Model | Commit | Verdict | Official report replaced? | Record |
 |---|---|---|---|---|---|---|---|
-| 2026-11-25 18:51:08 | team_eval | scripted perfect models | none | c7d7465 | see the report | no (a scripted run) | `runs/team_eval_20261125-185108Z.md` |
+| 2026-11-25 18:52:01 | demos_eval | full | none | unknown | 7 of 7 marks passed | yes | `runs/demos_eval_20261125-185201Z.md` |
 | 2026-11-25 17:49:41 | logistics_eval | full | none | unknown | 5 of 5 marks passed | yes | `runs/logistics_eval_20261125-174941Z.md` |
 | 2026-11-25 17:23:26 | briefing_eval | full | none | unknown | 3 of 3 marks passed | yes | `runs/briefing_eval_20261125-172326Z.md` |
 | 2026-11-25 17:11:17 | inventory_eval | full | none | unknown | 4 of 4 marks passed | yes | `runs/inventory_eval_20261125-171117Z.md` |

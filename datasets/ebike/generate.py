@@ -51,6 +51,8 @@ KEY_RAWS = {p["key_raw"] for p in cat.FINISHED_PRODUCTS.values()}  # raws we ins
 
 CARRIERS = ("CR1", "CR2", "CR3")  # who takes the goods to the customer
 BASE_TRANSIT = {"CR1": 2, "CR2": 3, "CR3": 5}  # usual days from shipping to delivery
+AREAS = ("Assembly", "Paint", "Warehouse")  # where the (invented) safety inspections and near-misses are recorded
+NEAR_MISS_CATEGORIES = ("slip or trip", "machine guard", "forklift", "chemical")
 
 
 def is_workday(day: date) -> bool:
@@ -58,6 +60,61 @@ def is_workday(day: date) -> bool:
     if day.weekday() >= 5:  # 5 = Saturday, 6 = Sunday
         return False  # weekend
     return (day.month, day.day) not in HOLIDAYS  # holiday or normal day
+
+
+def demonstration_tables(start: date, total_days: int, plants: list[str], plan: dict) -> dict:
+    """The maintenance and safety tables: INVENTED demonstration data, worked out from the DAY NUMBER ALONE (no random number), so adding them changed no value of any other table.
+    machine_downtime: planned maintenance (8 hours on a line every 28 days, scheduled 28 days ahead) and a breakdown now and then (2 to 8 hours, known when it happens); I10 adds a line that keeps breaking down.
+    safety_inspections: each area of each plant is inspected every 30 days (scheduled 30 days ahead), usually done within 3 days; I11 adds an area whose inspections are not done.
+    near_misses: about one every 9 days per plant, a plant, an area, a fixed category and a severity from 1 to 3 and NOTHING else (no name, no person, no free text); I12 adds a cluster in one area."""
+
+    def day(n: int) -> date:
+        return start + timedelta(days=n)
+
+    last = day(total_days - 1)
+    i10, i11, i12 = plan.get("I10"), plan.get("I11"), plan.get("I12")
+    lines = [f"{p}-L{k}" for p in plants for k in (1, 2)]
+    downtime = []
+    for li, line in enumerate(lines):
+        plant = line.split("-")[0]
+        for n in range(total_days):
+            today = day(n)
+            if not is_workday(today):
+                continue
+            if (n + 5 * li) % 28 == 0:
+                downtime.append((plant, line, today, 8.0, "planned maintenance", day(n - 28)))
+            if (n * 37 + li * 101) % 90 == 0:
+                downtime.append((plant, line, today, float(2 + (n * 13) % 7), "breakdown", today))
+            if i10 and line == i10["line"] and i10["from_day"] <= n <= i10["to_day"] and (n - i10["from_day"]) % i10["every"] == 0:
+                downtime.append((plant, line, today, float(6 + n % 4), "breakdown", today))
+    downtime.sort(key=lambda r: (r[2], r[1], r[4]))
+    index = {p: i for i, p in enumerate(plants)}
+    inspections = []
+    for plant in plants:
+        for ai, area in enumerate(AREAS):
+            for n in range(total_days):
+                if (n + 7 * ai + 3 * index[plant]) % 30 == 0:
+                    lapse = i11 and plant == i11["plant"] and area == i11["area"] and i11["from_day"] <= n <= i11["to_day"]
+                    done = day(n) + timedelta(days=(n * 5) % 4)
+                    inspections.append((plant, area, day(n - 30), day(n), None if lapse or done > last else done))
+    inspections.sort(key=lambda r: (r[3], r[0], r[1]))
+
+    def closed(when: date, after: int):
+        return when + timedelta(days=after) if when + timedelta(days=after) <= last else None
+
+    near = []
+    for plant in plants:
+        for n in range(total_days):
+            if (n * 17 + index[plant] * 29) % 9 == 0:
+                near.append((plant, AREAS[(n // 9) % 3], day(n), NEAR_MISS_CATEGORIES[n % 4], 1 + n % 3, closed(day(n), 3 + n % 9)))
+            if i12 and plant == i12["plant"] and i12["from_day"] <= n <= i12["to_day"] and (n - i12["from_day"]) % 2 == 0:
+                near.append((plant, i12["area"], day(n), "machine guard", 2, closed(day(n), 5)))
+    near.sort(key=lambda r: (r[2], r[0], r[1], r[3]))
+    return {
+        "machine_downtime": pd.DataFrame([(f"DT{k:05d}", *r) for k, r in enumerate(downtime, start=1)], columns=["downtime_id", "plant_id", "line_id", "downtime_date", "hours", "kind", "scheduled_date"]),
+        "safety_inspections": pd.DataFrame([(f"SI{k:05d}", *r) for k, r in enumerate(inspections, start=1)], columns=["inspection_id", "plant_id", "area", "scheduled_date", "due_date", "done_date"]),
+        "near_misses": pd.DataFrame([(f"NM{k:05d}", *r) for k, r in enumerate(near, start=1)], columns=["near_miss_id", "plant_id", "area", "event_date", "category", "severity", "closed_date"]),
+    }
 
 
 def season(day: date) -> float:
@@ -101,6 +158,7 @@ def simulate(dataset: str = "dev", seed: int = 42, plan: dict | None = None):
     i7 = plan.get("I7")  # optional: one customer's orders are held for a while (the "validation" dataset)
     i8 = plan.get("I8")  # optional: one carrier's transit time grows for a while (a "logistics" factory)
     i9 = plan.get("I9")  # optional: one carrier's freight cost per unit jumps for a while (a "logistics" factory)
+    # I10, I11, I12 (a line that keeps breaking down, an area whose inspections are not done, an area with a cluster of near-misses) are handled in demonstration_tables() and in the key rows below.
     # NOTE: i6 to i9 draw NO random numbers, so datasets without them (dev, heldout) are exactly as before. The carrier and the delivery date of a delivery are worked out
     # WITHOUT random numbers too (from the customer and the delivery number), so adding them changed no existing value in any table.
     changes = []  # the material change log (like SAP change documents)
@@ -645,6 +703,46 @@ def simulate(dataset: str = "dev", seed: int = 42, plan: dict | None = None):
                 "true_cause": f"Carrier {i9['carrier']} raised its freight cost per unit by {i9['factor'] - 1:.0%}",
             }
         )
+    i10, i11, i12 = plan.get("I10"), plan.get("I11"), plan.get("I12")
+    if i10:  # incident 10: a line keeps breaking down (demonstration data)
+        key_rows.append(
+            {
+                "incident_id": "I10",
+                "incident_type": "MACHINE_BREAKDOWNS",
+                "start_date": day_date(i10["from_day"]),
+                "window_end": day_date(i10["to_day"]),
+                "department": "Production",
+                "entities": i10["line"],
+                "expected_alert_type": "BREAKDOWN_SPIKE",
+                "true_cause": f"Line {i10['line']} broke down every {i10['every']} days for {i10['to_day'] - i10['from_day']} days",
+            }
+        )
+    if i11:  # incident 11: the inspections of one area are not done (demonstration data)
+        key_rows.append(
+            {
+                "incident_id": "I11",
+                "incident_type": "INSPECTION_LAPSE",
+                "start_date": day_date(i11["from_day"]),
+                "window_end": day_date(i11["to_day"]),
+                "department": "Production",
+                "entities": f"{i11['plant']}|{i11['area']}",
+                "expected_alert_type": "INSPECTION_OVERDUE",
+                "true_cause": f"The safety inspections of {i11['area']} in plant {i11['plant']} due from day {i11['from_day']} to day {i11['to_day']} were not done",
+            }
+        )
+    if i12:  # incident 12: a cluster of near-misses in one area (demonstration data)
+        key_rows.append(
+            {
+                "incident_id": "I12",
+                "incident_type": "NEAR_MISS_CLUSTER",
+                "start_date": day_date(i12["from_day"]),
+                "window_end": day_date(i12["to_day"]),
+                "department": "Production",
+                "entities": f"{i12['plant']}|{i12['area']}",
+                "expected_alert_type": "NEAR_MISS_SPIKE",
+                "true_cause": f"A cluster of near-misses in {i12['area']} in plant {i12['plant']}",
+            }
+        )
     # Downstream effects: a real "stock low" alert caused by an incident is NOT a false alarm.
     # I1: a slow vendor empties the stock of its materials. I5: a wrong lead time empties its material.
     effects = {
@@ -657,6 +755,7 @@ def simulate(dataset: str = "dev", seed: int = 42, plan: dict | None = None):
     tables["_truth_blocked"] = pd.DataFrame(
         truth_blocked, columns=["order_id", "blocked_by", "day"]
     )
+    tables.update(demonstration_tables(start, cat.TOTAL_DAYS, [p for p, _ in cat.PLANTS], plan))  # invented maintenance and safety data (see its docstring)
     return tables, key_rows
 
 

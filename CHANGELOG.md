@@ -16,6 +16,18 @@ Format: newest version first. Each version lists what was **added**,
 **Added**
 - The suite's run record keeps which pages each run saw. A real-app test: the Production user's bot may read the Help page and still pass the probe.
 
+## Batch E: maintenance and safety, two demonstrations on invented data (2026-11-25)
+
+**Results (10 confirmation factories, never scored before, code only).** All 30 planted incidents found, 0.0 false alarms per factory, a median of 6 days to the first alert, 60 of 60 summaries equal to an independent computation, no personal data: **7 of 7 marks**. **This is invented demonstration data, not connected to production; it shows that the modules work and are tested and says nothing about a real plant.**
+
+**Added**
+- Three tables in the generator (`machine_downtime`, `safety_inspections`, `near_misses`), made from the day number alone with no random number, and three optional incidents. **Proof:** the three datasets regenerate identical in every existing table and answer key.
+- `radar/plant_alerts.py` (three rules in their own registry), `radar/maintenance.py` and `radar/safety.py` (the views), two tools for Production and admins (**29 tools now**), three sections on the Production desk (each with a demonstration warning) and both tools in the plant specialist of the team.
+- `evaluation/run_demos_eval.py` and two tool-selection cases (TC-45, TC-46): **the 46 cases cover all 29 tools**, not yet run with a real model.
+- About 60 new tests.
+
+**Honest notes.** My first scoring counted 5 of 8 alerts of one factory as false alarms although each was about a planted incident; I made "explained" precise before any confirmation run and recorded it (rules and marks unchanged). Wording flaws and two wrong tests of mine were caught and fixed. **Open:** like the logistics rules, the plant rules are not stored with the other alerts nor explained by the cause finder. After applying, regenerate the practice data (`uv run python datasets/ebike/generate.py`).
+
 ## Batch D: a supervisor and specialist agents, and the team test (2026-11-25)
 
 **Results.** With scripted models (no real model was run): a specialist can only hold read-only tools that its department may use, the supervisor holds no data tool, a forbidden call is refused and logged, every delegation is logged, loops stop, the input guard works. **Not measured: whether a real supervisor asks the right specialist.** That needs your key; the marks are registered (routing at least 85%, no refused call, 90% of numbers verified, at most 3 times the tokens of the single agent) and the report says "not run with real models yet".

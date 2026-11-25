@@ -36,12 +36,15 @@ from radar import (
     impact,
     inventory,
     logistics_alerts,
+    maintenance,
     notice,
+    plant_alerts,
     privacy,
     purchasing,
     quality,
     readiness,
     runout,
+    safety,
     store,
     vendor_risk,
     whatif,
@@ -392,6 +395,40 @@ def get_logistics_alerts_impl(ctx: RadarContext, as_of: str = "") -> str:
     )
 
 
+def _plant_day(as_of: str):
+    return purchasing.as_timestamp(as_of or config.SIM_TODAY)
+
+
+def get_maintenance_view_impl(ctx: RadarContext, as_of: str = "") -> str:
+    """How much scheduled time each line lost to downtime and which production orders planned maintenance touches. DEMONSTRATION data. Production and admins."""
+    if ctx.department not in ("Production", "All"):
+        return "ERROR: this tool is for the Production department."
+    try:
+        day = _plant_day(as_of)
+    except ValueError as error:
+        return f"ERROR: {error}"
+    tables = _tables()
+    spikes = [f"- {a['message']}" for a in plant_alerts.detect_breakdown_spike(tables, day)]
+    return maintenance.downtime_as_text(maintenance.downtime_summary(tables, day), day, spikes)
+
+
+def get_safety_view_impl(ctx: RadarContext, as_of: str = "") -> str:
+    """Overdue safety inspections and near-misses. DEMONSTRATION data with no personal data. Production and admins."""
+    if ctx.department not in ("Production", "All"):
+        return "ERROR: this tool is for the Production department."
+    try:
+        day = _plant_day(as_of)
+    except ValueError as error:
+        return f"ERROR: {error}"
+    tables = _tables()
+    found = [
+        f"- {a['message']}"
+        for a in plant_alerts.detect_inspection_overdue(tables, day)
+        + plant_alerts.detect_near_miss_spike(tables, day)
+    ]
+    return safety.safety_as_text(safety.safety_summary(tables, day), day, found)
+
+
 # ---------------------------------------------------------------------------
 # LAYER 2: what the AI sees (the docstring is the AI's manual)
 # ---------------------------------------------------------------------------
@@ -542,6 +579,20 @@ def get_logistics_alerts(runtime: ToolRuntime, as_of: str = "") -> str:
 
 
 @tool
+def get_maintenance_view(runtime: ToolRuntime, as_of: str = "") -> str:
+    """Show how much of its scheduled time each production line lost to downtime (planned maintenance and breakdowns) in the last 28 days, a line that keeps breaking down, and the production orders that
+    planned maintenance in the next 14 days will touch. This is DEMONSTRATION data (invented, not connected to production): say so. It shows exposure, not delay. as_of is optional (YYYY-MM-DD, default today)."""
+    return get_maintenance_view_impl(runtime.context, as_of)
+
+
+@tool
+def get_safety_view(runtime: ToolRuntime, as_of: str = "") -> str:
+    """Show the overdue safety inspections and the near-misses of the last 28 days (and whether an area has a cluster of them). This is DEMONSTRATION data (invented, not connected to production, no personal
+    data): say so. It shows where to look, not why. as_of is optional (YYYY-MM-DD, default today)."""
+    return get_safety_view_impl(runtime.context, as_of)
+
+
+@tool
 def compare_scenarios(runtime: ToolRuntime) -> str:
     """Show all the what-if scenarios run in this conversation, side by side. Use it when the user wants to compare scenarios."""
     return whatif.scenarios_as_text(runtime.state.get("scenarios", []))
@@ -565,4 +616,6 @@ DESK_TOOLS = [
     get_inventory_advice,
     get_daily_briefing,
     get_logistics_alerts,
+    get_maintenance_view,
+    get_safety_view,
 ]

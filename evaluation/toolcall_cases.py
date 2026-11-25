@@ -1,6 +1,6 @@
 # ruff: noqa: E501  (long lines are kept on purpose: every line is explained in plain words)
 """
-evaluation/toolcall_cases.py - 44 questions with a known right way to use all 27 tools. The last ten (TC-35 to TC-44, one for each of the ten newest tools) were added on 2026-11-25 and have NOT been run with a real model yet.
+evaluation/toolcall_cases.py - 46 questions with a known right way to use all 29 tools. The last twelve (TC-35 to TC-46, one for each of the twelve newest tools) were added on 2026-11-25 and have NOT been run with a real model yet.
 
 THE SPRINT 2 IDEA (Part 4: evaluating tool calling): check three levels, with plain code, no judge model:
     1. did the AI call the RIGHT TOOLS (in the right order)?
@@ -317,4 +317,11 @@ CASES = [
         "Is a carrier or a customer causing trouble?",
         [call("get_logistics_alerts")],
     ),
+    tc(
+        "TC-45",
+        PR_ANALYST,
+        "How much time did our production lines lose to downtime?",
+        [call("get_maintenance_view")],
+    ),
+    tc("TC-46", PR_ANALYST, "Are any safety inspections overdue?", [call("get_safety_view")]),
 ]

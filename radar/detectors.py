@@ -41,6 +41,9 @@ DEPARTMENT_OF = {
     "CARRIER_DELAY": "Logistics",  # the three logistics rules live in radar/logistics_alerts.py, with their own registry and evaluation
     "FREIGHT_COST_JUMP": "Logistics",
     "BACKLOG_AGE": "Logistics",
+    "BREAKDOWN_SPIKE": "Production",  # the three plant rules (demonstration data) live in radar/plant_alerts.py
+    "INSPECTION_OVERDUE": "Production",
+    "NEAR_MISS_SPIKE": "Production",
 }
 
 

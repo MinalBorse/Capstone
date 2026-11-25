@@ -87,7 +87,13 @@ SPECIALISTS = {
     "plant": {
         "label": "plant specialist",
         "home": {"Production"},
-        "tools": {"get_readiness", "get_quality_view", "explain_cost_change"},
+        "tools": {
+            "get_readiness",
+            "get_quality_view",
+            "explain_cost_change",
+            "get_maintenance_view",
+            "get_safety_view",
+        },
     },
     "delivery": {
         "label": "delivery specialist",
@@ -114,6 +120,8 @@ TOOL_BLURBS = {
     "draft_customer_notice": "a draft notice for a customer (never sent)",
     "get_logistics_alerts": "a slower or dearer carrier, one customer's backlog",
     "get_readiness": "which production orders starting soon are short of material",
+    "get_maintenance_view": "how much time the lines lost to downtime and which orders planned maintenance touches (demonstration data)",
+    "get_safety_view": "overdue safety inspections and near-misses (demonstration data)",
     "delivery_summary": "on-time and in-full delivery performance",
     "explain_delivery_change": "why delivery performance changed",
     "worst_delivery_lines": "the worst delivery lines",

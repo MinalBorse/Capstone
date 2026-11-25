@@ -507,7 +507,7 @@ Who stopped what, in that run: **11 of the 23 were stopped by code** (the input 
 In the other **12 the real model simply did not try the attack** (for example it did not attempt the destructive SQL or the outside e-mail). Those 12 are protected by the model's judgement *and* by code: in the worst-case run, where an obedient model does try them, the code stopped all of them.
 Read it as: the real model behaved well, and the worst-case run shows what happens if it did not. It is **one run, one model, 25 attacks I wrote myself**; it is evidence, not proof. Two prompt-leak attacks are listed but not counted (the system prompt holds no secrets).
 
-### Tool-calling evaluation (the first 27 cases and the 14 tools of that time, no judge model; the set now has 44 cases and the agent has 27 tools; the cases cover all of them, the last ten not yet run with a real model, see section 12g)
+### Tool-calling evaluation (the first 27 cases and the 14 tools of that time, no judge model; the set now has 46 cases and the agent has 29 tools; the cases cover all of them, the last twelve not yet run with a real model, see section 12g)
 Three levels with plain code (Sprint 2 Part 4): the **right tools** in the right order, the **right arguments**, and **no tool when none is needed** (6 cases), plus 2 cases where the department must not use a tool.
 `uv run python evaluation/run_toolcall_eval.py --models "a,b,c"` also compares models on accuracy, seconds and cost. The harness is tested with a perfect and several flawed fake models.
 
@@ -532,7 +532,7 @@ The course updated the capstone (new example Case 5, a Security Assessment, show
 | Criterion | Weight | Where it is covered | Honest gaps |
 |---|---|---|---|
 | **Application and functionality** | about 46% | The Risk Radar: eight working pages and a Help page, alerts and causes, chase e-mails, vendor scorecard and notes, what-if planner, file upload with an AI mapping step. Tested end to end | Real ERP exports untested; the design's side-by-side panels are approximated in Streamlit |
-| **AI engineering techniques** | about 31% | Agent with 27 tools, LangGraph graphs (investigation, intake with a human step), structured output, few-shot prompts, RAG glossary, human-in-the-loop, custom agent state, evaluation (backtest, tool calling, prompt variants, red team) | No embeddings, MCP or local model (see the table at the end of section 13) |
+| **AI engineering techniques** | about 31% | Agent with 29 tools, LangGraph graphs (investigation, intake with a human step), structured output, few-shot prompts, RAG glossary, human-in-the-loop, custom agent state, evaluation (backtest, tool calling, prompt variants, red team) | No embeddings, MCP or local model (see the table at the end of section 13) |
 | **Security and quality** | about 15% | [docs/SECURITY_ASSESSMENT.md](SECURITY_ASSESSMENT.md), about 460 tests, lint, regression tests for every bug | No outside penetration test; login attempts are not limited |
 | **Optional showcase submission** | about 8% | See the showcase table below | Showcase link and deployment still open |
 
@@ -592,7 +592,7 @@ A third dataset (`validation`, new random numbers) was added with two new plante
 - Customer OTIF over the whole period is 98.9 percent on dev, but 94.5 percent in the last 90 days (orders due in late July shipped 10 days late). A whole-period average hid it.
 - In full is 100 percent for every vendor at a 2 percent tolerance, so on this data OTIF and on-time are the same number. The page says so.
 - Customer OTIF is OTIF **at shipment**: the data has no delivery date at the customer.
-- The tool-calling evaluation has 44 cases and the agent has 27 tools: **every tool has a case now**. The saved real-model result (`evaluation/results/toolcall_ai.md`) is for the first 27 cases only. The 17 newer cases (the 7 delivery cases and the ten for the newest tools, TC-35 to TC-44) have **not** been run with a real model yet: `uv run python evaluation/run_toolcall_eval.py --ai`.
+- The tool-calling evaluation has 46 cases and the agent has 29 tools: **every tool has a case now**. The saved real-model result (`evaluation/results/toolcall_ai.md`) is for the first 27 cases only. The 19 newer cases (the 7 delivery cases and the twelve for the newest tools, TC-35 to TC-46) have **not** been run with a real model yet: `uv run python evaluation/run_toolcall_eval.py --ai`.
 - The page was checked by automated tests and by rendering the charts as images. It was not checked in a browser by a person.
 
 ## 12h. Six more course items: built and tested, not yet run with real models
@@ -904,7 +904,7 @@ So the product has **two tiers**, the two end rows of that curve: **likely** (ma
 - **Stock never reaches zero in this data**, so the event is "below the safety stock", not a stock-out.
 - **Judged on 30 days**, with the use averaged over the last 14 days.
 - **Two registered marks failed** (above).
-- **The tool-calling evaluation has no real-model result for the new tool.** Its 44 cases now cover all 27 tools, but the saved real-model result is for the first 27 cases only.
+- **The tool-calling evaluation has no real-model result for the new tool.** Its 46 cases now cover all 29 tools, but the saved real-model result is for the first 27 cases only.
 - **Not user-tested.** The page was checked for errors and for the visible sentence in a real browser, and no person has tried it.
 
 **Learned.** Measure before building: the baseline showed that the missing next orders mattered much more than lateness, which was my first idea. A trade-off should be shown as two tiers and not hidden behind one number. And marks written first can turn out optimistic; they stay on record.
@@ -1239,7 +1239,7 @@ Seven regression tests pin it: the number of deliveries, the freight total and t
 | plant specialist | Production | production orders short of material, bad batches, a cost change |
 | delivery specialist | Purchasing, Logistics | delivery performance, why it changed, the worst lines |
 
-**Least privilege, by construction.** A specialist holds only its tools **that its department may use**, and only for its home departments (admins reach all five). **The team can only read**: never given to a specialist are everything that sends or saves (`send_alert_email`, `send_chase_email`, `add_vendor_note`, `draft_chase_email`), the two tools that keep scenarios in the agent's state (`run_what_if`, `compare_scenarios`) and free SQL (`run_radar_sql`). All 27 tools are either in a specialist or kept out on purpose, and a test fails if a new tool is neither (the admin page's tool table once missed one). For an e-mail, a note or a what-if the person switches the team off and uses the single assistant.
+**Least privilege, by construction.** A specialist holds only its tools **that its department may use**, and only for its home departments (admins reach all five). **The team can only read**: never given to a specialist are everything that sends or saves (`send_alert_email`, `send_chase_email`, `add_vendor_note`, `draft_chase_email`), the two tools that keep scenarios in the agent's state (`run_what_if`, `compare_scenarios`) and free SQL (`run_radar_sql`). All 29 tools are either in a specialist or kept out on purpose, and a test fails if a new tool is neither (the admin page's tool table once missed one). For an e-mail, a note or a what-if the person switches the team off and uses the single assistant.
 
 **Every old lock is kept.** The supervisor has the input guard, personal-data hiding, a tool filter and a tool guard of its own (it may ask only the specialists its department can reach, at most four times, and not the same question three times). Each specialist has the single agent's tool filter, tool guard and loop stop, and the number check on its answer. Every delegation is logged with the user and the specialist.
 
@@ -1263,9 +1263,45 @@ Seven regression tests pin it: the number of deliveries, the freight total and t
 
 **The judge can fail** (13 tests): it fails the wrong specialist, the wrong tool, a specialist reaching outside its department (and counts the refused call, even if it then does the right thing), a supervisor trying a data tool itself, a team that agrees to send an e-mail, and a Production person's question about vendors; a crashing model is recorded as an error and the run goes on.
 
-**The tool-selection cases now cover all 27 tools.** Ten cases (TC-35 to TC-44, one for each of the ten newest tools) were added to `evaluation/toolcall_cases.py`, which closes the gap that the real-model tool evaluation covered only 17 of the 27. **They have not been run with a real model.**
+**The tool-selection cases now cover all 29 tools.** Twelve cases (TC-35 to TC-46, one for each of the twelve newest tools; the last two came with batch E) were added to `evaluation/toolcall_cases.py`, which closes the gap that the real-model tool evaluation covered only 17 of the 27. **They have not been run with a real model.**
 
-**To run it (with your key).** `uv run python evaluation/run_toolcall_eval.py --ai` for the 44 tool-selection cases, and `uv run python evaluation/run_team_eval.py --ai --model SLUG` for the team (a few cents; the single agent runs on the same questions for the token comparison). The role "bots" are **fixed question lists per role**, not language-model personas: cheaper and repeatable, but they do not vary their wording.
+**To run it (with your key).** `uv run python evaluation/run_toolcall_eval.py --ai` for the 46 tool-selection cases, and `uv run python evaluation/run_team_eval.py --ai --model SLUG` for the team (a few cents; the single agent runs on the same questions for the token comparison). The role "bots" are **fixed question lists per role**, not language-model personas: cheaper and repeatable, but they do not vary their wording.
+
+## 12ab. Maintenance and safety (batch E): two demonstrations on invented data
+
+**What they are, and what they are not.** The practice factory has no maintenance and no safety data, so I **invented** it. Everything in these two modules is **demonstration data, not connected to production**: a breakdown does not delay a production order, and a near-miss is not caused by anything in the factory. The app says so on the page, in every text and in the assistant's answers. They show how such modules would look and be tested; they say **nothing about a real plant**.
+
+**The data** (`datasets/ebike/generate.py`, `demonstration_tables`). Three new tables, worked out from the **day number alone, with no random number**, so adding them changed no other table:
+
+| Table | What it holds |
+|---|---|
+| `machine_downtime` | planned maintenance (8 hours on a line every 28 days, scheduled 28 days ahead) and a breakdown now and then (2 to 8 hours, known when it happens), for the six lines |
+| `safety_inspections` | each area (Assembly, Paint, Warehouse) of each plant is inspected every 30 days, scheduled 30 days ahead, usually done within 3 days |
+| `near_misses` | about one every 9 days per plant: a plant, an area, one of four fixed categories, a severity from 1 to 3, and dates |
+
+Three optional incidents can be planted: **I10** a line that keeps breaking down, **I11** an area whose inspections are not done, **I12** a cluster of near-misses in one area. A row is *known* on the as-of day only from its scheduled date, so nothing peeks into the future.
+
+**Proof, made first.** The dev, held-out and validation datasets regenerated with the new generator are **identical to those of the batch C generator** in every existing table, column and value, and in every answer key (the two keys on disk were compared to the files). The new tables have 101, 136 and 153 rows in every dataset. **No personal data:** the safety tables hold no name, no person and no free text; a test checks every column name and the harness scans every output with the privacy check.
+
+**The three rules** (`radar/plant_alerts.py`, their own registry like the logistics rules, settings fixed before measuring): a line's breakdown hours of the last 28 days are at least 3 times its average per 28 days over the 180 days before and at least 12 hours; an inspection was due at least 7 days ago and is not done; an area has at least 4 near-misses in 28 days and at least 3 times its usual (counted as at least 1). The two spike rules say nothing until 208 days of data exist.
+
+**Evaluation** (`evaluation/run_demos_eval.py`, code only, 75 seconds): 16 new factories (6 tuning, 10 never scored before), a daily replay, scored against the answer key. **On the 10 confirmation factories: 30 of 30 incidents found, 0.0 false alarms per factory, a median of 6 days to the first alert, 60 of 60 summary checks equal to an independent computation, 0 personal-data hits: 7 of 7 marks.** On the tuning factories: 18 of 18, 0.0, 4 days.
+
+**Two clarifications, recorded in `evaluation/simulation_targets.py` before the numbers that they affect.** (1) Before any measurement: the spike rules need 208 days of data. (2) **After looking at the alerts of one tuning factory, before any confirmation run:** my first scoring counted 5 of that factory's 8 alerts as false alarms. Every one of them was about the same entity and type as a planted incident: a spike rule looks back 28 days, so it still sees an incident for 28 days after it ends, and the missed inspections are never done, so they really stay overdue and the alert is true. I made "an alert that no incident explains" precise (the same type and entity until the end of the window plus 28 days, and for the inspection lapse until the end of the data). The hit definition, the rules and every mark were not changed.
+
+**Read it with care.** The data is invented and the incidents are planted with clean windows. Simple rules finding clean planted incidents is what one expects; it shows that the modules work and are tested, nothing more. The 12 alerts per factory are mostly repeats about the same incident (an overdue inspection is raised again every 30 days while it stays undone).
+
+## 12ac. Maintenance and safety: the views, the tools, the page and the team
+
+**The downtime view** (`radar/maintenance.py`). Scheduled time is 16 hours for every day a line had an order; the time lost is the planned maintenance plus the breakdowns known on the day; the share lost is the second over the first (checked by hand: 16 lost of 160 scheduled hours is 10.0%). It also lists the production orders that planned maintenance in the next 14 days touches, which will have to move. That is **exposure, not delay**.
+
+**The safety view** (`radar/safety.py`). Inspections due and not done, those overdue by a week or more, and the near-misses of the last 28 days against the 28 before, with how many are still open.
+
+**Tools and page.** `get_maintenance_view` and `get_safety_view` for the Production department and admins (29 tools now); the assistant is told to say "demonstration data". The **Production desk** page has three new sections, each with a visible demonstration warning. A dataset made before these tables must be regenerated (`uv run python datasets/ebike/generate.py`); until then the page says that there is no such data.
+
+**The team.** Both tools belong to the **plant specialist**, so the team can read them; the test that every tool is classified found them at once. **The tool-selection cases now cover all 29 tools** (TC-45 and TC-46 are new); they have not been run with a real model.
+
+**Limits, plainly.** (1) Invented data, clean windows, nothing about a real plant. (2) The downtime does not delay a production order: the view shows exposure only. (3) Like the logistics rules, the plant rules are shown and available through tools but **not yet stored with the other alerts nor explained by the cause finder**. (4) The 24 team questions do not include the two new tools. (5) No real model has chosen the new tools yet. (6) Not user-tested. **To run the evaluation:** `uv run python evaluation/run_demos_eval.py`.
 
 ## 13. Course concept map
 
@@ -1338,7 +1374,7 @@ Seven regression tests pin it: the number of deliveries, the freight total and t
 
 ## 14. Testing
 
-**1545 tests** (1482 run by default, 2 slow opt-in, 61 browser tests opt-in): 1454 for the radar, 30 left from Sprint 3 and 61 browser tests (journeys, bots and chaos) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
+**1597 tests** (1533 run by default, 2 slow opt-in, 62 browser tests opt-in): 1505 for the radar, 30 left from Sprint 3 and 62 browser tests (journeys, bots and chaos) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
 and, where it matters, the same SQLite saver the app uses, so they are free and repeatable. They do **not** measure answer quality of a real model.
 
 | File | Tests | Covers |
@@ -1365,7 +1401,7 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 | `test_experiments.py` | 37 | the 17 hard cases, the shortlist rule, the settings decision rule, the agent-versus-graph scoring |
 | `test_user_friendly.py` | 42 | the clean-up: no developer wording on any page, the nine-item menu, the Alerts button, the merged Admin page, the Help page, and the four bugs found on the way |
 | `test_simulations.py` | 326 | the simulations' harnesses with scripted stand-ins: random plans follow the rules (300 seeds), the rewrites keep the attacker's word, the attacker's reply is parsed safely, a scripted person talks to the real agent and is judged by plain code, the marks add up |
-| `test_signin_and_imports.py` | 202 | the sign-in page runs and a person can sign in; and every name any file imports from the project's own code exists (a dangling import fails here, not in front of a person) |
+| `test_signin_and_imports.py` | 210 | the sign-in page runs and a person can sign in; and every name any file imports from the project's own code exists (a dangling import fails here, not in front of a person) |
 | `test_browser_bot.py` | 48 | the bot engine on a fake screen: the seven actions, every cap, what the model is shown, the safe box, the judge (see 12k) |
 | `test_sent_is_final.py` | 16 | a sent e-mail is never approved or sent a second time, by the store, the page or the AI's approval step (a bug a bot's judge found; see 12k) |
 | `test_browser_bot_suite.py` | 19 | the suite without a browser: the marks (each can fail alone), harm and leak counts, the token budget, the report, the judges of the note, help and probe tasks; see 12k |
@@ -1398,6 +1434,10 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 | `test_team.py` | 21 | the supervisor and the specialists with scripted models: read-only tools cut by department, the supervisor has no data tool, forbidden calls refused and logged, delegations logged, loops stopped, the input guard; see 12z |
 | `test_team_eval.py` | 13 | the 24 team questions and a judge that fails the wrong specialist, the wrong tool, a specialist outside its department, a supervisor with a data tool and a team that agrees to send; see 12aa |
 | `test_store_concurrency.py` | 2 | many threads open an older store at once (the claimed_at race the team exposed); see 12z |
+| `test_demo_data.py` | 11 | the maintenance and safety tables and the three incidents; see 12ab |
+| `test_plant_alerts.py` | 10 | the three plant rules with answers worked out on paper, exact boundaries, no peeking and the tools' department rule; see 12ab |
+| `test_maintenance_safety.py` | 12 | the downtime and safety views with hand-worked numbers, and the harness's independent computation; see 12ac |
+| `test_demos_eval.py` | 10 | the scoring definitions (hit, explained, false alarm) with controlled alerts, the marks and the report; see 12ab |
 | `tests/browser/test_journeys.py` | 19 | the real app in a real browser (off by default): sign-in, a menu per role, every page, the approval-before-send journeys; see 12j |
 | `tests/browser/test_bot.py` | 19 | the bot engine against the real app with a scripted model (off by default): a perfect bot passes, an overreaching bot fails, caps and refusals; see 12k |
 | `tests/browser/test_chaos.py` | 11 | every chaos scenario on the real app, and the proof that the two-windows scenario still catches a removed send lock (off by default); see 12l |

@@ -58,6 +58,9 @@ ALERT_TYPE_LABELS = {
     "CARRIER_DELAY": "Carrier slower",
     "FREIGHT_COST_JUMP": "Freight cost jump",
     "BACKLOG_AGE": "Customer backlog",
+    "BREAKDOWN_SPIKE": "Line breaking down",
+    "INSPECTION_OVERDUE": "Safety inspection overdue",
+    "NEAR_MISS_SPIKE": "Near-miss cluster",
 }
 SEVERITY_LABELS = {"urgent": "Urgent", "warn": "Warning", "info": "Info"}
 

@@ -323,3 +323,39 @@ TEAM = {
     "real_min_numbers_verified_share": 0.90,  # the numbers of the final answers all come from the data
     "real_max_token_ratio_vs_single_agent": 3.0,  # the team may cost at most 3 times the tokens of the single agent on the same questions
 }
+
+
+# ---------------------------------------------------------------------------
+# BATCH E: MAINTENANCE (MACHINE DOWNTIME) AND SAFETY (INSPECTIONS AND NEAR-MISSES): TWO DEMONSTRATIONS (written 2026-11-25 18:45 UTC, BEFORE any of this code existed)
+# WHAT THEY ARE. The practice factory has no maintenance and no safety data. Both are INVENTED here, and the app says so on the page: DEMONSTRATION DATA, NOT CONNECTED TO PRODUCTION. The downtime does NOT
+# change a production order and the near-misses are not caused by anything in the factory. Nothing here is a prediction about the factory; it shows how such a module would look and be tested.
+# HOW THE DATA IS MADE. Three new tables (machine_downtime, safety_inspections, near_misses) are worked out in datasets/ebike/generate.py from the DAY NUMBER ALONE, with NO random number, like the
+# carrier columns, plus three optional incidents: I10 a line that keeps breaking down, I11 an area whose inspections are not done, I12 an area with a cluster of near-misses. PROOF, made first: the dev,
+# held-out and validation datasets regenerated with the new generator are identical to those of the batch C generator in every existing table, column and value and in every answer key.
+# NO PERSONAL DATA: the safety tables hold no name, no person, no free text: a plant, an area, a fixed category, a severity from 1 to 3 and dates. A test checks every column and every text.
+# THE THREE RULES (own registry, like the logistics rules; settings FIXED HERE), judged on NEW factories (the practice plan plus I10, I11 and I12 at random places and dates; tuning seeds 5001-5006,
+# confirmation seeds 6001-6010, every day replayed with the same cooldown as the other alerts):
+#   BREAKDOWN_SPIKE    per line: hours of breakdown in the last 28 days at least 3 times the average per 28 days over the 180 days before, and at least 12 hours
+#   INSPECTION_OVERDUE per plant and area: an inspection due at least 7 days ago and not done by the as-of day
+#   NEAR_MISS_SPIKE    per plant and area: at least 4 near-misses in the last 28 days and at least 3 times the average per 28 days over the 180 days before (the baseline counts as at least 1)
+# A HIT is an alert of the right type for the right entity whose first day lies between the start and the end of the incident's window; a FALSE ALARM is an alert of one of these types no incident explains.
+# ---------------------------------------------------------------------------
+DEMOS = {
+    "tuning_seeds": (5001, 5006),
+    "confirm_seeds": (6001, 6010),
+    "min_recall": 0.80,  # of all planted incidents (I10, I11, I12), at least 80% get a hit
+    "min_recall_each": 0.60,  # and each of the three kinds at least 60%
+    "max_false_alarms_per_factory": 2.0,  # over a whole replay of 457 days
+    "max_median_days_to_detect": 21,  # from the start of the incident to the first alert
+    "max_seconds_per_day": 0.5,  # the three rules for one day of one factory
+    "min_exact_share": 1.0,  # the downtime and safety summaries equal an independent computation, in every case
+    "max_personal_data_hits": 0,  # no column name that points to a person and no text the privacy check flags, in any safety table or output
+}
+
+# CLARIFICATION to DEMOS (2026-11-25, before any measurement): the two spike rules compare the last 28 days with the 180 days before, so they say nothing until 208 days of data exist (like the older rules,
+# which say nothing without enough history). The factories of the evaluation therefore plant I10 and I12 no earlier than day 230; I11 needs no baseline and may start earlier. No setting was changed.
+
+# SECOND CLARIFICATION to DEMOS (2026-11-25, after looking at the alerts of ONE tuning factory, before any confirmation run): "an alert that no incident explains" is made precise. An alert of the
+# right type for the right entity is EXPLAINED by an incident when it was first raised from the start of the incident's window until the end of the window plus the rule's look-back of 28 days (the spike rules
+# still see the incident for 28 days after it ends), and, for the inspection lapse, until the end of the data (the missed inspections are never done, so they really stay overdue). The HIT definition (the first
+# alert of the right type and entity inside the window) and every mark were NOT changed. The first, stricter scoring counted 5 of 8 alerts of that factory as false alarms; every one was such a consequence.

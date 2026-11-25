@@ -26,7 +26,7 @@ class Alert(BaseModel):
     """One risk alert. Every field has a type; Pydantic enforces it."""
 
     alert_id: str  # a stable name, e.g. "PRICE_JUMP:V07|R10:2026-06-04"
-    alert_type: Literal[  # only the eight known kinds are allowed (the last three: logistics)
+    alert_type: Literal[  # only the eleven known kinds are allowed (the last six: logistics, plant)
         "LEADTIME_DRIFT",
         "SCRAP_SPIKE",
         "STOCK_COVER_BREACH",
@@ -35,6 +35,9 @@ class Alert(BaseModel):
         "CARRIER_DELAY",
         "FREIGHT_COST_JUMP",
         "BACKLOG_AGE",
+        "BREAKDOWN_SPIKE",
+        "INSPECTION_OVERDUE",
+        "NEAR_MISS_SPIKE",
     ]
     entity: str  # what it is about, e.g. "V07|R10"
     department: Literal["Purchasing", "Production", "Logistics"]  # who owns it

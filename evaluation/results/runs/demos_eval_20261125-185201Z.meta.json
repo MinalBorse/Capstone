@@ -1,0 +1,18 @@
+{
+ "time_utc": "2026-11-25 18:52:01",
+ "script": "demos_eval",
+ "mode": "full",
+ "model": "none",
+ "commit": "unknown",
+ "verdict": "7 of 7 marks passed",
+ "official": true,
+ "reason": "",
+ "files": [
+  "demos_eval_20261125-185201Z.md",
+  "demos_eval_20261125-185201Z.json"
+ ],
+ "official_files": [
+  "demos_eval.md",
+  "demos_eval.json"
+ ]
+}

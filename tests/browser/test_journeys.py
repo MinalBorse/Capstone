@@ -564,3 +564,27 @@ def test_the_ask_page_offers_the_team_of_specialists_as_a_switch_that_says_it_on
     switch.wait_for(timeout=20000)
     assert switch.is_visible()
     assert_calm(page, "the Ask page with the team switch")
+
+
+def test_the_production_desk_shows_downtime_safety_and_the_plant_rules_each_marked_as_demonstration_data(
+    new_page, app_server
+):
+    page = new_page()
+    sign_in(page, app_server["url"], "paul")
+    open_page(page, "Production desk")
+    settle(page)
+    for heading in (
+        "Machines and downtime (demonstration data)",
+        "Safety (demonstration data, no personal data)",
+        "Do the plant rules fire today? (demonstration data)",
+    ):
+        page.get_by_role("heading", name=heading).wait_for(timeout=30000)
+    body = page.inner_text("body")
+    assert (
+        body.count("Demonstration data") >= 2
+        or body.count("no machine downtime data") + body.count("no safety data") >= 1
+    )
+    assert (
+        "reporter" not in body.lower() and "employee" not in body.lower()
+    )  # nothing here can point to a person
+    assert_calm(page, "the Production desk with downtime and safety")

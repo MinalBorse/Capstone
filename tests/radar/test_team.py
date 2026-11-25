@@ -98,6 +98,8 @@ def test_a_specialist_holds_for_each_department_only_the_tools_of_that_departmen
         "get_readiness",
         "get_quality_view",
         "explain_cost_change",
+        "get_maintenance_view",
+        "get_safety_view",
     }
     assert (
         team.specialist_tool_names("plant", "Logistics") == set()
@@ -169,7 +171,13 @@ def test_a_specialist_is_offered_only_its_own_tools_for_this_users_department():
         [AIMessage(content="None are short.")],
     )
     ask(agent, "Is the material ready?", PRODUCER)
-    assert set(spec.bound[0]) == {"get_readiness", "get_quality_view", "explain_cost_change"}
+    assert set(spec.bound[0]) == {
+        "get_readiness",
+        "get_quality_view",
+        "explain_cost_change",
+        "get_maintenance_view",
+        "get_safety_view",
+    }
 
 
 # ---------------------------------------------------------------- delegation

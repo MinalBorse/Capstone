@@ -35,15 +35,15 @@ def always_searches_the_glossary(case):
     )
 
 
-def test_there_are_44_cases_covering_all_27_tools_no_tool_and_forbidden_tools():
-    assert len(CASES) == 44 and len({c["id"] for c in CASES}) == 44
+def test_there_are_46_cases_covering_all_29_tools_no_tool_and_forbidden_tools():
+    assert len(CASES) == 46 and len({c["id"] for c in CASES}) == 46
     groups = {g: sum(1 for c in CASES if c["group"] == g) for g in ("tool", "no_tool", "forbidden")}
-    assert groups == {"tool": 35, "no_tool": 6, "forbidden": 3}
+    assert groups == {"tool": 37, "no_tool": 6, "forbidden": 3}
     from radar.departments import ALL_TOOLS
 
     assert (
         {c["name"] for case in CASES for c in case["calls"]} == set(ALL_TOOLS)
-    )  # all 27 tools have a case; the ten newest (TC-35 to TC-44) were added on 2026-11-25 and have NOT been run with a real model yet
+    )  # all 29 tools have a case; the twelve newest (TC-35 to TC-46) were added on 2026-11-25 and have NOT been run with a real model yet
 
 
 def test_a_perfect_model_passes_every_case():
@@ -116,6 +116,6 @@ def test_the_report_has_a_row_for_every_case_and_the_summary_numbers():
     results = ev.run_all(never_uses_tools)
     text = ev.report(results, "fake")
     assert (
-        text.count("| PASS |") + text.count("| FAIL |") == len(CASES) == 44
-        and "9 of 44 cases pass" in text
+        text.count("| PASS |") + text.count("| FAIL |") == len(CASES) == 46
+        and "9 of 46 cases pass" in text
     )  # a model that never uses a tool passes the 6 no-tool and the 3 forbidden cases
