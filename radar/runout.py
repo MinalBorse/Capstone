@@ -149,3 +149,52 @@ def runout_as_text(rows: list[dict], limit: int = 5) -> str:
             f"Basis: {rows[0]['basis']}. It assumes the usual ordering rhythm continues; it is a projection, not a promise."
         )
     return "\n".join(lines)
+
+
+# ---------------------------------------------------------------------------
+# HOW THE TABLE IS SHOWN (the page only draws this; the logic is here so it can be tested)
+# ---------------------------------------------------------------------------
+STATUS_LABELS = {
+    "below safety now": "Below safety now",
+    "urgent": "Urgent (within 7 days)",
+    "watch": "Watch (within 30 days)",
+    "possible": "Possible (within 30 days)",
+    "ok": "OK",
+}
+STATUS_COLOURS = {  # light backgrounds with dark text, so they stay readable in light and dark mode; the status words are always there too
+    "Below safety now": "#f8d7da",
+    "Urgent (within 7 days)": "#fde2c8",
+    "Watch (within 30 days)": "#fff3cd",
+    "Possible (within 30 days)": "#e3effd",
+}
+DASH = "\u2013"  # an en dash for "nothing to show", instead of the word None
+
+
+def display_frame(rows: list[dict]) -> pd.DataFrame:
+    """The table as a planner reads it: plain column names, a dash instead of None, a day number written as 'day 6'."""
+    return pd.DataFrame(
+        {
+            "Material": [r["material_id"] for r in rows],
+            "Plant": [r["plant_id"] for r in rows],
+            "Status": [STATUS_LABELS[r["status"]] for r in rows],
+            "Stock now": [round(r["stock_now"]) for r in rows],
+            "Safety stock": [round(r["safety_stock"]) for r in rows],
+            "Use per day": [round(r["daily_usage"]) for r in rows],
+            "Days of cover": [  # text, so the table shows 2.4 and not 2.400000
+                DASH if r["days_of_cover"] is None else f"{r['days_of_cover']:.1f}" for r in rows
+            ],
+            "Open orders": [r["open_orders"] for r in rows],
+            "Likely below safety on": [
+                DASH if r["warning_date"] is None else r["warning_date"] for r in rows
+            ],
+            "Possible by": [
+                DASH if r["possible_day"] is None else f"day {r['possible_day']}" for r in rows
+            ],
+        }
+    )
+
+
+def status_style(label: str) -> str:
+    """The CSS for one status cell (nothing for OK)."""
+    colour = STATUS_COLOURS.get(label)
+    return "" if colour is None else f"background-color: {colour}; color: #1f2937; font-weight: 600"

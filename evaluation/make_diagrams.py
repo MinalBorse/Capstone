@@ -34,7 +34,7 @@ PACKAGES = [
     ("2026-11-24 15:55:23", "bot findings", 2), ("2026-11-24 16:12:10", "bot suite", 2), ("2026-11-24 16:45:32", "suite amendment", 2), ("2026-11-24 17:06:28", "engine update", 2),
     ("2026-11-24 18:14:53", "chaos + race fix", 3), ("2026-11-25 08:47:34", "chaos fix 2", 3), ("2026-11-25 09:08:48", "chaos fix 3", 3), ("2026-11-25 09:27:19", "chaos fix 4", 3), ("2026-11-25 10:51:01", "flaky test fix", 3),
     ("2026-11-25 10:25:42", "cause finder", 4), ("2026-11-25 10:35:58", "cause finder v2", 4),
-    ("2026-11-24 20:01:34", "simulation log", 5), ("2026-11-25 09:44:07", "wording fix", 5), ("2026-11-25 09:52:39", "log final", 5), ("2026-11-25 11:19:48", "hygiene", 5), ("2026-11-25 11:29:42", "diagrams", 5), ("2026-11-25 12:13:23", "history notes", 5), ("2026-11-25 14:21:11", "run-out", 4),
+    ("2026-11-24 20:01:34", "simulation log", 5), ("2026-11-25 09:44:07", "wording fix", 5), ("2026-11-25 09:52:39", "log final", 5), ("2026-11-25 11:19:48", "hygiene", 5), ("2026-11-25 11:29:42", "diagrams", 5), ("2026-11-25 12:13:23", "history notes", 5), ("2026-11-25 14:21:11", "run-out", 4), ("2026-11-25 14:51:43", "runs + polish", 5),
 ]  # fmt: skip
 EVENTS = [  # (UTC time at the MIDDLE of the window in which it was found, what). A marker for reading, not an exact time.
     ("2026-11-24 13:46:00", "'1 orders' e-mail bug"), ("2026-11-24 14:12:00", "sign-in page was crashing"), ("2026-11-24 15:30:00", "overdue table unreadable to a bot"),

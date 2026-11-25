@@ -424,3 +424,55 @@ def test_a_table_for_every_stock_of_the_practice_factory_is_ready_quickly(tables
         order.index(r["status"]) for r in rows
     )  # most urgent first
     assert pytest is not None
+
+
+# ---------------------------------------------------------------- how the table is shown
+def test_the_displayed_table_has_plain_columns_dashes_and_day_numbers_and_never_the_word_none():
+    frame = runout.display_frame(runout.runout_rows(five_stocks(), AS_OF, mode="promised"))
+    assert list(frame.columns) == [
+        "Material",
+        "Plant",
+        "Status",
+        "Stock now",
+        "Safety stock",
+        "Use per day",
+        "Days of cover",
+        "Open orders",
+        "Likely below safety on",
+        "Possible by",
+    ]
+    by = frame.set_index("Material")
+    assert (
+        by.loc["R1", "Status"] == "Below safety now"
+        and by.loc["R2", "Status"] == "Urgent (within 7 days)"
+        and by.loc["R5", "Status"] == "Watch (within 30 days)"
+    )
+    assert by.loc["R4", "Status"] == "Possible (within 30 days)" and by.loc["R3", "Status"] == "OK"
+    assert (
+        by.loc["R2", "Likely below safety on"] == "2026-03-07"
+        and by.loc["R4", "Possible by"] == "day 6"
+    )
+    assert (
+        by.loc["R3", "Likely below safety on"] == runout.DASH
+        and by.loc["R3", "Possible by"] == runout.DASH
+    )  # a dash, not None
+    assert "None" not in frame.astype(str).to_numpy()
+    assert all(
+        len(str(v).split(".")[-1]) <= 1 for v in frame["Days of cover"] if v != runout.DASH
+    )  # one decimal at most: 2.4, not 2.400000
+
+
+def test_every_status_but_ok_has_a_colour_with_dark_text_and_ok_has_none():
+    for label in (
+        "Below safety now",
+        "Urgent (within 7 days)",
+        "Watch (within 30 days)",
+        "Possible (within 30 days)",
+    ):
+        style = runout.status_style(label)
+        assert (
+            "background-color: #" in style and "color: #1f2937" in style
+        )  # readable in light and dark mode
+    assert runout.status_style("OK") == "" and set(runout.STATUS_LABELS.values()) - set(
+        runout.STATUS_COLOURS
+    ) == {"OK"}

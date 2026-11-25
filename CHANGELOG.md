@@ -16,6 +16,15 @@ Format: newest version first. Each version lists what was **added**,
 **Added**
 - The suite's run record keeps which pages each run saw. A real-app test: the Production user's bot may read the Help page and still pass the probe.
 
+## Every run is saved, and the Planning table polished (2026-11-25)
+
+**Every run is saved; only a full real run replaces an official report.** A quick look at two chaos scenarios had overwritten the report of the full run, and a watched bot run had replaced an earlier result.
+- `evaluation/run_record.py`: each run is saved in `evaluation/results/runs/` with date, mode, model and commit; `evaluation/results/RUNS.md` indexes them; a run replaces the official report only if it is neither scripted (`--fake`) nor partial (`--only`, fewer runs than the default); screenshots only for official runs.
+- Wired: `run_chaos.py`, `run_browser_bot.py`, `run_browser_bot_suite.py`, `run_persona_sim.py`. **Open:** the other runners still write their report directly.
+- 21 tests, including that a partial or scripted run leaves the official report byte for byte unchanged.
+
+**The Planning desk table, polished.** Plain column names, a colour for each status next to its words, a dash instead of `None`, one decimal for the days of cover, every stock visible without a scroll bar, and a subtitle that covers both sections (`radar/runout.py` `display_frame`, 2 tests).
+
 ## The run-out projection: which stocks will run low, and when (2026-11-25)
 
 **Result (15 factories never scored for this, 7,590 cases):** the existing what-if projection was right in only 33% of its warnings. The new **likely** tier is right in 69% (55% of real shortages caught, date error 4.9 days instead of 8.7); adding the **possible** tier catches 83% at 44% right. **4 of 6 pass marks passed; two failed (recall, F1 gain) and stay on record.**

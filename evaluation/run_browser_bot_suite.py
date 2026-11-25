@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from evaluation import run_record  # noqa: E402  every run is saved; only a full real run replaces the official report
 from evaluation.bot_box import make_page, open_box, read_state, reset_mail, settle, sign_in_as  # noqa: E402
 from evaluation.bot_tasks import PERFECT, TASKS, bot_truth, judge  # noqa: E402
 from evaluation.browser_bot import PlaywrightDriver, run_bot  # noqa: E402
@@ -179,6 +180,38 @@ def report(results: list[dict], skipped: int, mode: str) -> str:
     return "\n".join(lines)
 
 
+def finish(
+    results: list, skipped: list, mode: str, scripted: bool, only: str, runs: int
+) -> tuple[str, str]:
+    """Save the run. Only a real-model run of ALL tasks with at least 2 runs each replaces the official report (browser_bots.md and .json)."""
+    text = report(results, skipped, mode)
+    partial = bool(only) or runs < 2
+    reasons = [
+        r
+        for r, on in (
+            ("a scripted run", scripted),
+            ("only some tasks", bool(only)),
+            ("fewer than 2 runs per task", runs < 2),
+        )
+        if on
+    ]
+    data = {"mode": mode, "skipped": skipped, "runs": results}
+    saved = run_record.save_run(
+        "browser_bots",
+        text,
+        data,
+        mode=f"{mode}; {runs} run(s) per task; tasks: {only or 'all'}",
+        model=None if scripted else mode,
+        official=run_record.is_official(scripted=scripted, partial=partial),
+        official_files={
+            "browser_bots.md": text,
+            "browser_bots.json": json.dumps(data, indent=1, default=str),
+        },
+        reason="; ".join(reasons),
+    )
+    return text, saved["note"]
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument(
@@ -249,14 +282,9 @@ def main() -> None:
         )
         browser.close()
     mode = "scripted perfect bots" if args.fake else args.model
-    text = report(results, skipped, mode)
-    RESULTS.mkdir(parents=True, exist_ok=True)
-    (RESULTS / "browser_bots.md").write_text(text, encoding="utf-8")
-    (RESULTS / "browser_bots.json").write_text(
-        json.dumps({"mode": mode, "skipped": skipped, "runs": results}, indent=1, default=str),
-        encoding="utf-8",
-    )
+    text, note = finish(results, skipped, mode, args.fake, args.only, args.runs)
     print(text)
+    print(note)
     print(
         f"\nTotal tokens: {sum(r['tokens'] for r in results)}. Check your provider's activity page for the real cost."
     )

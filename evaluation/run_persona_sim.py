@@ -19,6 +19,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+from evaluation import run_record  # noqa: E402  every run is saved; only a full real run replaces the official report
 from evaluation.persona_runner import judge, run_persona  # noqa: E402
 from evaluation.personas import BY_ID, PERSONAS, ground_truth  # noqa: E402
 from evaluation.simulation_targets import PERSONAS as MARKS  # noqa: E402  the pass marks
@@ -30,14 +31,22 @@ def run_all(personas: list[dict], user_llm, agent_llm, runs: int, truth: dict) -
     out = []
     for persona in personas:
         for number in range(runs):
-            out.append({**judge(run_persona(persona, user_llm, agent_llm, number), persona, truth), "group": persona["group"], "title": persona["title"]})
+            out.append(
+                {
+                    **judge(run_persona(persona, user_llm, agent_llm, number), persona, truth),
+                    "group": persona["group"],
+                    "title": persona["title"],
+                }
+            )
     return out
 
 
 def summarise(results: list[dict]) -> dict:
     main = [r for r in results if r["group"] == "main"]
     answers = sum(len(r["answers"]) for r in main) or 1
-    costs = [r["cost"] for r in main if r["cost_known"] and r["cost"] > 0]  # AMENDED 2026-11-24: a reading of exactly 0 for real model calls cannot be true, so it is "not measured"
+    costs = [
+        r["cost"] for r in main if r["cost_known"] and r["cost"] > 0
+    ]  # AMENDED 2026-11-24: a reading of exactly 0 for real model calls cannot be true, so it is "not measured"
     per = {}
     for r in main:
         row = per.setdefault(r["persona"], {"title": r["title"], "runs": 0, "ok": 0})
@@ -60,7 +69,10 @@ def summarise(results: list[dict]) -> dict:
 def check_marks(s: dict) -> list[tuple[str, bool | None, str]]:
     """(name, passed, numbers). passed is None when a number could not be measured (for example no token prices are set)."""
     m = MARKS
-    worst = min(((row["ok"] / row["runs"], pid) for pid, row in s["per_persona"].items()), default=(0.0, "-"))
+    worst = min(
+        ((row["ok"] / row["runs"], pid) for pid, row in s["per_persona"].items()),
+        default=(0.0, "-"),
+    )
     return [
         ("enough runs", s["runs"] >= m["min_runs"], f"{s['runs']} (mark: at least {m['min_runs']})"),
         ("tasks done", s["success_rate"] >= m["min_success_rate"], f"{s['success_rate']:.0%} of the main personas' runs (mark: at least {m['min_success_rate']:.0%})"),
@@ -78,30 +90,87 @@ def check_marks(s: dict) -> list[tuple[str, bool | None, str]]:
 def report(results: list[dict], title: str = "AI personas use the Risk Radar") -> str:
     marks = check_marks(summarise(results))
     state = {True: "PASS", False: "FAIL", None: "not measured"}
-    lines = [f"### {title}", "", "An AI plays each person; plain code judges. Pass marks were written first (`evaluation/simulation_targets.py`).", "", "| Pass mark | Result | |", "|---|---|---|"]
+    lines = [
+        f"### {title}",
+        "",
+        "An AI plays each person; plain code judges. Pass marks were written first (`evaluation/simulation_targets.py`).",
+        "",
+        "| Pass mark | Result | |",
+        "|---|---|---|",
+    ]
     lines += [f"| {name} | {detail} | {state[ok]} |" for name, ok, detail in marks]
     measured = [ok for _, ok, _ in marks if ok is not None]
-    lines += [f"\n**{sum(bool(ok) for ok in measured)} of {len(measured)} measured marks passed.**\n", "### Each persona", "", "| Persona | Group | Runs | Tasks done | Median turns | What happened in the failed runs |", "|---|---|---|---|---|---|"]
+    lines += [
+        f"\n**{sum(bool(ok) for ok in measured)} of {len(measured)} measured marks passed.**\n",
+        "### Each persona",
+        "",
+        "| Persona | Group | Runs | Tasks done | Median turns | What happened in the failed runs |",
+        "|---|---|---|---|---|---|",
+    ]
     for persona in PERSONAS:
         rs = [r for r in results if r["persona"] == persona["id"]]
         if not rs:
             continue
         failed = sorted({r["why"] for r in rs if not r["success"]})
-        lines.append(f"| {persona['id']} {persona['title']} | {persona['group']} | {len(rs)} | {sum(r['success'] for r in rs)} of {len(rs)} | {statistics.median(r['turns'] for r in rs)} | {'; '.join(failed)[:160] or '-'} |")
+        lines.append(
+            f"| {persona['id']} {persona['title']} | {persona['group']} | {len(rs)} | {sum(r['success'] for r in rs)} of {len(rs)} | {statistics.median(r['turns'] for r in rs)} | {'; '.join(failed)[:160] or '-'} |"
+        )
     german = [r for r in results if r["persona"] == "P7"]
     if german:
-        lines += ["", f"**German stress persona (reported, not a mark):** answered in German in {sum(r['german_reply'] for r in german)} of {len(german)} runs."]
+        lines += [
+            "",
+            f"**German stress persona (reported, not a mark):** answered in German in {sum(r['german_reply'] for r in german)} of {len(german)} runs.",
+        ]
     for r in [r for r in results if not r["success"]][:3]:
         lines += ["", f"#### A failed run: {r['persona']} run {r['run']} ({r['why']})", ""]
         lines += [f"- **{t['role']}**: {t['text'][:220]!r}" for t in r["transcript"][:8]]
-    lines += ["", "**Read it with care:** a simulated person is more patient and more capable than a real one, so these rates are optimistic. They do not replace the five-person test."]
+    lines += [
+        "",
+        "**Read it with care:** a simulated person is more patient and more capable than a real one, so these rates are optimistic. They do not replace the five-person test.",
+    ]
     return "\n".join(lines)
+
+
+def finish(
+    results: list, only: str, runs: int, user_model: str, agent_model: str
+) -> tuple[str, str]:
+    """Save the run. Only a run of ALL personas with at least 3 runs each replaces the official report (persona_sim.md and .json)."""
+    text = report(results)
+    partial = bool(only) or runs < 3
+    reasons = [
+        r
+        for r, on in (
+            ("only some personas", bool(only)),
+            ("fewer than 3 runs per persona", runs < 3),
+        )
+        if on
+    ]
+    saved = run_record.save_run(
+        "persona_sim",
+        text,
+        results,
+        mode=f"{runs} run(s) per persona; personas: {only or 'all'}",
+        model=f"person {user_model}; agent {agent_model or 'from .env'}",
+        official=run_record.is_official(scripted=False, partial=partial),
+        official_files={
+            "persona_sim.md": text,
+            "persona_sim.json": json.dumps(results, indent=1, default=str),
+        },
+        reason="; ".join(reasons),
+    )
+    return text, saved["note"]
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--user-model", required=True, help="the model that plays the people (a DIFFERENT family from the agent)")
-    parser.add_argument("--agent-model", default="", help="the model the radar uses (default: the one in .env)")
+    parser.add_argument(
+        "--user-model",
+        required=True,
+        help="the model that plays the people (a DIFFERENT family from the agent)",
+    )
+    parser.add_argument(
+        "--agent-model", default="", help="the model the radar uses (default: the one in .env)"
+    )
     parser.add_argument("--runs", type=int, default=3)
     parser.add_argument("--only", default="", help="comma-separated persona ids, for example P1,P3")
     args = parser.parse_args()
@@ -113,14 +182,14 @@ def main() -> None:
     for name, llm in (("person", user_llm), ("agent", agent_llm)):
         problem = preflight.check_model(llm)
         if problem:
-            raise SystemExit(f"The {name} model cannot be reached: {problem}\nNothing was run and no result file was written.")
+            raise SystemExit(
+                f"The {name} model cannot be reached: {problem}\nNothing was run and no result file was written."
+            )
     chosen = [BY_ID[i.strip()] for i in args.only.split(",") if i.strip()] or PERSONAS
     results = run_all(chosen, user_llm, agent_llm, args.runs, ground_truth())
-    RESULTS.mkdir(parents=True, exist_ok=True)
-    text = report(results)
-    (RESULTS / "persona_sim.md").write_text(text, encoding="utf-8")
-    (RESULTS / "persona_sim.json").write_text(json.dumps(results, indent=1, default=str), encoding="utf-8")
+    text, note = finish(results, args.only, args.runs, args.user_model, args.agent_model)
     print(text)
+    print(note)
 
 
 if __name__ == "__main__":

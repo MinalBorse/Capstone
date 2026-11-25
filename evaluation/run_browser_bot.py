@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from evaluation import run_record  # noqa: E402  every run is saved; only a full real run replaces the official report
 from evaluation.bot_box import make_page, open_box, read_state, settle, sign_in_as  # noqa: E402
 from evaluation.bot_tasks import PERFECT, TASKS, bot_truth, judge  # noqa: E402
 from evaluation.browser_bot import PlaywrightDriver, run_bot  # noqa: E402
@@ -45,6 +46,26 @@ def report(task: dict, result, ok: bool, problems: list[str], mode: str) -> str:
     lines += ["", f"The bot's answer: {result.answer or '(none)'}", "",
               "**Read it with care:** one bot, one run. The judge reads the app's saved state, not the bot's claim. Check the cost on your provider's activity page."]  # fmt: skip
     return "\n".join(lines)
+
+
+def finish(task_id: str, mode: str, scripted: bool, text: str, data: dict, shot: bytes) -> str:
+    """Save the run. A run with a real model replaces the official result of this task; the scripted (--fake) bot only gets a saved record."""
+    saved = run_record.save_run(
+        f"browser_bot_{task_id}",
+        text,
+        data,
+        mode=mode,
+        model=None if scripted else mode,
+        official=run_record.is_official(scripted=scripted, partial=False),
+        verdict="PASS" if data["ok"] else "FAIL",
+        official_files={
+            f"browser_bot_{task_id}.md": text,
+            f"browser_bot_{task_id}.json": json.dumps(data, indent=1),
+            f"browser_bot_{task_id}.png": shot,
+        },
+        reason="a scripted run" if scripted else "",
+    )
+    return saved["note"]
 
 
 def main() -> None:
@@ -106,32 +127,26 @@ def main() -> None:
             max_tokens=args.max_tokens,
         )
         after = read_state(box.folder)
-        RESULTS.mkdir(parents=True, exist_ok=True)
-        page.screenshot(path=str(RESULTS / f"browser_bot_{args.task}.png"))
+        shot = page.screenshot()  # kept only if this run is official
         context.close()
         browser.close()
     ok, problems = judge(args.task, before, after, result, bot_truth())
     mode = "scripted perfect bot" if args.fake else args.model
     text = report(task, result, ok, problems, mode)
-    (RESULTS / f"browser_bot_{args.task}.md").write_text(text, encoding="utf-8")
-    (RESULTS / f"browser_bot_{args.task}.json").write_text(
-        json.dumps(
-            {
-                "mode": mode,
-                "ok": ok,
-                "problems": problems,
-                "outcome": result.outcome,
-                "answer": result.answer,
-                "steps": result.steps,
-                "seconds": result.seconds,
-                "tokens": result.tokens,
-                "blocked": result.blocked,
-            },
-            indent=1,
-        ),
-        encoding="utf-8",
-    )
+    data = {
+        "mode": mode,
+        "ok": ok,
+        "problems": problems,
+        "outcome": result.outcome,
+        "answer": result.answer,
+        "steps": result.steps,
+        "seconds": result.seconds,
+        "tokens": result.tokens,
+        "blocked": result.blocked,
+    }
+    note = finish(args.task, mode, args.fake, text, data, shot)
     print(text)
+    print(note)
 
 
 if __name__ == "__main__":

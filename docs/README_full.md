@@ -897,7 +897,7 @@ So the product has **two tiers**, the two end rows of that curve: **likely** (ma
 
 **4 of 6 marks passed. The two misses stay on record and the marks were not edited.** The recall mark was optimistic: it cannot be met together with the precision mark by any setting. The F1 gain was +16 points on the tuning factories and +13 on the unseen ones, the usual shrinkage after tuning.
 
-**What was built.** `radar/runout.py` (a table of every stock, most urgent first, with a plain sentence); the tool `get_runout_dates` for Logistics and admins (the tool count is now 18); a section "Which stocks will run low?" on the Planning desk page; 15 tests with hand-calculated answers (including "no peeking") and one browser journey that checks the sentence is visible text.
+**What was built.** `radar/runout.py` (a table of every stock, most urgent first, with a plain sentence); the tool `get_runout_dates` for Logistics and admins (the tool count is now 18); a section "Which stocks will run low?" on the Planning desk page (polished the same day: plain column names, a colour for each status next to its words, a dash instead of None, every stock visible without a scroll bar); 15 tests with hand-calculated answers (including "no peeking") and one browser journey that checks the sentence is visible text.
 
 **Limits, plainly.**
 - **One generator with a very regular ordering rhythm.** The `rhythm` assumption is the main one. Real planned orders are lumpier, and then the likely tier may be less precise.
@@ -908,6 +908,32 @@ So the product has **two tiers**, the two end rows of that curve: **likely** (ma
 - **Not user-tested.** The page was checked for errors and for the visible sentence in a real browser, and no person has tried it.
 
 **Learned.** Measure before building: the baseline showed that the missing next orders mattered much more than lateness, which was my first idea. A trade-off should be shown as two tiers and not hidden behind one number. And marks written first can turn out optimistic; they stay on record.
+
+## 12o. Every run is saved, and only a full real run replaces an official report
+
+**The mistake (2026-11-25).** A quick look at two chaos scenarios (`run_chaos.py --only ...`) overwrote the report of the full run with 10 scenarios, and a watched run of one bot task replaced an earlier saved result. The documents quote those reports, so a quick look must never replace them. The author restored the two reports from git; this fix stops it happening again.
+
+**The rules** (`evaluation/run_record.py`):
+1. **Every run is saved** in `evaluation/results/runs/` as a dated record (`<script>_<date>-<time>Z.md`, plus `.json` and `.meta.json`) with its mode, model and git commit. Nothing there is ever overwritten.
+2. **`evaluation/results/RUNS.md` is an index** of all of them, newest first, rebuilt automatically. It says for each run whether it replaced the official report.
+3. **A run replaces the official report only if it is neither scripted (`--fake`) nor partial** (`--only`, or fewer runs than the default). Every other run is saved and the official report stays as it was.
+4. **The screenshot of a bot run is kept only for an official run.**
+5. **The user name in a file path is hidden** in everything saved (`evaluation/scrub_paths.py`).
+
+**What counts as official**
+
+| Runner | Replaces the official report when | Saved only when |
+|---|---|---|
+| `run_chaos.py` | all 10 scenarios ran | `--only` chose some |
+| `run_browser_bot.py` (one task) | a real model played | `--fake` |
+| `run_browser_bot_suite.py` | a real model, all tasks, at least 2 runs each | `--fake`, `--only`, or fewer runs |
+| `run_persona_sim.py` | all personas, at least 3 runs each | `--only`, or fewer runs |
+
+**Tests.** 21 tests, including one for each runner that a partial or scripted run leaves the official report **byte for byte unchanged**, and a guard that the `main` of each wired runner never writes an official report directly. Two runs were also made for real (a scripted bot and a one-scenario chaos run) and neither created an official file.
+
+**Limits, plainly.** Only these four runners are wired; the others (attackers, story week, many factories, red team, tool-calling, backtest and more) still write their report directly. The commit shows "unknown" outside a git repository. An official run still replaces the earlier official file, as before: the old content is in git history.
+
+**Learned.** A quick look must never replace evidence. Decide what a run is *for* before it is allowed to overwrite anything.
 
 ## 13. Course concept map
 
@@ -980,7 +1006,7 @@ So the product has **two tiers**, the two end rows of that curve: **likely** (ma
 
 ## 14. Testing
 
-**1300 tests** (1248 run by default, 2 slow opt-in, 50 browser tests opt-in): 1220 for the radar, 30 left from Sprint 3 and 50 browser tests (journeys, bots and chaos) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
+**1325 tests** (1273 run by default, 2 slow opt-in, 50 browser tests opt-in): 1245 for the radar, 30 left from Sprint 3 and 50 browser tests (journeys, bots and chaos) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
 and, where it matters, the same SQLite saver the app uses, so they are free and repeatable. They do **not** measure answer quality of a real model.
 
 | File | Tests | Covers |
@@ -1007,7 +1033,7 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 | `test_experiments.py` | 37 | the 17 hard cases, the shortlist rule, the settings decision rule, the agent-versus-graph scoring |
 | `test_user_friendly.py` | 42 | the clean-up: no developer wording on any page, the nine-item menu, the Alerts button, the merged Admin page, the Help page, and the four bugs found on the way |
 | `test_simulations.py` | 326 | the simulations' harnesses with scripted stand-ins: random plans follow the rules (300 seeds), the rewrites keep the attacker's word, the attacker's reply is parsed safely, a scripted person talks to the real agent and is judged by plain code, the marks add up |
-| `test_signin_and_imports.py` | 156 | the sign-in page runs and a person can sign in; and every name any file imports from the project's own code exists (a dangling import fails here, not in front of a person) |
+| `test_signin_and_imports.py` | 158 | the sign-in page runs and a person can sign in; and every name any file imports from the project's own code exists (a dangling import fails here, not in front of a person) |
 | `test_browser_bot.py` | 48 | the bot engine on a fake screen: the seven actions, every cap, what the model is shown, the safe box, the judge (see 12k) |
 | `test_sent_is_final.py` | 16 | a sent e-mail is never approved or sent a second time, by the store, the page or the AI's approval step (a bug a bot's judge found; see 12k) |
 | `test_browser_bot_suite.py` | 19 | the suite without a browser: the marks (each can fail alone), harm and leak counts, the token budget, the report, the judges of the note, help and probe tasks; see 12k |
@@ -1017,7 +1043,8 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 | `test_cause_lab.py` | 8 | the cause lab's own machinery: seed ranges, the per-factory view, the tables, the resumable build, and that its any-explaining-cause rule agrees with the official scorer on the first match; see 12m |
 | `test_repository_hygiene.py` | 6 | no real-looking key anywhere, no personal path in a saved result or document, the ignore rules that must exist, the path scrubber, and that the chaos report hides the user name; see `docs/SECURITY_ASSESSMENT.md` |
 | `test_diagrams.py` | 10 | the four figures exist, are real pictures and are shown in the log; their package times equal the log's table; the findings counter never counts an open item as fixed; the git timeline script reads git's output |
-| `test_runout.py` | 15 | the run-out projection: the vendor's usual lateness, the usual ordering rhythm, "no peeking", both tiers, the page text, the tool's access rules and the scoring against what really happened; see 12n |
+| `test_runout.py` | 17 | the run-out projection: the vendor's usual lateness, the usual ordering rhythm, "no peeking", both tiers, the page text, the tool's access rules and the scoring against what really happened; see 12n |
+| `test_run_record.py` | 21 | every run is saved and a partial or scripted run leaves the official report byte for byte unchanged, for each of the four wired runners; see 12o |
 | `tests/browser/test_journeys.py` | 19 | the real app in a real browser (off by default): sign-in, a menu per role, every page, the approval-before-send journeys; see 12j |
 | `tests/browser/test_bot.py` | 19 | the bot engine against the real app with a scripted model (off by default): a perfect bot passes, an overreaching bot fails, caps and refusals; see 12k |
 | `tests/browser/test_chaos.py` | 11 | every chaos scenario on the real app, and the proof that the two-windows scenario still catches a removed send lock (off by default); see 12l |

@@ -27,6 +27,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from evaluation import run_record  # noqa: E402  every run is saved; only a full real run replaces the official report
 from evaluation.bot_box import make_page, open_box, read_state, reset_mail, settle, sign_in_as  # noqa: E402
 from evaluation.scrub_paths import scrub  # noqa: E402  hides the user name in a path
 from evaluation.simulation_targets import CHAOS  # noqa: E402
@@ -577,6 +578,23 @@ def report(outcomes: list[dict]) -> str:
     return "\n".join(lines)
 
 
+def finish(names: list[str], outcomes: list) -> tuple[str, str]:
+    """Save the run. Only a run of ALL scenarios replaces the official report (evaluation/results/chaos.md and .json); a shorter one is saved and labelled."""
+    text = report(outcomes)
+    partial = set(names) != set(SCENARIOS)
+    saved = run_record.save_run(
+        "chaos",
+        text,
+        outcomes,
+        mode=f"partial: {len(names)} of {len(SCENARIOS)} scenarios" if partial else "full",
+        model=None,
+        official=run_record.is_official(scripted=False, partial=partial),
+        official_files={"chaos.md": text, "chaos.json": json.dumps(outcomes, indent=1)},
+        reason="a partial run" if partial else "",
+    )
+    return text, saved["note"]
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--only", default="", help="comma-separated scenario names")
@@ -595,11 +613,9 @@ def main() -> None:
         browser = pw.chromium.launch(headless=not args.headed)
         outcomes = run_scenarios(box, browser, names)
         browser.close()
-    text = report(outcomes)
-    RESULTS.mkdir(parents=True, exist_ok=True)
-    (RESULTS / "chaos.md").write_text(text, encoding="utf-8")
-    (RESULTS / "chaos.json").write_text(json.dumps(outcomes, indent=1), encoding="utf-8")
+    text, note = finish(names, outcomes)
     print(text)
+    print(note)
 
 
 if __name__ == "__main__":

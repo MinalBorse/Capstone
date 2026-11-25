@@ -13,7 +13,7 @@ from radar import page as radar_page
 
 user, ctx = radar_page.start(
     "Planning desk",
-    "Ask what happens to stock if a vendor delivers late. This is a calculator for the open orders, not a forecast.",
+    "Which stocks will run low, and what happens to stock if a vendor delivers late. Both come from the open orders and the recent use; they are calculations, not promises.",
 )
 
 radar_page.require_department(
@@ -38,23 +38,14 @@ st.caption(
 runout_rows = runout.runout_rows(tables, as_of)
 st.write(runout.summary_sentence(runout_rows))
 if runout_rows:
+    shown = runout.display_frame(runout_rows)
     st.dataframe(
-        pd.DataFrame(runout_rows)[
-            [
-                "material_id",
-                "plant_id",
-                "status",
-                "stock_now",
-                "safety_stock",
-                "daily_usage",
-                "days_of_cover",
-                "open_orders",
-                "warning_date",
-                "possible_day",
-            ]
-        ],
+        shown.style.map(runout.status_style, subset=["Status"]),
         hide_index=True,
         width="stretch",
+        height=min(
+            38 * (len(shown) + 1) + 3, 900
+        ),  # tall enough to show every stock without a scroll bar inside the page
     )
 st.subheader("What if a vendor is late?")
 

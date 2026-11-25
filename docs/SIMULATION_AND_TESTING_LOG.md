@@ -1,6 +1,6 @@
 # Simulation and testing log
 
-**Risk Radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-11-25 at 14:21 UTC with the author's four Windows chaos runs (section 5, C3 to C6), the cause finder improvement (section 3, A6), a flaky test of mine (C7), the repository secret check and the history clean-up (section 5b, D1 and D2), the run-out projection (section 3, A7), four figures and the exact times of every package.**
+**Risk Radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-11-25 at 14:51 UTC with the author's four Windows chaos runs (section 5, C3 to C6), the cause finder improvement (section 3, A6), a flaky test of mine (C7), the repository secret check and the history clean-up (section 5b, D1 and D2), the run-out projection (section 3, A7), the saving of every run (D3), four figures and the exact times of every package.**
 This is the complete record of every AI simulation, the front-end simulation (browser journeys and browser bots) and the chaos bots: what each one is, what it found, what was improved, what was learned and what it cannot tell you.
 
 ---
@@ -53,7 +53,7 @@ So every finding below carries a **window**: "after package X, fixed in package 
 | C6 | The fourth Windows chaos run | chaos | 2026-11-25 | 10 scenarios | **6 of 6 marks, 10 of 10 clean** | closed |
 | C7 | A flaky test of mine on the laptop | test | 2026-11-25 | 1 of 1,263 tests | 1 failed once | fixed; cause not reproduced here |
 
-Totals, in my sandbox: **1,300 tests** (1,248 run by default, 2 slow opt-in, 50 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
+Totals, in my sandbox: **1,325 tests** (1,273 run by default, 2 slow opt-in, 50 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
 
 ---
 
@@ -108,6 +108,7 @@ The times are read from the files themselves. Figure 1 draws the same table.
 | 2026-11-25 | 11:29:42 | `radar_diagrams` | Four figures, this exact-time table and the git timeline script (the time is when this row was written; the zip was built a few minutes later) |
 | 2026-11-25 | 12:13:23 | `radar_history_notes` | The entry D2 about cleaning the history, and the figures updated (the time is when this row was written; the zip was built a few minutes later) |
 | 2026-11-25 | 14:21:11 | `radar_runout` | The run-out projection: module, tool, Planning page section, harness, marks, tests and the documents (the time is when this row was written; the zip was built a few minutes later) |
+| 2026-11-25 | 14:51:43 | `radar_runs_and_polish` | Every run is saved (four runners wired) and the Planning desk table polished (the time is when this row was written; the zip was built a few minutes later) |
 
 ### 2.3 Your commits, to fill in the exact times
 
@@ -269,7 +270,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 | A7-6 | Two of my patches failed on code formatting and wrote nothing; both were caught before they could touch a result. | my mistake | fixed |
 | A7-7 | The real-model tool-selection evaluation does not cover the new tool `get_runout_dates` (its 34 cases cover 17 of 18 tools, and the saved real-model result is for the first 27 cases). | limitation | **open**: needs a real-model run |
 
-- **Improved:** a planner gets a list of every stock, most urgent first, with a date and two tiers, a plain sentence on the Planning page, and a tool for the assistant. The old what-if calculator is unchanged.
+- **Improved:** a planner gets a list of every stock, most urgent first, with a date and two tiers, a plain sentence on the Planning page, and a tool for the assistant. The old what-if calculator is unchanged. The table was polished later the same day (see D3).
 - **Learned:** measure before building (the baseline showed that the missing next orders mattered far more than lateness, my first idea); show a trade-off as two tiers and not as one number; marks written first can be optimistic, and they stay on record.
 - **Limits:** one generator with a very regular ordering rhythm, stock that never reaches zero in the data, 30 days judged, and no user test.
 
@@ -552,13 +553,27 @@ Commits you made today, in order (the hash and message are from your terminal; a
 - **Learned:** test a risky procedure on a toy copy first (it found five problems before they touched the real repository); never give a block of commands labelled by an outcome that contains a destructive command, and guard it so that it refuses to run after a failed step; "nothing printed" can mean "the search was blind", so say what a search cannot see.
 - **Limits:** no force push was made, so GitHub's earlier objects were not removed; this was never needed, because they never held the name. The accidental extra commit and its misleading message remain in the history. The procedure was tested with git on Linux, and the Windows run confirmed it, apart from the mistakes above.
 
+### D3. Every run is saved (2026-11-25)
+
+- **Window:** in my sandbox on 2026-11-25, after the `radar_runout` package and before the `radar_runs_and_polish` package (about 14:51:43 UTC). Plain code, free. Two runners were also run for real: a scripted bot and a one-scenario chaos run.
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| D3-1 | **My mistake:** a quick look at two chaos scenarios overwrote the report of the full run (10 scenarios), and a watched bot run replaced an earlier saved result. The documents quote those reports. The author restored them from git. | my mistake | fixed |
+| D3-2 | **The rule:** every run is saved in `evaluation/results/runs/` with date, mode, model and commit, and `RUNS.md` indexes them. Only a run that is neither scripted nor partial replaces the official report; screenshots are kept only for official runs. | design | implemented |
+| D3-3 | Only the chaos, single-bot, bot-suite and persona runners are wired. The attacker, story-week, many-factories, red-team, tool-calling and backtest runners still write their report directly. | limitation | **open**: not wired yet |
+
+- **Improved:** a quick or scripted run can no longer silently replace evidence, and every run now has a dated record. The same package also polished the Planning desk table (plain column names, a colour for each status next to its words, a dash instead of `None`).
+- **Learned:** decide what a run is for before it may overwrite anything; test the rule on the real runners, not only on the helper.
+- **Limits:** see D3-3; the commit shows "unknown" outside a git repository.
+
 ---
 
 ## 6. What was improved today
 
-![Figure 4. All 75 findings in the tables of this log by kind, and what became of them: all 9 app bugs fixed, 5 items still open.](images/findings_by_kind.png)
+![Figure 4. All 78 findings in the tables of this log by kind, and what became of them: all 9 app bugs fixed, 6 items still open.](images/findings_by_kind.png)
 
-*Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The five open items are the `$0.000` cost display, the draft code shown to the buyer, the Google fonts, the picture-only tables (partly fixed) and the missing real-model evaluation of the run-out tool.*
+*Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The six open items are the `$0.000` cost display, the draft code shown to the buyer, the Google fonts, the picture-only tables (partly fixed) the missing real-model evaluation of the run-out tool, and the runners that do not yet save their runs.*
 
 **The app**
 - **The cause finder tells a vendor slowdown from a master data error** (A6): 41% to 98% on factories never looked at.
@@ -573,7 +588,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 - Four clean-up bugs were fixed: the answer-style setting, sign-out clearing the radar's session keys, the bridge text always saying OTIF, and the radar not writing its cost to the usage log.
 
 **The tests and tools**
-- About 1,300 tests, up from 932 after the first simulations.
+- About 1,325 tests, up from 932 after the first simulations.
 - A shared **safe box** for anything that drives the real app.
 - A judge that reads saved state, and marks written before every run.
 - Reports that say why (a refusal, an estimated token count, a subset run).
