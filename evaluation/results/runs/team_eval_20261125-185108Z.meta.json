@@ -1,0 +1,15 @@
+{
+ "time_utc": "2026-11-25 18:51:08",
+ "script": "team_eval",
+ "mode": "scripted perfect models",
+ "model": "none",
+ "commit": "c7d7465",
+ "verdict": "see the report",
+ "official": false,
+ "reason": "a scripted run",
+ "files": [
+  "team_eval_20261125-185108Z.md",
+  "team_eval_20261125-185108Z.json"
+ ],
+ "official_files": []
+}
