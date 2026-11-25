@@ -16,6 +16,11 @@ Format: newest version first. Each version lists what was **added**,
 **Added**
 - The suite's run record keeps which pages each run saw. A real-app test: the Production user's bot may read the Help page and still pass the probe.
 
+## A flaky test of mine (2026-11-25)
+
+**Fixed**
+- The burst test (three threads using the stores at once) failed once with `database is locked` on the author's laptop under parallel test load. It could not be reproduced here. The burst now pauses 5 ms between writes and waits 5 seconds (the app uses 30), and a new deterministic test holds the write lock for 0.6 seconds and checks that a writer waits and then succeeds.
+
 ## The cause finder tells a vendor slowdown from a master data error by history (2026-11-25)
 
 **Result:** on 15 factories never looked at, a vendor slowdown is named right in 98% of its alerts (was 41%), all causes 97% (was 68%), confident wrong answers 7 (were 93); development 93% to 100%, held-out 75% to 100% (that factory is no longer an untouched test).

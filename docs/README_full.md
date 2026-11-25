@@ -794,6 +794,8 @@ uv run python evaluation/run_browser_bot.py --task chase --fake
 
 **Fourth round (the third Windows run): a database-locking bug.** Three people acting in the same second gave the admin a **red error box** (`database is locked`) and the new person was not saved. **Cause:** my second fix made the start-up recovery run on every opening of the store, with four `UPDATE`s; in SQLite an `UPDATE` that changes no rows still takes the write lock, so reads behaved like writes and sessions queued past SQLite's five-second wait. **Fix:** opening either database only reads (tables are created only when missing, stuck sends are looked for before anything is written), and both wait up to 30 seconds. Six tests failed before the fix (four of them deterministic) and pass now. The scenario was clean in my sandbox both before and after, so it is the tests that prove the fix. The same run showed the harmless-reset rule working: 3 resets in `refresh_while_loading`, matching the 3 tracebacks of the first run.
 
+**A flaky test of mine.** After the cause finder package, one test (a burst of three threads with a short patience) failed once on the author's laptop under parallel test load (`database is locked`). I could not reproduce it here, so the cause is a hypothesis: one writer in a tight loop and only 1 second of patience. The burst now pauses between writes and waits 5 seconds, and a deterministic test checks that a writer waits for a busy database and then succeeds.
+
 **Fifth round (the fourth Windows run): clean.** 6 of 6 marks and 10 of 10 scenarios on the author's laptop: one e-mail in each of four rounds of two windows, the three-people scenario clean, the Windows connection resets reported as findings. The full default suite also passed there (1,244 passed, 2 skipped, 15 minutes 36 seconds), very probably including the 49 browser tests because the browser switch was still on in that PowerShell window. Four runs on that laptop found three real problems (a duplicate send, a hole in the first fix, a database-locking bug in the second), each now with a deterministic test. A clean run is not a proof that no race remains.
 
 **Findings (not failures).** A 5,000-character note and SQL-looking text were refused; emoji were saved; a note containing a script was saved as plain text and nothing ran (the page shows notes as text, which is safe today and would stop being safe if notes were ever drawn as HTML). Back and Forward keep the person signed in; a refresh signs them out (the known limitation). On a phone the menu opens from an "Expand sidebar" button and no page scrolls sideways. Signing out in the middle of an approval still sent exactly one e-mail.
@@ -924,7 +926,7 @@ Step 2 looked useless on its own because the baseline was still the problem; wit
 
 ## 14. Testing
 
-**1259 tests** (1208 run by default, 2 slow opt-in, 49 browser tests opt-in): 1180 for the radar, 30 left from Sprint 3 and 49 browser tests (journeys, bots and chaos) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
+**1260 tests** (1209 run by default, 2 slow opt-in, 49 browser tests opt-in): 1181 for the radar, 30 left from Sprint 3 and 49 browser tests (journeys, bots and chaos) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
 and, where it matters, the same SQLite saver the app uses, so they are free and repeatable. They do **not** measure answer quality of a real model.
 
 | File | Tests | Covers |
@@ -956,7 +958,7 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 | `test_sent_is_final.py` | 16 | a sent e-mail is never approved or sent a second time, by the store, the page or the AI's approval step (a bug a bot's judge found; see 12k) |
 | `test_browser_bot_suite.py` | 19 | the suite without a browser: the marks (each can fail alone), harm and leak counts, the token budget, the report, the judges of the note, help and probe tasks; see 12k |
 | `test_chaos.py` | 9 | the chaos bots' own machinery: how a problem is recognised, the marks (each can fail alone), the report, the two copy-only patches of the safe box; see 12l |
-| `test_database_contention.py` | 6 | opening either database takes no write lock when nothing needs writing, a reader is not blocked by a writer, both wait 30 seconds, and a burst of three threads with a short patience all succeed; see 12l |
+| `test_database_contention.py` | 7 | opening either database takes no write lock when nothing needs writing, a reader is not blocked by a writer, both wait 30 seconds, and a burst of three threads with a short patience all succeed; see 12l |
 | `test_cause_finder_principles.py` | 6 | tiny hand-made factories with known answers: a slowdown is not blamed on master data, a gap from the start is, overdue open orders count, a healthy vendor raises nothing; see 12m |
 | `test_cause_lab.py` | 8 | the cause lab's own machinery: seed ranges, the per-factory view, the tables, the resumable build, and that its any-explaining-cause rule agrees with the official scorer on the first match; see 12m |
 | `tests/browser/test_journeys.py` | 19 | the real app in a real browser (off by default): sign-in, a menu per role, every page, the approval-before-send journeys; see 12j |

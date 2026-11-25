@@ -94,12 +94,17 @@ def test_three_people_using_the_stores_at_once_with_a_short_patience_all_succeed
     """The burst from the chaos run: an approval, a what-if, a new person, all in the same second, on a busy disk."""
     store.list_alerts()
     memory.count_users()
-    watch_connections(monkeypatch, timeout=1.0)
+    watch_connections(
+        monkeypatch, timeout=5.0
+    )  # still far less patience than the app's 30 seconds, but enough for a loaded laptop running tests in parallel
     errors = []
 
     def maria():  # approving: many small writes
         for number in range(25):
             store.log_event("maria", "chase email approved", f"draft {number}")
+            time.sleep(
+                0.005
+            )  # a person approving is not a tight loop; one that never pauses can starve the other writer (found on a Windows laptop)
 
     def lena():  # calculating a what-if: many reads
         for _ in range(60):
@@ -130,3 +135,31 @@ def test_three_people_using_the_stores_at_once_with_a_short_patience_all_succeed
         thread.join(timeout=60)
     assert errors == [], errors
     assert memory.count_users() == 4 and time.time() - started < 60
+
+
+def test_a_writer_waits_for_a_busy_database_instead_of_failing():
+    """Deterministic: someone holds the write lock for about 0.6 seconds, and a writer using the app's own patience gets through AFTER it."""
+    from radar import config
+
+    store.list_alerts()
+    holding, release = threading.Event(), threading.Event()
+
+    def hold_the_lock():
+        connection = sqlite3.connect(str(config.RADAR_STORE_PATH))
+        connection.execute("BEGIN IMMEDIATE")
+        holding.set()
+        release.wait(timeout=0.6)
+        connection.rollback()
+        connection.close()
+
+    holder = threading.Thread(target=hold_the_lock)
+    holder.start()
+    assert holding.wait(timeout=5)
+    started = time.time()
+    store.log_event(
+        "maria", "chase email approved", "written while the database was busy"
+    )  # must wait, not raise
+    waited = time.time() - started
+    holder.join(timeout=5)
+    assert waited >= 0.3, f"it did not wait for the lock ({waited:.2f} s)"
+    assert any(e["detail"] == "written while the database was busy" for e in store.audit_events())

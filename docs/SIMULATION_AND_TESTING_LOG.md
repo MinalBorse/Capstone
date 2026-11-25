@@ -1,6 +1,6 @@
 # Simulation and testing log
 
-**Risk Radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-11-25 at about 10:32 UTC with the author's four Windows chaos runs (section 5, C3 to C6) and the cause finder improvement (section 3, A6).**
+**Risk Radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-11-25 at about 10:47 UTC with the author's four Windows chaos runs (section 5, C3 to C6), the cause finder improvement (section 3, A6) and a flaky test of mine (C7).**
 This is the complete record of every AI simulation, the front-end simulation (browser journeys and browser bots) and the chaos bots: what each one is, what it found, what was improved, what was learned and what it cannot tell you.
 
 ---
@@ -44,8 +44,9 @@ So every finding below carries a **window**: "after package X, fixed in package 
 | C4 | The second Windows chaos run | chaos | 2026-11-25 | 10 scenarios | 5 of 6 marks as registered | the duplicate is **gone** on Windows (1 e-mail in 4 of 4 rounds); the one remaining "server problem" was operating-system noise, mark amended |
 | C5 | The third Windows chaos run | chaos | 2026-11-25 | 10 scenarios | 4 of 6 marks as registered | a **real database-locking bug** found and fixed (three people at once gave a red error box and lost a new person); the noise rule worked |
 | C6 | The fourth Windows chaos run | chaos | 2026-11-25 | 10 scenarios | **6 of 6 marks, 10 of 10 clean** | closed |
+| C7 | A flaky test of mine on the laptop | test | 2026-11-25 | 1 of 1,263 tests | 1 failed once | fixed; cause not reproduced here |
 
-Totals, in my sandbox: **1,259 tests** (1,208 run by default, 2 slow opt-in, 49 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
+Totals, in my sandbox: **1,260 tests** (1,209 run by default, 2 slow opt-in, 49 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
 
 ---
 
@@ -86,6 +87,7 @@ Earlier real results, from before today: development backtest 5 of 5 incidents (
 | 2026-11-25, about 09:08 | `radar_chaos_fix3` | A narrow rule that treats a Windows connection reset inside asyncio as a finding |
 | 2026-11-25, about 09:24 | `radar_chaos_fix4` | Opening either database no longer writes, and both wait up to 30 seconds when busy |
 | 2026-11-25, about 09:52 | `radar_log_final` | This log with the fourth Windows run, and the wording fix (it includes everything of `radar_wording_fix`) |
+| 2026-11-25, about 10:47 | `radar_flaky_test_fix` | A less aggressive burst test and a deterministic test that a writer waits for a busy database |
 | 2026-11-25, about 10:32 | `radar_cause_finder_v2` | The cause finder improvement, its marks, lab and tests, and the finding about the demand surge scoring |
 
 ### 2.3 Your commits, to fill in the exact times
@@ -416,7 +418,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 | # | Finding | Kind | Status |
 |---|---|---|---|
 | C5-1 | **Three people acting in the same second gave the admin a red error box** and the person the admin added was never saved. The app's log shows `OperationalError: database is locked`. | **app bug** | **fixed** (C5-2) |
-| C5-2 | **Cause (reproduced with tests that failed before the fix):** my start-up recovery had been changed in the second fix to run on **every** opening of the store, and it did four `UPDATE`s. In SQLite an `UPDATE` that changes no rows still takes the **write lock**, so plain reading started to behave like writing, and several sessions queued behind each other for longer than SQLite's default **five-second** wait. Disk speed and other programs running on a real laptop make it more likely. **Fix:** opening the store only reads (it creates tables only if they are missing, and looks for stuck sends before it writes anything); the user database does the same; both now wait up to **30 seconds** for a busy database. Six tests cover it: no write on a plain open, a reader not blocked by a writer, the 30-second wait, the user database likewise, and a burst of three threads with a short patience. | **app bug (in my own fix)** | fixed |
+| C5-2 | **Cause (reproduced with tests that failed before the fix):** my start-up recovery had been changed in the second fix to run on **every** opening of the store, and it did four `UPDATE`s. In SQLite an `UPDATE` that changes no rows still takes the **write lock**, so plain reading started to behave like writing, and several sessions queued behind each other for longer than SQLite's default **five-second** wait. Disk speed and other programs running on a real laptop make it more likely. **Fix:** opening the store only reads (it creates tables only if they are missing, and looks for stuck sends before it writes anything); the user database does the same; both now wait up to **30 seconds** for a busy database. Seven tests cover it: no write on a plain open, a reader not blocked by a writer, the 30-second wait, the user database likewise, a burst of three threads (made less aggressive after C7) and a deterministic test that a writer waits for a busy database (added after C7). | **app bug (in my own fix)** | fixed |
 | C5-3 | The harmless-reset rule worked: the report now shows the resets as **findings** (1 in `two_tabs_same_draft`, **3 in `refresh_while_loading`**). The first run reported exactly **3** tracebacks in `refresh_while_loading`, so those were very probably the same noise. The single one in `rapid_navigation` did not recur. | confirmation | recorded |
 | C5-4 | **The scenario was clean on my machine both before and after the fix**, because my sandbox has a fast, quiet disk. Only your laptop's timing exposed it. | limitation of the bot | the fix is proved by the deterministic tests, not by the scenario |
 
@@ -447,6 +449,23 @@ Commits you made today, in order (the hash and message are from your terminal; a
 
 ---
 
+### C7. A flaky test of mine on your laptop (2026-11-25)
+
+- **Window:** on your laptop after the `radar_cause_finder_v2` package (2026-11-25, about 10:32 UTC); the exact time is in your git history.
+- **Result as registered:** `uv run pytest tests -n 4`: **1,211 passed, 1 failed, 51 skipped** (4 minutes 24 seconds). Both backtests were identical to the run before (development 100%, held-out 100%, detection and precision unchanged).
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| C7-1 | `test_three_people_using_the_stores_at_once_with_a_short_patience_all_succeed` failed with `database is locked` in its admin thread. It had passed on your earlier full run (1,244 passed). | test flaw (intermittent) | fixed |
+| C7-2 | **Cause: not reproduced.** It passed 8 of 8 times in my sandbox even with the processor kept busy. My best explanation is that my test was too aggressive: one thread wrote 25 times in a tight loop with no pause while another waited with only **1 second** of patience, on a laptop running four test workers at once. SQLite does not queue waiting writers fairly, and Windows adds delays when it replaces the journal file. | unproven | recorded as a hypothesis |
+| C7-3 | **Fix:** the writing thread now pauses 5 milliseconds between writes (a person approving is not a tight loop), the patience is 5 seconds (the app itself uses 30), and a **new deterministic test** holds the write lock for about 0.6 seconds and checks that a writer using the app's own patience **waits and then succeeds**. | test | fixed |
+
+- **Why it is not a worry for the app:** the chaos run, which uses the real app, was clean (C6), and the mechanisms are covered by tests that do not depend on timing (a plain read takes no write lock, a reader is not blocked by a writer, a writer waits for a busy database).
+- **Learned:** a stress test with a tight loop and a short timeout is a flaky test waiting for a busy disk. Keep the guard deterministic and keep stress tests as sanity checks with realistic pacing.
+- **Limits:** the cause is a hypothesis. A different journal mode for the database (WAL) would also reduce writer contention on Windows; I did not try it, because it changes the files on disk and no user-visible failure was seen.
+
+---
+
 ## 6. What was improved today
 
 **The app**
@@ -461,7 +480,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 - Four clean-up bugs were fixed: the answer-style setting, sign-out clearing the radar's session keys, the bridge text always saying OTIF, and the radar not writing its cost to the usage log.
 
 **The tests and tools**
-- About 1,259 tests, up from 932 after the first simulations.
+- About 1,260 tests, up from 932 after the first simulations.
 - A shared **safe box** for anything that drives the real app.
 - A judge that reads saved state, and marks written before every run.
 - Reports that say why (a refusal, an estimated token count, a subset run).
