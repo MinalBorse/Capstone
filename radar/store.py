@@ -33,7 +33,7 @@ from radar import (
     privacy,  # personal data is hidden before anything typed is stored
 )
 
-BUSY_SECONDS = 30  # how long to wait for a busy database (SQLite waits 5 by default: too little for several people on a slow disk)
+BUSY_SECONDS = 30  # how long to wait for a busy database (SQLite waits 5 by default: too little for several people at once on a busy disk)
 SCHEMA = """
         CREATE TABLE IF NOT EXISTS alerts (
             alert_id TEXT PRIMARY KEY, department TEXT, severity TEXT, status TEXT, created TEXT, body TEXT);

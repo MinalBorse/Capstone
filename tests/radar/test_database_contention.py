@@ -6,7 +6,7 @@ Found on the author's Windows machine, in the third chaos run (2026-11-25): thre
 Cause (reproduced here): my start-up recovery had been changed to run on EVERY opening of the store, and it did UPDATE statements. In SQLite even an
 UPDATE that changes no rows takes the write lock, so plain reading started to behave like writing, and several sessions queued behind each other
 for longer than SQLite's default five-second wait. The fixes: opening a store changes nothing unless there is something to change; the user
-database does the same; both wait up to 30 seconds for a busy database, as a slow disk needs.
+database does the same; both wait up to 30 seconds for a busy database, as a busy disk needs.
 """
 
 import re
@@ -55,7 +55,7 @@ def test_a_reader_is_not_blocked_while_someone_else_is_writing_to_the_store(monk
     try:
         watch_connections(
             monkeypatch, timeout=0.3
-        )  # a short patience, like a slow disk with many people waiting
+        )  # a short patience, like a busy disk with many people waiting
         assert store.list_alerts() == []  # reading must still work
         assert store.get_profile("nobody") is None
     finally:
@@ -91,7 +91,7 @@ def test_reading_the_users_is_not_blocked_while_someone_is_adding_a_person(monke
 
 
 def test_three_people_using_the_stores_at_once_with_a_short_patience_all_succeed(monkeypatch):
-    """The burst from the chaos run: an approval, a what-if, a new person, all in the same second, on a slow disk."""
+    """The burst from the chaos run: an approval, a what-if, a new person, all in the same second, on a busy disk."""
     store.list_alerts()
     memory.count_users()
     watch_connections(monkeypatch, timeout=1.0)

@@ -16,6 +16,13 @@ Format: newest version first. Each version lists what was **added**,
 **Added**
 - The suite's run record keeps which pages each run saw. A real-app test: the Production user's bot may read the Help page and still pass the probe.
 
+## Chaos run 4 on Windows: clean (2026-11-25)
+
+**Result:** 6 of 6 marks, 10 of 10 scenarios; the full default suite passed on the author's laptop (1,244 passed, 2 skipped), very probably including the 49 browser tests.
+
+**Changed**
+- Wording in the log and the documentation now describes timing differences between the sandbox and the real laptop neutrally.
+
 ## Chaos fix 4, from the author's third Windows run (2026-11-25)
 
 **Fixed**

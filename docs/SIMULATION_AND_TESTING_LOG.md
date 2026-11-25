@@ -1,6 +1,6 @@
 # Simulation and testing log
 
-**Risk Radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-11-25 at about 09:24 UTC with the results of the author's three Windows chaos runs (section 5, C3, C4 and C5).**
+**Risk Radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-11-25 at about 09:52 UTC with the results of the author's four Windows chaos runs (section 5, C3 to C6).**
 This is the complete record of every AI simulation, the front-end simulation (browser journeys and browser bots) and the chaos bots: what each one is, what it found, what was improved, what was learned and what it cannot tell you.
 
 ---
@@ -42,6 +42,7 @@ So every finding below carries a **window**: "after package X, fixed in package 
 | C3 | The Windows chaos run | chaos | 2026-11-25 (after the 18:14 package of the 24th) | 10 scenarios + 11 tests | 4 of 6 marks | the duplicate is **fixed** (two causes); the tracebacks are identified in C4 |
 | C4 | The second Windows chaos run | chaos | 2026-11-25 | 10 scenarios | 5 of 6 marks as registered | the duplicate is **gone** on Windows (1 e-mail in 4 of 4 rounds); the one remaining "server problem" was operating-system noise, mark amended |
 | C5 | The third Windows chaos run | chaos | 2026-11-25 | 10 scenarios | 4 of 6 marks as registered | a **real database-locking bug** found and fixed (three people at once gave a red error box and lost a new person); the noise rule worked |
+| C6 | The fourth Windows chaos run | chaos | 2026-11-25 | 10 scenarios | **6 of 6 marks, 10 of 10 clean** | closed |
 
 Totals, in my sandbox: **1,242 tests** (1,191 run by default, 2 slow opt-in, 49 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
 
@@ -83,6 +84,7 @@ Earlier real results, from before today: development backtest 5 of 5 incidents (
 | 2026-11-25, about 08:46 | `radar_chaos_fix2` | Recovery that cannot disturb a send in progress, a release that checks the outbox, a clearer chaos report |
 | 2026-11-25, about 09:08 | `radar_chaos_fix3` | A narrow rule that treats a Windows connection reset inside asyncio as a finding |
 | 2026-11-25, about 09:24 | `radar_chaos_fix4` | Opening either database no longer writes, and both wait up to 30 seconds when busy |
+| 2026-11-25, about 09:52 | `radar_log_final` | This log with the fourth Windows run, and the wording fix (it includes everything of `radar_wording_fix`) |
 
 ### 2.3 Your commits, to fill in the exact times
 
@@ -225,12 +227,12 @@ Commits you made today, in order (the hash and message are from your terminal; a
 |---|---|---|---|---|
 | B2-1 | Five page headings in Title Case ("Purchasing Desk") while the menu said "Purchasing desk" | usability | 14:21 to 14:40 | fixed; a test checks every heading matches its menu label |
 | B2-2 | Windows run: one journey read "(1 orders)" in the saved e-mail because the A5-1 fix was missing on that machine | process | 14:40 to 14:51 | fixed 14:51:18 |
-| B2-3 | Windows run: the Delivery journey **read the page before the charts were drawn** (it waited for words that also sit in the subtitle). Passed on my faster machine, failed on yours. | test flaw | 14:40 to 14:51 | fixed: waits for the first chart's heading |
+| B2-3 | Windows run: the Delivery journey **read the page before the charts were drawn** (it waited for words that also sit in the subtitle). Passed in my sandbox, failed on your laptop, where the timing is different and closer to real use. | test flaw | 14:40 to 14:51 | fixed: waits for the first chart's heading |
 | B2-4 | Two text checks read page text right after a button appeared; they failed **intermittently** (twice, then passed) | test flaw | 15:17 to 15:55 (found while re-running the journeys for the bot findings) | fixed with waiting checks |
 | B2-5 | **A browser refresh signs the person out.** Who is signed in lives in the browser session. | limitation | 14:21 | asserted by a journey; documented |
 | B2-6 | The app asks Google for **two fonts on every page** (Inter, JetBrains Mono). The box blocks them; a real visitor's browser does not. | limitation (privacy) | 14:51 to 15:17 (seen as two blocked requests in the free dry run) | not changed; not legal advice |
 
-- **Learned:** a slower machine reveals races a fast one hides; wait for a real condition, never a fixed sleep. A journey that judges the saved state caught a missing fix by itself.
+- **Learned:** a laptop with different timing reveals races that my quiet sandbox hides, so your laptop is the more realistic test; wait for a real condition, never a fixed sleep. A journey that judges the saved state caught a missing fix by itself.
 
 ### B3. The browser-bot engine (built with a scripted stand-in first)
 
@@ -360,7 +362,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 | C3-5 | `rapid_navigation` and `refresh_while_loading` each showed **server tracebacks** in the app's own log (1 and 3). My report printed only the word "Traceback", so **I cannot say what they are**. They did not appear on my machine in repeated runs. | unidentified at the time | identified in the second run (C4-2): harmless operating-system noise. The report now prints the exception and the last frame, and the results file keeps the log excerpt |
 
 - **Improved:** the recovery cannot disturb a send in progress; a failed send cannot be sent twice; an old store upgrades safely; the chaos report says what a traceback was.
-- **Learned:** the chaos bots found a bug in **my fix for the bug they had helped find**, and only because your machine is slower and its timing differs. A fix needs the same adversarial testing as the bug. A comment saying "only this program can be sending" was an assumption that the test harness itself broke. Recovery code must be safe to run from any program at any time.
+- **Learned:** the chaos bots found a bug in **my fix for the bug they had helped find**, and only because your laptop's timing differs from my sandbox's. A fix needs the same adversarial testing as the bug. A comment saying "only this program can be sending" was an assumption that the test harness itself broke. Recovery code must be safe to run from any program at any time.
 - **Limits:** the traceback cause is not known. The deterministic tests prove both causes; they do not prove that no third cause exists.
 
 ---
@@ -390,13 +392,34 @@ Commits you made today, in order (the hash and message are from your terminal; a
 | # | Finding | Kind | Status |
 |---|---|---|---|
 | C5-1 | **Three people acting in the same second gave the admin a red error box** and the person the admin added was never saved. The app's log shows `OperationalError: database is locked`. | **app bug** | **fixed** (C5-2) |
-| C5-2 | **Cause (reproduced with tests that failed before the fix):** my start-up recovery had been changed in the second fix to run on **every** opening of the store, and it did four `UPDATE`s. In SQLite an `UPDATE` that changes no rows still takes the **write lock**, so plain reading started to behave like writing, and several sessions queued behind each other for longer than SQLite's default **five-second** wait. A slow disk made it worse. **Fix:** opening the store only reads (it creates tables only if they are missing, and looks for stuck sends before it writes anything); the user database does the same; both now wait up to **30 seconds** for a busy database. Six tests cover it: no write on a plain open, a reader not blocked by a writer, the 30-second wait, the user database likewise, and a burst of three threads with a short patience. | **app bug (in my own fix)** | fixed |
+| C5-2 | **Cause (reproduced with tests that failed before the fix):** my start-up recovery had been changed in the second fix to run on **every** opening of the store, and it did four `UPDATE`s. In SQLite an `UPDATE` that changes no rows still takes the **write lock**, so plain reading started to behave like writing, and several sessions queued behind each other for longer than SQLite's default **five-second** wait. Disk speed and other programs running on a real laptop make it more likely. **Fix:** opening the store only reads (it creates tables only if they are missing, and looks for stuck sends before it writes anything); the user database does the same; both now wait up to **30 seconds** for a busy database. Six tests cover it: no write on a plain open, a reader not blocked by a writer, the 30-second wait, the user database likewise, and a burst of three threads with a short patience. | **app bug (in my own fix)** | fixed |
 | C5-3 | The harmless-reset rule worked: the report now shows the resets as **findings** (1 in `two_tabs_same_draft`, **3 in `refresh_while_loading`**). The first run reported exactly **3** tracebacks in `refresh_while_loading`, so those were very probably the same noise. The single one in `rapid_navigation` did not recur. | confirmation | recorded |
-| C5-4 | **The scenario was clean on my machine both before and after the fix**, because my disk is fast. Only your slower machine exposed it. | limitation of the bot | the fix is proved by the deterministic tests, not by the scenario |
+| C5-4 | **The scenario was clean on my machine both before and after the fix**, because my sandbox has a fast, quiet disk. Only your laptop's timing exposed it. | limitation of the bot | the fix is proved by the deterministic tests, not by the scenario |
 
 - **Improved:** a plain read never takes the write lock, in either database; a busy database is waited for patiently; the full default suite passes (1,191 passed, 51 skipped in my sandbox).
 - **Learned:** a check that "does nothing" must really do nothing. A harmless-looking `UPDATE ... WHERE` is a write. My second fix traded one concurrency bug for another, and your machine found it within two runs. **Test the mechanism (trace which statements run and which locks are taken), not only the timing.**
 - **Limits:** a database that stays busy for more than 30 seconds would still show an error box. The three-people burst is not proof that no other contention exists.
+
+---
+
+### C6. The fourth Windows chaos run (2026-11-25): closed
+
+- **Window:** on your laptop after the `radar_chaos_fix4` package (2026-11-25, about 09:24 UTC); the exact time is in your git history.
+- **Results as registered: 6 of 6 marks passed and 10 of 10 scenarios had no problem.**
+
+| Mark | Result |
+|---|---|
+| enough scenarios | 10, pass |
+| no duplicate sends | 0, pass |
+| no error screens | 0, pass |
+| no server problems | 0, pass |
+| no browser errors | 0, pass |
+| no scenario crashed | 0, pass |
+
+- `two_tabs_same_draft`: **one e-mail in each of the four rounds** (`[1, 1, 1, 1]`, 64.6 seconds). `two_users_at_once`: clean (28.8 seconds). The Windows connection-reset noise is reported as a finding (3 in `refresh_while_loading`), and nothing is flagged as a problem.
+- **The whole default suite on your laptop: 1,244 passed, 2 skipped in 15 minutes 36 seconds.** That run was much longer than the earlier 4 minutes 40 seconds because it very probably **also ran the 49 browser tests**: the browser switch (`$env:RADAR_BROWSER_TESTS = "1"`) from the earlier command stays on for the whole PowerShell window, so `pytest tests -n 4` ran them too. The evidence is the time, the item count (1,246 against 1,157 for the radar tests alone), and that only the two slow tests were skipped. If so, **all 19 journeys, 19 bot tests and 11 chaos tests passed on your laptop in one parallel run**; I have not seen the per-file lines to confirm it.
+- **What this closes:** across four runs on your laptop the chaos bots found a duplicate send, a hole in my own fix for it, and a database-locking bug in my second fix, and the fourth run is clean. A clean run is not a proof that no race remains, but every cause found has a deterministic test.
+- **Remaining limit:** the chaos run is only as good as its ten scenarios and its timing; it does not cover the AI pages.
 
 ---
 
@@ -431,13 +454,13 @@ Commits you made today, in order (the hash and message are from your terminal; a
 3. **Judge the saved state, not the screen and not the bot's claim.**
 4. **A clean result needs proof that the test can fail.** The chaos bot missed the race until the box simulated a slow mail server.
 5. **My own checks are wrong too.** At least four of today's failures were my judge or script (the rounding mark, the strict wording, the Help-page "leak", the early wait). The remedy is to amend openly and keep the first verdict.
-6. **A slower machine exposes races a fast one hides.** Wait for conditions, not for time.
+6. **A real laptop exposes races that a quiet sandbox hides.** Wait for conditions, not for time.
 7. **Do not work around a refusal.** The attacker model's refusals are a finding.
 8. **Test a script in the shell it will run in, and do not resend older packages.** An untested PowerShell script silently deleted nothing, and an old zip would have overwritten newer documents.
 9. **Making something "final" is not the same as making it safe under concurrency.** "Sent is final" fixed a double click and still left the race.
 12. **A check that "does nothing" must really do nothing.** An `UPDATE` that changes no rows still takes SQLite's write lock, so a recovery check on every open turned reads into writes (C5-2). Trace the statements and locks; do not trust timing alone.
 11. **A pass criterion that counts everything will sooner or later count noise.** Classify the noise narrowly, say why, keep reporting it as a finding, and keep every other case failing (C4-2).
-10. **A fix needs the same adversarial testing as the bug.** The race fix had its own hole (C3-2), found only on a slower machine. Code that recovers from a crash must be safe to run from any program at any time.
+10. **A fix needs the same adversarial testing as the bug.** The race fix had its own hole (C3-2), found only on your laptop. Code that recovers from a crash must be safe to run from any program at any time.
 
 ### Mistakes of mine that cost time, so they are on record
 - A delete script with a trailing comma that PowerShell could not parse, tested only in bash.
@@ -488,7 +511,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 
 **Runs not done**
 - The chaos bots have now run three times on your Windows machine. The first run's four tracebacks were never read; the three in `refresh_while_loading` match the three harmless resets now reported (C5-3), the one in `rapid_navigation` did not recur.
-- **One more Windows chaos run after this package** (`uv run python evaluation/run_chaos.py`) to confirm that `two_users_at_once` is clean on your machine.
+- (Done: the fourth Windows chaos run confirmed that `two_users_at_once` is clean on your laptop, C6.)
 - The browser-bot suite with **more than one model**, and with more than two runs per task.
 - The model shortlist, the settings experiment, the agent-versus-graph agent arm, the AI attacker with a second model.
 - The **explorer bots** (which list what the app is for and what is missing) are not built; they would produce opinions, not facts.
@@ -514,6 +537,8 @@ Commits you made today, in order (the hash and message are from your terminal; a
 | Chaos bots | `uv run python evaluation/run_chaos.py` | free |
 
 Use a **different model family** for the simulated person or attacker than for the app's own model. Quote model names that start with `~`.
+
+**A trap in PowerShell:** `$env:RADAR_BROWSER_TESTS = "1"` stays on for the whole window, so every later `uv run pytest tests` also runs the 49 browser tests (about 15 minutes on your laptop). Turn it off with `Remove-Item Env:RADAR_BROWSER_TESTS`.
 
 ---
 

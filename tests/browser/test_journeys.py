@@ -14,7 +14,7 @@ import pytest
 pytest.importorskip("playwright.sync_api", reason="uv add --dev playwright")
 from playwright.sync_api import expect  # noqa: E402
 
-expect.set_options(timeout=60000)  # a slower computer needs more than the default 5 seconds
+expect.set_options(timeout=60000)  # a real laptop under load needs more than the default 5 seconds
 
 from evaluation.bot_box import reset_mail, settle  # noqa: E402
 from tests.browser.conftest import USERS  # noqa: E402
