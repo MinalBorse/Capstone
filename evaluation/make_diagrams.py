@@ -22,7 +22,7 @@ LANES = [
     "Clean-up and AI simulations",
     "Front end (journeys, bots)",
     "Chaos bots and race fixes",
-    "Cause finder",
+    "Cause finder and run-out",
     "Documents and hygiene",
 ]
 COLOURS = ["#C0392B", "#4C78A8", "#59A14F", "#E15759", "#B07AA1", "#8C8C8C"]
@@ -34,13 +34,13 @@ PACKAGES = [
     ("2026-11-24 15:55:23", "bot findings", 2), ("2026-11-24 16:12:10", "bot suite", 2), ("2026-11-24 16:45:32", "suite amendment", 2), ("2026-11-24 17:06:28", "engine update", 2),
     ("2026-11-24 18:14:53", "chaos + race fix", 3), ("2026-11-25 08:47:34", "chaos fix 2", 3), ("2026-11-25 09:08:48", "chaos fix 3", 3), ("2026-11-25 09:27:19", "chaos fix 4", 3), ("2026-11-25 10:51:01", "flaky test fix", 3),
     ("2026-11-25 10:25:42", "cause finder", 4), ("2026-11-25 10:35:58", "cause finder v2", 4),
-    ("2026-11-24 20:01:34", "simulation log", 5), ("2026-11-25 09:44:07", "wording fix", 5), ("2026-11-25 09:52:39", "log final", 5), ("2026-11-25 11:19:48", "hygiene", 5), ("2026-11-25 11:29:42", "diagrams", 5), ("2026-11-25 12:13:23", "history notes", 5),
+    ("2026-11-24 20:01:34", "simulation log", 5), ("2026-11-25 09:44:07", "wording fix", 5), ("2026-11-25 09:52:39", "log final", 5), ("2026-11-25 11:19:48", "hygiene", 5), ("2026-11-25 11:29:42", "diagrams", 5), ("2026-11-25 12:13:23", "history notes", 5), ("2026-11-25 14:21:11", "run-out", 4),
 ]  # fmt: skip
 EVENTS = [  # (UTC time at the MIDDLE of the window in which it was found, what). A marker for reading, not an exact time.
     ("2026-11-24 13:46:00", "'1 orders' e-mail bug"), ("2026-11-24 14:12:00", "sign-in page was crashing"), ("2026-11-24 15:30:00", "overdue table unreadable to a bot"),
     ("2026-11-24 15:45:00", "duplicate send found by a judge"), ("2026-11-24 16:30:00", "probe 'leak' was my judge's mistake"), ("2026-11-24 17:40:00", "race: 2 approvals sent twice"),
     ("2026-11-25 08:20:00", "Windows: 2 e-mails in round 4"), ("2026-11-25 08:58:00", "Windows noise is not an app fault"), ("2026-11-25 09:17:00", "database-lock bug"),
-    ("2026-11-25 10:10:00", "vendor slowdown: 41% to 98%"), ("2026-11-25 10:30:00", "demand surge = scoring ambiguity"), ("2026-11-25 10:45:00", "one flaky test of mine"), ("2026-11-25 11:05:00", "user name inside saved results"), ("2026-11-25 11:46:27", "push rejected: signatures stripped"),
+    ("2026-11-25 10:10:00", "vendor slowdown: 41% to 98%"), ("2026-11-25 10:30:00", "demand surge = scoring ambiguity"), ("2026-11-25 10:45:00", "one flaky test of mine"), ("2026-11-25 11:05:00", "user name inside saved results"), ("2026-11-25 11:46:27", "push rejected: signatures stripped"), ("2026-11-25 13:15:00", "old projection right only 33%"),
 ]  # fmt: skip
 
 
@@ -64,10 +64,10 @@ def timeline(path: Path) -> None:
     windows = (
         (parse_time("2026-11-24 12:00:00"), parse_time("2026-11-24 18:40:00")),
         (parse_time("2026-11-24 19:40:00"), parse_time("2026-11-24 20:30:00")),
-        (parse_time("2026-11-25 08:00:00"), parse_time("2026-11-25 12:30:00")),
+        (parse_time("2026-11-25 08:00:00"), parse_time("2026-11-25 14:40:00")),
     )
     fig, axes = plt.subplots(
-        1, 3, figsize=(16, 8.6), gridspec_kw={"width_ratios": [11, 1.6, 6.2]}, sharey=True
+        1, 3, figsize=(17, 8.6), gridspec_kw={"width_ratios": [10, 1.5, 9.5]}, sharey=True
     )
     for axis, (start, end) in zip(axes, windows, strict=True):
         axis.set_xlim(start, end)

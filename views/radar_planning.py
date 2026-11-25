@@ -8,7 +8,7 @@ from datetime import date  # the replay end date
 import pandas as pd  # tables for display
 import streamlit as st  # the front-end library
 
-from radar import config, desk, whatif
+from radar import config, desk, runout, whatif
 from radar import page as radar_page
 
 user, ctx = radar_page.start(
@@ -29,6 +29,34 @@ today = st.date_input(
     key="desk_day",
 )
 as_of = pd.Timestamp(today)
+
+st.subheader("Which stocks will run low?")
+st.caption(
+    "A projection from the stock, the recent use, the open orders and the usual ordering rhythm. 'Likely' means the projected stock goes below its "
+    "safety stock; 'possible' means it could if things go a bit worse. It is a projection, not a promise."
+)
+runout_rows = runout.runout_rows(tables, as_of)
+st.write(runout.summary_sentence(runout_rows))
+if runout_rows:
+    st.dataframe(
+        pd.DataFrame(runout_rows)[
+            [
+                "material_id",
+                "plant_id",
+                "status",
+                "stock_now",
+                "safety_stock",
+                "daily_usage",
+                "days_of_cover",
+                "open_orders",
+                "warning_date",
+                "possible_day",
+            ]
+        ],
+        hide_index=True,
+        width="stretch",
+    )
+st.subheader("What if a vendor is late?")
 
 st.caption(
     "Open orders only, no new orders: this asks 'what if nothing else changes?'. It is a calculator, not a forecast."

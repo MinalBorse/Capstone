@@ -57,7 +57,7 @@ def test_there_are_34_cases_covering_tools_no_tool_and_forbidden_tools():
         "delivery_summary",
         "explain_delivery_change",
         "worst_delivery_lines",
-    }  # all 17 tools are exercised
+    }  # 17 of the 18 tools are exercised (get_runout_dates has no case yet: see section 12n)
 
 
 def test_a_perfect_model_passes_every_case():

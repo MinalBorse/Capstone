@@ -12,6 +12,14 @@ THE MODEL (deliberately simple, and written down so nobody mistakes it for a for
     scenario    the same, with every open order of one vendor delayed by N days
 It does not model new orders: it asks "what happens if nothing else changes?". It is a calculator,
 not a prediction. The numbers come from code; the agent only runs it and explains.
+
+TWO OPTIONS ADDED (2026-11-25; both OFF by default, so the what-if above is unchanged). Why: measured against what really happened in 10 random
+factories, the plain calculator warned about a shortage that never came in 69% of its warnings, because it ignores the NEXT orders (this data
+orders every 8 to 11 days) and it trusts the promised dates. See radar/runout.py and docs/README_full.md section 12n.
+    risk_adjust   each open order arrives when its vendor USUALLY delivers: the promised date plus the vendor's typical lateness
+                  (median of its last 8 received orders for this material; never negative)
+    replenish     the usual ordering rhythm continues: further orders are placed as often and as large as the last ones, and arrive after the usual lead time
+Everything is judged only on what was known on the as-of day.
 """
 
 import pandas as pd
@@ -21,6 +29,56 @@ from radar.purchasing import as_timestamp
 HORIZON_DAYS = 60  # look this many days ahead
 USAGE_DAYS = 14  # average the use over this many days
 MAX_DELAY_DAYS = 60  # a scenario may delay a vendor by 1 to 60 days
+LATENESS_HISTORY = 8  # the typical lateness of a vendor: its last 8 received orders
+MAX_LATENESS_DAYS = 30  # one very late delivery must not move everything by months
+RHYTHM_HISTORY = 8  # the usual ordering rhythm: the last 8 orders of a stock
+LEAD_HISTORY = 5  # the usual lead time: the last 5 received orders of a stock
+
+
+def typical_lateness_days(tables: dict, as_of: pd.Timestamp, vendor_id: str, material: str) -> int:
+    """How many days AFTER the promised date this vendor usually delivers this material (whole days, never negative, 0 if unknown).
+    The median of its last 8 received orders; with fewer than 3 for this material, the vendor's other materials are used. Only receipts
+    posted on or before the as-of day count."""
+    po = tables["purchase_orders"]
+    got = po[
+        (po["vendor_id"] == vendor_id)
+        & po["gr_posting_date"].notna()
+        & (po["gr_posting_date"] <= as_of)
+        & po["goods_receipt_date"].notna()
+        & po["promised_date"].notna()
+    ]
+    same = got[got["material_id"] == material]
+    use = same if len(same) >= 3 else got
+    if len(use) < 3:
+        return 0
+    recent = use.sort_values("goods_receipt_date").tail(LATENESS_HISTORY)
+    late = (recent["goods_receipt_date"] - recent["promised_date"]).dt.days
+    return int(min(max(round(float(late.median())), 0), MAX_LATENESS_DAYS))
+
+
+def usual_rhythm(tables: dict, as_of: pd.Timestamp, plant: str, material: str):
+    """How this stock is usually replenished: (days between orders, usual quantity, usual lead time in days, date of the last order), or None
+    when there is too little history (fewer than 4 orders, or fewer than 3 received ones)."""
+    po = tables["purchase_orders"]
+    placed = po[
+        (po["plant_id"] == plant) & (po["material_id"] == material) & (po["order_date"] <= as_of)
+    ].sort_values("order_date")
+    if len(placed) < 4:
+        return None
+    recent = placed.tail(RHYTHM_HISTORY)
+    gaps = recent["order_date"].diff().dt.days.dropna()
+    got = placed[
+        placed["gr_posting_date"].notna()
+        & (placed["gr_posting_date"] <= as_of)
+        & placed["goods_receipt_date"].notna()
+    ].tail(LEAD_HISTORY)
+    if gaps.empty or len(got) < 3:
+        return None
+    gap = max(int(round(float(gaps.median()))), 1)
+    lead = max(
+        int(round(float((got["goods_receipt_date"] - got["order_date"]).dt.days.median()))), 1
+    )
+    return gap, float(recent["qty_ordered"].median()), lead, placed["order_date"].iloc[-1]
 
 
 def projection(
@@ -31,8 +89,11 @@ def projection(
     delay_days: int = 0,
     vendor_id: str | None = None,
     horizon: int = HORIZON_DAYS,
+    risk_adjust: bool = False,
+    replenish: bool = False,
 ) -> dict | None:
-    """Project the stock of one material at one plant. Returns None if there is no stock data for it."""
+    """Project the stock of one material at one plant. Returns None if there is no stock data for it.
+    risk_adjust and replenish are explained at the top of this file; both are off by default."""
     snap = tables["stock_snapshot"]
     snap = snap[
         (snap["plant_id"] == plant)
@@ -63,12 +124,28 @@ def projection(
     received = placed["gr_posting_date"].notna() & (placed["gr_posting_date"] <= as_of)
     open_orders = placed[~received & placed["promised_date"].notna()]
     arrivals = {}  # day number -> quantity arriving
+    usual_late = {}  # vendor -> its typical lateness in days (only worked out when risk_adjust is on)
     for row in open_orders.itertuples():
         shift = delay_days if (vendor_id is not None and row.vendor_id == vendor_id) else 0
+        if risk_adjust and row.vendor_id not in usual_late:
+            usual_late[row.vendor_id] = typical_lateness_days(
+                tables, as_of, row.vendor_id, material
+            )
+        extra = usual_late.get(row.vendor_id, 0)  # 0 unless risk_adjust is on
         arrive = max(
-            (row.promised_date + pd.Timedelta(days=shift) - as_of).days, 1
+            (row.promised_date + pd.Timedelta(days=shift + extra) - as_of).days, 1
         )  # at the earliest tomorrow
         arrivals[arrive] = arrivals.get(arrive, 0.0) + float(row.qty_ordered)
+    if replenish:  # the usual ordering rhythm continues: more orders will be placed and will arrive
+        rhythm = usual_rhythm(tables, as_of, plant, material)
+        if rhythm is not None:
+            gap, usual_qty, lead, last_order = rhythm
+            order_day = max(
+                (last_order + pd.Timedelta(days=gap) - as_of).days, 1
+            )  # an order that is due now is placed tomorrow
+            while order_day + lead <= horizon:
+                arrivals[order_day + lead] = arrivals.get(order_day + lead, 0.0) + usual_qty
+                order_day += gap
     below_safety = stockout = None
     level = stock
     last_arrival = max(arrivals) if arrivals else horizon  # the day the last open order arrives
@@ -89,6 +166,13 @@ def projection(
         "daily_usage": round(usage, 1),
         "safety_stock": round(safety, 1),
         "open_orders": int(len(open_orders)),
+        "arrival_basis": "promised date"
+        if not risk_adjust
+        else (
+            "promised date plus usual lateness"
+            if not replenish
+            else "promised date plus usual lateness, and the usual ordering rhythm"
+        ),
         "days_of_cover": None if usage == 0 else round(stock / usage, 1),
         "first_below_safety": None
         if below_safety is None
@@ -99,6 +183,10 @@ def projection(
         "lowest_stock": round(lowest, 1),
         "lowest_stock_date": f"{as_of + pd.Timedelta(days=lowest_day):%Y-%m-%d}",
         "_stockout_day": stockout,
+        "_stock": stock,  # the raw numbers, so radar/runout.py can re-run the same arithmetic with a warning margin or a higher use
+        "_usage": usage,
+        "_safety": safety,
+        "_arrivals": dict(arrivals),
         "_safety_day": below_safety,
         "_lowest": lowest,
     }

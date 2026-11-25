@@ -278,6 +278,21 @@ def test_the_planning_desk_calculates_a_what_if_without_an_error(new_page, app_s
     assert_calm(page, "the Planning desk after Calculate")
 
 
+def test_the_planning_desk_says_in_one_sentence_which_stocks_will_run_low(new_page, app_server):
+    """The run-out table may be drawn as a picture, so a plain sentence must say what it shows: a bot or a screen reader reads that."""
+    page = new_page()
+    sign_in(page, app_server["url"], "lena")
+    open_page(page, "Planning desk")
+    settle(page)
+    assert page.get_by_text("Which stocks will run low?").first.is_visible()
+    sentence = page.get_by_text(" stocks ").filter(has_text="safety level").first
+    sentence.wait_for(timeout=15000)
+    text = sentence.inner_text()
+    assert "safety level" in text and "stocks" in text, text
+    assert "a projection, not a promise" in page.inner_text("body")
+    assert_calm(page, "the Planning desk with the run-out section")
+
+
 # ---------------------------------------------------------------------------
 # Admin: add a person, who can then sign in and sees the right menu
 # ---------------------------------------------------------------------------

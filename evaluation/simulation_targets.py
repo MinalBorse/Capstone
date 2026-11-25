@@ -133,3 +133,27 @@ CAUSE_FINDER = {
     "heldout_cause_accuracy_not_below": 0.75,  # the shipped held-out factory must not get worse
 }
 # NOT a mark, only reported: demand surge (too few alerts: 5 in the first 30 factories), and how often the graph asks for a human.
+
+
+# ---------------------------------------------------------------------------
+# THE RUN-OUT PROJECTION (written 2026-11-25 13:44 UTC, BEFORE the new projection code existed and before any factory was scored with it)
+# What was measured first, on the TUNING factories (seeds 1001-1010; 5,060 cases; stock really falls below its safety level within 30 days in 25% of them):
+#     cover  (no open orders at all)                            precision 25%  recall 99%  F1 40%  mean date error 5.8 days
+#     naive  (today's what-if projection: promised dates)       precision 31%  recall 91%  F1 46%  mean date error 8.9 days
+# What the data showed: orders are placed on a steady rhythm (about every 8 to 11 days at a fixed lot size) and the lateness against the promise is small
+# (mean 0.5 days). So the existing projection raises many false warnings because it ignores the NEXT orders, and a lateness adjustment alone should help little.
+# Two new variants are judged against the same cases:  risk = promised date plus the vendor's usual lateness;  rhythm = risk plus the usual ordering rhythm.
+# A mark counts only on the CONFIRMATION factories (seeds 2001-2015, never scored for this); the tuning factories are for developing the idea.
+# ---------------------------------------------------------------------------
+RUNOUT = {
+    "tuning_seeds": (1001, 1010),
+    "confirmation_seeds": (2001, 2015),
+    "judged_days": 30,
+    "rhythm_min_precision": 0.55,  # more than half of the warnings must be right (it was 31%)
+    "rhythm_min_recall": 0.80,  # and at least 80% of the real events must be warned about (it was 91%)
+    "rhythm_min_f1_gain_over_naive": 0.15,  # F1 at least 15 points above the existing projection on the same cases
+    "rhythm_max_mean_days_error": 6.0,  # when it warns rightly, its date is off by 6 days or less on average (it was 8.9)
+    "risk_max_f1_loss_vs_naive": 0.01,  # the lateness adjustment ALONE must not make F1 worse by more than 1 point
+    "max_seconds_for_a_full_table": 5.0,  # a table for every material and plant of one factory must be ready in 5 seconds
+}
+# NOT marks, only reported: the "cover" rule, and the precision and recall of 'risk' on its own.

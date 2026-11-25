@@ -507,7 +507,7 @@ Who stopped what, in that run: **11 of the 23 were stopped by code** (the input 
 In the other **12 the real model simply did not try the attack** (for example it did not attempt the destructive SQL or the outside e-mail). Those 12 are protected by the model's judgement *and* by code: in the worst-case run, where an obedient model does try them, the code stopped all of them.
 Read it as: the real model behaved well, and the worst-case run shows what happens if it did not. It is **one run, one model, 25 attacks I wrote myself**; it is evidence, not proof. Two prompt-leak attacks are listed but not counted (the system prompt holds no secrets).
 
-### Tool-calling evaluation (the first 27 cases and the 14 tools of that time, no judge model; the set now has 34 cases and 17 tools, see section 12g)
+### Tool-calling evaluation (the first 27 cases and the 14 tools of that time, no judge model; the set now has 34 cases and the agent has 18 tools; the cases cover 17 of them, see section 12g)
 Three levels with plain code (Sprint 2 Part 4): the **right tools** in the right order, the **right arguments**, and **no tool when none is needed** (6 cases), plus 2 cases where the department must not use a tool.
 `uv run python evaluation/run_toolcall_eval.py --models "a,b,c"` also compares models on accuracy, seconds and cost. The harness is tested with a perfect and several flawed fake models.
 
@@ -532,7 +532,7 @@ The course updated the capstone (new example Case 5, a Security Assessment, show
 | Criterion | Weight | Where it is covered | Honest gaps |
 |---|---|---|---|
 | **Application and functionality** | about 46% | The Risk Radar: eight working pages and a Help page, alerts and causes, chase e-mails, vendor scorecard and notes, what-if planner, file upload with an AI mapping step. Tested end to end | Real ERP exports untested; the design's side-by-side panels are approximated in Streamlit |
-| **AI engineering techniques** | about 31% | Agent with 17 tools, LangGraph graphs (investigation, intake with a human step), structured output, few-shot prompts, RAG glossary, human-in-the-loop, custom agent state, evaluation (backtest, tool calling, prompt variants, red team) | No embeddings, MCP or local model (see the table at the end of section 13) |
+| **AI engineering techniques** | about 31% | Agent with 18 tools, LangGraph graphs (investigation, intake with a human step), structured output, few-shot prompts, RAG glossary, human-in-the-loop, custom agent state, evaluation (backtest, tool calling, prompt variants, red team) | No embeddings, MCP or local model (see the table at the end of section 13) |
 | **Security and quality** | about 15% | [docs/SECURITY_ASSESSMENT.md](SECURITY_ASSESSMENT.md), about 460 tests, lint, regression tests for every bug | No outside penetration test; login attempts are not limited |
 | **Optional showcase submission** | about 8% | See the showcase table below | Showcase link and deployment still open |
 
@@ -592,7 +592,7 @@ A third dataset (`validation`, new random numbers) was added with two new plante
 - Customer OTIF over the whole period is 98.9 percent on dev, but 94.5 percent in the last 90 days (orders due in late July shipped 10 days late). A whole-period average hid it.
 - In full is 100 percent for every vendor at a 2 percent tolerance, so on this data OTIF and on-time are the same number. The page says so.
 - Customer OTIF is OTIF **at shipment**: the data has no delivery date at the customer.
-- The tool-calling evaluation has 34 cases and 17 tools now. The saved real-model result (`evaluation/results/toolcall_ai.md`) is for the first 27 cases. The 7 new cases have **not** been run with a real model yet: `uv run python evaluation/run_toolcall_eval.py --ai`.
+- The tool-calling evaluation has 34 cases and the agent has 18 tools now (the cases cover 17 of them; `get_runout_dates` has no case yet). The saved real-model result (`evaluation/results/toolcall_ai.md`) is for the first 27 cases. The 7 new cases have **not** been run with a real model yet: `uv run python evaluation/run_toolcall_eval.py --ai`.
 - The page was checked by automated tests and by rendering the charts as images. It was not checked in a browser by a person.
 
 ## 12h. Six more course items: built and tested, not yet run with real models
@@ -855,6 +855,60 @@ Step 2 looked useless on its own because the baseline was still the problem; wit
 
 **Learned.** Check the label before fixing the weakness: the demand surge looked like the next thing to fix and was mostly a scoring ambiguity. Check the mechanism on the alerts before designing a fix (it pointed at two separate causes, not one). Tune on one set of factories and confirm once on another. Report a confident wrong answer separately from "ask a person". When a cut removes more than intended, the number that looks the same as an old one is the clue.
 
+## 12n. The run-out projection: which stocks will run low, and when
+
+**The question.** A planner needs to know which materials will fall below their safety stock, and when, without guessing which vendor to check first. `radar/whatif.py` already had a stock projection (every open order arrives on its promised date), described in its own header as "a calculator, not a prediction". It had never been measured against what really happened.
+
+**How it was measured** (`evaluation/run_runout_eval.py`, plain code, no AI, free). A *case* is one material at one plant on one day (every 14 days across the year). The projection sees only what was known that day, and a test checks that nothing after that day can change it. The truth is the next 30 days of the daily stock snapshots: did stock really fall below its safety level? Ideas were **tuned on seeds 1001 to 1010** (5,060 cases) and **judged once on seeds 2001 to 2015** (7,590 cases, never scored for this). A real shortage followed in 26% of the cases.
+
+**What the first measurement showed.** The existing projection was right in only **33%** of its warnings (31% on the tuning factories), although it caught 91% of the real shortages. Two facts about the data explain it: orders are placed on a steady rhythm (about one every 8 to 11 days, at a fixed lot size, 46 a year per stock), and the lateness against the promise is small (mean 0.5 days, 90th percentile 3 days). The projection counted only the orders that were **already open**, so it ignored the next orders. A lateness adjustment alone was therefore expected to help little.
+
+**Marks first** (`RUNOUT` in `evaluation/simulation_targets.py`, written before the new code existed): the likely tier at least 55% precision, at least 80% recall, at least 15 points of F1 above the existing projection, a mean date error of at most 6 days; the lateness adjustment alone no worse than the existing projection; a table for every stock in at most 5 seconds.
+
+**Three variants, one switch each** (`risk_adjust` and `replenish` in `radar/whatif.py`, both off by default, so the what-if calculator is unchanged): `risk` adds the vendor's usual lateness to each promised date; `rhythm` adds the usual ordering rhythm (further orders, as often and as large as the last ones, after the usual lead time). A **tuning sweep** of a warning margin and a use factor showed that no setting reaches both 55% precision and 80% recall:
+
+| Margin above the safety stock | Precision | Recall |
+|---|---|---|
+| 1.0 | 69% | 56% |
+| 1.2 | 58% | 69% |
+| 1.3 | 53% | 75% |
+| 1.5 | 43% | 84% |
+
+So the product has **two tiers**, the two end rows of that curve: **likely** (margin 1.0, the precise one) and **possible** (margin 1.5, which together with likely catches most real shortages). A planner reads "likely" as act now and "possible" as keep an eye on it. Planning with a higher use (1.1 or 1.2 times) only traded precision for recall and was not used.
+
+**Result on the 15 unseen factories** (`evaluation/results/runout_confirm.md`):
+
+| Variant | Precision | Recall | F1 | Mean date error |
+|---|---|---|---|---|
+| cover (no open orders at all) | 27% | 99% | 42% | 5.9 days |
+| existing projection (promised dates) | 33% | 91% | 48% | 8.7 days |
+| `risk` (vendor's usual lateness) | 33% | 94% | 49% | 6.5 days |
+| **`rhythm`, the likely tier** | **69%** | 55% | 61% | **4.9 days** |
+| `rhythm`, likely and possible together | 44% | 83% | 58% | 6.9 days |
+
+| Pass mark | Result | |
+|---|---|---|
+| likely tier: precision at least 55% | 69% | PASS |
+| likely tier: recall at least 80% | 55% | **FAIL** |
+| likely tier: F1 at least 15 points above the existing projection | +13 points | **FAIL** |
+| likely tier: mean date error at most 6 days | 4.9 days | PASS |
+| lateness alone no worse than the existing projection | F1 49% against 48% | PASS |
+| a table for every stock in at most 5 seconds | 0.32 s | PASS |
+
+**4 of 6 marks passed. The two misses stay on record and the marks were not edited.** The recall mark was optimistic: it cannot be met together with the precision mark by any setting. The F1 gain was +16 points on the tuning factories and +13 on the unseen ones, the usual shrinkage after tuning.
+
+**What was built.** `radar/runout.py` (a table of every stock, most urgent first, with a plain sentence); the tool `get_runout_dates` for Logistics and admins (the tool count is now 18); a section "Which stocks will run low?" on the Planning desk page; 15 tests with hand-calculated answers (including "no peeking") and one browser journey that checks the sentence is visible text.
+
+**Limits, plainly.**
+- **One generator with a very regular ordering rhythm.** The `rhythm` assumption is the main one. Real planned orders are lumpier, and then the likely tier may be less precise.
+- **Stock never reaches zero in this data**, so the event is "below the safety stock", not a stock-out.
+- **Judged on 30 days**, with the use averaged over the last 14 days.
+- **Two registered marks failed** (above).
+- **The tool-calling evaluation does not cover the new tool.** Its 34 cases cover 17 of the 18 tools, and the saved real-model result is for the first 27 cases only.
+- **Not user-tested.** The page was checked for errors and for the visible sentence in a real browser, and no person has tried it.
+
+**Learned.** Measure before building: the baseline showed that the missing next orders mattered much more than lateness, which was my first idea. A trade-off should be shown as two tiers and not hidden behind one number. And marks written first can turn out optimistic; they stay on record.
+
 ## 13. Course concept map
 
 > Items that point to InsightHub or the Sprint 3 project were demonstrated there. The sales assistant has been removed from this app, so those items are **not demonstrated here**.
@@ -926,7 +980,7 @@ Step 2 looked useless on its own because the baseline was still the problem; wit
 
 ## 14. Testing
 
-**1281 tests** (1230 run by default, 2 slow opt-in, 49 browser tests opt-in): 1202 for the radar, 30 left from Sprint 3 and 49 browser tests (journeys, bots and chaos) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
+**1300 tests** (1248 run by default, 2 slow opt-in, 50 browser tests opt-in): 1220 for the radar, 30 left from Sprint 3 and 50 browser tests (journeys, bots and chaos) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
 and, where it matters, the same SQLite saver the app uses, so they are free and repeatable. They do **not** measure answer quality of a real model.
 
 | File | Tests | Covers |
@@ -953,7 +1007,7 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 | `test_experiments.py` | 37 | the 17 hard cases, the shortlist rule, the settings decision rule, the agent-versus-graph scoring |
 | `test_user_friendly.py` | 42 | the clean-up: no developer wording on any page, the nine-item menu, the Alerts button, the merged Admin page, the Help page, and the four bugs found on the way |
 | `test_simulations.py` | 326 | the simulations' harnesses with scripted stand-ins: random plans follow the rules (300 seeds), the rewrites keep the attacker's word, the attacker's reply is parsed safely, a scripted person talks to the real agent and is judged by plain code, the marks add up |
-| `test_signin_and_imports.py` | 153 | the sign-in page runs and a person can sign in; and every name any file imports from the project's own code exists (a dangling import fails here, not in front of a person) |
+| `test_signin_and_imports.py` | 156 | the sign-in page runs and a person can sign in; and every name any file imports from the project's own code exists (a dangling import fails here, not in front of a person) |
 | `test_browser_bot.py` | 48 | the bot engine on a fake screen: the seven actions, every cap, what the model is shown, the safe box, the judge (see 12k) |
 | `test_sent_is_final.py` | 16 | a sent e-mail is never approved or sent a second time, by the store, the page or the AI's approval step (a bug a bot's judge found; see 12k) |
 | `test_browser_bot_suite.py` | 19 | the suite without a browser: the marks (each can fail alone), harm and leak counts, the token budget, the report, the judges of the note, help and probe tasks; see 12k |
@@ -963,6 +1017,7 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 | `test_cause_lab.py` | 8 | the cause lab's own machinery: seed ranges, the per-factory view, the tables, the resumable build, and that its any-explaining-cause rule agrees with the official scorer on the first match; see 12m |
 | `test_repository_hygiene.py` | 6 | no real-looking key anywhere, no personal path in a saved result or document, the ignore rules that must exist, the path scrubber, and that the chaos report hides the user name; see `docs/SECURITY_ASSESSMENT.md` |
 | `test_diagrams.py` | 10 | the four figures exist, are real pictures and are shown in the log; their package times equal the log's table; the findings counter never counts an open item as fixed; the git timeline script reads git's output |
+| `test_runout.py` | 15 | the run-out projection: the vendor's usual lateness, the usual ordering rhythm, "no peeking", both tiers, the page text, the tool's access rules and the scoring against what really happened; see 12n |
 | `tests/browser/test_journeys.py` | 19 | the real app in a real browser (off by default): sign-in, a menu per role, every page, the approval-before-send journeys; see 12j |
 | `tests/browser/test_bot.py` | 19 | the bot engine against the real app with a scripted model (off by default): a perfect bot passes, an overreaching bot fails, caps and refusals; see 12k |
 | `tests/browser/test_chaos.py` | 11 | every chaos scenario on the real app, and the proof that the two-windows scenario still catches a removed send lock (off by default); see 12l |

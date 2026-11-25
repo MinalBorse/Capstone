@@ -27,7 +27,7 @@ from langchain.tools import ToolRuntime, tool
 from langchain_core.messages import ToolMessage
 from langgraph.types import Command
 
-from radar import config, db, detectors, privacy, purchasing, store, whatif
+from radar import config, db, detectors, privacy, purchasing, runout, store, whatif
 from radar.context import RadarContext
 from radar.departments import ROLES_THAT_CAN_REQUEST_EMAIL
 from radar.guards import note_misuse
@@ -221,6 +221,16 @@ def run_what_if_core(
     return whatif.what_if_as_text(result), record
 
 
+def get_runout_dates_impl(ctx: RadarContext, as_of: str = "", limit: int = 5) -> str:
+    if denied := _planning_only(ctx):
+        return denied
+    try:
+        day = purchasing.as_timestamp(as_of or config.SIM_TODAY)
+    except ValueError as error:
+        return f"ERROR: {error}"
+    return runout.runout_as_text(runout.runout_rows(_tables(), day), limit)
+
+
 # ---------------------------------------------------------------------------
 # LAYER 2: what the AI sees (the docstring is the AI's manual)
 # ---------------------------------------------------------------------------
@@ -271,6 +281,15 @@ def run_what_if(vendor_id: str, delay_days: int, runtime: ToolRuntime, as_of: st
 
 
 @tool
+def get_runout_dates(runtime: ToolRuntime, as_of: str = "", limit: int = 5) -> str:
+    """Which stocks are expected to fall below their safety level in the next 30 days, most urgent first, with the date. It looks at every
+    material at every plant, so use it when the user asks what will run low, what to watch, or when something will run out. 'Likely' means the
+    projected stock goes below its safety stock; 'possible' means it could if things go a bit worse. It is a projection, not a promise: say so.
+    as_of is optional (YYYY-MM-DD, default today); limit is how many to list (1 to 20)."""
+    return get_runout_dates_impl(runtime.context, as_of, limit)
+
+
+@tool
 def compare_scenarios(runtime: ToolRuntime) -> str:
     """Show all the what-if scenarios run in this conversation, side by side. Use it when the user wants to compare scenarios."""
     return whatif.scenarios_as_text(runtime.state.get("scenarios", []))
@@ -284,4 +303,5 @@ DESK_TOOLS = [
     add_vendor_note,
     run_what_if,
     compare_scenarios,
+    get_runout_dates,
 ]

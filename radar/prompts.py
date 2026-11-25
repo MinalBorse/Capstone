@@ -25,7 +25,8 @@ def get_radar_prompt(ctx: RadarContext) -> str:
     if ctx.department in ("Logistics", "All"):
         desks.append(
             "## Planning desk\n- run_what_if calculates what happens to stock if a vendor's open orders arrive N days late. "
-            "compare_scenarios shows the scenarios of this conversation. It only asks 'what if nothing else changes?': it is not a forecast. Say so."
+            "compare_scenarios shows the scenarios of this conversation. It only asks 'what if nothing else changes?': it is not a forecast. Say so. "
+            "get_runout_dates lists the stocks expected to fall below their safety level in the next 30 days (likely or possible), most urgent first; it is a projection that assumes the usual ordering rhythm continues, not a promise. Say so."
         )
     if ctx.department in ("Purchasing", "Logistics", "All"):
         desks.append(

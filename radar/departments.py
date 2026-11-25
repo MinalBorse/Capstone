@@ -127,7 +127,7 @@ PURCHASING_TOOLS = {
     "get_vendor_scorecard",
     "add_vendor_note",
 }
-PLANNING_TOOLS = {"run_what_if", "compare_scenarios"}
+PLANNING_TOOLS = {"run_what_if", "compare_scenarios", "get_runout_dates"}
 DELIVERY_TOOLS = {
     "delivery_summary",
     "explain_delivery_change",

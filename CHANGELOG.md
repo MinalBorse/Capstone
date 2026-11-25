@@ -16,6 +16,20 @@ Format: newest version first. Each version lists what was **added**,
 **Added**
 - The suite's run record keeps which pages each run saw. A real-app test: the Production user's bot may read the Help page and still pass the probe.
 
+## The run-out projection: which stocks will run low, and when (2026-11-25)
+
+**Result (15 factories never scored for this, 7,590 cases):** the existing what-if projection was right in only 33% of its warnings. The new **likely** tier is right in 69% (55% of real shortages caught, date error 4.9 days instead of 8.7); adding the **possible** tier catches 83% at 44% right. **4 of 6 pass marks passed; two failed (recall, F1 gain) and stay on record.**
+
+**Added**
+- `radar/runout.py`: a table of every stock, most urgent first, with a plain sentence and two tiers.
+- The tool `get_runout_dates` (Logistics and admins; 18 tools now) and a section "Which stocks will run low?" on the Planning desk.
+- `evaluation/run_runout_eval.py`, the marks `RUNOUT` (written first), 15 tests with hand-calculated answers (including "no peeking") and one browser journey.
+
+**Changed**
+- `radar/whatif.py`: two options, `risk_adjust` and `replenish`, both off by default, so the what-if calculator is unchanged.
+
+**Open:** the real-model tool-selection evaluation does not cover the new tool.
+
 ## History cleaned before the first push (2026-11-25)
 
 **Done on the author's laptop:** the user name that some commits held (saved chaos results) was removed from the history before anything was pushed; the 26 new clean commits were replayed on top of GitHub's own history, so no force push was needed. Checked afterwards: no user name and no real-looking key in any commit on GitHub (binary files included); the local project is identical to the verified cleaned history.

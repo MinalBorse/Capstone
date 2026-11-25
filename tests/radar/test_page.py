@@ -139,7 +139,7 @@ def test_the_tool_matrix_on_the_admin_page_matches_the_real_department_tool_sets
     matrix = next(
         d.value for d in at.dataframe if "Tool" in d.value.columns
     )  # the table with a Tool column
-    assert len(matrix) == len(ALL_TOOLS) == 17
+    assert len(matrix) == len(ALL_TOOLS) == 18
     for department, tools in TOOLS_BY_DEPARTMENT.items():
         offered = set(matrix.loc[matrix[department] == "Yes", "Tool"])
         assert offered == tools, department
