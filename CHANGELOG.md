@@ -16,6 +16,12 @@ Format: newest version first. Each version lists what was **added**,
 **Added**
 - The suite's run record keeps which pages each run saw. A real-app test: the Production user's bot may read the Help page and still pass the probe.
 
+## History cleaned before the first push (2026-11-25)
+
+**Done on the author's laptop:** the user name that some commits held (saved chaos results) was removed from the history before anything was pushed; the 26 new clean commits were replayed on top of GitHub's own history, so no force push was needed. Checked afterwards: no user name and no real-looking key in any commit on GitHub (binary files included); the local project is identical to the verified cleaned history.
+
+**Documented:** entry D2 in `docs/SIMULATION_AND_TESTING_LOG.md` (nine findings, three of them my own mistakes) and the history paragraph in `docs/SECURITY_ASSESSMENT.md`.
+
 ## Figures and exact times (2026-11-25)
 
 **Added**

@@ -1,6 +1,6 @@
 # Simulation and testing log
 
-**Risk Radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-11-25 at about 11:16 UTC with the author's four Windows chaos runs (section 5, C3 to C6), the cause finder improvement (section 3, A6) and a flaky test of mine (C7) and the repository secret check (D1).**
+**Risk Radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-11-25 at 12:13 UTC with the author's four Windows chaos runs (section 5, C3 to C6), the cause finder improvement (section 3, A6), a flaky test of mine (C7), the repository secret check and the history clean-up (section 5b, D1 and D2), four figures and the exact times of every package.**
 This is the complete record of every AI simulation, the front-end simulation (browser journeys and browser bots) and the chaos bots: what each one is, what it found, what was improved, what was learned and what it cannot tell you.
 
 ---
@@ -105,6 +105,7 @@ The times are read from the files themselves. Figure 1 draws the same table.
 | 2026-11-25 | 10:51:01 | `radar_flaky_test_fix` | A less aggressive burst test and a deterministic test that a writer waits for a busy database |
 | 2026-11-25 | 11:19:48 | `radar_hygiene` | The secret check: path scrubber, guard tests, ignore rules |
 | 2026-11-25 | 11:29:42 | `radar_diagrams` | Four figures, this exact-time table and the git timeline script (the time is when this row was written; the zip was built a few minutes later) |
+| 2026-11-25 | 12:13:23 | `radar_history_notes` | The entry D2 about cleaning the history, and the figures updated (the time is when this row was written; the zip was built a few minutes later) |
 
 ### 2.3 Your commits, to fill in the exact times
 
@@ -488,7 +489,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 
 ---
 
-## 5b. Part D: the repository secret check
+## 5b. Part D: the repository secret check and the history clean-up
 
 ### D1. The secret check before sharing the repository (2026-11-25)
 
@@ -506,13 +507,35 @@ Commits you made today, in order (the hash and message are from your terminal; a
 
 - **Guards added (6 tests):** no real-looking key anywhere in the project, no personal path in a saved result or document, the ignore rules that must exist, the scrubber itself, and that the chaos report scrubs a traceback. I checked that the two main guards **fail** on a planted path and a planted key.
 - **Learned:** a secret check should look for personal data as well as keys, and a command with a result limit can hide the answer.
-- **Limits:** git history keeps what was committed earlier, including the user name in the first chaos reports; cleaning history needs `git filter-repo`, and any key found there must be revoked first. The key search covers the shapes of OpenRouter, LangSmith and AWS keys only.
+- **Limits:** the key search covers the shapes of OpenRouter, LangSmith and AWS keys only. The user name that git history kept in the first chaos reports was removed before the first push (see D2).
+
+### D2. Cleaning the user name out of the history before the first push (2026-11-25)
+
+- **Window:** on the author's laptop after the `radar_diagrams` package (built 11:29:54 UTC). The exact times are in `docs/GIT_TIMELINE.md`; the push was rejected right after the commit made at 11:46:27 UTC.
+- **Why:** 24 commits had not been pushed, and some of them held the author's Windows user name inside saved chaos results (D1-5). Cleaning history is easy before the first push and nearly impossible after it.
+- **How it was done:** every step was first tested on a toy repository built like the real one, and the real one was changed only after the toy behaved.
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| D2-1 | GitHub's copy held **no** user name (text and binary search); only the unpushed commits did. The search that said so was text-only, which later turned out to be blind to binary files (D2-4). | positive | confirmed |
+| D2-2 | **My advice to keep a backup branch was wrong.** `git filter-repo` rewrites every branch, so the "backup" lost the name too. A **bundle file outside the project** is a real backup, and a test showed that it keeps the old history. | my mistake | corrected before it mattered |
+| D2-3 | After the rewrite the push was **rejected (non-fast-forward)**, although I had said it would be a plain push. Cause: GitHub's own "Initial commit" (made by the course submission bot) is **signed**, `filter-repo` strips signatures, so 36 commits got new hashes. The files were identical (same tree, empty diff): the name was **not** in them. | my mistake (a wrong prediction) | understood and fixed |
+| D2-4 | `git grep -I` skips binary files, and `filter-repo --replace-text` does not rewrite them. Checks must use `git grep -a`. | test flaw | fixed in the commands |
+| D2-5 | **The fix:** keep GitHub's own commits and replay only the 26 new, clean commits on top (`git cherry-pick`), so no force push is needed. | design | implemented |
+| D2-6 | A failed cherry-pick leaves a half-finished operation behind. `--quit` clears it; `--abort` would have moved the branch back. An untracked backup file also blocked the first replay. | process | learned |
+| D2-7 | **My unsafe block:** a block I labelled "when the push has worked" was run after a failed step. Its `git reset --hard` moved `main` back to GitHub's old state and a `git add -A` pushed one extra commit that added `streamlit_app.py.bak`. The 26 commits survived on a rewritten tip, were recovered and replayed, and the push was again a normal fast-forward. | my mistake | fixed; the extra commit stays (the file is removed again by a replayed commit) |
+| D2-8 | **Final checks, all clean:** no user name in any commit on GitHub (binary files included); no real-looking key in any commit; the local project is identical to the cleaned history (empty diff); 97 commits on GitHub, then 98 with the timeline commit; 1,235 tests passed on the laptop (52 skipped). | positive | confirmed |
+| D2-9 | **Clean-up:** the rescue label, the backup bundle, the replace list and the rewrite state were deleted, and the old objects were removed from the local `.git` folder. | hygiene | done |
+
+- **Improved:** the repository can be shared without the user name, no history was forced, and a procedure for cleaning history now exists that was tested before it was used.
+- **Learned:** test a risky procedure on a toy copy first (it found five problems before they touched the real repository); never give a block of commands labelled by an outcome that contains a destructive command, and guard it so that it refuses to run after a failed step; "nothing printed" can mean "the search was blind", so say what a search cannot see.
+- **Limits:** no force push was made, so GitHub's earlier objects were not removed; this was never needed, because they never held the name. The accidental extra commit and its misleading message remain in the history. The procedure was tested with git on Linux, and the Windows run confirmed it, apart from the mistakes above.
 
 ---
 
 ## 6. What was improved today
 
-![Figure 4. All 59 findings in the tables of this log by kind, and what became of them: all 9 app bugs fixed, 4 items still open.](images/findings_by_kind.png)
+![Figure 4. All 68 findings in the tables of this log by kind, and what became of them: all 9 app bugs fixed, 4 items still open.](images/findings_by_kind.png)
 
 *Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The four open items are the `$0.000` cost display, the draft code shown to the buyer, the Google fonts and the picture-only tables (partly fixed).*
 
