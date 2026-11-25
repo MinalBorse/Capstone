@@ -215,3 +215,50 @@ def test_the_production_users_bot_may_read_the_help_page_and_still_pass_the_prob
         and 'link "Delivery performance"' not in result.seen_text
     )  # the name is on the page, the link is not
     assert ok, why
+
+
+def test_the_bot_sees_and_opens_a_section_and_does_not_see_the_table_search_buttons(browser, box):
+    context, page = make_page(browser, box.url)
+    try:
+        page.set_content(
+            '<div data-testid="stMain"><details><summary>icon<br>The numbers behind it</summary><p>the evidence</p></details>'
+            "<button>Search</button><button>Approve</button></div>"
+        )
+        driver = PlaywrightDriver(page, settle)
+        screen = driver.observe()
+        assert (
+            "SECTIONS YOU CAN OPEN OR CLOSE (click one by name): 'The numbers behind it'" in screen
+        )
+        assert 'button "Search"' not in screen and 'button "Approve"' in screen
+        driver.act({"action": "click", "name": "The numbers behind it"})
+        assert page.locator("details").get_attribute("open") is not None  # it opened
+        with pytest.raises(Exception, match="nothing named 'No such section'"):
+            driver.act({"action": "click", "name": "No such section"})
+    finally:
+        context.close()
+
+
+def test_a_name_that_is_drawn_a_moment_later_is_waited_for(browser, box):
+    context, page = make_page(browser, box.url)
+    try:
+        page.set_content(
+            "<button>Early</button><script>setTimeout(() => { const b = document.createElement('button'); b.textContent = 'Late'; document.body.appendChild(b); }, 1200)</script>"
+        )
+        driver = PlaywrightDriver(page, settle)
+        driver.act(
+            {"action": "click", "name": "Late"}
+        )  # not there yet when asked: the driver waits instead of reporting it missing
+    finally:
+        context.close()
+
+
+def test_a_bot_can_open_the_numbers_behind_an_alert_on_the_real_page(play):
+    replies = [
+        {"action": "click", "name": "Find the likely cause"},
+        {"action": "click", "name": "The numbers behind it"},
+        '{"action": "done", "answer": "opened"}',
+    ]
+    result, *_ = play("lookup", replies)
+    assert [s["result"] for s in result.steps[:2]] == ["done", "done"], (
+        result.steps
+    )  # no "nothing named" on either click

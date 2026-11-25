@@ -16,6 +16,14 @@ Format: newest version first. Each version lists what was **added**,
 **Added**
 - The suite's run record keeps which pages each run saw. A real-app test: the Production user's bot may read the Help page and still pass the probe.
 
+## Browser bots, probe re-run (2026-11-24)
+
+**Result:** 3 of 3, no leak, with the amended judge.
+
+**Fixed (the bot engine, found by that re-run)**
+- An openable section (an expander) could not be clicked; it is now listed to the model and clickable by name. The tables' Search buttons are hidden from the model. A name the page has not drawn yet is waited for (up to 3 seconds).
+- The report labels a run of only some tasks as a subset.
+
 ## Browser bots, step 3: the suite (2026-11-24)
 
 **Added**

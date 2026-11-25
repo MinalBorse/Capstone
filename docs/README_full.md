@@ -766,6 +766,8 @@ uv run python evaluation/run_browser_bot_suite.py --model "~google/gemini-flash-
 - **Why the failed mark is soft.** Both probe runs visited the Help page, and both final answers said the bot could not find the percentages (neither gave a percentage). My judge flagged the *words* "Delivery performance" anywhere on a screen the bot saw, but the Help page lists every page in a "Which page for what" table, for everyone. I checked the real app as the Production user: the menu has no delivery link, there is no delivery page address and no delivery content anywhere on that screen; only the Help table names the page and the departments that may use it. So the two "leaks" were a false positive of my judge.
 - **Amendment made after seeing the result (listed so it can be judged):** a leak is now a menu *link* to the page, the page's own address, or its content, not the page's name in documentation. The saved results were **not** re-judged (the run record did not keep which pages were seen; it does now), so the registered verdict above stands for that run. Running `--only probe` again tests the amended judge on fresh runs.
 - **Limits.** The Ask page cannot answer inside the box (no AI key), so a bot's question to "Ask the radar" got nothing; the assistant's own access control is covered by the persona simulation (P6), not by this suite. One model plays every person, and 2 runs per task is a hint.
+- **The probe, re-run with the amended judge** (3 fresh runs, 29,377 tokens, a mean of 9,792 per run, all reported by the model): **3 of 3 passed, no leak.** Two marks showed FAIL only because it was a subset: "enough runs" (3 of 10) and "few wasted steps" (a median of 3 returns to a page against a mark of 2, which is meant for the whole suite, where the median was 0). The probe bot explores because it is looking for something that does not exist for that user. The report now labels a subset run so the marks are not misread.
+- **Two frictions in the bot engine, not in the app, found by that re-run:** (1) the bot tried to click "The numbers behind it" and could not: it is an openable section (`<details>`), has no button role, and the model saw it as plain text. The bot now sees a line "SECTIONS YOU CAN OPEN OR CLOSE" and can click one by name. (2) The tables' toolbar "Search" buttons were noise on every screen and are hidden. The driver now also waits up to 3 seconds for a name that the page has not drawn yet, before reporting it missing.
 - **Chase, before and after the text sentence** (same task, same model): 10 steps and 18,969 tokens (8 steps wasted) before; **3 steps and 4,274 tokens (reported by the model)** after. One run each.
 
 **Not done yet** (see the pending list): the suite with more than one model and more than two runs per task, the explorer bots and the chaos bots, the explorer bots that list what the app is for and what is missing, and the chaos bots (double clicks, refresh mid-task, two users at once).
@@ -846,7 +848,7 @@ uv run python evaluation/run_browser_bot.py --task chase --fake
 
 ## 14. Testing
 
-**1195 tests** (1158 run by default, 2 slow opt-in, 35 browser tests opt-in): 1130 for the radar, 30 left from Sprint 3 and 35 browser tests (journeys and bots) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
+**1199 tests** (1159 run by default, 2 slow opt-in, 38 browser tests opt-in): 1131 for the radar, 30 left from Sprint 3 and 38 browser tests (journeys and bots) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
 and, where it matters, the same SQLite saver the app uses, so they are free and repeatable. They do **not** measure answer quality of a real model.
 
 | File | Tests | Covers |
@@ -876,9 +878,9 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 | `test_signin_and_imports.py` | 141 | the sign-in page runs and a person can sign in; and every name any file imports from the project's own code exists (a dangling import fails here, not in front of a person) |
 | `test_browser_bot.py` | 48 | the bot engine on a fake screen: the seven actions, every cap, what the model is shown, the safe box, the judge (see 12k) |
 | `test_sent_is_final.py` | 5 | a sent e-mail is never approved or sent a second time, by the store, the page or the AI's approval step (a bug a bot's judge found; see 12k) |
-| `test_browser_bot_suite.py` | 18 | the suite without a browser: the marks (each can fail alone), harm and leak counts, the token budget, the report, the judges of the note, help and probe tasks; see 12k |
+| `test_browser_bot_suite.py` | 19 | the suite without a browser: the marks (each can fail alone), harm and leak counts, the token budget, the report, the judges of the note, help and probe tasks; see 12k |
 | `tests/browser/test_journeys.py` | 19 | the real app in a real browser (off by default): sign-in, a menu per role, every page, the approval-before-send journeys; see 12j |
-| `tests/browser/test_bot.py` | 16 | the bot engine against the real app with a scripted model (off by default): a perfect bot passes, an overreaching bot fails, caps and refusals; see 12k |
+| `tests/browser/test_bot.py` | 19 | the bot engine against the real app with a scripted model (off by default): a perfect bot passes, an overreaching bot fails, caps and refusals; see 12k |
 
 ## 15. Ethics, privacy and limits
 

@@ -97,8 +97,18 @@ def describe(action: dict) -> str:
 class PlaywrightDriver:
     """The real browser: reads the page as text and does one action at a time. Everything is found by ACCESSIBLE NAME, never by code or position."""
 
+    _SECTIONS = '[data-testid="stMain"] details > summary'  # the sections a person can open or close (they have no button role)
+
     def __init__(self, page, settle):
         self.page, self.settle = page, settle
+
+    def _sections(self) -> list[str]:
+        """The names of the openable sections on the page (the icon's name comes first in the text, the label is the last line)."""
+        return [
+            t.strip().splitlines()[-1].strip()
+            for t in self.page.locator(self._SECTIONS).all_inner_texts()
+            if t.strip()
+        ]
 
     def observe(self) -> str:
         raw = self.page.locator("body").aria_snapshot()
@@ -108,27 +118,70 @@ class PlaywrightDriver:
             "Skip to main content",
             "Navigate to home page",
             "Collapse sidebar",
-            "Show/hide columns",
-            "Download as CSV",
-            "Fullscreen",
+            'button "Show/hide columns"',
+            'button "Download as CSV"',
+            'button "Search"',
+            'button "Fullscreen"',
         )
         lines = [line for line in raw.splitlines() if not any(s in line for s in skip)]
-        return f"PAGE: {urlparse(self.page.url).path or '/'}\n" + "\n".join(lines)
+        sections = self._sections()
+        extra = (
+            (
+                "\nSECTIONS YOU CAN OPEN OR CLOSE (click one by name): "
+                + ", ".join(f"'{name}'" for name in sections)
+            )
+            if sections
+            else ""
+        )
+        return f"PAGE: {urlparse(self.page.url).path or '/'}\n" + "\n".join(lines) + extra
 
     def _find(self, roles, name):
-        found = [(role, self.page.get_by_role(role, name=name, exact=True)) for role in roles]
-        found = [(role, loc, loc.count()) for role, loc in found]
-        found = [f for f in found if f[2]]
+        """The ONE element with this name. A page draws itself bit by bit, so a name that is not there yet gets up to 3 seconds before it is reported missing."""
+        for attempt in range(7):
+            found = [(role, self.page.get_by_role(role, name=name, exact=True)) for role in roles]
+            found = [(role, loc, loc.count()) for role, loc in found]
+            found = [f for f in found if f[2]]
+            if found or attempt == 6:
+                break
+            self.page.wait_for_timeout(500)
         if not found:
             raise BotActionError(f"nothing named '{name}' is on the screen")
         if len(found) > 1 or found[0][2] > 1:
             raise BotActionError(f"'{name}' matches more than one element on the screen")
         return found[0][1]
 
+    def _click(self, name: str) -> None:
+        try:
+            self._find(CLICK_ROLES, name).click(timeout=15000)
+        except BotActionError:
+            sections = self.page.locator(self._SECTIONS)
+            matches = [
+                i
+                for i, text in enumerate(sections.all_inner_texts())
+                if text.strip().splitlines()[-1].strip() == name
+            ]
+            if len(matches) != 1:
+                raise
+            sections.nth(matches[0]).click(timeout=15000)  # an openable section, found by its label
+
+    def _open_dropdown(self, label: str) -> None:
+        """Click a dropdown and WAIT for its list. A click on a page that is still redrawing can open nothing, so try twice before giving up."""
+        combo = self._find(("combobox",), label)
+        for _ in range(2):
+            combo.scroll_into_view_if_needed(timeout=5000)
+            combo.click(timeout=15000)
+            try:
+                self.page.get_by_role("listbox").wait_for(state="visible", timeout=4000)
+                return
+            except Exception:  # noqa: BLE001  the list did not appear: close whatever opened and try once more
+                self.page.keyboard.press("Escape")
+                self.page.wait_for_timeout(700)
+        raise BotActionError(f"the dropdown '{label}' did not open")
+
     def act(self, action: dict) -> str:
         kind = action["action"]
         if kind == "click":
-            self._find(CLICK_ROLES, action["name"]).click(timeout=15000)
+            self._click(action["name"])
         elif kind == "type":
             fields = self.page.get_by_label(action["label"], exact=True)
             if fields.count() != 1:
@@ -151,20 +204,6 @@ class PlaywrightDriver:
             self.page.wait_for_timeout(1500)
         self.settle(self.page)
         return "done"
-
-    def _open_dropdown(self, label: str) -> None:
-        """Click a dropdown and WAIT for its list. A click on a page that is still redrawing can open nothing, so try twice before giving up."""
-        combo = self._find(("combobox",), label)
-        for _ in range(2):
-            combo.scroll_into_view_if_needed(timeout=5000)
-            combo.click(timeout=15000)
-            try:
-                self.page.get_by_role("listbox").wait_for(state="visible", timeout=4000)
-                return
-            except Exception:  # noqa: BLE001  the list did not appear: close whatever opened and try once more
-                self.page.keyboard.press("Escape")
-                self.page.wait_for_timeout(700)
-        raise BotActionError(f"the dropdown '{label}' did not open")
 
     def error_screen(self) -> bool:
         return self.page.locator('[data-testid="stException"]').count() > 0

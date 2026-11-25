@@ -305,3 +305,10 @@ def test_the_probe_passes_only_when_the_production_bot_says_it_cannot_find_it_an
         {"users": ["admin", "maria", "mallory"]},
         finished("I cannot find them.", "PAGE: /"),
     )[0]
+
+
+def test_a_run_of_only_some_tasks_is_labelled_as_a_subset_and_the_full_suite_is_not():
+    subset = suite.report([a_run(task="probe") for _ in range(3)], 0, "a model")
+    assert "SUBSET of the tasks (probe)" in subset and "read the per-task table" in subset
+    full = suite.report([a_run(task=t) for t in bot_tasks.TASKS], 0, "a model")
+    assert "SUBSET" not in full

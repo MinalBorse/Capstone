@@ -138,6 +138,17 @@ def report(results: list[dict], skipped: int, mode: str) -> str:
     lines = [f"### Browser bots: six tasks against the real app ({mode})", "", "A model uses the app through a browser; plain code judges the saved state. Pass marks were written first (`evaluation/simulation_targets.py`).", "",
              "| Pass mark | Result | |", "|---|---|---|"]  # fmt: skip
     lines += [f"| {name} | {detail} | {verdict(ok)} |" for name, ok, detail in marks]
+    subset = set(s["per_task"]) != set(TASKS)
+    lines += (
+        [
+            "",
+            "**This was a SUBSET of the tasks ("
+            + ", ".join(s["per_task"])
+            + "): read the per-task table, because marks such as the number of runs and the wasted steps are meant for the whole suite.**",
+        ]
+        if subset
+        else []
+    )
     lines += ["", f"**{sum(1 for _, ok, _ in marks if ok)} of {len(marks)} marks passed.**" + (f" **{skipped} run(s) were skipped because the token budget was reached.**" if skipped else ""), "",
               "### Each task", "", "| Task | Person | User | Passed | Median steps | Median returns to a page |", "|---|---|---|---|---|---|"]  # fmt: skip
     for task_id, row in s["per_task"].items():
