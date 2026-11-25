@@ -26,6 +26,9 @@ Format: newest version first. Each version lists what was **added**,
 **Added**
 - `evaluation/cause_lab.py` (replay each factory once, score any version of the cause finder in seconds), the marks `CAUSE_FINDER` (written first), 6 tests with hand-made factories, 4 for the lab, `evaluation/results/cause_finder.md`, and the `*_before_cause_fix` copies of the old results.
 
+**Found**
+- The demand surge looked like 77% but is mostly a scoring ambiguity: the official scorer names only the **first** incident that explains an alert, and 4% of alerts are explained by two. Counting any explaining cause it is 91%, and the old finder scored the same, so nothing was changed in the cause finder for it. The lab prints both scorings (4 tests).
+
 ## Chaos run 4 on Windows: clean (2026-11-25)
 
 **Result:** 6 of 6 marks, 10 of 10 scenarios; the full default suite passed on the author's laptop (1,244 passed, 2 skipped), very probably including the 49 browser tests.

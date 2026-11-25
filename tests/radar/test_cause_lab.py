@@ -65,3 +65,86 @@ def test_the_build_is_resumable_and_does_not_rebuild_a_finished_factory(tmp_path
         1,
     )  # 8 was "built" by the stand-in, but no file appeared: still reported missing
     assert built == [8]
+
+
+# ---------------------------------------------------------------------------
+# The scoring ambiguity found on 2026-11-25: an alert that TWO incidents explain (a stock alert on a material with a master data error during
+# a demand surge) is marked right for one cause only, because the official scorer returns the FIRST matching incident.
+# ---------------------------------------------------------------------------
+KEY = [
+    {"incident_id": "I3", "incident_type": "DEMAND_SURGE", "start_date": "2026-07-12", "window_end": "2026-08-16", "entities": "F01;P1;R01;R03", "expected_alert_type": "STOCK_COVER_BREACH", "effect_entities": "", "effect_alert_type": ""},
+    {"incident_id": "I5", "incident_type": "MASTER_DATA_LEADTIME", "start_date": "2026-02-16", "window_end": "2026-05-17", "entities": "P1;R03", "expected_alert_type": "MASTER_DATA_LEADTIME_GAP", "effect_entities": "P1|R03", "effect_alert_type": "STOCK_COVER_BREACH"},
+    {"incident_id": "I1", "incident_type": "SUPPLIER_LEADTIME_DRIFT", "start_date": "2026-04-30", "window_end": "2026-07-14", "entities": "V10;R13", "expected_alert_type": "LEADTIME_DRIFT", "effect_entities": "P3|R13", "effect_alert_type": "STOCK_COVER_BREACH"},
+]  # fmt: skip
+
+
+def an_alert(entity, day, alert_type="STOCK_COVER_BREACH"):
+    return {"alert_type": alert_type, "entity": entity, "first_detected": day}
+
+
+def test_an_alert_that_two_incidents_explain_lists_both_and_the_official_scorer_names_only_the_first():
+    from radar import simulator
+    from radar.alerts import Alert
+
+    both = an_alert("P1|R03", "2026-07-26")  # on the master data material, during the demand surge
+    assert lab.explaining_all(both, KEY) == ["DEMAND_SURGE", "MASTER_DATA_LEADTIME"]
+    official = simulator.explaining_incident(
+        Alert(
+            alert_id="a", message="m", department="Logistics", severity="warn", evidence={}, **both
+        ),
+        KEY,
+    )
+    assert (
+        official["incident_type"] == "DEMAND_SURGE"
+    )  # the first match wins: the master data answer would be marked wrong
+
+
+def test_the_labs_rule_agrees_with_the_official_scorer_on_the_first_match_and_on_no_match():
+    from radar import simulator
+    from radar.alerts import Alert
+
+    cases = [
+        an_alert("P1|R03", "2026-07-26"),
+        an_alert("P1|R03", "2026-03-01"),
+        an_alert("P3|R13", "2026-06-01"),
+        an_alert("P2|R99", "2026-06-01"),
+        an_alert("P1|R03", "2026-09-30"),
+    ]
+    for case in cases:
+        official = simulator.explaining_incident(
+            Alert(
+                alert_id="a",
+                message="m",
+                department="Logistics",
+                severity="warn",
+                evidence={},
+                **case,
+            ),
+            KEY,
+        )
+        mine = lab.explaining_all(case, KEY)
+        assert (official["incident_type"] if official else None) == (mine[0] if mine else None), (
+            case
+        )  # the same first answer: only the extra matches are new
+
+
+def test_an_alert_explained_by_one_incident_has_one_acceptable_cause_and_an_unexplained_one_has_none():
+    assert lab.explaining_all(an_alert("P3|R13", "2026-06-01"), KEY) == ["SUPPLIER_LEADTIME_DRIFT"]
+    assert lab.explaining_all(an_alert("P2|R99", "2026-06-01"), KEY) == []
+
+
+def test_the_table_shows_the_any_explaining_cause_view_when_the_result_has_it():
+    result = json_copy(BEFORE)
+    result.update({"right_any": 8, "accuracy_any": 0.8, "ambiguous_alerts": 3})
+    result["per_cause"]["vendor_slowdown"]["right_any"] = 5
+    result["per_cause"]["master_data_error"]["right_any"] = 3
+    text = lab.table(result)
+    assert (
+        "ANY incident that explains the alert has that cause: 8 of 10 (80%); 3 alerts are explained by more than one cause"
+        in text
+    )
+    assert "vendor_slowdown: strict 2 of 6 (33%), any explaining cause 5 of 6 (83%)" in text
+
+
+def json_copy(value):
+    return json.loads(json.dumps(value))

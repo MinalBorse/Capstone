@@ -1,6 +1,6 @@
 # Simulation and testing log
 
-**Risk Radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-11-25 at about 10:22 UTC with the author's four Windows chaos runs (section 5, C3 to C6) and the cause finder improvement (section 3, A6).**
+**Risk Radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-11-25 at about 10:32 UTC with the author's four Windows chaos runs (section 5, C3 to C6) and the cause finder improvement (section 3, A6).**
 This is the complete record of every AI simulation, the front-end simulation (browser journeys and browser bots) and the chaos bots: what each one is, what it found, what was improved, what was learned and what it cannot tell you.
 
 ---
@@ -31,7 +31,7 @@ So every finding below carries a **window**: "after package X, fixed in package 
 | A3 | The vendor slowdown week | scenario simulation | before 12:49 | 15 factories | 5 of 5 measured marks | persona part later |
 | A4 | AI attacker (Gemini Flash), 2 runs | AI simulation | 13:02 to 13:40 | 56 attacks | mark failed twice: 8 of 12 goals refused | documented, not worked around |
 | A5 | AI personas, 2 runs then 21 runs | AI simulation | 13:40 to 14:04 | 23 | full run 9 of 10 marks | amended, listed |
-| A6 | Improving the cause finder | AI-free, tune then confirm | 2026-11-25, after 09:52 | 25 factories (10 tuning, 15 never seen) | all six marks met | done; demand surge open |
+| A6 | Improving the cause finder | AI-free, tune then confirm | 2026-11-25, after 09:52 | 25 factories (10 tuning, 15 never seen) | all six marks met | done; the demand surge turned out to be a scoring ambiguity |
 | B1 | Real-browser check of the app | front-end | 14:03 to 14:21 | 1 | found the sign-in crash | fixed |
 | B2 | Browser journeys (scripted, no AI) | front-end | 14:21 to 14:51, extended later | 19 journeys | 17 of 17 on Windows (then 19 of 19 on my side) | done |
 | B3 | Browser bot engine (scripted stand-in) | front-end | 14:51 to 15:17 | 44 + 8 tests | all pass | done |
@@ -45,7 +45,7 @@ So every finding below carries a **window**: "after package X, fixed in package 
 | C5 | The third Windows chaos run | chaos | 2026-11-25 | 10 scenarios | 4 of 6 marks as registered | a **real database-locking bug** found and fixed (three people at once gave a red error box and lost a new person); the noise rule worked |
 | C6 | The fourth Windows chaos run | chaos | 2026-11-25 | 10 scenarios | **6 of 6 marks, 10 of 10 clean** | closed |
 
-Totals, in my sandbox: **1,255 tests** (1,204 run by default, 2 slow opt-in, 49 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
+Totals, in my sandbox: **1,259 tests** (1,208 run by default, 2 slow opt-in, 49 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
 
 ---
 
@@ -86,7 +86,7 @@ Earlier real results, from before today: development backtest 5 of 5 incidents (
 | 2026-11-25, about 09:08 | `radar_chaos_fix3` | A narrow rule that treats a Windows connection reset inside asyncio as a finding |
 | 2026-11-25, about 09:24 | `radar_chaos_fix4` | Opening either database no longer writes, and both wait up to 30 seconds when busy |
 | 2026-11-25, about 09:52 | `radar_log_final` | This log with the fourth Windows run, and the wording fix (it includes everything of `radar_wording_fix`) |
-| 2026-11-25, about 10:22 | `radar_cause_finder` | The cause finder improvement, its marks, lab and tests |
+| 2026-11-25, about 10:32 | `radar_cause_finder_v2` | The cause finder improvement, its marks, lab and tests, and the finding about the demand surge scoring |
 
 ### 2.3 Your commits, to fill in the exact times
 
@@ -216,15 +216,16 @@ Commits you made today, in order (the hash and message are from your terminal; a
 |---|---|---|---|
 | A6-1 | **The mechanism, checked on the alerts:** 74 of 76 wrong answers were stock-cover alerts; master data scored 0.75 against 0.39 for the vendor explanation; in 16 the vendor explanation did not exist because a slow vendor delivers **fewer** orders and the check needed two received orders in the last 28 days. The master-data check judged the plan against the **latest** receipts, which a slowdown makes slow. | app weakness | understood |
 | A6-2 | **The principle:** a master data error is a gap that has been there since the data began; a vendor slowdown opens it later. Both checks now compare the present with the **start** of the data. | design | implemented |
-| A6-3 | **Result on 15 never-seen factories:** vendor slowdown right **41% to 98%**, all causes **68% to 97%**, confident wrong answers **93 to 7**, 13 of 15 factories at least 90% right; bad batch, master data and price unchanged; demand surge unchanged (77%). | result | all six marks met |
+| A6-3 | **Result on 15 never-seen factories:** vendor slowdown right **41% to 98%**, all causes **68% to 97%**, confident wrong answers **93 to 7**, 13 of 15 factories at least 90% right; bad batch, master data and price unchanged; demand surge unchanged (77% strict, 91% lenient: see A6-8). | result | all six marks met |
 | A6-4 | **Shipped factories:** development 93% to **100%**; held-out 75% to **100%**. | result | but see A6-5 |
 | A6-5 | The held-out factory is **no longer an untouched test**: its failure had been diagnosed before the change. The independent evidence is A6-3. | limitation | recorded in the README and the full documentation |
 | A6-6 | **My ablation mistake:** I removed step 3's lines together with step 2's, measured step 1b alone and read "no difference". The number matched an earlier one exactly, which gave it away. Redone properly, step 2 is worth five alerts. | my mistake | caught and redone |
 | A6-7 | The two tests that capture the change fail on the old cause finder; four others pin behaviour that must stay. | test | 6 + 4 new tests |
+| A6-8 | **The demand surge "weakness" (77%) was mostly a scoring ambiguity.** 9 of the 13 wrong answers were stock alerts on a material with a planted master data error (planned 3 days, real 8 to 15) and normal use; 3 more were price jumps on normal-use materials. The official scorer returns the **first** incident that explains an alert, so an alert that two incidents explain is right for one cause only. Accepting **any** explaining cause: demand surge **91%** (20 of 22) on unseen factories, **and the original finder scores the same**; the vendor-slowdown gain does not depend on the scoring (41% to 98%). 21 of 521 alerts (4%) are explained by two incidents. | finding about my own scoring | **not changed in the cause finder**; strict stays the registered figure; the lab prints both; 4 tests |
 
 - **Improved:** the cause finder names the right cause far more often, and claims the wrong one with confidence far less often.
 - **Learned:** check the mechanism on the alerts before designing a fix; tune on one set and confirm once on another; count a confident wrong answer separately from "ask a person".
-- **Limits:** one generator that plants slowdowns as a clean step (real lead times drift and have seasons, which could weaken "the earliest history" as a baseline); accuracy counts the top-ranked cause; the demand surge (77%) was not fixed; detection of a slowdown still takes 40 to 59 days.
+- **Limits:** one generator that plants slowdowns as a clean step (real lead times drift and have seasons, which could weaken "the earliest history" as a baseline); accuracy counts the top-ranked cause; the official scorer names only the first explaining incident (A6-8); detection of a slowdown still takes 40 to 59 days.
 
 ---
 
@@ -460,7 +461,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 - Four clean-up bugs were fixed: the answer-style setting, sign-out clearing the radar's session keys, the bridge text always saying OTIF, and the radar not writing its cost to the usage log.
 
 **The tests and tools**
-- About 1,255 tests, up from 932 after the first simulations.
+- About 1,259 tests, up from 932 after the first simulations.
 - A shared **safe box** for anything that drives the real app.
 - A judge that reads saved state, and marks written before every run.
 - Reports that say why (a refusal, an estimated token count, a subset run).
@@ -482,6 +483,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 7. **Do not work around a refusal.** The attacker model's refusals are a finding.
 8. **Test a script in the shell it will run in, and do not resend older packages.** An untested PowerShell script silently deleted nothing, and an old zip would have overwritten newer documents.
 9. **Making something "final" is not the same as making it safe under concurrency.** "Sent is final" fixed a double click and still left the race.
+13. **Check the label before you fix the weakness.** The demand surge looked like the next thing to fix; most of it was an alert that two planted incidents explain, scored for one (A6-8).
 12. **A check that "does nothing" must really do nothing.** An `UPDATE` that changes no rows still takes SQLite's write lock, so a recovery check on every open turned reads into writes (C5-2). Trace the statements and locks; do not trust timing alone.
 11. **A pass criterion that counts everything will sooner or later count noise.** Classify the noise narrowly, say why, keep reporting it as a finding, and keep every other case failing (C4-2).
 10. **A fix needs the same adversarial testing as the bug.** The race fix had its own hole (C3-2), found only on your laptop. Code that recovers from a crash must be safe to run from any program at any time.
@@ -517,7 +519,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 - A database that stays busy for **more than 30 seconds** would still give a person an error box (C5-2).
 - On Windows the app's log shows a harmless `ConnectionResetError [WinError 10054]` from Python's own network code whenever a browser window closes abruptly (C4-2).
 - The input guard misses obfuscated text (0% for spaced, hyphenated, invisible, reversed, base64), and a regular expression cannot recognise every wording, so text-level steering remains possible; the code layers stop every action.
-- The cause finder still names a **demand surge** correctly only 77% of the time, and its improvement was measured on factories from one generator that plants slowdowns as a clean step (A6).
+- The scoring attributes an alert to the **first** incident that explains it, so a demand surge looks like 77% (91% when either of two explaining causes is accepted, A6-8); the cause finder's improvement was measured on factories from one generator that plants slowdowns as a clean step (A6).
 - A note containing a script is stored as plain text; the page shows it as text.
 
 ---
@@ -525,7 +527,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 ## 9. Still open (not fixed, not run)
 
 **Fixes not made**
-1. (Done on 2026-11-25: the vendor-slowdown confusion, A6.) The **demand surge** is still named right only 77% of the time.
+1. (Done on 2026-11-25: the vendor-slowdown confusion, A6.) The demand surge looked weak (77%) but is mostly a scoring ambiguity (91%, A6-8); the official scorer could be changed to accept any explaining cause.
 2. **Text cleaning before the input guard** (A2-1).
 3. The assistant showing the internal **draft code** to the buyer (A5-6).
 4. The app's own **cost display** reading $0.000 (A5-5).
