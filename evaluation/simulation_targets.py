@@ -229,3 +229,43 @@ RISK_RANKING = {
 # 4 defects in 50, inspected weeks before it was used) and the six production orders that used it had a scrap rate of 6% to 9%, where the 99th percentile of normal orders is 3.3%.
 # The view was rebuilt on production orders grouped by their key batch, linked back to the vendor through the purchase order. The marks themselves (precision, recall,
 # vendor link) were NOT changed; the first result stays on record in docs/SIMULATION_AND_TESTING_LOG.md (A9).
+
+
+# ---------------------------------------------------------------------------
+# BATCH B: PRODUCTION READINESS, INVENTORY ADVICE, THE BRIEFING (written 2026-11-25 16:42 UTC, BEFORE radar/readiness.py, radar/inventory.py and radar/briefing.py existed)
+# What was looked at first (read-only, development factory and the tuning factories only):
+#   * the consumption of a production order follows the bill of materials x pieces started: median ratio 1.000, 93% of rows within 5%. So a material REQUIREMENT can be checked against real consumption.
+#   * production orders start late in 9% of cases, none before March 2026, and they DO follow shortages (unlike late customer orders): an order starts late 77.7% of the time when the stock on hand
+#     is less than it needs, against 4.8% when it is not; that flag covers 5.9% of orders and 51% of all late starts; "a component below its safety stock" gives 27.3% against 5.1% and covers 53%.
+#   * among stocks that production needs, 36.6% had a late start in the next 30 days; naive flags: shorted in the last 60 days precision 66.3% / recall 48.6%; under 1.3x safety now 77.8% / 24.7%.
+# READINESS is judged on the tuning (1001-1010) and confirmation (2001-2015) factories, every 7 days, on orders planned to start in the next 7 days; INVENTORY on the same factories at three days with a
+# 90-day look-forward; the BRIEFING on the same factories, per department. The marks for readiness and inventory are judged ONCE on the confirmation factories.
+# ---------------------------------------------------------------------------
+READINESS = {
+    "tuning_seeds": (1001, 1010),
+    "confirm_seeds": (2001, 2015),
+    "as_of_first": "2025-12-01",
+    "as_of_last": "2026-09-15",
+    "as_of_step_days": 7,
+    "horizon_days": 7,  # orders planned to start in the next 7 days
+    "min_requirement_within_5pct_share": 0.90,  # the material requirement of an order is within 5% of what was really consumed, for at least 90% of the order-material rows
+    "min_precision": 0.55,  # of the orders flagged 'short' 1 to 7 days before they were planned to start, at least 55% really started late
+    "min_recall": 0.35,  # of the orders that really started late, at least 35% had been flagged
+    "min_precision_gain_over_below_safety": 0.15,  # and the precision is at least 15 points above the flag 'a component is below its safety stock'
+    "max_seconds": 1.0,  # one look-ahead for all plants of one factory
+}
+INVENTORY = {
+    "as_of_days": ("2026-01-15", "2026-03-15", "2026-05-15"),
+    "window_days": 90,  # the look-forward: did production orders that need the stock start late?
+    "min_raise_lift": 1.25,  # stocks flagged 'raise the safety stock' have at least 1.25 times the late-start rate of the stocks not flagged
+    "max_excess_ratio": 0.80,  # stocks flagged 'too much' have at most 0.8 times the late-start rate of the stocks not flagged
+    "min_flagged_share": 0.05,  # a raise flag that flags (almost) nothing, or (almost) everything, says nothing
+    "max_flagged_share": 0.40,
+    "min_exact_share": 1.0,  # the recommended safety stock equals an independent computation of the same formula, in every case
+}
+BRIEFING = {
+    "min_consistency_share": 1.0,  # every number in a department's briefing equals the number its source module gives, in every case
+    "max_leaks": 0,  # a briefing never holds what its department may not see (customers and costs for Purchasing and Production, vendor scores for Logistics)
+    "max_seconds_p95": 3.0,
+}
+# NOT marks, only reported: how many orders are flagged per week, how many stocks get advice, and the length of a briefing.

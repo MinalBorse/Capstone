@@ -6,10 +6,13 @@ Every run of the chaos, browser-bot and persona scripts is saved in `evaluation/
 
 | Date and time (UTC) | Script | Mode | Model | Commit | Verdict | Official report replaced? | Record |
 |---|---|---|---|---|---|---|---|
+| 2026-11-25 17:23:26 | briefing_eval | full | none | unknown | 3 of 3 marks passed | yes | `runs/briefing_eval_20261125-172326Z.md` |
+| 2026-11-25 17:11:17 | inventory_eval | full | none | unknown | 4 of 4 marks passed | yes | `runs/inventory_eval_20261125-171117Z.md` |
+| 2026-11-25 17:09:23 | readiness_eval | full | none | unknown | 3 of 5 marks passed | yes | `runs/readiness_eval_20261125-170923Z.md` |
 | 2026-11-25 16:15:41 | cost_of_delay_eval | full | none | unknown | 2 of 2 marks passed | yes | `runs/cost_of_delay_eval_20261125-161541Z.md` |
 | 2026-11-25 16:12:27 | notice_eval | full | none | unknown | 3 of 3 marks passed | yes | `runs/notice_eval_20261125-161227Z.md` |
 | 2026-11-25 16:10:11 | quality_eval | full | none | unknown | 3 of 3 marks passed | yes | `runs/quality_eval_20261125-161011Z.md` |
 | 2026-11-25 16:09:35 | vendor_risk_eval | full | none | unknown | 2 of 3 marks passed | yes | `runs/vendor_risk_eval_20261125-160935Z.md` |
 | 2026-11-25 15:13:19 | impact_eval | full | none | unknown | 4 of 4 marks passed | yes | `runs/impact_eval_20261125-151319Z.md` |
 
-5 run(s) saved.
+8 run(s) saved.

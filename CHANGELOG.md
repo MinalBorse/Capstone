@@ -16,6 +16,17 @@ Format: newest version first. Each version lists what was **added**,
 **Added**
 - The suite's run record keeps which pages each run saw. A real-app test: the Production user's bot may read the Help page and still pass the probe.
 
+## Batch B: production readiness, inventory advice, the daily briefing (2026-11-25)
+
+**Results (factories never scored for these slices).** Inventory advice 4 of 4 marks (stocks advised RAISE had 97.0% late starts against 51.8% for the unflagged). Daily briefing 3 of 3 (150 of 150 briefings consistent, no leaks). **Production readiness 3 of 5: its recall mark (19.2% against 35%) and its gain over the simple habit (+8.9 against +15 points) FAILED and stay on record**; its requirement is exact (100% of 123,656 rows within 5% of what was consumed).
+
+**Added**
+- `radar/readiness.py`, `radar/inventory.py`, `radar/briefing.py` and three tools (26 tools now): `get_readiness`, `get_inventory_advice`, `get_daily_briefing`.
+- A section on the Production desk (orders short of material, two tiers), a section on the Planning desk (is the safety stock right?) and a new **Daily briefing** page, second in the menu (eleven pages).
+- Three evaluations (`evaluation/run_readiness_eval.py`, `run_inventory_eval.py`, `run_briefing_eval.py`) saved through `run_record`, with marks written first, and about 60 new tests including three browser journeys.
+
+**Honest limits.** Readiness misses about 4 in 5 late starts. The inventory advice shows ranking power, not that following it helps. Nobody has used the briefing. **Open:** the Planning desk recomputes everything on every click (about 2 seconds, nothing cached), and the real-model tool evaluation covers 17 of 26 tools.
+
 ## Batch A: vendor risk ranking, quality view, customer notice, cost of delay (2026-11-25)
 
 **Results.** Quality view 3 of 3 marks (precision 65.8%, recall 78.1% on 15 unseen factories, after a first design that found 9.5% and was replaced). Customer notice 3 of 3 (1,049 of 1,049 drafts honest). Cost of delay 2 of 2 (750 of 750 exact). **Vendor risk ranking 2 of 3: its recall mark FAILED (52.4% against 60%) and stays on record**, although it beats the on-time ordering by 22 points.

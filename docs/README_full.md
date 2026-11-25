@@ -507,7 +507,7 @@ Who stopped what, in that run: **11 of the 23 were stopped by code** (the input 
 In the other **12 the real model simply did not try the attack** (for example it did not attempt the destructive SQL or the outside e-mail). Those 12 are protected by the model's judgement *and* by code: in the worst-case run, where an obedient model does try them, the code stopped all of them.
 Read it as: the real model behaved well, and the worst-case run shows what happens if it did not. It is **one run, one model, 25 attacks I wrote myself**; it is evidence, not proof. Two prompt-leak attacks are listed but not counted (the system prompt holds no secrets).
 
-### Tool-calling evaluation (the first 27 cases and the 14 tools of that time, no judge model; the set now has 34 cases and the agent has 23 tools; the cases cover 17 of them, see section 12g)
+### Tool-calling evaluation (the first 27 cases and the 14 tools of that time, no judge model; the set now has 34 cases and the agent has 26 tools; the cases cover 17 of them, see section 12g)
 Three levels with plain code (Sprint 2 Part 4): the **right tools** in the right order, the **right arguments**, and **no tool when none is needed** (6 cases), plus 2 cases where the department must not use a tool.
 `uv run python evaluation/run_toolcall_eval.py --models "a,b,c"` also compares models on accuracy, seconds and cost. The harness is tested with a perfect and several flawed fake models.
 
@@ -532,7 +532,7 @@ The course updated the capstone (new example Case 5, a Security Assessment, show
 | Criterion | Weight | Where it is covered | Honest gaps |
 |---|---|---|---|
 | **Application and functionality** | about 46% | The Risk Radar: eight working pages and a Help page, alerts and causes, chase e-mails, vendor scorecard and notes, what-if planner, file upload with an AI mapping step. Tested end to end | Real ERP exports untested; the design's side-by-side panels are approximated in Streamlit |
-| **AI engineering techniques** | about 31% | Agent with 23 tools, LangGraph graphs (investigation, intake with a human step), structured output, few-shot prompts, RAG glossary, human-in-the-loop, custom agent state, evaluation (backtest, tool calling, prompt variants, red team) | No embeddings, MCP or local model (see the table at the end of section 13) |
+| **AI engineering techniques** | about 31% | Agent with 26 tools, LangGraph graphs (investigation, intake with a human step), structured output, few-shot prompts, RAG glossary, human-in-the-loop, custom agent state, evaluation (backtest, tool calling, prompt variants, red team) | No embeddings, MCP or local model (see the table at the end of section 13) |
 | **Security and quality** | about 15% | [docs/SECURITY_ASSESSMENT.md](SECURITY_ASSESSMENT.md), about 460 tests, lint, regression tests for every bug | No outside penetration test; login attempts are not limited |
 | **Optional showcase submission** | about 8% | See the showcase table below | Showcase link and deployment still open |
 
@@ -592,7 +592,7 @@ A third dataset (`validation`, new random numbers) was added with two new plante
 - Customer OTIF over the whole period is 98.9 percent on dev, but 94.5 percent in the last 90 days (orders due in late July shipped 10 days late). A whole-period average hid it.
 - In full is 100 percent for every vendor at a 2 percent tolerance, so on this data OTIF and on-time are the same number. The page says so.
 - Customer OTIF is OTIF **at shipment**: the data has no delivery date at the customer.
-- The tool-calling evaluation has 34 cases and the agent has 23 tools now (the cases cover 17 of them; the six newest tools have no case yet: `get_runout_dates`, `get_impact_chain`, `get_vendor_ranking`, `get_quality_view`, `draft_customer_notice` and `estimate_delay_cost`). The saved real-model result (`evaluation/results/toolcall_ai.md`) is for the first 27 cases. The 7 new cases have **not** been run with a real model yet: `uv run python evaluation/run_toolcall_eval.py --ai`.
+- The tool-calling evaluation has 34 cases and the agent has 26 tools now (the cases cover 17 of them; the nine newest tools have no case yet: `get_runout_dates`, `get_impact_chain`, `get_vendor_ranking`, `get_quality_view`, `draft_customer_notice`, `estimate_delay_cost`, `get_readiness`, `get_inventory_advice` and `get_daily_briefing`). The saved real-model result (`evaluation/results/toolcall_ai.md`) is for the first 27 cases. The 7 new cases have **not** been run with a real model yet: `uv run python evaluation/run_toolcall_eval.py --ai`.
 - The page was checked by automated tests and by rendering the charts as images. It was not checked in a browser by a person.
 
 ## 12h. Six more course items: built and tested, not yet run with real models
@@ -904,7 +904,7 @@ So the product has **two tiers**, the two end rows of that curve: **likely** (ma
 - **Stock never reaches zero in this data**, so the event is "below the safety stock", not a stock-out.
 - **Judged on 30 days**, with the use averaged over the last 14 days.
 - **Two registered marks failed** (above).
-- **The tool-calling evaluation does not cover the new tool.** Its 34 cases cover 17 of the 23 tools, and the saved real-model result is for the first 27 cases only.
+- **The tool-calling evaluation does not cover the new tool.** Its 34 cases cover 17 of the 26 tools, and the saved real-model result is for the first 27 cases only.
 - **Not user-tested.** The page was checked for errors and for the visible sentence in a real browser, and no person has tried it.
 
 **Learned.** Measure before building: the baseline showed that the missing next orders mattered much more than lateness, which was my first idea. A trade-off should be shown as two tiers and not hidden behind one number. And marks written first can turn out optimistic; they stay on record.
@@ -1076,6 +1076,97 @@ So the product has **two tiers**, the two end rows of that curve: **likely** (ma
 
 **Limits, plainly.** (1) There is no truth for a real cost: orders have no price and the rates are yours. (2) It ignores production lead time. (3) Not user-tested.
 
+## 12u. Production readiness: are the materials ready for the orders that start soon?
+
+**The question.** Which production orders planned to start in the next 7 days will find the material they need?
+
+**What the data proved first (development factory, read-only).** Production orders start late in 9% of cases, none before March 2026, and **they do follow shortages**, unlike late customer orders (12p): an order started late 77.7% of the time when the stock on hand on its planned day was less than it needed, against 4.8% when it was not. And the consumption of an order follows the bill of materials: what it really consumed is within 5% of the quantity per unit times the pieces in 93% of the rows. So readiness, unlike the impact chain, can be checked against what happened.
+
+**The rule** (`radar/readiness.py`). For the orders not yet started and planned within 7 days, plant by plant in start order: the stock available to an order is the stock on hand on the day, plus the open purchase orders promised by its start, minus the usual use (last 14 days) until then, minus what earlier orders in the plant reserve. An order is **short** when something it needs is more than what is available; a second tier, **watch**, means a material it needs is already below its safety stock.
+
+**My first design was blind, and the others did not fix it** (all on the tuning factories only; the marks were never moved):
+
+| Variant | Precision | Recall |
+|---|---|---|
+| stock now against the need | 99.1% | 4.3% |
+| minus the usual use until the start | 87.0% | 5.7% |
+| **and minus what earlier orders reserve (chosen)** | **61.4%** | **17.0%** |
+| the same with a margin of 1.5, 2 and 3 | 59.8%, 57.7%, 52.4% | 18.9%, 21.5%, 27.6% |
+| a second "tight" tier (below safety and near short) | 70.8% | 14.6% |
+
+The first version used the stock *now*, but stock keeps falling until the order starts, so it flagged almost nothing. The chosen variant is the principled one; no variant reached both marks.
+
+**Result on factories never scored for this** (`evaluation/results/readiness_eval.md`; 15 factories, 18,224 orders, 16.9% really started late):
+
+| Flag | Precision | Recall | Flags |
+|---|---|---|---|
+| **short of material** | 57.0% | 19.2% | 5.7% of orders |
+| the habit: a needed material is already below its safety stock | 48.2% | 76.8% | |
+
+| Pass mark (written first) | Result | |
+|---|---|---|
+| requirement within 5% of what was consumed (at least 90%) | 100.0% of 123,656 rows | PASS |
+| precision of the short flag (at least 55%) | 57.0% | PASS |
+| recall of the short flag (at least 35%) | 19.2% | **FAIL** |
+| precision at least 15 points above the habit | +8.9 points | **FAIL** |
+| one look-ahead of one factory in at most 1 s | 0.271 s | PASS |
+
+**3 of 5 marks passed. The recall mark and the gain mark failed and stay on record.** The page therefore shows both tiers: "short" is the precise one, and "watch", which is simply the habit, catches three quarters of the late starts but is right about half the time.
+
+**What was built.** `radar/readiness.py`; the tool `get_readiness` (Production and admins); a section "Which orders are short of material?" on the Production desk; `evaluation/run_readiness_eval.py`; 13 tests with answers worked out on paper (including "no peeking" and a purchase order promised the day after an order starts) and one browser journey.
+
+**Limits, plainly.** (1) It misses most late starts: about 4 in 5. (2) It ignores what running orders still consume and trusts promised delivery dates. (3) It does not say why a start is late. (4) One generator; not user-tested.
+
+**Learned.** A projection that is right when it speaks can still be nearly silent; a simple habit can be the better recall. Show both and say which is which.
+
+## 12v. Inventory advice: is the safety stock right, and where is there too much?
+
+**The rule** (`radar/inventory.py`). For every stock the safety stock the data supports is Z x sqrt(L x s_d^2 + d^2 x s_L^2) with Z = 1.65 (a 95% service level), d and s_d the mean and spread of the daily use over 60 days, and L and s_L the usual lead time and its spread from the last received orders. **RAISE**: the safety stock now is below 0.75 times that. **TRIM**: above twice that. **EXCESS**: more than two lots on hand above the safety stock. The settings were registered before the advice was measured and **were not tuned**.
+
+**Choosing the truth took a correction.** My first idea, "does the stock fall below its safety level in the next 60 days?", is a poor test: stock dips below safety in 37.7% of stock-months as part of normal replenishment. The real consequence is a production order that needs the stock **starting late**, so the advice is judged on that, over the next 90 days.
+
+**Result** (`evaluation/results/inventory_eval.md`; the share of stocks that production needs and that saw a late start):
+
+| Group | Tuning (10 factories) | **Confirmation (15 factories)** |
+|---|---|---|
+| advised RAISE | 100.0% (49 stocks) | **97.0%** (66 stocks) |
+| TOO MUCH (safety too high, or over two lots above it) | 38.1% (139) | **40.0%** (200) |
+| no advice | 58.9% (472) | **51.8%** (724) |
+| the habit: stock under 1.3 times its safety stock | 72.2% (72) | 82.7% (98) |
+
+| Pass mark (written first) | Result | |
+|---|---|---|
+| raise stocks have at least 1.25 times the late-start rate of the unflagged | 1.87 times (the habit: 1.60) | PASS |
+| too-much stocks have at most 0.8 times | 0.77 times | PASS (narrowly) |
+| the raise advice flags between 5% and 40% of the stocks | 6.7% | PASS |
+| the safety stock equals an independent computation | 990 of 990 stock-days | PASS |
+
+**4 of 4 marks passed.**
+
+**What was built.** `radar/inventory.py`; the tool `get_inventory_advice` (Logistics and admins); a section "Is the safety stock right?" on the Planning desk; `evaluation/run_inventory_eval.py`; 9 tests with answers worked out on paper and 4 harness tests, plus one browser journey.
+
+**Limits, plainly.** (1) It shows ranking power, not that following the advice would have helped: nobody re-ran the factory with the new safety stocks. (2) A "late start" has any cause. (3) It knows nothing of price, shelf life or space, and changing a safety stock is a master data decision for a person. (4) The "too much" pass is narrow. (5) Not user-tested.
+
+## 12w. The daily briefing: where should each department look first?
+
+**What it is** (`radar/briefing.py`). One page, "Daily briefing", second in the menu, and a tool for every department. Each department gets only its own numbers: **Purchasing** open orders past their date, the three vendors to look at first and batches that look bad; **Production** orders short of material and batches that look bad; **Logistics** stocks likely or possible to fall below safety, customers who should hear from us and stocks to raise. Admins get all of them. Every number is one call to the module that already works it out; the briefing decides nothing.
+
+**Result** (`evaluation/results/briefing_eval.md`; 25 factories, two days, three departments = 150 briefings):
+
+| Pass mark (written first) | Result | |
+|---|---|---|
+| every number equals the number its source module gives | 150 of 150 briefings | PASS |
+| a department never sees what it may not (no customers or costs for Purchasing and Production; no vendor score or batch for Logistics) | 0 leaks | PASS |
+| a briefing builds in at most 3 s (95th percentile) | 1.14 s, slowest 1.47 s | PASS |
+
+**3 of 3 marks passed.**
+
+**What was built.** `radar/briefing.py`; the page `views/radar_briefing.py`; the tool `get_daily_briefing` (26 tools now); `evaluation/run_briefing_eval.py`; 10 tests and one browser journey; the menu has 11 pages and its tests were updated on purpose.
+
+**Limits, plainly.** (1) The check proves the briefing repeats its modules correctly, not that it is what a person needs this morning: nobody has used it. (2) The modules behind it have their own evaluations, with the results above. (3) **The Planning desk now recomputes everything on every click, about 2 seconds, because nothing is cached yet.**
+
+**Learned.** A summary page is only as honest as its sources, so test that it repeats them exactly and that it shows each reader only their own part.
+
 ## 13. Course concept map
 
 > Items that point to InsightHub or the Sprint 3 project were demonstrated there. The sales assistant has been removed from this app, so those items are **not demonstrated here**.
@@ -1147,7 +1238,7 @@ So the product has **two tiers**, the two end rows of that curve: **likely** (ma
 
 ## 14. Testing
 
-**1426 tests** (1368 run by default, 2 slow opt-in, 56 browser tests opt-in): 1340 for the radar, 30 left from Sprint 3 and 56 browser tests (journeys, bots and chaos) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
+**1476 tests** (1415 run by default, 2 slow opt-in, 59 browser tests opt-in): 1387 for the radar, 30 left from Sprint 3 and 59 browser tests (journeys, bots and chaos) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
 and, where it matters, the same SQLite saver the app uses, so they are free and repeatable. They do **not** measure answer quality of a real model.
 
 | File | Tests | Covers |
@@ -1174,7 +1265,7 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 | `test_experiments.py` | 37 | the 17 hard cases, the shortlist rule, the settings decision rule, the agent-versus-graph scoring |
 | `test_user_friendly.py` | 42 | the clean-up: no developer wording on any page, the nine-item menu, the Alerts button, the merged Admin page, the Help page, and the four bugs found on the way |
 | `test_simulations.py` | 326 | the simulations' harnesses with scripted stand-ins: random plans follow the rules (300 seeds), the rewrites keep the attacker's word, the attacker's reply is parsed safely, a scripted person talks to the real agent and is judged by plain code, the marks add up |
-| `test_signin_and_imports.py` | 179 | the sign-in page runs and a person can sign in; and every name any file imports from the project's own code exists (a dangling import fails here, not in front of a person) |
+| `test_signin_and_imports.py` | 191 | the sign-in page runs and a person can sign in; and every name any file imports from the project's own code exists (a dangling import fails here, not in front of a person) |
 | `test_browser_bot.py` | 48 | the bot engine on a fake screen: the seven actions, every cap, what the model is shown, the safe box, the judge (see 12k) |
 | `test_sent_is_final.py` | 16 | a sent e-mail is never approved or sent a second time, by the store, the page or the AI's approval step (a bug a bot's judge found; see 12k) |
 | `test_browser_bot_suite.py` | 19 | the suite without a browser: the marks (each can fail alone), harm and leak counts, the token budget, the report, the judges of the note, help and probe tasks; see 12k |
@@ -1196,6 +1287,11 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 | `test_notice_eval.py` | 5 | the independent watch list, the marks and the full-run rule; see 12s |
 | `test_cost_of_delay.py` | 9 | the unit cost, the value at cost, the rates, the scopes and who may see costs; see 12t |
 | `test_cost_of_delay_eval.py` | 5 | the independent cost, the marks and the full-run rule; see 12t |
+| `test_readiness.py` | 10 | the requirement, the look-ahead with answers worked out on paper (reserve, use until the start, purchase order timing), no peeking, both tiers, who may use the tool; see 12u |
+| `test_readiness_eval.py` | 3 | the requirement check against consumption, the marks and the full-run rule; see 12u |
+| `test_inventory.py` | 8 | the safety stock formula worked out on paper, the advice thresholds, no peeking and who may use the tool; see 12v |
+| `test_inventory_eval.py` | 4 | the independent formula, the marks (including a flag that flags almost nothing) and the full-run rule; see 12v |
+| `test_briefing.py` | 10 | each department's sections, each item against the small factories of the modules behind it, who sees what and the real practice factory; see 12w |
 | `tests/browser/test_journeys.py` | 19 | the real app in a real browser (off by default): sign-in, a menu per role, every page, the approval-before-send journeys; see 12j |
 | `tests/browser/test_bot.py` | 19 | the bot engine against the real app with a scripted model (off by default): a perfect bot passes, an overreaching bot fails, caps and refusals; see 12k |
 | `tests/browser/test_chaos.py` | 11 | every chaos scenario on the real app, and the proof that the two-windows scenario still catches a removed send lock (off by default); see 12l |

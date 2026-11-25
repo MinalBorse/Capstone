@@ -88,7 +88,7 @@ def test_the_readme_is_short_and_points_to_the_full_documentation():
     text = (ROOT / "README.md").read_text(encoding="utf-8")
     assert len(text.splitlines()) <= 150, "the README should be a page, not a book"
     assert "docs/README_full.md" in text and "docs/SECURITY_ASSESSMENT.md" in text
-    assert "Only two of the ten pages use a language model" in text
+    assert "Only two of the eleven pages use a language model" in text
     assert "not run with real models yet" in text.lower() or "Not run with real models yet" in text
 
 

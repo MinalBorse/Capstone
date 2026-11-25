@@ -584,7 +584,7 @@ def test_each_department_is_only_offered_its_own_tools():
     assert "explain_cost_change" not in allowed_tools("Logistics") and allowed_tools(
         "Production"
     ) == allowed_tools("Production") - {"run_what_if", "send_chase_email"}
-    assert allowed_tools("All") == ALL_TOOLS and len(ALL_TOOLS) == 23
+    assert allowed_tools("All") == ALL_TOOLS and len(ALL_TOOLS) == 26
 
 
 def test_the_tool_filter_hides_tools_from_the_model():

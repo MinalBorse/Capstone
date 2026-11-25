@@ -8,7 +8,7 @@ from datetime import date  # the replay end date
 import pandas as pd  # tables for display
 import streamlit as st  # the front-end library
 
-from radar import config, cost_of_delay, desk, impact, notice, runout, whatif
+from radar import config, cost_of_delay, desk, impact, inventory, notice, runout, whatif
 from radar import page as radar_page
 from radar.departments import ROLES_THAT_CAN_SEE_COSTS
 
@@ -133,6 +133,16 @@ if ctx.role in ROLES_THAT_CAN_SEE_COSTS:
 else:
     st.caption("Costs are shown to managers, stewards and admins.")
 
+st.subheader("Is the safety stock right?")
+st.caption(
+    "A standard formula (95% service level) from the daily use of the last 60 days and the lead time of the last received orders gives the safety stock the data supports. "
+    "RAISE: the safety stock is below 0.75 times that. Too high: above twice that. Excess: more than two lots on hand above the safety stock. Changing a safety stock is a decision for a person."
+)
+stock_rows = inventory.stock_advice(tables, as_of)
+st.write(inventory.advice_as_text(stock_rows, as_of, 3).split("\n")[0])
+_advice = inventory.advice_frame(stock_rows)
+if len(_advice):
+    st.dataframe(_advice, hide_index=True, width="stretch")
 st.subheader("What if a vendor is late?")
 
 st.caption(

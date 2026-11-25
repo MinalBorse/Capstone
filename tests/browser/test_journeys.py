@@ -21,6 +21,7 @@ from tests.browser.conftest import USERS  # noqa: E402
 
 LABELS = [
     "Alerts",
+    "Daily briefing",
     "Ask the radar",
     "Delivery performance",
     "Purchasing desk",
@@ -35,6 +36,7 @@ MENUS = {
     "admin": LABELS,
     "maria": [
         "Alerts",
+        "Daily briefing",
         "Ask the radar",
         "Delivery performance",
         "Purchasing desk",
@@ -44,13 +46,14 @@ MENUS = {
     ],
     "lena": [
         "Alerts",
+        "Daily briefing",
         "Ask the radar",
         "Delivery performance",
         "Planning desk",
         "Approvals and audit",
         "How it works",
     ],
-    "paul": ["Alerts", "Ask the radar", "Production desk", "How it works"],
+    "paul": ["Alerts", "Daily briefing", "Ask the radar", "Production desk", "How it works"],
     "newbie": ["Alerts", "How it works"],
 }
 FORBIDDEN = [
@@ -460,3 +463,73 @@ def test_approving_the_same_chase_email_twice_sends_it_only_once(new_page, app_s
     page.wait_for_timeout(2000)
     assert len(state()["outbox"]) == before + 1
     expect(page.get_by_text("already sent")).to_be_visible()
+
+
+def test_the_daily_briefing_gives_each_department_its_own_numbers_and_nothing_else(
+    new_page, app_server
+):
+    """Purchasing, Production and Logistics each open the briefing: a plain sentence per item, and nobody sees another department's data."""
+    for user, department in (
+        ("maria", "Purchasing"),
+        ("paul", "Production"),
+        ("lena", "Logistics"),
+    ):
+        page = new_page()
+        sign_in(page, app_server["url"], user)
+        open_page(page, "Daily briefing")
+        settle(page)
+        page.get_by_text(f"Daily briefing for {department}").first.wait_for(timeout=15000)
+        body = page.inner_text("body")
+        assert "decides nothing" in body, user
+        if department == "Purchasing":
+            assert (
+                "Open orders past their date" in body
+                and "Customer 0" not in body
+                and "Production orders short" not in body
+            )
+        if department == "Production":
+            assert (
+                "Production orders short of material" in body
+                and "Customer 0" not in body
+                and "Open orders past their date" not in body
+            )
+        if department == "Logistics":
+            assert (
+                "Customers who should hear from us" in body
+                and "Vendors to look at first" not in body
+            )
+        assert_calm(page, f"the Daily briefing for {department}")
+
+
+def test_the_production_desk_says_in_one_sentence_which_orders_are_short_of_material(
+    new_page, app_server
+):
+    import re
+
+    page = new_page()
+    sign_in(page, app_server["url"], "paul")
+    open_page(page, "Production desk")
+    settle(page)
+    assert page.get_by_text("Which orders are short of material?").first.is_visible()
+    sentence = page.get_by_text(
+        re.compile("start in the next 7 days|no production order is planned")
+    ).first
+    sentence.wait_for(timeout=15000)
+    assert "A warning, not a promise" in page.inner_text("body")
+    assert_calm(page, "the Production desk with the readiness section")
+
+
+def test_the_planning_desk_says_in_one_sentence_where_the_safety_stock_looks_wrong(
+    new_page, app_server
+):
+    page = new_page()
+    sign_in(page, app_server["url"], "lena")
+    open_page(page, "Planning desk")
+    settle(page)
+    page.get_by_text("Is the safety stock right?").first.wait_for(
+        timeout=30000
+    )  # the page computes many sections one after the other: the last one is drawn last
+    sentence = page.get_by_text("to raise the safety stock of").first
+    sentence.wait_for(timeout=15000)
+    assert "decision for a person" in page.inner_text("body")
+    assert_calm(page, "the Planning desk with the safety stock advice")

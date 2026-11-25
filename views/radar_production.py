@@ -8,7 +8,7 @@ from datetime import date  # the replay end date
 import pandas as pd  # tables for display
 import streamlit as st  # the front-end library
 
-from radar import config, desk, quality
+from radar import config, desk, quality, readiness
 from radar import page as radar_page
 
 user, ctx = radar_page.start(
@@ -44,3 +44,19 @@ st.write(
 if suspect_batches:
     st.dataframe(quality.quality_frame(suspect_batches), hide_index=True, width="stretch")
     st.caption("This shows where the scrap points to. It does not prove the vendor caused it.")
+
+st.subheader("Which orders are short of material?")
+st.caption(
+    f"The production orders planned to start in the next {readiness.HORIZON_DAYS} days. 'Short' means the stock on hand plus the purchase orders promised by the start, minus the usual use and what earlier orders reserve, is less than the order needs. "
+    "'Watch' means a material it needs is already below its safety stock: it catches more late starts but is right less often. A warning, not a promise."
+)
+upcoming_orders = readiness.look_ahead(tables, as_of)
+st.write(readiness.readiness_as_text(upcoming_orders, as_of).split("\n")[0])
+if upcoming_orders:
+    st.dataframe(
+        readiness.readiness_frame(
+            [r for r in upcoming_orders if r["tier"] != "ready"] or upcoming_orders
+        ),
+        hide_index=True,
+        width="stretch",
+    )

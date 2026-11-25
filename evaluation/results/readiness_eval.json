@@ -1,0 +1,57 @@
+{
+ "tuning": {
+  "seeds": [
+   1001,
+   1002,
+   1003,
+   1004,
+   1005,
+   1006,
+   1007,
+   1008,
+   1009,
+   1010
+  ],
+  "requirement_rows": 82233,
+  "requirement_within_5pct": 1.0,
+  "orders": 12099,
+  "late_starts": 2482,
+  "precision": 0.6139,
+  "recall": 0.1704,
+  "flagged_share": 0.0569,
+  "baseline_precision": 0.5555,
+  "baseline_recall": 0.7542,
+  "base_rate_late": 0.2051,
+  "seconds_max": 0.293
+ },
+ "confirm": {
+  "seeds": [
+   2001,
+   2002,
+   2003,
+   2004,
+   2005,
+   2006,
+   2007,
+   2008,
+   2009,
+   2010,
+   2011,
+   2012,
+   2013,
+   2014,
+   2015
+  ],
+  "requirement_rows": 123656,
+  "requirement_within_5pct": 1.0,
+  "orders": 18224,
+  "late_starts": 3088,
+  "precision": 0.5702,
+  "recall": 0.192,
+  "flagged_share": 0.0571,
+  "baseline_precision": 0.4816,
+  "baseline_recall": 0.7681,
+  "base_rate_late": 0.1694,
+  "seconds_max": 0.271
+ }
+}

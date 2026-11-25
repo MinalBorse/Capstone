@@ -1,0 +1,18 @@
+{
+ "time_utc": "2026-11-25 17:11:17",
+ "script": "inventory_eval",
+ "mode": "full",
+ "model": "none",
+ "commit": "unknown",
+ "verdict": "4 of 4 marks passed",
+ "official": true,
+ "reason": "",
+ "files": [
+  "inventory_eval_20261125-171117Z.md",
+  "inventory_eval_20261125-171117Z.json"
+ ],
+ "official_files": [
+  "inventory_eval.md",
+  "inventory_eval.json"
+ ]
+}

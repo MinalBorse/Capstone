@@ -28,15 +28,18 @@ from langchain_core.messages import ToolMessage
 from langgraph.types import Command
 
 from radar import (
+    briefing,
     config,
     cost_of_delay,
     db,
     detectors,
     impact,
+    inventory,
     notice,
     privacy,
     purchasing,
     quality,
+    readiness,
     runout,
     store,
     vendor_risk,
@@ -341,6 +344,39 @@ def estimate_delay_cost_impl(
     return cost_of_delay.estimate_as_text(result)
 
 
+def get_readiness_impl(ctx: RadarContext, as_of: str = "", limit: int = 8) -> str:
+    """Which production orders that start in the next 7 days are short of material, or have a material already below its safety stock (Production and admins)."""
+    if ctx.department not in ("Production", "All"):
+        return "ERROR: this tool is for the Production department."
+    try:
+        day = purchasing.as_timestamp(as_of or config.SIM_TODAY)
+    except ValueError as error:
+        return f"ERROR: {error}"
+    return readiness.readiness_as_text(readiness.look_ahead(_tables(), day), day, limit=limit)
+
+
+def get_inventory_advice_impl(ctx: RadarContext, as_of: str = "", limit: int = 6) -> str:
+    """Which stocks need a higher safety stock, which hold too much, and which have more than two lots on hand above it (Logistics and admins)."""
+    if ctx.department not in ("Logistics", "All"):
+        return "ERROR: this tool is for the Logistics department."
+    try:
+        day = purchasing.as_timestamp(as_of or config.SIM_TODAY)
+    except ValueError as error:
+        return f"ERROR: {error}"
+    return inventory.advice_as_text(inventory.stock_advice(_tables(), day), day, limit)
+
+
+def get_daily_briefing_impl(ctx: RadarContext, as_of: str = "") -> str:
+    """The morning briefing for the user's department (admins: all three). Each department sees only its own numbers."""
+    try:
+        day = purchasing.as_timestamp(as_of or config.SIM_TODAY)
+    except ValueError as error:
+        return f"ERROR: {error}"
+    return briefing.briefing_as_text(
+        briefing.build(_tables(), day, ctx.department), day, ctx.department
+    )
+
+
 # ---------------------------------------------------------------------------
 # LAYER 2: what the AI sees (the docstring is the AI's manual)
 # ---------------------------------------------------------------------------
@@ -459,6 +495,30 @@ def estimate_delay_cost(
 
 
 @tool
+def get_readiness(runtime: ToolRuntime, as_of: str = "", limit: int = 8) -> str:
+    """Show which production orders planned to start in the next 7 days are SHORT of material (stock on hand plus purchase orders promised by the start, minus the usual use and what
+    earlier orders reserve) and which have a material already below its safety stock (WATCH). Use it when the user asks whether the material is ready for production or which orders
+    might start late. 'Short' is the precise tier and 'watch' the broad one; it is a warning, not a promise. as_of is optional (YYYY-MM-DD, default today); limit is how many orders to list (1 to 30)."""
+    return get_readiness_impl(runtime.context, as_of, limit)
+
+
+@tool
+def get_inventory_advice(runtime: ToolRuntime, as_of: str = "", limit: int = 6) -> str:
+    """Show where the safety stock looks wrong: stocks whose safety stock is below 0.75 times what the data supports (RAISE), above twice what it supports (TRIM), and stocks with more
+    than two lots on hand above the safety stock (EXCESS). The safety stock the data supports is a standard formula (95% service level) from the daily use and the lead time of the last
+    received orders. Changing a safety stock is a master data decision for a person: say so. as_of is optional (YYYY-MM-DD, default today); limit is how many stocks to list per kind (1 to 20)."""
+    return get_inventory_advice_impl(runtime.context, as_of, limit)
+
+
+@tool
+def get_daily_briefing(runtime: ToolRuntime, as_of: str = "") -> str:
+    """Give the morning briefing for the user's own department: Purchasing (overdue orders, the vendors to look at first, bad batches), Production (orders short of material, bad batches)
+    or Logistics (stocks likely to run low, customers who should hear from us, safety stock advice). Admins get all three. Use it when the user asks what they should look at today or
+    for a summary. Each number comes from the page that works it out; say that the briefing only tells where to look first. as_of is optional (YYYY-MM-DD, default today)."""
+    return get_daily_briefing_impl(runtime.context, as_of)
+
+
+@tool
 def compare_scenarios(runtime: ToolRuntime) -> str:
     """Show all the what-if scenarios run in this conversation, side by side. Use it when the user wants to compare scenarios."""
     return whatif.scenarios_as_text(runtime.state.get("scenarios", []))
@@ -478,4 +538,7 @@ DESK_TOOLS = [
     get_quality_view,
     draft_customer_notice,
     estimate_delay_cost,
+    get_readiness,
+    get_inventory_advice,
+    get_daily_briefing,
 ]

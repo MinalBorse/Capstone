@@ -1,6 +1,6 @@
 # Simulation and testing log
 
-**Risk Radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-11-25 at 16:24 UTC with the author's four Windows chaos runs (section 5, C3 to C6), the cause finder improvement (section 3, A6), a flaky test of mine (C7), the repository secret check and the history clean-up (section 5b, D1 and D2), the run-out projection, the impact chain and batch A (section 3, A7 to A12), the saving of every run (D3), four figures and the exact times of every package.**
+**Risk Radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-11-25 at 17:24 UTC with the author's four Windows chaos runs (section 5, C3 to C6), the cause finder improvement (section 3, A6), a flaky test of mine (C7), the repository secret check and the history clean-up (section 5b, D1 and D2), the run-out projection, the impact chain, batch A and batch B (section 3, A7 to A15), the saving of every run (D3), four figures and the exact times of every package.**
 This is the complete record of every AI simulation, the front-end simulation (browser journeys and browser bots) and the chaos bots: what each one is, what it found, what was improved, what was learned and what it cannot tell you.
 
 ---
@@ -44,6 +44,9 @@ So every finding below carries a **window**: "after package X, fixed in package 
 | A10 | The quality view | AI-free, tune then confirm | 2026-11-25, after 15:20 | 25 factories | 3 of 3 marks (after a failed first design) | built; Production desk added |
 | A11 | The customer notice | AI-free, exactness and honesty | 2026-11-25, after 15:20 | 25 factories, 4 days (100 cases, 1,049 drafts) | 3 of 3 marks | built; draft only, never sent |
 | A12 | The cost of delay | AI-free, exactness | 2026-11-25, after 15:20 | 25 factories, every vendor, 3 days (750 cases) | 2 of 2 marks | built; at cost, rates are the user's |
+| A13 | Production readiness | AI-free, tune then confirm | 2026-11-25, after 16:30 | 25 factories (10 tuning, 15 never scored) | 3 of 5 marks (recall and gain FAIL, kept on record) | built; two tiers, short and watch |
+| A14 | Inventory advice | AI-free, tune then confirm | 2026-11-25, after 16:30 | 25 factories (990 stock cases unseen) | 4 of 4 marks (one narrow) | built; ranking power, a person decides |
+| A15 | The daily briefing | AI-free, consistency and privacy | 2026-11-25, after 16:30 | 25 factories, 2 days (150 briefings) | 3 of 3 marks | built; new Daily briefing page |
 | B1 | Real-browser check of the app | front-end | 14:03 to 14:21 | 1 | found the sign-in crash | fixed |
 | B2 | Browser journeys (scripted, no AI) | front-end | 14:21 to 14:51, extended later | 19 journeys | 17 of 17 on Windows (then 19 of 19 on my side) | done |
 | B3 | Browser bot engine (scripted stand-in) | front-end | 14:51 to 15:17 | 44 + 8 tests | all pass | done |
@@ -58,7 +61,7 @@ So every finding below carries a **window**: "after package X, fixed in package 
 | C6 | The fourth Windows chaos run | chaos | 2026-11-25 | 10 scenarios | **6 of 6 marks, 10 of 10 clean** | closed |
 | C7 | A flaky test of mine on the laptop | test | 2026-11-25 | 1 of 1,263 tests | 1 failed once | fixed; cause not reproduced here |
 
-Totals, in my sandbox: **1,426 tests** (1,368 run by default, 2 slow opt-in, 56 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
+Totals, in my sandbox: **1,476 tests** (1,415 run by default, 2 slow opt-in, 59 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
 
 ---
 
@@ -116,6 +119,7 @@ The times are read from the files themselves. Figure 1 draws the same table.
 | 2026-11-25 | 14:51:43 | `radar_runs_and_polish` | Every run is saved (four runners wired) and the Planning desk table polished (the time is when this row was written; the zip was built a few minutes later) |
 | 2026-11-25 | 15:17:55 | `radar_impact_chain` | The impact chain: module, tool, two page sections, harness, marks, tests and the documents (the time is when this row was written; the zip was built a few minutes later) |
 | 2026-11-25 | 16:24:01 | `radar_batch_a` | Batch A: vendor risk ranking, quality view with a Production desk, customer notice, cost of delay: modules, tools, page sections, harnesses, marks, tests and the documents (the time is when this row was written; the zip was built a few minutes later) |
+| 2026-11-25 | 17:24:52 | `radar_batch_b` | Batch B: production readiness, inventory advice and the daily briefing (a new page): modules, tools, page sections, harnesses, marks, tests and the documents (the time is when this row was written; the zip was built a few minutes later) |
 
 ### 2.3 Your commits, to fill in the exact times
 
@@ -275,7 +279,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 | A7-4 | **Two registered marks FAIL on the unseen factories** (recall 55% against 80%, F1 gain +13 against +15); 4 of 6 pass. The marks were optimistic and were not edited. | limitation | recorded: the two FAILs stay on record |
 | A7-5 | My harness never ran the new variant at first: the first "rhythm" row equalled the existing projection exactly, which gave it away. The invalid file was overwritten and the harness fixed. | my mistake | fixed |
 | A7-6 | Two of my patches failed on code formatting and wrote nothing; both were caught before they could touch a result. | my mistake | fixed |
-| A7-7 | The real-model tool-selection evaluation does not cover the new tool `get_runout_dates` (its 34 cases cover 17 of 23 tools, and the saved real-model result is for the first 27 cases; the five newer tools have none either). | limitation | **open**: needs a real-model run |
+| A7-7 | The real-model tool-selection evaluation does not cover the new tool `get_runout_dates` (its 34 cases cover 17 of 26 tools, and the saved real-model result is for the first 27 cases; the nine newer tools have none either). | limitation | **open**: needs a real-model run |
 
 - **Improved:** a planner gets a list of every stock, most urgent first, with a date and two tiers, a plain sentence on the Planning page, and a tool for the assistant. The old what-if calculator is unchanged. The table was polished later the same day (see D3).
 - **Learned:** measure before building (the baseline showed that the missing next orders mattered far more than lateness, my first idea); show a trade-off as two tiers and not as one number; marks written first can be optimistic, and they stay on record.
@@ -367,6 +371,57 @@ Commits you made today, in order (the hash and message are from your terminal; a
 - **Improved:** a manager can put a number on what depends on a vendor, with the assumptions in view.
 - **Learned:** never invent a rate; and check the files, not memory, before saying what is done.
 - **Limits:** an upper bound; ignores production lead time; no user test.
+
+### A13. Production readiness (2026-11-25)
+
+- **Window:** in my sandbox on 2026-11-25, after the `radar_batch_a` package and before the `radar_batch_b` package (about 17:24:52 UTC). Nothing was run on your laptop yet. Plain code, no AI, free.
+- **What:** are the materials ready for the production orders that start in the next 7 days? **The marks (`READINESS`) were written first.** Full account: section 12u and `evaluation/results/readiness_eval.md`.
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| A13-1 | **Production orders do start late when material is short:** 77.7% of the time when the stock on hand on the planned day was less than the order needed, against 4.8% otherwise (development factory). So readiness, unlike the impact chain, can be checked against what happened. | finding | recorded |
+| A13-2 | The material requirement is exact: **100.0% of 123,656 order-material rows are within 5%** of what was really consumed. | result | confirmed |
+| A13-3 | **My first design was blind:** it compared the stock NOW with the need, but stock keeps falling until the order starts. On the tuning factories it flagged 0.9% of orders and found 4.3% of the late starts. | my mistake | fixed |
+| A13-4 | Four more variants were tried on the tuning factories only (usual use until the start, reserving what earlier orders take, a margin of 1.5 to 3, a second tight tier); none reached both marks. The principled one was kept, with two tiers (short, watch). The marks were not moved. | design | implemented |
+| A13-5 | **Two registered marks FAIL on the unseen factories:** recall 19.2% (mark 35%) and the precision gain over the habit +8.9 points (mark +15). Precision (57.0%), the requirement and the speed pass: 3 of 5. | limitation | recorded: the two FAILs stay on record |
+| A13-6 | The simple habit, a needed material already below its safety stock, catches **76.8%** of the late starts at 48.2% precision: the broad tier that the page shows next to the precise one. | finding | recorded |
+
+- **Improved:** Production sees the orders that look short, and a broader watch list, with the reason for each.
+- **Learned:** a projection that is right when it speaks can still be nearly silent; show the habit next to it.
+- **Limits:** it misses about 4 in 5 late starts; it ignores what running orders still consume; one generator; no user test; no case for the tool in the real-model evaluation.
+
+### A14. Inventory advice (2026-11-25)
+
+- **Window:** in my sandbox on 2026-11-25, after the `radar_batch_a` package and before the `radar_batch_b` package (about 17:24:52 UTC). Nothing was run on your laptop yet. Plain code, no AI, free.
+- **What:** is the safety stock right, and where is there too much stock? **The marks (`INVENTORY`) were written first.** Full account: section 12v and `evaluation/results/inventory_eval.md`.
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| A14-1 | A standard safety stock formula (95% service level, from the daily use and the lead time spread) with advice RAISE, TRIM and EXCESS. **The settings were registered before measuring and not tuned.** | design | implemented |
+| A14-2 | My first idea for the truth, "the stock falls below safety in the next 60 days", is a poor test: stock does so in **37.7%** of stock-months as part of normal replenishment. The advice is judged on the real consequence instead: a production order that needs the stock starting late, over the next 90 days. | finding | recorded |
+| A14-3 | **4 of 4 marks on the unseen factories:** stocks advised RAISE had a late-start rate of 97.0% against 51.8% unflagged (1.87 times, mark 1.25); TOO MUCH stocks 40.0% (0.77 times, mark at most 0.80, a narrow pass); 6.7% of stocks flagged; the formula equals an independent computation in 990 of 990 stock-days. | result | confirmed |
+| A14-4 | It shows ranking power, not that following the advice would have helped, and a late start has any cause. It knows nothing of price, shelf life or space; a person decides. | limitation | recorded |
+
+- **Improved:** Logistics sees which safety stocks look too low or too high, with the numbers behind it.
+- **Learned:** pick the truth for the question you really ask: a shortage is normal, a late start is the cost.
+- **Limits:** ranking power only; a narrow pass on TOO MUCH; no user test.
+
+### A15. The daily briefing (2026-11-25)
+
+- **Window:** in my sandbox on 2026-11-25, after the `radar_batch_a` package and before the `radar_batch_b` package (about 17:24:52 UTC). Nothing was run on your laptop yet. Plain code, no AI, free.
+- **What:** where should each department look first this morning? **The marks (`BRIEFING`) were written first.** Full account: section 12w and `evaluation/results/briefing_eval.md`.
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| A15-1 | Each department gets only its own numbers (admins all three), on a new **Daily briefing** page second in the menu and through a tool for every department. Every number is one call to the module that works it out. | design | implemented |
+| A15-2 | **3 of 3 marks:** every number equals its source module in 150 of 150 briefings; 0 leaks (no customers or costs for Purchasing and Production, no vendor score or batch for Logistics); 1.14 s at the 95th percentile. | result | confirmed |
+| A15-3 | A test caught "2 batchs": the shared plural helper only adds an s. | my mistake | fixed |
+| A15-4 | The check proves the briefing repeats its modules correctly, not that it is what a person needs this morning: nobody has used it. | limitation | recorded |
+| A15-5 | **The Planning desk now recomputes everything on every click, about 2 seconds** (run-out 0.49 s, impact chain 0.54 s, notice watch list 0.80 s, inventory 0.12 s). Nothing is cached yet. | limitation | **open**: not cached |
+
+- **Improved:** a person opens one page and sees where to look first, for their own department.
+- **Learned:** test that a summary repeats its sources exactly and shows each reader only their part.
+- **Limits:** no user test; the Planning desk is slow to redraw.
 
 ---
 
@@ -665,9 +720,9 @@ Commits you made today, in order (the hash and message are from your terminal; a
 
 ## 6. What was improved today
 
-![Figure 4. All 105 findings in the tables of this log by kind, and what became of them: all 10 app bugs fixed, 6 items still open.](images/findings_by_kind.png)
+![Figure 4. All 120 findings in the tables of this log by kind, and what became of them: all 10 app bugs fixed, 7 items still open.](images/findings_by_kind.png)
 
-*Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The six open items are the `$0.000` cost display, the draft code shown to the buyer, the Google fonts, the picture-only tables (partly fixed) the missing real-model evaluation of the two newest tools (run-out and impact chain), and the runners that do not yet save their runs.*
+*Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The seven open items are the `$0.000` cost display, the draft code shown to the buyer, the Google fonts, the picture-only tables (partly fixed) the missing real-model evaluation of the two newest tools (run-out and impact chain), the runners that do not yet save their runs, and the Planning desk that recomputes everything on every click.*
 
 **The app**
 - **The cause finder tells a vendor slowdown from a master data error** (A6): 41% to 98% on factories never looked at.
@@ -682,7 +737,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 - Four clean-up bugs were fixed: the answer-style setting, sign-out clearing the radar's session keys, the bridge text always saying OTIF, and the radar not writing its cost to the usage log.
 
 **The tests and tools**
-- About 1,426 tests, up from 932 after the first simulations.
+- About 1,476 tests, up from 932 after the first simulations.
 - A shared **safe box** for anything that drives the real app.
 - A judge that reads saved state, and marks written before every run.
 - Reports that say why (a refusal, an estimated token count, a subset run).

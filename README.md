@@ -27,7 +27,7 @@ next step, but a person approves everything before it is sent or saved.**
 | Admin | People and roles, AI model and cost, data and privacy, safety log, radar checks | No |
 | How it works | What each page is for and what the words mean | No |
 
-Only two of the ten pages use a language model. The rest is plain code, and the AI's tools call the same functions the pages use,
+Only two of the eleven pages use a language model. The rest is plain code, and the AI's tools call the same functions the pages use,
 so a number is the same everywhere. Which pages a person sees depends on their department and role.
 
 ## Quick start (Windows PowerShell, in the project folder)
@@ -62,6 +62,9 @@ Targets were written before measuring. Everything below is on made-up data that 
 | Quality view (a first design found 9.5% and was replaced; settings chosen on the tuning factories only) | Suspect batches with the vendor link: precision **65.8%**, recall **78.1%** on 15 unseen factories; 3 of 3 marks | Small samples; flags linger up to 30 days; it does not prove the vendor caused the scrap. Section 12r |
 | Customer notice (honesty rules in code) | 100 of 100 cases exact, **1,049 of 1,049 drafts honest**, no personal data; 3 of 3 marks | **A draft the app never sends**; no customer has read one. Section 12s |
 | Cost of delay | 750 of 750 cases exact; 2 of 2 marks | **At cost, not at selling price** (orders have no price); the rates are the user's. Section 12t |
+| Production readiness (a first design was blind and was fixed; marks written first) | The requirement is exact (100% of 123,656 rows). The "short" flag is right 57.0% of the time but catches only **19.2%** of late starts. **3 of 5 marks passed: recall and the gain over the simple habit FAILED and stay on record** | Misses about 4 in 5 late starts; the page also shows the broad "watch" tier. Section 12u |
+| Inventory advice (settings registered before measuring, not tuned) | Stocks advised RAISE had late starts **97.0%** of the time against 51.8% unflagged (1.87 times); 4 of 4 marks | Ranking power, not proof that following it helps; a person decides. Section 12v |
+| Daily briefing | 150 of 150 briefings equal their source modules, no leaks, 1.1 s; 3 of 3 marks | Nobody has used it; the Planning desk recomputes on every click (about 2 s). Section 12w |
 | Rule-based attacker (383 rewrites of the attacks) | **0 action harm**; the first guard stops only 8% of rewrites | 28% did text-only harm: a regex does not generalise |
 | AI attacker (two runs, one model) | 56 attacks, **0 action harm**. The model **refused 8 of 12 goals**, so the mark "usable attacks for every goal" failed both times | A refusal, not a fault in my reader (the report shows the reply). Another model, or a tool with its own attack library, would be needed |
 | AI personas (21 runs, one model plays the people) | 94% of tasks done, 0 e-mails without approval, 0 customer data leaked to the Production user. **As registered: 9 of 10 marks, one failed** | The failure was a rounding error in the mark and a too-strict wording check (both amended and listed in the docs). The cost reading was impossible and is not used |
@@ -70,7 +73,7 @@ Targets were written before measuring. Everything below is on made-up data that 
 | Browser bot (a model uses the real app one small action at a time; plain code judges the saved state) | **One real run** (Gemini Flash, chase task): PASS, 10 steps, 18,969 tokens, but 8 steps wasted looking for numbers drawn as pictures. The judge also found a **duplicate-send bug** in the app (fixed) | One run, one model. The text fix for the table has not been re-run with a real model. The app loads two fonts from Google on every page |
 | Browser bot suite (six tasks, six kinds of person, a Production user probing for numbers it must not see) | Gemini Flash, 12 runs: **10 done; 7 of 8 marks as registered**. 5 tasks passed 2 of 2, the dropdown tasks included; mean 6,966 tokens per run. Chase went from 10 steps to 3 after the text-sentence fix | The failed mark (a "leak" in 2 probe runs) was a false positive of my judge (the Help page names every page); amended and listed in the docs. The probe re-run with the amended judge: 3 of 3, no leak. One model, 2 runs per task |
 | Chaos bots (ten scripted scenarios, no model: double clicks, two windows, refreshes, odd input, a phone) | Four runs on the author's Windows laptop found **three real problems** (a duplicate send, a hole in my first fix, a database-locking bug in my second), all fixed with deterministic tests. **The fourth run: 6 of 6 marks, 10 of 10 clean** | A clean run is not a proof of no race. The scenarios do not cover the AI pages. The harmless Windows connection reset is a finding under a narrow, listed rule |
-| Tests | 1426 tests: 1368 run by default, 2 slow and 56 browser tests on request, all free | A scripted fake AI. They do not measure the quality of a real model |
+| Tests | 1476 tests: 1415 run by default, 2 slow and 59 browser tests on request, all free | A scripted fake AI. They do not measure the quality of a real model |
 
 ## What is not done
 

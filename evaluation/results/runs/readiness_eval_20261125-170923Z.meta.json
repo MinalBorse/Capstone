@@ -1,0 +1,18 @@
+{
+ "time_utc": "2026-11-25 17:09:23",
+ "script": "readiness_eval",
+ "mode": "full",
+ "model": "none",
+ "commit": "unknown",
+ "verdict": "3 of 5 marks passed",
+ "official": true,
+ "reason": "",
+ "files": [
+  "readiness_eval_20261125-170923Z.md",
+  "readiness_eval_20261125-170923Z.json"
+ ],
+ "official_files": [
+  "readiness_eval.md",
+  "readiness_eval.json"
+ ]
+}

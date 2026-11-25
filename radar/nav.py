@@ -25,6 +25,12 @@ PAGES = {
         "path": "views/radar_alerts.py",
         "icon": ":material/notifications:",
     },
+    "briefing": {
+        "group": "Monitor",
+        "title": "Daily briefing",
+        "path": "views/radar_briefing.py",
+        "icon": ":material/today:",
+    },
     "ask": {
         "group": "Monitor",
         "title": "Ask the radar",
@@ -87,7 +93,7 @@ def visible_page_keys(ctx: RadarContext | None, is_admin: bool) -> list[str]:
     """The keys of the pages this person sees, in menu order."""
     if ctx is None:  # nobody has given this user a department yet
         return ["alerts"] + (["admin"] if is_admin else []) + ["help"]
-    keys = ["alerts", "ask"]
+    keys = ["alerts", "briefing", "ask"]
     if ctx.department in ("Purchasing", "Logistics", "All"):
         keys += [
             "delivery"

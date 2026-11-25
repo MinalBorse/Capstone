@@ -1,0 +1,18 @@
+{
+ "time_utc": "2026-11-25 17:23:26",
+ "script": "briefing_eval",
+ "mode": "full",
+ "model": "none",
+ "commit": "unknown",
+ "verdict": "3 of 3 marks passed",
+ "official": true,
+ "reason": "",
+ "files": [
+  "briefing_eval_20261125-172326Z.md",
+  "briefing_eval_20261125-172326Z.json"
+ ],
+ "official_files": [
+  "briefing_eval.md",
+  "briefing_eval.json"
+ ]
+}

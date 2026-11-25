@@ -144,6 +144,9 @@ DELIVERY_TOOLS = {
 COST_OF_DELAY_TOOLS = {
     "estimate_delay_cost"
 }  # Logistics managers, stewards and admins: the role is checked inside the tool
+READINESS_TOOLS = {"get_readiness"}  # Production and admins
+INVENTORY_TOOLS = {"get_inventory_advice"}  # Logistics and admins: it advises, a person decides
+BRIEFING_TOOLS = {"get_daily_briefing"}  # every department: each sees only its own numbers
 TOOLS_BY_DEPARTMENT = {
     "Purchasing": (
         BASE_TOOLS
@@ -153,8 +156,9 @@ TOOLS_BY_DEPARTMENT = {
         | IMPACT_TOOLS
         | VENDOR_RISK_TOOLS
         | QUALITY_TOOLS
+        | BRIEFING_TOOLS
     ),
-    "Production": (BASE_TOOLS | COST_TOOLS | QUALITY_TOOLS),
+    "Production": (BASE_TOOLS | COST_TOOLS | QUALITY_TOOLS | READINESS_TOOLS | BRIEFING_TOOLS),
     "Logistics": (
         BASE_TOOLS
         | PLANNING_TOOLS
@@ -162,6 +166,8 @@ TOOLS_BY_DEPARTMENT = {
         | IMPACT_TOOLS
         | NOTICE_TOOLS
         | COST_OF_DELAY_TOOLS
+        | INVENTORY_TOOLS
+        | BRIEFING_TOOLS
     ),
 }
 ALL_TOOLS = (
@@ -175,6 +181,9 @@ ALL_TOOLS = (
     | QUALITY_TOOLS
     | NOTICE_TOOLS
     | COST_OF_DELAY_TOOLS
+    | READINESS_TOOLS
+    | INVENTORY_TOOLS
+    | BRIEFING_TOOLS
 )
 
 

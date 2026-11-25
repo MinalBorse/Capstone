@@ -16,6 +16,9 @@ def get_radar_prompt(ctx: RadarContext) -> str:
     where = "all departments" if ctx.department == "All" else f"the {ctx.department} department"
     policy = "" if ctx.department == "All" else DEPARTMENTS[ctx.department]["policy"]
     desks = []
+    desks.append(
+        "## Daily briefing\n- get_daily_briefing gives the morning briefing for this user's department: where to look first today. Each number comes from a page that works it out. It decides nothing. Say so."
+    )
     if ctx.department in ("Purchasing", "All"):
         desks.append(
             "## Purchasing desk\n- list_overdue_orders shows late orders by vendor. draft_chase_email prepares ONE email per vendor (written by code). "
@@ -29,6 +32,11 @@ def get_radar_prompt(ctx: RadarContext) -> str:
             "## Quality\n- get_quality_view lists the batches with a high scrap rate in the last 30 days (3 orders or more, 5% or more), with the vendor link from the purchase order. "
             "It shows where the scrap points to; it does not prove the vendor caused it. Say so."
         )
+    if ctx.department in ("Production", "All"):
+        desks.append(
+            "## Production desk\n- get_readiness lists the production orders that start in the next 7 days and are SHORT of material (precise) or have a material already below its safety stock (WATCH, broader). "
+            "It is a warning, not a promise: a delivery can be late. Say so."
+        )
     if ctx.department in ("Logistics", "All"):
         desks.append(
             "## Planning desk\n- run_what_if calculates what happens to stock if a vendor's open orders arrive N days late. "
@@ -36,7 +44,8 @@ def get_radar_prompt(ctx: RadarContext) -> str:
             "get_runout_dates lists the stocks expected to fall below their safety level in the next 30 days (likely or possible), most urgent first; it is a projection that assumes the usual ordering rhythm continues, not a promise. Say so. "
             "get_impact_chain shows who depends on a vendor: its materials, the products, the open customer orders and customers, and when the stock is projected to fall below safety. It shows exposure, never a prediction that an order will be late. Say so. "
             "draft_customer_notice prepares an honest DRAFT for a customer whose orders are due on or after a likely shortage; the app never sends it, a person must read it and send it. Say so."
-            " estimate_delay_cost values the open orders behind a vendor AT COST (they have no price) and, only if the user gives a penalty or carrying rate, a cost of waiting. Never invent a rate. It is an upper bound, not a forecast."
+            " estimate_delay_cost values the open orders behind a vendor AT COST (they have no price) and, only if the user gives a penalty or carrying rate, a cost of waiting. Never invent a rate. It is an upper bound, not a forecast. "
+            "get_inventory_advice shows where the safety stock looks wrong (RAISE, TRIM, EXCESS) from a standard formula; changing a safety stock is a decision for a person. Say so."
         )
     if ctx.department in ("Purchasing", "Logistics", "All"):
         desks.append(

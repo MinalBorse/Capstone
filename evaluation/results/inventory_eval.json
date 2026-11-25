@@ -1,0 +1,85 @@
+{
+ "tuning": {
+  "seeds": [
+   1001,
+   1002,
+   1003,
+   1004,
+   1005,
+   1006,
+   1007,
+   1008,
+   1009,
+   1010
+  ],
+  "stock_cases": 660,
+  "safety_exact": 660,
+  "safety_compared": 660,
+  "groups": {
+   "raise": {
+    "stocks": 49,
+    "late_rate": 1.0
+   },
+   "too_much": {
+    "stocks": 139,
+    "late_rate": 0.3813
+   },
+   "none": {
+    "stocks": 472,
+    "late_rate": 0.589
+   },
+   "naive": {
+    "stocks": 72,
+    "late_rate": 0.7222
+   }
+  },
+  "raise_lift": 1.698,
+  "too_much_ratio": 0.647,
+  "naive_lift": 1.226,
+  "raise_share": 0.0742
+ },
+ "confirm": {
+  "seeds": [
+   2001,
+   2002,
+   2003,
+   2004,
+   2005,
+   2006,
+   2007,
+   2008,
+   2009,
+   2010,
+   2011,
+   2012,
+   2013,
+   2014,
+   2015
+  ],
+  "stock_cases": 990,
+  "safety_exact": 990,
+  "safety_compared": 990,
+  "groups": {
+   "raise": {
+    "stocks": 66,
+    "late_rate": 0.9697
+   },
+   "too_much": {
+    "stocks": 200,
+    "late_rate": 0.4
+   },
+   "none": {
+    "stocks": 724,
+    "late_rate": 0.518
+   },
+   "naive": {
+    "stocks": 98,
+    "late_rate": 0.8265
+   }
+  },
+  "raise_lift": 1.872,
+  "too_much_ratio": 0.772,
+  "naive_lift": 1.596,
+  "raise_share": 0.0667
+ }
+}

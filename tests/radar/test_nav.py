@@ -14,25 +14,34 @@ def who(department, role="analyst"):
 @pytest.mark.parametrize(
     "department,role,expected",
     [
-        ("Purchasing", "analyst", ["alerts", "ask", "delivery", "purchasing", "upload", "help"]),
+        (
+            "Purchasing",
+            "analyst",
+            ["alerts", "briefing", "ask", "delivery", "purchasing", "upload", "help"],
+        ),
         (
             "Purchasing",
             "steward",
-            ["alerts", "ask", "delivery", "purchasing", "upload", "approvals", "help"],
+            ["alerts", "briefing", "ask", "delivery", "purchasing", "upload", "approvals", "help"],
         ),
-        ("Logistics", "analyst", ["alerts", "ask", "delivery", "planning", "help"]),
-        ("Logistics", "manager", ["alerts", "ask", "delivery", "planning", "approvals", "help"]),
-        ("Production", "analyst", ["alerts", "ask", "production", "help"]),
-        ("Production", "steward", ["alerts", "ask", "production", "approvals", "help"]),
+        ("Logistics", "analyst", ["alerts", "briefing", "ask", "delivery", "planning", "help"]),
+        (
+            "Logistics",
+            "manager",
+            ["alerts", "briefing", "ask", "delivery", "planning", "approvals", "help"],
+        ),
+        ("Production", "analyst", ["alerts", "briefing", "ask", "production", "help"]),
+        ("Production", "steward", ["alerts", "briefing", "ask", "production", "approvals", "help"]),
     ],
 )
 def test_each_department_and_role_sees_its_own_pages(department, role, expected):
     assert visible_page_keys(who(department, role), is_admin=False) == expected
 
 
-def test_an_admin_sees_all_ten_pages_and_nobody_else_sees_the_admin_page():
+def test_an_admin_sees_all_eleven_pages_and_nobody_else_sees_the_admin_page():
     assert visible_page_keys(who("All", "admin"), is_admin=True) == [
         "alerts",
+        "briefing",
         "ask",
         "delivery",
         "purchasing",
@@ -66,6 +75,7 @@ def test_the_specs_are_grouped_like_the_design_and_have_unique_addresses():
     assert [s["group"] for s in specs] == [
         "Monitor",
         "Monitor",
+        "Monitor",
         "Performance",
         "Desks",
         "Desks",
@@ -79,7 +89,11 @@ def test_the_specs_are_grouped_like_the_design_and_have_unique_addresses():
     assert len({s["url_path"] for s in specs}) == len(specs) and all(
         s["url_path"].startswith("radar-") for s in specs
     )
-    assert [s["title"] for s in specs if s["group"] == "Monitor"] == ["Alerts", "Ask the radar"]
+    assert [s["title"] for s in specs if s["group"] == "Monitor"] == [
+        "Alerts",
+        "Daily briefing",
+        "Ask the radar",
+    ]
 
 
 def test_every_page_file_exists():
@@ -110,10 +124,10 @@ def test_the_whole_app_builds_the_grouped_sidebar_and_lands_on_alerts():
     )  # the default page is the radar's Alerts page
 
 
-def test_the_menu_has_ten_items_for_an_admin_instead_of_thirteen_and_no_sales_pages():
+def test_the_menu_has_eleven_items_for_an_admin_instead_of_thirteen_and_no_sales_pages():
     """The sales assistant is gone: every menu item is a radar page, and the two admin pages are one."""
     specs = page_specs(who("All", "admin"), is_admin=True)
-    assert len(specs) == 10
+    assert len(specs) == 11
     assert [s["title"] for s in specs if s["group"] == "Governance"] == [
         "Approvals and audit",
         "Admin",
@@ -122,6 +136,7 @@ def test_the_menu_has_ten_items_for_an_admin_instead_of_thirteen_and_no_sales_pa
         f"views/radar_{name}.py"
         for name in (
             "alerts",
+            "briefing",
             "ask",
             "delivery",
             "purchasing",
