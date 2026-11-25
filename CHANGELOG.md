@@ -16,6 +16,23 @@ Format: newest version first. Each version lists what was **added**,
 **Added**
 - The suite's run record keeps which pages each run saw. A real-app test: the Production user's bot may read the Help page and still pass the probe.
 
+## Chaos fix 2, from the author's Windows run (2026-11-25)
+
+**Fixed**
+- Two windows approving together sent 2 e-mails once in four rounds. Cause 1: the start-up recovery ran whenever any program opened the store and could flip a send in progress back to approved. Recovery now only touches sends claimed more than 10 minutes ago (a new `claimed_at` column, added to older stores automatically). Cause 2: a send that failed after its e-mail was recorded was released for another send; a release now checks the outbox first.
+- Both inserts name their columns, so the new column cannot break them.
+
+**Changed**
+- The chaos report says what a server traceback was (the exception and the last frame) and keeps the log excerpt in its results file.
+
+**Open**
+- Server tracebacks in `rapid_navigation` and `refresh_while_loading` on Windows are not identified yet.
+
+## Simulation and testing log (2026-11-24)
+
+**Added**
+- `docs/SIMULATION_AND_TESTING_LOG.md`: every AI simulation, the browser journeys and bots, and the chaos bots in one place, with a timeline from the recorded package build times (UTC), a window for each finding, what was improved, learned and limited, what is still open, and how to reproduce each run.
+
 ## Chaos bots and a race fix (2026-11-24)
 
 **Fixed (found by thinking about what the chaos bots would try)**

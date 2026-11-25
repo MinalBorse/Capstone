@@ -177,7 +177,10 @@ def test_something_that_is_being_sent_cannot_be_approved_again_meanwhile():
 
 def stick_in_sending(table, key, item_id):
     con = store._connect()
-    con.execute(f"UPDATE {table} SET status = 'sending' WHERE {key} = ?", (item_id,))
+    con.execute(
+        f"UPDATE {table} SET status = 'sending', claimed_at = '2000-01-01T00:00:00' WHERE {key} = ?",
+        (item_id,),
+    )  # claimed long ago: a program died
     con.commit()
     con.close()
 
@@ -213,3 +216,85 @@ def test_an_alert_left_sending_is_recovered_the_same_way():
     assert [a for a in store.list_alerts() if a["alert_id"] == alert.alert_id][0][
         "status"
     ] == "approved"
+
+
+# ---------------------------------------------------------------------------
+# Found on the author's Windows machine, in the chaos run of 2026-11-24: two windows approving together sent 2 e-mails in round 4 of 4.
+# Cause (reproduced here): the start-up recovery ran the first time ANY program opened the store. The chaos harness reads the outbox from
+# fresh programs, so one of them could flip a send that was still in progress back to "approved", and the second window then sent again.
+# A second cause of the same kind: a send that failed AFTER its e-mail was recorded was released for another send.
+# ---------------------------------------------------------------------------
+def test_a_second_program_starting_does_not_disturb_a_send_that_is_in_progress():
+    store.save_chase_draft(DRAFT)
+    store.set_chase_status(DRAFT["draft_id"], "approved")
+    assert store.claim_chase_send(DRAFT["draft_id"]) is True  # a send has just begun
+    # another program starts and opens the same store (a reader, a script, a second server): recovery runs on every opening now
+    store._connect().close()
+    assert (
+        store.get_chase_draft(DRAFT["draft_id"])["status"] == "sending"
+    )  # not touched: it is only seconds old
+    assert (
+        store.claim_chase_send(DRAFT["draft_id"]) is False
+    )  # so a second window still cannot send
+
+
+def test_a_send_that_failed_after_its_email_was_recorded_is_marked_sent_not_released(monkeypatch):
+    ctx = RadarContext("maria", "Maria Keller", "steward", "Purchasing")
+    store.save_chase_draft(DRAFT)
+    store.set_chase_status(DRAFT["draft_id"], "approved")
+    original = store.send_email
+
+    def records_then_fails(*args, **kwargs):
+        original(*args, **kwargs)  # the e-mail IS in the outbox now
+        raise OSError("the program hiccuped after recording the e-mail")
+
+    monkeypatch.setattr(store, "send_email", records_then_fails)
+    with pytest.raises(OSError):
+        desk.send_chase_email_impl(ctx, DRAFT["draft_id"])
+    assert (
+        store.get_chase_draft(DRAFT["draft_id"])["status"] == "sent"
+    )  # not "approved": it must not be sendable again
+    monkeypatch.setattr(store, "send_email", original)
+    assert (
+        desk.send_chase_email_impl(ctx, DRAFT["draft_id"])
+        == "ERROR: this chase email was already sent."
+    )
+    assert len(store.list_outbox()) == 1
+
+
+def test_a_send_that_has_been_stuck_for_minutes_is_recovered_but_one_claimed_a_moment_ago_is_not():
+    store.save_chase_draft(DRAFT)
+    store.set_chase_status(DRAFT["draft_id"], "approved")
+    store.claim_chase_send(DRAFT["draft_id"])
+    store.recover_interrupted_sends()  # claimed seconds ago: left alone
+    assert store.get_chase_draft(DRAFT["draft_id"])["status"] == "sending"
+    store.recover_interrupted_sends(
+        max_age_minutes=-1
+    )  # pretend it was claimed long ago: now it is stale
+    assert store.get_chase_draft(DRAFT["draft_id"])["status"] == "approved"
+
+
+def test_an_older_store_without_the_claimed_at_column_is_upgraded_and_keeps_its_data():
+    """The author's real radar.db was made before the column existed: opening it must add the column, keep the rows, and allow a claim."""
+    import sqlite3
+
+    from radar import config
+
+    con = sqlite3.connect(str(config.RADAR_STORE_PATH))
+    con.executescript(
+        "CREATE TABLE IF NOT EXISTS alerts (alert_id TEXT PRIMARY KEY, department TEXT, severity TEXT, status TEXT, created TEXT, body TEXT);"
+        "CREATE TABLE IF NOT EXISTS chase_drafts (draft_id TEXT PRIMARY KEY, vendor_id TEXT, as_of TEXT, subject TEXT, body TEXT, orders INTEGER, status TEXT, created TEXT);"
+        "INSERT OR IGNORE INTO chase_drafts VALUES ('CHASE:V09:2026-09-30', 'V09', '2026-09-30', 's', 'b', 1, 'approved', '2026-09-30T00:00:00');"
+    )
+    con.commit()
+    con.close()
+    assert (
+        store.get_chase_draft("CHASE:V09:2026-09-30")["status"] == "approved"
+    )  # the old row is still there
+    assert (
+        store.claim_chase_send("CHASE:V09:2026-09-30") is True
+        and store.claim_chase_send("CHASE:V09:2026-09-30") is False
+    )
+    con = sqlite3.connect(str(config.RADAR_STORE_PATH))
+    assert "claimed_at" in {row[1] for row in con.execute("PRAGMA table_info(chase_drafts)")}
+    con.close()

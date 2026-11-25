@@ -50,18 +50,22 @@ def test_the_ten_scenarios_each_have_a_function_and_a_plain_description():
     } <= set(chaos.SCENARIOS)
 
 
-def test_the_log_reader_finds_tracebacks_and_locked_databases_and_ignores_noise():
-    log = "INFO started\nTraceback (most recent call last):\n  File x\nsqlite3.OperationalError: database is locked\nWARNING a font was blocked\nValueError: bad Exception: boom"
+def test_the_log_reader_says_what_failed_and_ignores_noise():
+    log = "INFO started\nTraceback (most recent call last):\n  File x.py, line 3\n    boom()\nConnectionResetError: [WinError 10054] reset\nWARNING a font was blocked\nValueError: bad Exception: boom"
     found = chaos.server_trouble(log)
+    assert len(found) == 2
     assert (
-        any("Traceback" in line for line in found)
-        and any("database is locked" in line for line in found)
-        and len(found) == 3
-    )
+        "ConnectionResetError" in found[0] and "File x.py" in found[0]
+    )  # the exception and the last frame, not just the word Traceback
+    assert "Exception: boom" in found[1]
     assert (
         chaos.server_trouble("INFO started\nWARNING nothing\nYou can now view your Streamlit app")
         == []
     )
+    assert chaos.log_excerpt(log)[0] == "INFO started" and "ConnectionResetError" in " ".join(
+        chaos.log_excerpt(log)
+    )
+    assert chaos.log_excerpt("nothing wrong here") == []
 
 
 def test_clean_scenarios_pass_every_mark_and_each_kind_of_problem_fails_its_own_mark():

@@ -24,7 +24,7 @@ import json  # to store dictionaries as text
 import os  # environment variables
 import smtplib  # sending real email (only if you configure it)
 import sqlite3  # the small database that ships with Python
-from datetime import datetime  # timestamps
+from datetime import datetime, timedelta  # timestamps
 from email.message import EmailMessage  # to build an email
 
 from radar import (
@@ -57,33 +57,43 @@ def _connect() -> sqlite3.Connection:
         CREATE TABLE IF NOT EXISTS audit_log (
             id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, user_id TEXT, action TEXT, detail TEXT);
     """)  # IF NOT EXISTS: safe to run every time
-    path = str(config.RADAR_STORE_PATH)
-    if (
-        path not in _RECOVERED
-    ):  # once per store file per program start: only THIS program can be sending right now
-        _RECOVERED.add(path)
-        _recover(con)
+    for table in (
+        "alerts",
+        "chase_drafts",
+    ):  # when a send was claimed (older stores get the column here)
+        if "claimed_at" not in {row[1] for row in con.execute(f"PRAGMA table_info({table})")}:
+            con.execute(f"ALTER TABLE {table} ADD COLUMN claimed_at TEXT")  # noqa: S608  (fixed names)
+    _recover(
+        con
+    )  # safe to run from ANY program at ANY time: it only touches sends that have been stuck for many minutes
     return con
 
 
-_RECOVERED: set[str] = set()
+STALE_SEND_MINUTES = 10  # a send takes seconds; one that has been "sending" this long was left behind by a program that died
 
 
-def _recover(con: sqlite3.Connection) -> None:
-    """An item left 'sending' by a program that died mid-send is not stuck for ever. If its e-mail is in the outbox it was sent, otherwise
-    it goes back to 'approved' so a person can try again."""
+def _recover(con: sqlite3.Connection, max_age_minutes: float = STALE_SEND_MINUTES) -> None:
+    """A send left 'sending' by a program that died is not stuck for ever. Only sends claimed MORE THAN `max_age_minutes` ago count: a send that
+    began a moment ago belongs to a program that is still working, and must never be disturbed by another program that happens to open the
+    store (found by the chaos bots: a reader that started during a send flipped it back to 'approved', and a second window then sent again).
+    If the e-mail is in the outbox it was sent; otherwise the item goes back to 'approved' so a person can try again."""
+    cutoff = (datetime.now() - timedelta(minutes=max_age_minutes)).isoformat(timespec="seconds")
     for table, key in (("chase_drafts", "draft_id"), ("alerts", "alert_id")):
+        stale = "status = 'sending' AND (claimed_at IS NULL OR claimed_at < ?)"
         con.execute(
-            f"UPDATE {table} SET status = 'sent' WHERE status = 'sending' AND {key} IN (SELECT alert_id FROM outbox)"
+            f"UPDATE {table} SET status = 'sent' WHERE {stale} AND {key} IN (SELECT alert_id FROM outbox)",
+            (cutoff,),
         )  # noqa: S608  (fixed names)
-        con.execute(f"UPDATE {table} SET status = 'approved' WHERE status = 'sending'")  # noqa: S608  (fixed names)
+        con.execute(
+            f"UPDATE {table} SET status = 'approved', claimed_at = NULL WHERE {stale}", (cutoff,)
+        )  # noqa: S608  (fixed names)
     con.commit()
 
 
-def recover_interrupted_sends() -> None:
-    """Run the recovery now (it also runs by itself the first time the store is opened after a start)."""
+def recover_interrupted_sends(max_age_minutes: float = STALE_SEND_MINUTES) -> None:
+    """Run the recovery now (it also runs by itself every time the store is opened)."""
     con = _connect()
-    _recover(con)
+    _recover(con, max_age_minutes)
     con.close()
 
 
@@ -101,7 +111,7 @@ def save_alerts(alerts: list) -> int:
     for alert in alerts:  # every alert
         cursor = con.execute(
             # ? = safe placeholders, never f-strings
-            "INSERT OR IGNORE INTO alerts VALUES (?, ?, ?, ?, ?, ?)",
+            "INSERT OR IGNORE INTO alerts (alert_id, department, severity, status, created, body) VALUES (?, ?, ?, ?, ?, ?)",
             (
                 alert.alert_id,
                 alert.department,
@@ -169,7 +179,8 @@ def _claim(table: str, key: str, item_id: str) -> bool:
     """ONE winner: move an APPROVED item to 'sending' in a single step. Two requests that arrive together cannot both win."""
     con = _connect()
     changed = con.execute(
-        f"UPDATE {table} SET status = 'sending' WHERE {key} = ? AND status = 'approved'", (item_id,)
+        f"UPDATE {table} SET status = 'sending', claimed_at = ? WHERE {key} = ? AND status = 'approved'",
+        (_now(), item_id),
     ).rowcount  # noqa: S608  (fixed names)
     con.commit()
     con.close()
@@ -177,10 +188,16 @@ def _claim(table: str, key: str, item_id: str) -> bool:
 
 
 def _release(table: str, key: str, item_id: str) -> None:
-    """A send that failed gives the item back, so a person can try again."""
+    """A send that failed gives the item back so a person can try again, UNLESS its e-mail was already recorded: then it was sent (a
+    send that failed after recording must not be sent a second time)."""
     con = _connect()
     con.execute(
-        f"UPDATE {table} SET status = 'approved' WHERE {key} = ? AND status = 'sending'", (item_id,)
+        f"UPDATE {table} SET status = 'sent' WHERE {key} = ? AND status = 'sending' AND {key} IN (SELECT alert_id FROM outbox)",
+        (item_id,),
+    )  # noqa: S608  (fixed names)
+    con.execute(
+        f"UPDATE {table} SET status = 'approved', claimed_at = NULL WHERE {key} = ? AND status = 'sending'",
+        (item_id,),
     )  # noqa: S608  (fixed names)
     con.commit()
     con.close()
@@ -345,7 +362,7 @@ def save_chase_draft(draft: dict) -> None:
     """Store a draft. A draft that already exists is kept as it is (so an approved or sent status is never reset)."""
     con = _connect()
     con.execute(
-        "INSERT OR IGNORE INTO chase_drafts VALUES (?, ?, ?, ?, ?, ?, 'new', ?)",
+        "INSERT OR IGNORE INTO chase_drafts (draft_id, vendor_id, as_of, subject, body, orders, status, created) VALUES (?, ?, ?, ?, ?, ?, 'new', ?)",
         (
             draft["draft_id"],
             draft["vendor_id"],

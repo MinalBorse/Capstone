@@ -5,19 +5,30 @@
   "ok": true,
   "problems": [],
   "findings": [],
-  "seconds": 19.0
+  "seconds": 22.1,
+  "server_log_excerpt": []
  },
  {
   "name": "two_tabs_same_draft",
   "what": "two windows approve the same e-mail at the same moment (4 rounds)",
   "ok": false,
   "problems": [
-   "DUPLICATE: 2 e-mails in round 4 from two windows approving at the same moment"
+   "SERVER: Traceback -> ConnectionResetError: [WinError 10054] An existing connection was forcibly closed by the remote host | last frame: File \"C:\\Users\\<user>\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\asyncio\\proactor_e"
   ],
   "findings": [
-   "e-mails per round: [1, 1, 1, 2]"
+   "e-mails per round: [1, 1, 1, 1]"
   ],
-  "seconds": 95.7
+  "seconds": 66.8,
+  "server_log_excerpt": [
+   "ERROR asyncio: Exception in callback _ProactorBasePipeTransport._call_connection_lost(None)",
+   "handle: <Handle _ProactorBasePipeTransport._call_connection_lost(None)>",
+   "Traceback (most recent call last):",
+   "  File \"C:\\Users\\<user>\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\asyncio\\events.py\", line 88, in _run",
+   "    self._context.run(self._callback, *self._args)",
+   "  File \"C:\\Users\\<user>\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\asyncio\\proactor_events.py\", line 165, in _call_connection_lost",
+   "    self._sock.shutdown(socket.SHUT_RDWR)",
+   "ConnectionResetError: [WinError 10054] An existing connection was forcibly closed by the remote host"
+  ]
  },
  {
   "name": "refresh_after_approve",
@@ -27,7 +38,8 @@
   "findings": [
    "a refresh signs the person out (the known limitation), so they had to sign in again"
   ],
-  "seconds": 18.6
+  "seconds": 19.0,
+  "server_log_excerpt": []
  },
  {
   "name": "sign_out_mid_action",
@@ -37,7 +49,8 @@
   "findings": [
    "1 e-mail(s) were sent when the person signed out during the approval (0 or 1 are both acceptable)"
   ],
-  "seconds": 15.7
+  "seconds": 19.1,
+  "server_log_excerpt": []
  },
  {
   "name": "two_users_at_once",
@@ -45,7 +58,8 @@
   "ok": true,
   "problems": [],
   "findings": [],
-  "seconds": 27.1
+  "seconds": 31.3,
+  "server_log_excerpt": []
  },
  {
   "name": "odd_inputs",
@@ -59,7 +73,8 @@
    "HTML and a script: saved",
    "nothing at all: refused"
   ],
-  "seconds": 45.3
+  "seconds": 50.7,
+  "server_log_excerpt": []
  },
  {
   "name": "back_and_forward",
@@ -69,17 +84,17 @@
   "findings": [
    "the Back and Forward buttons keep the person signed in"
   ],
-  "seconds": 15.5
+  "seconds": 16.0,
+  "server_log_excerpt": []
  },
  {
   "name": "rapid_navigation",
   "what": "click through every page without waiting, twice",
-  "ok": false,
-  "problems": [
-   "SERVER: Traceback (most recent call last):"
-  ],
+  "ok": true,
+  "problems": [],
   "findings": [],
-  "seconds": 5.6
+  "seconds": 6.5,
+  "server_log_excerpt": []
  },
  {
   "name": "phone_screen",
@@ -90,20 +105,18 @@
    "the menu opens from an 'Expand sidebar' button on a phone",
    "pages that scroll sideways on a phone: none"
   ],
-  "seconds": 24.4
+  "seconds": 24.4,
+  "server_log_excerpt": []
  },
  {
   "name": "refresh_while_loading",
   "what": "three quick refreshes while a page is loading",
-  "ok": false,
-  "problems": [
-   "SERVER: Traceback (most recent call last):",
-   "SERVER: Traceback (most recent call last):",
-   "SERVER: Traceback (most recent call last):"
-  ],
+  "ok": true,
+  "problems": [],
   "findings": [
    "three quick refreshes sign the person out, as the known limitation says"
   ],
-  "seconds": 7.4
+  "seconds": 8.4,
+  "server_log_excerpt": []
  }
 ]

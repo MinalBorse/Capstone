@@ -45,7 +45,7 @@ LABELS = [
     "Admin",
     "How it works",
 ]
-TROUBLE = re.compile(r"Traceback|database is locked|OperationalError|Exception:", re.IGNORECASE)
+TROUBLE = re.compile(r"database is locked|OperationalError|Exception:", re.IGNORECASE)
 TAGS = {
     "DUPLICATE": "duplicate_sends",
     "ERROR SCREEN": "error_screens",
@@ -59,8 +59,35 @@ TAGS = {
 # What every scenario checks
 # ---------------------------------------------------------------------------
 def server_trouble(log_text: str) -> list[str]:
-    """Lines of the app's own log that show a real problem (a traceback, a locked database)."""
-    return [line.strip()[:160] for line in log_text.splitlines() if TROUBLE.search(line)][:5]
+    """Problems in the app's own log. A traceback is summarised by its LAST line (the exception) and its last frame, so the report says what failed,
+    not just that something did. A line about a locked database or an exception is reported on its own."""
+    lines, found, i = log_text.splitlines(), [], 0
+    while i < len(lines):
+        line = lines[i]
+        if line.startswith("Traceback"):
+            j = i + 1
+            while j < len(lines) and lines[j].startswith((" ", "\t")):
+                j += 1
+            final = lines[j].strip() if j < len(lines) else "(log ends)"
+            frames = [x.strip() for x in lines[i + 1 : j] if x.strip().startswith("File")]
+            found.append(
+                f"Traceback -> {final[:110]} | last frame: {frames[-1][:110] if frames else '-'}"
+            )
+            i = j + 1
+            continue
+        if TROUBLE.search(line):
+            found.append(line.strip()[:160])
+        i += 1
+    return found[:6]
+
+
+def log_excerpt(log_text: str, limit: int = 60) -> list[str]:
+    """The raw lines around the first traceback, kept in the results file so a problem can be read in full."""
+    lines = log_text.splitlines()
+    for number, line in enumerate(lines):
+        if line.startswith("Traceback"):
+            return [x[:200] for x in lines[max(0, number - 2) : number + limit]]
+    return []
 
 
 def calm_problems(page, where: str) -> list[str]:
@@ -423,23 +450,19 @@ def run_scenarios(box, browser, names) -> list[dict]:
             problems, findings = function(box, browser)
         except Exception as error:  # noqa: BLE001  a scenario that cannot run is reported, not hidden
             problems = [f"CRASH: {type(error).__name__}: {str(error)[:160]}"]
+        excerpt = []
         if log_file.exists():
             with log_file.open("rb") as handle:
                 handle.seek(offset)
-                problems += [
-                    f"SERVER: {line}"
-                    for line in server_trouble(handle.read().decode("utf-8", errors="replace"))
-                ]
+                text = handle.read().decode("utf-8", errors="replace")
+            problems += [f"SERVER: {line}" for line in server_trouble(text)]
+            excerpt = log_excerpt(text)
         outcomes.append(
             {
-                "name": name,
-                "what": what,
-                "ok": not problems,
-                "problems": problems,
-                "findings": findings,
-                "seconds": round(time.time() - started, 1),
+                "name": name, "what": what, "ok": not problems, "problems": problems, "findings": findings,
+                "seconds": round(time.time() - started, 1), "server_log_excerpt": excerpt,
             }
-        )
+        )  # fmt: skip
     return outcomes
 
 
