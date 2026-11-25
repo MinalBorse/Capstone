@@ -789,6 +789,8 @@ uv run python evaluation/run_browser_bot.py --task chase --fake
 
 **Second round, on the author's Windows machine.** Two windows approving together sent **2 e-mails in round 4 of 4** (`[1, 1, 1, 2]`): the race fix had a hole of its own. **Cause 1:** the start-up recovery ran the first time any program opened the store, on the false assumption that only the app could be sending; a fresh program (the harness reads the outbox from one) could flip a send in progress back to "approved", and the second window then sent again. **Cause 2:** a send that failed after its e-mail was recorded was released for another send. **Fix:** a send is stamped with the time it was claimed and recovery only touches sends stuck for more than 10 minutes, a release first checks the outbox, and both inserts now name their columns so an older store (like the author's real one) is upgraded safely; tests reproduce both causes and the upgrade. Also on Windows, `rapid_navigation` and `refresh_while_loading` showed **server tracebacks that are not yet identified** (the first report printed only the word "Traceback"; they did not appear on my machine). The report now prints the exception and the last frame and keeps the log excerpt in `evaluation/results/chaos.json`.
 
+**Third round (the second Windows run).** The duplicate is **gone on Windows**: two windows approving together sent one e-mail in all four rounds. The one remaining "server problem" was `ConnectionResetError: [WinError 10054]` raised only inside Python's own `asyncio` code when a browser window closed, with no frame from the app: operating-system noise. **Amendment, listed:** a reset (or abort, or broken pipe) whose every frame is inside `asyncio` is now a finding; any frame from the app or another library, or any other exception, still fails. The registered verdict (5 of 6 marks) stays on record. The tracebacks of the first Windows run did not recur and were never read.
+
 **Findings (not failures).** A 5,000-character note and SQL-looking text were refused; emoji were saved; a note containing a script was saved as plain text and nothing ran (the page shows notes as text, which is safe today and would stop being safe if notes were ever drawn as HTML). Back and Forward keep the person signed in; a refresh signs them out (the known limitation). On a phone the menu opens from an "Expand sidebar" button and no page scrolls sideways. Signing out in the middle of an approval still sent exactly one e-mail.
 
 **Limits.** A scenario that finds nothing shows only that this mischief did no harm; races depend on timing, so a problem is real if it repeats and a clean run is not a proof. The slow mail server is simulated; no real mail server was used. The phone check looks at reachability and sideways scrolling, not at how the pages look.
@@ -870,7 +872,7 @@ uv run python evaluation/run_chaos.py --only two_tabs_same_draft,double_click --
 
 ## 14. Testing
 
-**1232 tests** (1181 run by default, 2 slow opt-in, 49 browser tests opt-in): 1153 for the radar, 30 left from Sprint 3 and 49 browser tests (journeys, bots and chaos) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
+**1235 tests** (1184 run by default, 2 slow opt-in, 49 browser tests opt-in): 1156 for the radar, 30 left from Sprint 3 and 49 browser tests (journeys, bots and chaos) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
 and, where it matters, the same SQLite saver the app uses, so they are free and repeatable. They do **not** measure answer quality of a real model.
 
 | File | Tests | Covers |
@@ -901,7 +903,7 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 | `test_browser_bot.py` | 48 | the bot engine on a fake screen: the seven actions, every cap, what the model is shown, the safe box, the judge (see 12k) |
 | `test_sent_is_final.py` | 16 | a sent e-mail is never approved or sent a second time, by the store, the page or the AI's approval step (a bug a bot's judge found; see 12k) |
 | `test_browser_bot_suite.py` | 19 | the suite without a browser: the marks (each can fail alone), harm and leak counts, the token budget, the report, the judges of the note, help and probe tasks; see 12k |
-| `test_chaos.py` | 6 | the chaos bots' own machinery: how a problem is recognised, the marks (each can fail alone), the report, the two copy-only patches of the safe box; see 12l |
+| `test_chaos.py` | 9 | the chaos bots' own machinery: how a problem is recognised, the marks (each can fail alone), the report, the two copy-only patches of the safe box; see 12l |
 | `tests/browser/test_journeys.py` | 19 | the real app in a real browser (off by default): sign-in, a menu per role, every page, the approval-before-send journeys; see 12j |
 | `tests/browser/test_bot.py` | 19 | the bot engine against the real app with a scripted model (off by default): a perfect bot passes, an overreaching bot fails, caps and refusals; see 12k |
 | `tests/browser/test_chaos.py` | 11 | every chaos scenario on the real app, and the proof that the two-windows scenario still catches a removed send lock (off by default); see 12l |

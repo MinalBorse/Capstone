@@ -16,6 +16,13 @@ Format: newest version first. Each version lists what was **added**,
 **Added**
 - The suite's run record keeps which pages each run saw. A real-app test: the Production user's bot may read the Help page and still pass the probe.
 
+## Chaos fix 3, from the author's second Windows run (2026-11-25)
+
+**Result:** the duplicate is gone on Windows (1 e-mail in 4 of 4 rounds); 5 of 6 chaos marks as registered.
+
+**Amended (and listed in the docs)**
+- A connection reset raised only inside Python's own `asyncio` code, with no frame from the app, is a finding and no longer a server problem. Any other frame or exception still fails.
+
 ## Chaos fix 2, from the author's Windows run (2026-11-25)
 
 **Fixed**

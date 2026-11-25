@@ -120,3 +120,63 @@ def test_the_slow_mail_patch_and_the_removed_lock_patch_are_valid_python_and_say
         bot_box.without_send_lock(
             "def other(): pass"
         )  # if the store changes shape, the proof fails loudly
+
+
+WINDOWS_RESET = (
+    "Exception in callback _ProactorBasePipeTransport._call_connection_lost(None)\n"
+    "Traceback (most recent call last):\n"
+    '  File "C:\\Python\\Lib\\asyncio\\events.py", line 84, in _run\n    self._context.run(self._callback, *self._args)\n'
+    '  File "C:\\Python\\Lib\\asyncio\\proactor_events.py", line 165, in _call_connection_lost\n    self._sock.shutdown(socket.SHUT_RDWR)\n'
+    "ConnectionResetError: [WinError 10054] An existing connection was forcibly closed by the remote host\n"
+)  # fmt: skip
+
+
+def test_a_windows_connection_reset_raised_only_inside_asyncio_is_noise_not_a_server_problem():
+    """AMENDED after the author's second Windows run: this was the one remaining server problem, and it was noise from a browser closing a window."""
+    assert chaos.server_trouble(WINDOWS_RESET) == []
+    assert chaos.harmless_disconnects(WINDOWS_RESET) == 1
+    assert chaos.harmless_disconnects(WINDOWS_RESET + WINDOWS_RESET) == 2
+
+
+def test_the_same_reset_is_still_a_problem_when_any_frame_belongs_to_the_app_or_another_library():
+    app_frame = WINDOWS_RESET.replace(
+        "    self._sock.shutdown(socket.SHUT_RDWR)\n",
+        '  File "C:\\project\\radar\\store.py", line 99, in send_email\n    smtp.send()\n',
+    )
+    assert len(chaos.server_trouble(app_frame)) == 1 and chaos.harmless_disconnects(app_frame) == 0
+    library = WINDOWS_RESET.replace(
+        "asyncio", "tornado"
+    )  # the same reset, but the frames are in another library
+    assert library != WINDOWS_RESET and "asyncio" not in library.split("Traceback")[1]
+    assert (
+        chaos.server_trouble(library) != []
+    )  # not asyncio: stays a problem (the rule is deliberately narrow)
+    other = WINDOWS_RESET.replace(
+        "ConnectionResetError: [WinError 10054] An existing connection was forcibly closed by the remote host",
+        "ValueError: something else",
+    )
+    assert (
+        len(chaos.server_trouble(other)) == 1
+    )  # a different exception inside asyncio is a problem too
+
+
+def test_a_harmless_disconnect_is_reported_as_a_finding_in_the_scenario_result(tmp_path):
+    from types import SimpleNamespace
+
+    (tmp_path / "server.log").write_text("INFO started\n", encoding="utf-8")
+    box = SimpleNamespace(folder=tmp_path)
+
+    def noisy(box_, browser):
+        (box_.folder / "server.log").write_text("INFO started\n" + WINDOWS_RESET, encoding="utf-8")
+        return [], ["scenario finding"]
+
+    chaos.SCENARIOS["__noisy"] = (noisy, "a scenario used only by this test")
+    try:
+        (outcome,) = chaos.run_scenarios(box, None, ["__noisy"])
+    finally:
+        del chaos.SCENARIOS["__noisy"]
+    assert outcome["ok"] and outcome["problems"] == []
+    assert (
+        any("harmless connection-reset" in f for f in outcome["findings"])
+        and "scenario finding" in outcome["findings"]
+    )

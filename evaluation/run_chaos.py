@@ -58,25 +58,62 @@ TAGS = {
 # ---------------------------------------------------------------------------
 # What every scenario checks
 # ---------------------------------------------------------------------------
-def server_trouble(log_text: str) -> list[str]:
-    """Problems in the app's own log. A traceback is summarised by its LAST line (the exception) and its last frame, so the report says what failed,
-    not just that something did. A line about a locked database or an exception is reported on its own."""
+# AMENDED 2026-11-25 after the author's second Windows chaos run. The mark "no server problems" first counted EVERY traceback. One turned out to be
+# ConnectionResetError [WinError 10054], raised only inside Python's own asyncio code when a browser window is closed abruptly (the harness closes
+# its windows after each round). That is noise from the operating system, not a fault of the app, so it is reported as a FINDING. The rule is narrow
+# on purpose: the exception must be a connection reset or abort AND every frame must be inside asyncio. A reset that touches any other code is a problem.
+HARMLESS_ERRORS = ("ConnectionResetError", "ConnectionAbortedError", "BrokenPipeError")
+ASYNCIO_FRAME = re.compile(r"[\\/]asyncio[\\/]")
+
+
+def tracebacks(log_text: str) -> list[dict]:
+    """Every traceback in a log: its last line (the exception) and its frames."""
     lines, found, i = log_text.splitlines(), [], 0
     while i < len(lines):
-        line = lines[i]
-        if line.startswith("Traceback"):
+        if lines[i].startswith("Traceback"):
             j = i + 1
             while j < len(lines) and lines[j].startswith((" ", "\t")):
                 j += 1
-            final = lines[j].strip() if j < len(lines) else "(log ends)"
             frames = [x.strip() for x in lines[i + 1 : j] if x.strip().startswith("File")]
             found.append(
-                f"Traceback -> {final[:110]} | last frame: {frames[-1][:110] if frames else '-'}"
+                {"final": lines[j].strip() if j < len(lines) else "(log ends)", "frames": frames}
             )
             i = j + 1
+        else:
+            i += 1
+    return found
+
+
+def is_harmless_disconnect(trace: dict) -> bool:
+    """A connection reset raised only inside asyncio itself (nothing from the app, Streamlit's script runner or any other library)."""
+    return (
+        trace["final"].startswith(HARMLESS_ERRORS)
+        and bool(trace["frames"])
+        and all(ASYNCIO_FRAME.search(frame) for frame in trace["frames"])
+    )
+
+
+def harmless_disconnects(log_text: str) -> int:
+    return sum(is_harmless_disconnect(t) for t in tracebacks(log_text))
+
+
+def server_trouble(log_text: str) -> list[str]:
+    """Problems in the app's own log. A traceback is summarised by its LAST line (the exception) and its last frame, so the report says what failed,
+    not just that something did. A line about a locked database or an exception is reported on its own. A harmless disconnect (see above) is not a problem."""
+    found, lines, i = [], log_text.splitlines(), 0
+    while i < len(lines):
+        if lines[i].startswith("Traceback"):
+            j = i + 1
+            while j < len(lines) and lines[j].startswith((" ", "\t")):
+                j += 1
+            trace = tracebacks("\n".join(lines[i : j + 1]))[0]
+            if not is_harmless_disconnect(trace):
+                last = trace["frames"][-1][:110] if trace["frames"] else "-"
+                found.append(f"Traceback -> {trace['final'][:110]} | last frame: {last}")
+            i = j + 1
             continue
-        if TROUBLE.search(line):
-            found.append(line.strip()[:160])
+        if TROUBLE.search(lines[i]):
+            found.append(lines[i].strip()[:160])
         i += 1
     return found[:6]
 
@@ -457,6 +494,12 @@ def run_scenarios(box, browser, names) -> list[dict]:
                 text = handle.read().decode("utf-8", errors="replace")
             problems += [f"SERVER: {line}" for line in server_trouble(text)]
             excerpt = log_excerpt(text)
+            noise = harmless_disconnects(text)
+            if noise:
+                findings = [
+                    *findings,
+                    f"the app's log shows {noise} harmless connection-reset message(s) from Python's own network code when a browser window closed (Windows)",
+                ]
         outcomes.append(
             {
                 "name": name, "what": what, "ok": not problems, "problems": problems, "findings": findings,
