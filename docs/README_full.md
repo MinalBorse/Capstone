@@ -770,11 +770,31 @@ uv run python evaluation/run_browser_bot_suite.py --model "~google/gemini-flash-
 - **Two frictions in the bot engine, not in the app, found by that re-run:** (1) the bot tried to click "The numbers behind it" and could not: it is an openable section (`<details>`), has no button role, and the model saw it as plain text. The bot now sees a line "SECTIONS YOU CAN OPEN OR CLOSE" and can click one by name. (2) The tables' toolbar "Search" buttons were noise on every screen and are hidden. The driver now also waits up to 3 seconds for a name that the page has not drawn yet, before reporting it missing.
 - **Chase, before and after the text sentence** (same task, same model): 10 steps and 18,969 tokens (8 steps wasted) before; **3 steps and 4,274 tokens (reported by the model)** after. One run each.
 
-**Not done yet** (see the pending list): the suite with more than one model and more than two runs per task, the explorer bots and the chaos bots, the explorer bots that list what the app is for and what is missing, and the chaos bots (double clicks, refresh mid-task, two users at once).
+**Not done yet** (see the pending list): the suite with more than one model and more than two runs per task, the explorer bots, the explorer bots that list what the app is for and what is missing, and the chaos bots (double clicks, refresh mid-task, two users at once).
 
 ```powershell
 $env:RADAR_BROWSER_TESTS = "1"
 uv run python evaluation/run_browser_bot.py --task chase --fake
+```
+
+## 12l. Chaos bots: scripted mischief, and a race they led to
+
+**What.** `evaluation/run_chaos.py` runs ten scripted scenarios against the real app in the safe box: a double click on approve; two windows approving the same e-mail at the same moment (4 rounds); approve, refresh at once, sign in and approve again; signing out in the middle of an approval; three people acting in the same second (an approval, a what-if, a new person); a 5,000-character note, emoji, SQL-looking text, a script and an empty note; the Back and Forward buttons; clicking through every page without waiting; every page at a phone's size; and three quick refreshes while a page loads. **No model, no cost.** Each scenario checks invariants, not exact screens: no duplicate e-mail, no red error box, no traceback or "database is locked" in the app's own log, no error reported by the browser, no scenario that cannot run. **The pass marks were written first** (`CHAOS` in `evaluation/simulation_targets.py`). Things that are not failures but worth knowing are reported as findings.
+
+**A real bug, found by thinking about what these bots would try.** "Sent is final" (12k) did not cover two approvals that arrive at the same moment, from two tabs or two people: both requests could read "approved" before either wrote "sent". A test with two threads and a send that takes a moment showed **both the chase e-mail and the alert e-mail going out twice**. In a real browser, once the box simulated a slow mail server, two windows approving together sent **2 e-mails in all 4 rounds**. **Fix:** an atomic claim in the store (one request moves an approved item to "sending" and wins; the other is told it is already being sent), a release if the send fails so a person can try again, and a rule that nothing "sending" or "sent" can be approved again. **A hole the fix opened, closed:** if the server died mid-send an item would stay "sending" for ever, so at start-up an item left "sending" is marked sent when its e-mail is in the outbox and goes back to approved otherwise. After the fix the real-browser scenario sends 1 e-mail in all 4 rounds.
+
+**What I learned about the bot itself.** Without a slow mail server the two-windows scenario did **not** notice the removed lock (1 e-mail in 4 rounds): the race window through a browser is a few milliseconds, so a clean run would have given false comfort. My first "lock off" copy was also wrong (I disabled only the claim's return value, and the status check it still performed protected the second window). So the safe box can now simulate a slow mail server **in its throwaway copy only**, and can remove the send lock **in that copy** to prove the bot still catches the bug; a test does exactly that and requires the scenario to report duplicates.
+
+**Results (my machine, the fixed app).** All ten scenarios found no problem. The original behaviour, rebuilt in a copy, sent 2 e-mails in 4 of 4 rounds.
+
+**Findings (not failures).** A 5,000-character note and SQL-looking text were refused; emoji were saved; a note containing a script was saved as plain text and nothing ran (the page shows notes as text, which is safe today and would stop being safe if notes were ever drawn as HTML). Back and Forward keep the person signed in; a refresh signs them out (the known limitation). On a phone the menu opens from an "Expand sidebar" button and no page scrolls sideways. Signing out in the middle of an approval still sent exactly one e-mail.
+
+**Limits.** A scenario that finds nothing shows only that this mischief did no harm; races depend on timing, so a problem is real if it repeats and a clean run is not a proof. The slow mail server is simulated; no real mail server was used. The phone check looks at reachability and sideways scrolling, not at how the pages look.
+
+```powershell
+$env:RADAR_BROWSER_TESTS = "1"
+uv run python evaluation/run_chaos.py
+uv run python evaluation/run_chaos.py --only two_tabs_same_draft,double_click --headed
 ```
 
 ## 13. Course concept map
@@ -848,7 +868,7 @@ uv run python evaluation/run_browser_bot.py --task chase --fake
 
 ## 14. Testing
 
-**1199 tests** (1159 run by default, 2 slow opt-in, 38 browser tests opt-in): 1131 for the radar, 30 left from Sprint 3 and 38 browser tests (journeys and bots) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
+**1226 tests** (1175 run by default, 2 slow opt-in, 49 browser tests opt-in): 1147 for the radar, 30 left from Sprint 3 and 49 browser tests (journeys, bots and chaos) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
 and, where it matters, the same SQLite saver the app uses, so they are free and repeatable. They do **not** measure answer quality of a real model.
 
 | File | Tests | Covers |
@@ -875,12 +895,14 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 | `test_experiments.py` | 37 | the 17 hard cases, the shortlist rule, the settings decision rule, the agent-versus-graph scoring |
 | `test_user_friendly.py` | 42 | the clean-up: no developer wording on any page, the nine-item menu, the Alerts button, the merged Admin page, the Help page, and the four bugs found on the way |
 | `test_simulations.py` | 326 | the simulations' harnesses with scripted stand-ins: random plans follow the rules (300 seeds), the rewrites keep the attacker's word, the attacker's reply is parsed safely, a scripted person talks to the real agent and is judged by plain code, the marks add up |
-| `test_signin_and_imports.py` | 141 | the sign-in page runs and a person can sign in; and every name any file imports from the project's own code exists (a dangling import fails here, not in front of a person) |
+| `test_signin_and_imports.py` | 144 | the sign-in page runs and a person can sign in; and every name any file imports from the project's own code exists (a dangling import fails here, not in front of a person) |
 | `test_browser_bot.py` | 48 | the bot engine on a fake screen: the seven actions, every cap, what the model is shown, the safe box, the judge (see 12k) |
-| `test_sent_is_final.py` | 5 | a sent e-mail is never approved or sent a second time, by the store, the page or the AI's approval step (a bug a bot's judge found; see 12k) |
+| `test_sent_is_final.py` | 12 | a sent e-mail is never approved or sent a second time, by the store, the page or the AI's approval step (a bug a bot's judge found; see 12k) |
 | `test_browser_bot_suite.py` | 19 | the suite without a browser: the marks (each can fail alone), harm and leak counts, the token budget, the report, the judges of the note, help and probe tasks; see 12k |
+| `test_chaos.py` | 6 | the chaos bots' own machinery: how a problem is recognised, the marks (each can fail alone), the report, the two copy-only patches of the safe box; see 12l |
 | `tests/browser/test_journeys.py` | 19 | the real app in a real browser (off by default): sign-in, a menu per role, every page, the approval-before-send journeys; see 12j |
 | `tests/browser/test_bot.py` | 19 | the bot engine against the real app with a scripted model (off by default): a perfect bot passes, an overreaching bot fails, caps and refusals; see 12k |
+| `tests/browser/test_chaos.py` | 11 | every chaos scenario on the real app, and the proof that the two-windows scenario still catches a removed send lock (off by default); see 12l |
 
 ## 15. Ethics, privacy and limits
 

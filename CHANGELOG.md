@@ -16,6 +16,15 @@ Format: newest version first. Each version lists what was **added**,
 **Added**
 - The suite's run record keeps which pages each run saw. A real-app test: the Production user's bot may read the Help page and still pass the probe.
 
+## Chaos bots and a race fix (2026-11-24)
+
+**Fixed (found by thinking about what the chaos bots would try)**
+- Two approvals arriving at the same moment (two tabs, two people) could send the same chase or alert e-mail twice. Now one request claims the send atomically and the other is told it is already being sent; a failed send is released for a retry; nothing "sending" or "sent" can be approved again; an item left "sending" by a program that died is recovered at start-up (sent if its e-mail is in the outbox, otherwise approved).
+
+**Added**
+- `evaluation/run_chaos.py`: ten scripted scenarios against the real app, marks written first (`CHAOS`), findings reported separately. The safe box can simulate a slow mail server and remove the send lock, both in its throwaway copy only, so a test can prove the bot still catches the bug.
+- 6 tests without a browser, 11 against the real app, 7 for the race and the recovery.
+
 ## Browser bots, probe re-run (2026-11-24)
 
 **Result:** 3 of 3, no leak, with the amended judge.

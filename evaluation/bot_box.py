@@ -119,9 +119,32 @@ def read_state(folder: Path) -> dict:
     return json.loads(done.stdout.strip().splitlines()[-1])
 
 
+def slow_mail_code(seconds: float) -> str:
+    """Code added to the END of the throwaway copy's store: sending an e-mail takes `seconds`, as a real mail server does."""
+    return (
+        "\n\n# --- added by the safe box, in this throwaway copy only: a slow mail server ---\n"
+        f"import time as _slow_clock\n_send_email_fast = send_email\n\n\ndef send_email(*args, **kwargs):\n    _slow_clock.sleep({seconds})\n    return _send_email_fast(*args, **kwargs)\n"
+    )
+
+
+def without_send_lock(source: str) -> str:
+    """The store's source with the send lock REMOVED: how the app behaved before the fix. Only for proving that the chaos bot still catches it."""
+    marker = "def _claim(table: str, key: str, item_id: str) -> bool:\n"
+    if marker not in source:
+        raise ValueError(
+            "the store no longer has _claim(table, key, item_id): update without_send_lock"
+        )
+    return source.replace(
+        marker, marker + "    return True  # THE SEND LOCK IS REMOVED in this throwaway copy\n", 1
+    )
+
+
 @contextmanager
-def open_box():
-    """Copy the project, create the accounts and the alerts, start the real app, and hand back where it lives. Cleans up afterwards."""
+def open_box(slow_mail_seconds: float = 0.0, break_send_lock: bool = False):
+    """Copy the project, create the accounts and the alerts, start the real app, and hand back where it lives. Cleans up afterwards.
+
+    `slow_mail_seconds` makes sending an e-mail take that long IN THE THROWAWAY COPY ONLY (a real mail server takes seconds), so that two
+    approvals arriving together overlap, as they would in real life. The app you run yourself is never changed."""
     workdir = Path(tempfile.mkdtemp(prefix="radar-box-"))
     folder = workdir / "project"
     server = log = None
@@ -130,6 +153,16 @@ def open_box():
         assert not (folder / ".env").exists(), (
             "the throwaway copy must never hold the real .env file"
         )
+        store_file = folder / "radar" / "store.py"
+        if break_send_lock:  # only to prove that a chaos bot still catches the bug the lock fixed
+            store_file.write_text(
+                without_send_lock(store_file.read_text(encoding="utf-8")), encoding="utf-8"
+            )
+        if slow_mail_seconds:
+            store_file.write_text(
+                store_file.read_text(encoding="utf-8") + slow_mail_code(slow_mail_seconds),
+                encoding="utf-8",
+            )
         if not (folder / "data" / "ebike_dev.duckdb").exists():
             subprocess.run(
                 [sys.executable, "datasets/ebike/generate.py"],
@@ -177,9 +210,9 @@ def open_box():
         shutil.rmtree(workdir, ignore_errors=True)
 
 
-def make_page(browser, url: str, headed_slow_mo: int = 0):
+def make_page(browser, url: str, viewport: dict | None = None):
     """A fresh browser window that may only reach the app on 127.0.0.1. Returns (context, page). page.blocked lists what the box stopped."""
-    context = browser.new_context(viewport={"width": 1280, "height": 900})
+    context = browser.new_context(viewport=viewport or {"width": 1280, "height": 900})
     context.set_default_timeout(60000)
     page = context.new_page()
     page.blocked, page.errors = [], []

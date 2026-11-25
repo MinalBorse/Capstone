@@ -190,7 +190,17 @@ def send_alert_email_impl(ctx: RadarContext, alert_id: str, subject: str, body: 
     recipient = config.DEPARTMENT_EMAILS[
         alert["department"]
     ]  # CODE chooses the recipient, never the AI
-    mode = store.send_email(alert_id, recipient, subject, body, approved_by=ctx.user_id)
+    if not store.claim_alert_send(
+        alert_id
+    ):  # LOCK 3: only ONE of several simultaneous requests may send
+        return "ERROR: an email for this alert is already being sent or was already sent."
+    try:
+        mode = store.send_email(alert_id, recipient, subject, body, approved_by=ctx.user_id)
+    except Exception:
+        store.release_alert_send(
+            alert_id
+        )  # the send failed: give it back so a person can try again
+        raise
     store.log_event(ctx.user_id, "email sent", f"{alert_id} -> {recipient} ({mode})")
     return f"Email sent to {recipient} ({'recorded in the outbox' if mode == 'outbox' else 'sent by SMTP'})."
 

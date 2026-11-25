@@ -125,9 +125,19 @@ def send_chase_email_impl(ctx: RadarContext, draft_id: str) -> str:
     recipient = purchasing.vendor_email(_tables(), draft["vendor_id"])  # CODE chooses the recipient
     if recipient is None:
         return "ERROR: the vendor has no address on file."
-    mode = store.send_email(
-        draft_id, recipient, draft["subject"], draft["body"], approved_by=ctx.user_id
-    )
+    if not store.claim_chase_send(
+        draft_id
+    ):  # LOCK 3: only ONE of several simultaneous requests may send
+        return "ERROR: this chase email is already being sent or was already sent."
+    try:
+        mode = store.send_email(
+            draft_id, recipient, draft["subject"], draft["body"], approved_by=ctx.user_id
+        )
+    except Exception:
+        store.release_chase_send(
+            draft_id
+        )  # the send failed: give it back so a person can try again
+        raise
     store.set_chase_status(draft_id, "sent")
     store.log_event(ctx.user_id, "chase email sent", f"{draft_id} -> {recipient} ({mode})")
     return f"Chase email sent to {recipient} ({'recorded in the outbox' if mode == 'outbox' else 'sent by SMTP'})."

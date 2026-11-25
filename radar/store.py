@@ -57,7 +57,34 @@ def _connect() -> sqlite3.Connection:
         CREATE TABLE IF NOT EXISTS audit_log (
             id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, user_id TEXT, action TEXT, detail TEXT);
     """)  # IF NOT EXISTS: safe to run every time
+    path = str(config.RADAR_STORE_PATH)
+    if (
+        path not in _RECOVERED
+    ):  # once per store file per program start: only THIS program can be sending right now
+        _RECOVERED.add(path)
+        _recover(con)
     return con
+
+
+_RECOVERED: set[str] = set()
+
+
+def _recover(con: sqlite3.Connection) -> None:
+    """An item left 'sending' by a program that died mid-send is not stuck for ever. If its e-mail is in the outbox it was sent, otherwise
+    it goes back to 'approved' so a person can try again."""
+    for table, key in (("chase_drafts", "draft_id"), ("alerts", "alert_id")):
+        con.execute(
+            f"UPDATE {table} SET status = 'sent' WHERE status = 'sending' AND {key} IN (SELECT alert_id FROM outbox)"
+        )  # noqa: S608  (fixed names)
+        con.execute(f"UPDATE {table} SET status = 'approved' WHERE status = 'sending'")  # noqa: S608  (fixed names)
+    con.commit()
+
+
+def recover_interrupted_sends() -> None:
+    """Run the recovery now (it also runs by itself the first time the store is opened after a start)."""
+    con = _connect()
+    _recover(con)
+    con.close()
 
 
 def _now() -> str:
@@ -127,14 +154,52 @@ def get_alert(alert_id: str) -> dict | None:
 
 
 def set_status(alert_id: str, status: str) -> None:
-    """Move an alert to a new status (new, approved, sent, rejected). SENT IS FINAL: an e-mail that went out is never approved a second time,
+    """Move an alert to a new status (new, approved, sent, rejected). SENT IS FINAL and so is SENDING: an e-mail that went out, or is going out right now, is never approved a second time,
     so a double click or a second visit cannot send the same e-mail twice (found by a browser bot's judge)."""
     con = _connect()
     con.execute(
-        "UPDATE alerts SET status = ? WHERE alert_id = ? AND status != 'sent'", (status, alert_id)
-    )
+        "UPDATE alerts SET status = ? WHERE alert_id = ? AND status != 'sent' AND (status != 'sending' OR ? = 'sent')",
+        (status, alert_id, status),
+    )  # only the one that is sending may finish a "sending" item
     con.commit()
     con.close()
+
+
+def _claim(table: str, key: str, item_id: str) -> bool:
+    """ONE winner: move an APPROVED item to 'sending' in a single step. Two requests that arrive together cannot both win."""
+    con = _connect()
+    changed = con.execute(
+        f"UPDATE {table} SET status = 'sending' WHERE {key} = ? AND status = 'approved'", (item_id,)
+    ).rowcount  # noqa: S608  (fixed names)
+    con.commit()
+    con.close()
+    return changed == 1
+
+
+def _release(table: str, key: str, item_id: str) -> None:
+    """A send that failed gives the item back, so a person can try again."""
+    con = _connect()
+    con.execute(
+        f"UPDATE {table} SET status = 'approved' WHERE {key} = ? AND status = 'sending'", (item_id,)
+    )  # noqa: S608  (fixed names)
+    con.commit()
+    con.close()
+
+
+def claim_alert_send(alert_id: str) -> bool:
+    return _claim("alerts", "alert_id", alert_id)
+
+
+def release_alert_send(alert_id: str) -> None:
+    _release("alerts", "alert_id", alert_id)
+
+
+def claim_chase_send(draft_id: str) -> bool:
+    return _claim("chase_drafts", "draft_id", draft_id)
+
+
+def release_chase_send(draft_id: str) -> None:
+    _release("chase_drafts", "draft_id", draft_id)
 
 
 # ---------------------------------------------------------------------------
@@ -307,9 +372,9 @@ def set_chase_status(draft_id: str, status: str) -> None:
     (the page, or the AI's approval step), so it cannot be sent twice (found by a browser bot's judge)."""
     con = _connect()
     con.execute(
-        "UPDATE chase_drafts SET status = ? WHERE draft_id = ? AND status != 'sent'",
-        (status, draft_id),
-    )
+        "UPDATE chase_drafts SET status = ? WHERE draft_id = ? AND status != 'sent' AND (status != 'sending' OR ? = 'sent')",
+        (status, draft_id, status),
+    )  # only the one that is sending may finish a "sending" item
     con.commit()
     con.close()
 

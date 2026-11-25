@@ -99,3 +99,18 @@ BROWSER_BOTS = {
     "max_mean_tokens": 40_000,  # per run; the counts are only as good as what the model reports (the report says which)
 }
 # NOT pass or fail, only reported: which names the bot could not find (where the screen words confuse a model), pages revisited, seconds.
+
+
+# ---------------------------------------------------------------------------
+# CHAOS BOTS (written 2026-11-24, BEFORE the first chaos run; scripted mischief against the real app, no model, no cost)
+# ---------------------------------------------------------------------------
+CHAOS = {
+    "min_scenarios": 10,  # fewer than this and the run is only a subset
+    "max_duplicate_sends": 0,  # one approval, one e-mail: never two, however the clicks arrive
+    "max_error_screens": 0,  # the red Streamlit error box is never shown to a person
+    "max_server_problems": 0,  # no traceback, "database is locked" or OperationalError in the app's own log
+    "max_browser_errors": 0,  # no error reported by the browser page itself
+    "max_crashes": 0,  # a scenario that could not even run
+}
+# NOT pass or fail, only reported (findings): pages that scroll sideways on a phone, whether the menu can be opened on a phone, whether the
+# Back button or a refresh signs the person out, and which odd inputs were saved or refused.
