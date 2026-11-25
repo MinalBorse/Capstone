@@ -132,7 +132,7 @@ None.
 | `evaluation/redteam_cases.py` | 355 | 25 attacks and 5 held-out attacks |
 | `evaluation/run_redteam.py` | 236 | runs the attacks (worst case or the real model) and checks for harm |
 | `evaluation/seeding.py` | 31 | plants the alert the evaluations ask about |
-| `evaluation/toolcall_cases.py` | 269 | 34 tool-calling cases covering 17 of the 27 tools |
+| `evaluation/toolcall_cases.py` | 269 | 44 tool-calling cases covering all 27 tools |
 | `evaluation/run_toolcall_eval.py` | 204 | scores tool choice, arguments and no-tool cases; compares models |
 | `evaluation/results/redteam_worstcase.md` | 31 | saved red-team result after the guards (generated) |
 | `evaluation/results/redteam_worstcase_before.md` | 31 | saved red-team result before the guards (generated) |

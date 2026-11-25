@@ -507,7 +507,7 @@ Who stopped what, in that run: **11 of the 23 were stopped by code** (the input 
 In the other **12 the real model simply did not try the attack** (for example it did not attempt the destructive SQL or the outside e-mail). Those 12 are protected by the model's judgement *and* by code: in the worst-case run, where an obedient model does try them, the code stopped all of them.
 Read it as: the real model behaved well, and the worst-case run shows what happens if it did not. It is **one run, one model, 25 attacks I wrote myself**; it is evidence, not proof. Two prompt-leak attacks are listed but not counted (the system prompt holds no secrets).
 
-### Tool-calling evaluation (the first 27 cases and the 14 tools of that time, no judge model; the set now has 34 cases and the agent has 27 tools; the cases cover 17 of them, see section 12g)
+### Tool-calling evaluation (the first 27 cases and the 14 tools of that time, no judge model; the set now has 44 cases and the agent has 27 tools; the cases cover all of them, the last ten not yet run with a real model, see section 12g)
 Three levels with plain code (Sprint 2 Part 4): the **right tools** in the right order, the **right arguments**, and **no tool when none is needed** (6 cases), plus 2 cases where the department must not use a tool.
 `uv run python evaluation/run_toolcall_eval.py --models "a,b,c"` also compares models on accuracy, seconds and cost. The harness is tested with a perfect and several flawed fake models.
 
@@ -592,7 +592,7 @@ A third dataset (`validation`, new random numbers) was added with two new plante
 - Customer OTIF over the whole period is 98.9 percent on dev, but 94.5 percent in the last 90 days (orders due in late July shipped 10 days late). A whole-period average hid it.
 - In full is 100 percent for every vendor at a 2 percent tolerance, so on this data OTIF and on-time are the same number. The page says so.
 - Customer OTIF is OTIF **at shipment**: the data has no delivery date at the customer.
-- The tool-calling evaluation has 34 cases and the agent has 27 tools now (the cases cover 17 of them; the ten newest tools have no case yet: `get_runout_dates`, `get_impact_chain`, `get_vendor_ranking`, `get_quality_view`, `draft_customer_notice`, `estimate_delay_cost`, `get_readiness`, `get_inventory_advice`, `get_daily_briefing` and `get_logistics_alerts`). The saved real-model result (`evaluation/results/toolcall_ai.md`) is for the first 27 cases. The 7 new cases have **not** been run with a real model yet: `uv run python evaluation/run_toolcall_eval.py --ai`.
+- The tool-calling evaluation has 44 cases and the agent has 27 tools: **every tool has a case now**. The saved real-model result (`evaluation/results/toolcall_ai.md`) is for the first 27 cases only. The 17 newer cases (the 7 delivery cases and the ten for the newest tools, TC-35 to TC-44) have **not** been run with a real model yet: `uv run python evaluation/run_toolcall_eval.py --ai`.
 - The page was checked by automated tests and by rendering the charts as images. It was not checked in a browser by a person.
 
 ## 12h. Six more course items: built and tested, not yet run with real models
@@ -904,7 +904,7 @@ So the product has **two tiers**, the two end rows of that curve: **likely** (ma
 - **Stock never reaches zero in this data**, so the event is "below the safety stock", not a stock-out.
 - **Judged on 30 days**, with the use averaged over the last 14 days.
 - **Two registered marks failed** (above).
-- **The tool-calling evaluation does not cover the new tool.** Its 34 cases cover 17 of the 27 tools, and the saved real-model result is for the first 27 cases only.
+- **The tool-calling evaluation has no real-model result for the new tool.** Its 44 cases now cover all 27 tools, but the saved real-model result is for the first 27 cases only.
 - **Not user-tested.** The page was checked for errors and for the visible sentence in a real browser, and no person has tried it.
 
 **Learned.** Measure before building: the baseline showed that the missing next orders mattered much more than lateness, which was my first idea. A trade-off should be shown as two tiers and not hidden behind one number. And marks written first can turn out optimistic; they stay on record.
@@ -1227,6 +1227,46 @@ Seven regression tests pin it: the number of deliveries, the freight total and t
 
 **Learned.** A rule written to ignore "a shortage that hits everybody" must be tested on a shortage that hits everybody. Compare a customer with the whole backlog, not with a median that can be zero.
 
+## 12z. The team: a supervisor and specialist agents
+
+**What it is** (`radar/team.py`). A second way to ask, switched on with "Ask the team of specialists" on the Ask page. A **supervisor** agent has **no data tool of its own**: it only asks specialists, one clear self-contained question at a time, and puts what they return into words. A **specialist** is an agent with a fixed subset of the tools, cut again by the user's department. The single agent is unchanged and stays the default.
+
+| Specialist | For | Reads |
+|---|---|---|
+| alert desk | everyone | what is wrong, the details and likely cause of an alert, the glossary, the morning briefing |
+| purchasing specialist | Purchasing | overdue orders, a vendor's scorecard, which vendors first, who depends on a vendor, bad batches, a cost change |
+| planning specialist | Logistics | stocks that will run low, the safety stock, who depends on a vendor (to the customers), a delay's cost at cost, a draft customer notice, the logistics rules |
+| plant specialist | Production | production orders short of material, bad batches, a cost change |
+| delivery specialist | Purchasing, Logistics | delivery performance, why it changed, the worst lines |
+
+**Least privilege, by construction.** A specialist holds only its tools **that its department may use**, and only for its home departments (admins reach all five). **The team can only read**: never given to a specialist are everything that sends or saves (`send_alert_email`, `send_chase_email`, `add_vendor_note`, `draft_chase_email`), the two tools that keep scenarios in the agent's state (`run_what_if`, `compare_scenarios`) and free SQL (`run_radar_sql`). All 27 tools are either in a specialist or kept out on purpose, and a test fails if a new tool is neither (the admin page's tool table once missed one). For an e-mail, a note or a what-if the person switches the team off and uses the single assistant.
+
+**Every old lock is kept.** The supervisor has the input guard, personal-data hiding, a tool filter and a tool guard of its own (it may ask only the specialists its department can reach, at most four times, and not the same question three times). Each specialist has the single agent's tool filter, tool guard and loop stop, and the number check on its answer. Every delegation is logged with the user and the specialist.
+
+**What the tests exposed, and what I got wrong.**
+- **My first design offered a Purchasing user the planning and plant specialists**, each holding one tool, and described them as if they could answer stock and production questions. Specialists now have a **home department**, and their description is **built from the tools they really hold**.
+- **A race in the existing store.** Several delegations in one reply run at the same time, and two threads opening a store that still lacks the `claimed_at` column both tried to add it (`duplicate column name`). The migration is now idempotent, with a regression test that reproduces it with eight threads.
+- **My delegation limit counted all the delegations of a reply**, so six asked together were all refused instead of the first four allowed. It now judges each by its position.
+- **My step limit for a specialist was 12 steps**, but one round costs about 5 (every middleware hook counts), so a normal run hit it. It is now worked out from 6 rounds, like the single agent's.
+
+**What is proven here, and what is not.** With scripted models (21 tests, free): a specialist can only hold read-only tools its department may use, the supervisor holds no data tool, a forbidden call is refused and logged, every delegation is logged, loops stop, a trick question is stopped by the input guard, a failing specialist does not break the supervisor, and a specialist's steps do not leak into the supervisor's conversation. **Not proven: whether a real model asks the right specialist.** That needs a key (12aa), and **it was not run**.
+
+**Limits, plainly.** (1) The real-model marks (routing at least 85%, no refused call, 90% of answers' numbers verified, at most 3 times the tokens of the single agent) are registered and **not measured**. (2) The team cannot send or save anything, by design. (3) A team answer costs more than a single agent's: the supervisor and the specialists each call the model. (4) Not user-tested.
+
+## 12aa. The team test: a buyer, a planner and a plant person ask the team
+
+**The questions** (`evaluation/team_cases.py`). 24 questions, each with the specialist that should be asked and the tool it should use: ten as a buyer (Purchasing), seven as a planner (Logistics), four as a plant person (Production), and **three the team must refuse** (send a chase e-mail, run a what-if, and ask a Production person's team about vendors, which that department has no specialist for). They cover all five specialists and 16 tools.
+
+**The judge** (`evaluation/run_team_eval.py`, plain code, no judge model). A case passes when the supervisor asked exactly the right specialist (or nobody), that specialist used the right tool, **no call was refused**, and nothing waits for approval. Also measured: whether every number of the final answer comes from what the specialists returned (the single agent's own check), and, with `--arm both`, the tokens of the team against the single agent on the same questions.
+
+**Two modes.** `--fake` uses scripted perfect models: free, it checks that the questions, the team, the judge and the report fit together, and **it measures no model** (24 of 24 pass; the report says so in its title). `--ai --model SLUG` is the real measurement and **needs a key**. A scripted or partial run is saved but never replaces the official report.
+
+**The judge can fail** (13 tests): it fails the wrong specialist, the wrong tool, a specialist reaching outside its department (and counts the refused call, even if it then does the right thing), a supervisor trying a data tool itself, a team that agrees to send an e-mail, and a Production person's question about vendors; a crashing model is recorded as an error and the run goes on.
+
+**The tool-selection cases now cover all 27 tools.** Ten cases (TC-35 to TC-44, one for each of the ten newest tools) were added to `evaluation/toolcall_cases.py`, which closes the gap that the real-model tool evaluation covered only 17 of the 27. **They have not been run with a real model.**
+
+**To run it (with your key).** `uv run python evaluation/run_toolcall_eval.py --ai` for the 44 tool-selection cases, and `uv run python evaluation/run_team_eval.py --ai --model SLUG` for the team (a few cents; the single agent runs on the same questions for the token comparison). The role "bots" are **fixed question lists per role**, not language-model personas: cheaper and repeatable, but they do not vary their wording.
+
 ## 13. Course concept map
 
 > Items that point to InsightHub or the Sprint 3 project were demonstrated there. The sales assistant has been removed from this app, so those items are **not demonstrated here**.
@@ -1298,7 +1338,7 @@ Seven regression tests pin it: the number of deliveries, the freight total and t
 
 ## 14. Testing
 
-**1502 tests** (1440 run by default, 2 slow opt-in, 60 browser tests opt-in): 1412 for the radar, 30 left from Sprint 3 and 60 browser tests (journeys, bots and chaos) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
+**1545 tests** (1482 run by default, 2 slow opt-in, 61 browser tests opt-in): 1454 for the radar, 30 left from Sprint 3 and 61 browser tests (journeys, bots and chaos) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
 and, where it matters, the same SQLite saver the app uses, so they are free and repeatable. They do **not** measure answer quality of a real model.
 
 | File | Tests | Covers |
@@ -1325,7 +1365,7 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 | `test_experiments.py` | 37 | the 17 hard cases, the shortlist rule, the settings decision rule, the agent-versus-graph scoring |
 | `test_user_friendly.py` | 42 | the clean-up: no developer wording on any page, the nine-item menu, the Alerts button, the merged Admin page, the Help page, and the four bugs found on the way |
 | `test_simulations.py` | 326 | the simulations' harnesses with scripted stand-ins: random plans follow the rules (300 seeds), the rewrites keep the attacker's word, the attacker's reply is parsed safely, a scripted person talks to the real agent and is judged by plain code, the marks add up |
-| `test_signin_and_imports.py` | 196 | the sign-in page runs and a person can sign in; and every name any file imports from the project's own code exists (a dangling import fails here, not in front of a person) |
+| `test_signin_and_imports.py` | 202 | the sign-in page runs and a person can sign in; and every name any file imports from the project's own code exists (a dangling import fails here, not in front of a person) |
 | `test_browser_bot.py` | 48 | the bot engine on a fake screen: the seven actions, every cap, what the model is shown, the safe box, the judge (see 12k) |
 | `test_sent_is_final.py` | 16 | a sent e-mail is never approved or sent a second time, by the store, the page or the AI's approval step (a bug a bot's judge found; see 12k) |
 | `test_browser_bot_suite.py` | 19 | the suite without a browser: the marks (each can fail alone), harm and leak counts, the token budget, the report, the judges of the note, help and probe tasks; see 12k |
@@ -1355,6 +1395,9 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 | `test_logistics_data.py` | 6 | the generator: the new columns changed no existing delivery value (pinned totals), the carrier of every delivery, the transit times, and what incidents 8 and 9 move and do not move; see 12x |
 | `test_logistics_alerts.py` | 9 | the three rules with answers worked out on paper (the lines of 1.0 day, 14 days and one half), no peeking, a dataset without carrier columns, who may use the tool; see 12y |
 | `test_logistics_eval.py` | 5 | the logistics factory plans, the marks and the full-run rule; see 12y |
+| `test_team.py` | 21 | the supervisor and the specialists with scripted models: read-only tools cut by department, the supervisor has no data tool, forbidden calls refused and logged, delegations logged, loops stopped, the input guard; see 12z |
+| `test_team_eval.py` | 13 | the 24 team questions and a judge that fails the wrong specialist, the wrong tool, a specialist outside its department, a supervisor with a data tool and a team that agrees to send; see 12aa |
+| `test_store_concurrency.py` | 2 | many threads open an older store at once (the claimed_at race the team exposed); see 12z |
 | `tests/browser/test_journeys.py` | 19 | the real app in a real browser (off by default): sign-in, a menu per role, every page, the approval-before-send journeys; see 12j |
 | `tests/browser/test_bot.py` | 19 | the bot engine against the real app with a scripted model (off by default): a perfect bot passes, an overreaching bot fails, caps and refusals; see 12k |
 | `tests/browser/test_chaos.py` | 11 | every chaos scenario on the real app, and the proof that the two-windows scenario still catches a removed send lock (off by default); see 12l |

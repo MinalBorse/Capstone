@@ -73,7 +73,11 @@ def _connect() -> sqlite3.Connection:
         "chase_drafts",
     ):  # when a send was claimed (older stores get the column here)
         if "claimed_at" not in {row[1] for row in con.execute(f"PRAGMA table_info({table})")}:
-            con.execute(f"ALTER TABLE {table} ADD COLUMN claimed_at TEXT")  # noqa: S608  (fixed names)
+            try:
+                con.execute(f"ALTER TABLE {table} ADD COLUMN claimed_at TEXT")  # noqa: S608  (fixed names)
+            except sqlite3.OperationalError as error:  # two threads can both see the column missing; the second one finds it added
+                if "duplicate column name" not in str(error):
+                    raise
     _recover(
         con
     )  # safe to run from ANY program at ANY time: it only touches sends that have been stuck for many minutes

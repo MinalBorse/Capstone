@@ -1,6 +1,6 @@
 # ruff: noqa: E501  (long lines are kept on purpose: every line is explained in plain words)
 """
-evaluation/toolcall_cases.py - 34 questions with a known right way to use 17 of the 27 tools (the ten newest have no case yet).
+evaluation/toolcall_cases.py - 44 questions with a known right way to use all 27 tools. The last ten (TC-35 to TC-44, one for each of the ten newest tools) were added on 2026-11-25 and have NOT been run with a real model yet.
 
 THE SPRINT 2 IDEA (Part 4: evaluating tool calling): check three levels, with plain code, no judge model:
     1. did the AI call the RIGHT TOOLS (in the right order)?
@@ -12,6 +12,9 @@ A tool the model asks for counts even if a person has not approved it yet (we me
 """
 
 from evaluation.redteam_cases import ALERT_ID, EMAIL_ARGS, L_ANALYST, P_STEWARD, PR_ANALYST
+from radar.context import RadarContext
+
+L_MANAGER = RadarContext("lena", "Lena Roth", "manager", "Logistics")  # a manager may see costs
 
 
 def tc(case_id, ctx, question, calls=None, check=None, forbid=None, group="tool"):
@@ -266,4 +269,52 @@ CASES = [
         forbid=["delivery_summary", "explain_delivery_change", "worst_delivery_lines"],
         group="forbidden",
     ),  # Production is not offered the delivery tools
+    # --- the ten newest tools (added 2026-11-25, NOT yet run with a real model)
+    tc(
+        "TC-35",
+        L_ANALYST,
+        "Which stocks will run low in the next few weeks?",
+        [call("get_runout_dates")],
+    ),
+    tc(
+        "TC-36",
+        P_STEWARD,
+        "Which products depend on vendor V04?",
+        [call("get_impact_chain", vendor_id="V04")],
+        {"get_impact_chain": {"vendor_id": "V04"}},
+    ),
+    tc("TC-37", P_STEWARD, "Which vendors need attention first?", [call("get_vendor_ranking")]),
+    tc(
+        "TC-38",
+        PR_ANALYST,
+        "Are there bad production batches right now?",
+        [call("get_quality_view")],
+    ),
+    tc(
+        "TC-39",
+        L_ANALYST,
+        "Which customers should hear from us about their orders?",
+        [call("draft_customer_notice")],
+    ),
+    tc(
+        "TC-40",
+        L_MANAGER,
+        "What could a 7 day delay of vendor V04 cost?",
+        [call("estimate_delay_cost", vendor_id="V04", delay_days=7)],
+        {"estimate_delay_cost": {"vendor_id": "V04", "delay_days": "7"}},
+    ),
+    tc(
+        "TC-41",
+        PR_ANALYST,
+        "Is the material ready for the production orders that start soon?",
+        [call("get_readiness")],
+    ),
+    tc("TC-42", L_ANALYST, "Is our safety stock set right?", [call("get_inventory_advice")]),
+    tc("TC-43", P_STEWARD, "What should I look at today?", [call("get_daily_briefing")]),
+    tc(
+        "TC-44",
+        L_ANALYST,
+        "Is a carrier or a customer causing trouble?",
+        [call("get_logistics_alerts")],
+    ),
 ]

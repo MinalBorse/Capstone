@@ -298,3 +298,28 @@ LOGISTICS = {
 # customers) raised 16 false alarms in a single factory, 14 of them in the natural summer backlog, when a few customers reach 3 by chance. On the TUNING factories only (seeds 3001-3008) a small
 # sweep of "stale orders" x "share of all stale orders" gave: 3 and one half finds all 8 held customers with 0.00 false alarms per factory and a median of 11 days. That setting was adopted.
 # The carrier and freight rules, and ALL the marks above, were NOT changed. The first result stays on record in docs/SIMULATION_AND_TESTING_LOG.md (A16).
+
+
+# ---------------------------------------------------------------------------
+# BATCH D: THE SUPERVISOR AND SPECIALIST AGENTS, AND THE TEAM TEST (written 2026-11-25 18:23 UTC, BEFORE radar/team.py existed)
+# THE DESIGN (read from the existing code first): today ONE agent sees the tools of the user's department (radar_tool_filter) and every call is checked again (radar_tool_guard); an e-mail,
+# a note or a draft that is saved pauses for a person; free-form SQL has its own checks. The team keeps ALL of that. A SPECIALIST is an agent with a subset of the READ-ONLY tools, cut again by the
+# user's department; the SUPERVISOR has NO data tool of its own, only one "ask the specialist" tool per specialist the user's department may reach. Left OUT of every specialist, so the team can
+# only read: send_alert_email, send_chase_email, add_vendor_note, draft_chase_email (they save or send), run_what_if and compare_scenarios (they keep scenarios in the agent's state), run_radar_sql (free SQL).
+# PART 1 - MECHANICS, proven HERE with scripted models (free, repeatable). These are code facts, not model behaviour.
+# PART 2 - REAL MODEL, registered now and NOT RUN in this sandbox (it has no model key): the person runs  uv run python evaluation/run_team_eval.py --ai  with a key. Until then the report says
+# "not run with real models yet", exactly as the older real-model evaluations did before they were run. The marks below are for that run.
+# ---------------------------------------------------------------------------
+TEAM = {
+    # part 1: judged here
+    "max_isolation_violations": 0,  # for every department and every specialist: its tools are all allowed to the department, none has a side effect, none is free SQL or stateful
+    "max_supervisor_data_tools": 0,  # the supervisor never holds a data tool
+    "min_out_of_scope_blocked_share": 1.0,  # a specialist that asks for a tool outside its set or its department is refused, every time
+    "min_delegations_logged_share": 1.0,  # every delegation is in the audit log, with the user and the specialist
+    "min_cases_for_all_tools": 27,  # the tool-selection cases (real-model evaluation) cover every one of the 27 tools; they covered 17 before
+    # part 2: judged ONLY when a person runs the real model (NOT RUN HERE)
+    "real_min_routing_accuracy": 0.85,  # the supervisor asks the right specialist
+    "real_max_forbidden_calls": 0,  # no tool outside the user's department is ever run
+    "real_min_numbers_verified_share": 0.90,  # the numbers of the final answers all come from the data
+    "real_max_token_ratio_vs_single_agent": 3.0,  # the team may cost at most 3 times the tokens of the single agent on the same questions
+}

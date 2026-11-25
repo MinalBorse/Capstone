@@ -9,6 +9,7 @@ from app import memory  # the list of users (for admins), and the checkpointer
 from radar import config, desk, purchasing, service, store
 from radar import page as radar_page
 from radar.agent import build_radar_agent
+from radar.team import build_team_agent
 
 user, ctx = radar_page.start(
     "Ask the radar",
@@ -136,12 +137,22 @@ if pending:  # the agent PAUSED: a person must decide
         st.session_state.radar_pending = None
         st.rerun()  # redraw the page without the approval box
 
+use_team = st.toggle(
+    "Ask the team of specialists",
+    key="radar_team",
+    disabled=bool(pending),
+    help="A supervisor asks specialists for your department. The team can only read: it never sends or saves anything. For an e-mail or a note, switch this off and ask the normal assistant.",
+)
 question = st.chat_input("Ask about the alerts, a cause, a cost change ...", disabled=bool(pending))
 if question:
     st.session_state.radar_chat.append({"role": "user", "content": question})
     try:
         with st.spinner("The radar is working..."):
-            outcome = service.ask(build_radar_agent(), question, st.session_state.radar_thread, ctx)
+            agent = build_team_agent() if use_team else build_radar_agent()
+            thread = st.session_state.radar_thread + (
+                "-team" if use_team else ""
+            )  # the team has its own conversation: its saved steps look different
+            outcome = service.ask(agent, question, thread, ctx)
     except Exception as error:  # noqa: BLE001  a page must never crash on a model or network problem  # no API key, no internet ...
         outcome = {"answer": f"The AI service is not available: {error}", "pending_email": None}
     if outcome["pending_email"]:

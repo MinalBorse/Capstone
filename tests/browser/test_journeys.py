@@ -551,3 +551,16 @@ def test_the_planning_desk_says_in_one_sentence_whether_a_carrier_or_a_customer_
     sentence.wait_for(timeout=30000)
     assert "says where to look, not why" in page.inner_text("body")
     assert_calm(page, "the Planning desk with the logistics rules")
+
+
+def test_the_ask_page_offers_the_team_of_specialists_as_a_switch_that_says_it_only_reads(
+    new_page, app_server
+):
+    page = new_page()
+    sign_in(page, app_server["url"], "maria")
+    open_page(page, "Ask the radar")
+    settle(page)
+    switch = page.get_by_text("Ask the team of specialists").first
+    switch.wait_for(timeout=20000)
+    assert switch.is_visible()
+    assert_calm(page, "the Ask page with the team switch")

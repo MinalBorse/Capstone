@@ -16,6 +16,20 @@ Format: newest version first. Each version lists what was **added**,
 **Added**
 - The suite's run record keeps which pages each run saw. A real-app test: the Production user's bot may read the Help page and still pass the probe.
 
+## Batch D: a supervisor and specialist agents, and the team test (2026-11-25)
+
+**Results.** With scripted models (no real model was run): a specialist can only hold read-only tools that its department may use, the supervisor holds no data tool, a forbidden call is refused and logged, every delegation is logged, loops stop, the input guard works. **Not measured: whether a real supervisor asks the right specialist.** That needs your key; the marks are registered (routing at least 85%, no refused call, 90% of numbers verified, at most 3 times the tokens of the single agent) and the report says "not run with real models yet".
+
+**Added**
+- `radar/team.py`: five read-only specialists (alert desk, purchasing, planning, plant, delivery) cut by department, and a supervisor with no data tool; a switch "Ask the team of specialists" on the Ask page (its own conversation; the single agent is unchanged and stays the default).
+- `evaluation/team_cases.py` (24 role questions, three of them the team must refuse) and `evaluation/run_team_eval.py` (`--fake` scripted, `--ai` real with the single agent for the token comparison).
+- **Ten new tool-selection cases (TC-35 to TC-44): the 44 cases now cover all 27 tools.** They have not been run with a real model.
+- About 40 new tests, including a judge that fails the wrong specialist, the wrong tool, a specialist outside its department and a team that agrees to send an e-mail.
+
+**Fixed.** A race in the store: several tool calls at once could both add the `claimed_at` column to an older store (`duplicate column name`); the migration is now idempotent, with a regression test.
+
+**Honest limits.** The team can only read, costs more tokens than the single agent, and no real model was run. **Open:** the real-model run of the team and of the ten new cases.
+
 ## Batch C: the logistics data and three logistics alerts (2026-11-25)
 
 **Results.** Three logistics alerts (a slower carrier, a dearer carrier, one customer's backlog): **5 of 5 marks** on 12 factories never used for tuning (all 36 planted incidents found, 0.167 false alarms per factory, a median of 9.0 days). The backlog rule was amended once on the tuning factories after its first version raised 16 false alarms in one factory; the marks were not changed. **The generator change is proven harmless:** the dev, held-out and validation datasets regenerate identical in every existing table, column and value and in every answer key; only two columns were added.

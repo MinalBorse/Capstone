@@ -1,6 +1,6 @@
 # Simulation and testing log
 
-**Risk Radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-11-25 at 17:54 UTC with the author's four Windows chaos runs (section 5, C3 to C6), the cause finder improvement (section 3, A6), a flaky test of mine (C7), the repository secret check and the history clean-up (section 5b, D1 and D2), the run-out projection, the impact chain and batches A to C (section 3, A7 to A17), the saving of every run (D3), four figures and the exact times of every package.**
+**Risk Radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-11-25 at 18:38 UTC with the author's four Windows chaos runs (section 5, C3 to C6), the cause finder improvement (section 3, A6), a flaky test of mine (C7), the repository secret check and the history clean-up (section 5b, D1 and D2), the run-out projection, the impact chain and batches A to D (section 3, A7 to A19), the saving of every run (D3), four figures and the exact times of every package.**
 This is the complete record of every AI simulation, the front-end simulation (browser journeys and browser bots) and the chaos bots: what each one is, what it found, what was improved, what was learned and what it cannot tell you.
 
 ---
@@ -49,6 +49,8 @@ So every finding below carries a **window**: "after package X, fixed in package 
 | A15 | The daily briefing | AI-free, consistency and privacy | 2026-11-25, after 16:30 | 25 factories, 2 days (150 briefings) | 3 of 3 marks | built; new Daily briefing page |
 | A16 | The three logistics alerts | AI-free, tune then confirm | 2026-11-25, after 17:25 | 20 new factories (8 tuning, 12 never scored) | 5 of 5 marks (after an amended backlog rule) | built; own registry, not yet stored with the other alerts |
 | A17 | The logistics data | AI-free, identity proof | 2026-11-25, after 17:25 | dev, held-out, validation | identical in every existing value | built; regenerate the practice data once |
+| A18 | The team: supervisor and specialists | scripted models, mechanics | 2026-11-25, after 17:55 | 21 tests; no real model | 5 of 5 mechanics marks; 4 real-model marks NOT RUN | built; read-only; switch on the Ask page |
+| A19 | The team test | scripted judge, real mode ready | 2026-11-25, after 17:55 | 24 questions, 44 tool cases | scripted 24 of 24 (measures no model) | built; run it with your key |
 | B1 | Real-browser check of the app | front-end | 14:03 to 14:21 | 1 | found the sign-in crash | fixed |
 | B2 | Browser journeys (scripted, no AI) | front-end | 14:21 to 14:51, extended later | 19 journeys | 17 of 17 on Windows (then 19 of 19 on my side) | done |
 | B3 | Browser bot engine (scripted stand-in) | front-end | 14:51 to 15:17 | 44 + 8 tests | all pass | done |
@@ -63,7 +65,7 @@ So every finding below carries a **window**: "after package X, fixed in package 
 | C6 | The fourth Windows chaos run | chaos | 2026-11-25 | 10 scenarios | **6 of 6 marks, 10 of 10 clean** | closed |
 | C7 | A flaky test of mine on the laptop | test | 2026-11-25 | 1 of 1,263 tests | 1 failed once | fixed; cause not reproduced here |
 
-Totals, in my sandbox: **1,502 tests** (1,440 run by default, 2 slow opt-in, 60 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
+Totals, in my sandbox: **1,545 tests** (1,482 run by default, 2 slow opt-in, 61 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
 
 ---
 
@@ -123,6 +125,7 @@ The times are read from the files themselves. Figure 1 draws the same table.
 | 2026-11-25 | 16:24:01 | `radar_batch_a` | Batch A: vendor risk ranking, quality view with a Production desk, customer notice, cost of delay: modules, tools, page sections, harnesses, marks, tests and the documents (the time is when this row was written; the zip was built a few minutes later) |
 | 2026-11-25 | 17:24:52 | `radar_batch_b` | Batch B: production readiness, inventory advice and the daily briefing (a new page): modules, tools, page sections, harnesses, marks, tests and the documents (the time is when this row was written; the zip was built a few minutes later) |
 | 2026-11-25 | 17:54:05 | `radar_batch_c` | Batch C: the logistics data in the generator (carrier and delivery date, two optional incidents, with the proof that nothing else changed) and three logistics alerts: generator, rules, tool, Planning desk section, harness, marks, tests and the documents (the time is when this row was written; the zip was built a few minutes later) |
+| 2026-11-25 | 18:38:03 | `radar_batch_d` | Batch D: the supervisor and specialist agents (with a switch on the Ask page), the team test with 24 role questions, tool-selection cases for all 27 tools and a fix of a store race: module, page, harness, marks, tests and the documents (the time is when this row was written; the zip was built a few minutes later) |
 
 ### 2.3 Your commits, to fill in the exact times
 
@@ -282,7 +285,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 | A7-4 | **Two registered marks FAIL on the unseen factories** (recall 55% against 80%, F1 gain +13 against +15); 4 of 6 pass. The marks were optimistic and were not edited. | limitation | recorded: the two FAILs stay on record |
 | A7-5 | My harness never ran the new variant at first: the first "rhythm" row equalled the existing projection exactly, which gave it away. The invalid file was overwritten and the harness fixed. | my mistake | fixed |
 | A7-6 | Two of my patches failed on code formatting and wrote nothing; both were caught before they could touch a result. | my mistake | fixed |
-| A7-7 | The real-model tool-selection evaluation does not cover the new tool `get_runout_dates` (its 34 cases cover 17 of 27 tools, and the saved real-model result is for the first 27 cases; the ten newer tools have none either). | limitation | **open**: needs a real-model run |
+| A7-7 | The real-model tool-selection evaluation has no result for the new tool `get_runout_dates` (its 44 cases now cover all 27 tools, but the saved real-model result is for the first 27 cases; the ten newest tools have no real-model result). | limitation | **open**: needs a real-model run |
 
 - **Improved:** a planner gets a list of every stock, most urgent first, with a date and two tiers, a plain sentence on the Planning page, and a tool for the assistant. The old what-if calculator is unchanged. The table was polished later the same day (see D3).
 - **Learned:** measure before building (the baseline showed that the missing next orders mattered far more than lateness, my first idea); show a trade-off as two tiers and not as one number; marks written first can be optimistic, and they stay on record.
@@ -460,6 +463,42 @@ Commits you made today, in order (the hash and message are from your terminal; a
 - **Improved:** the practice data now has carriers and delivery dates, with the proof that nothing else moved.
 - **Learned:** when you change the generator, prove that nothing else moved; and check that the proof can fail.
 - **Limits:** a customer keeps one carrier; no weather or weekends; clean windows.
+
+### A18. The team: a supervisor and specialist agents (2026-11-25)
+
+- **Window:** in my sandbox on 2026-11-25, after the `radar_batch_c` package and before the `radar_batch_d` package (about 18:38:03 UTC). Nothing was run on your laptop yet. Plain code and scripted models, no real model, free.
+- **What:** a supervisor with no data tool and five read-only specialists cut by department, switched on from the Ask page. **The marks (`TEAM`) were written first, in two groups: what scripted models can prove, and what only a real model can show (registered, not run).** Full account: section 12z.
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| A18-1 | **Every old lock is kept** (input guard, personal-data hiding, tool filter, tool guard, loop stop, number check, audit log) and **the team can only read**: nothing that sends or saves, no scenario tool, no free SQL is ever given to a specialist. | design | implemented |
+| A18-2 | **My first design offered a Purchasing user the planning and plant specialists,** each holding one tool, and described them as if they could answer stock and production questions. Specialists now have a home department and a description built from the tools they really hold. | my mistake | fixed |
+| A18-3 | **A race in the existing store:** two threads opening an older store both tried to add the `claimed_at` column (`duplicate column name`). Parallel delegations exposed it; the migration is now idempotent, with a regression test that reproduces it with eight threads. | app bug | fixed |
+| A18-4 | **My supervisor guard counted all the delegations of one reply,** so six asked together were all refused instead of the first four allowed. It now judges each by its position. | my mistake | fixed |
+| A18-5 | **My step limit for a specialist (12) was lower than one normal run needs** (a round costs about 5 steps, every middleware hook counts). It is now worked out from 6 rounds like the single agent's. | my mistake | fixed |
+| A18-6 | **With scripted models:** a specialist holds only read-only tools its department may use, the supervisor holds no data tool, a forbidden call is refused and logged, every delegation is logged, loops stop, all 27 tools are either in a specialist or kept out on purpose (21 tests). | result | confirmed |
+| A18-7 | **No real model was run.** Whether a real supervisor asks the right specialist, stays in its lane and costs a fair amount is unmeasured. The marks are registered: routing at least 85%, no refused call, 90% of answers' numbers verified, at most 3 times the tokens of the single agent. | limitation | **open**: needs a key |
+| A18-8 | The team can only read. For an e-mail, a note, a saved draft, a what-if scenario or free SQL the person switches it off and uses the single assistant. | limitation | recorded |
+
+- **Improved:** a person can ask a team whose members each see only their own tools, with the same safety locks as before.
+- **Learned:** design a team so that it cannot do more than a person's department may, and test that by construction, not by trusting a model.
+- **Limits:** not measured with a real model; costs more tokens than the single agent; no user test.
+
+### A19. The team test (2026-11-25)
+
+- **Window:** in my sandbox on 2026-11-25, after the `radar_batch_c` package and before the `radar_batch_d` package (about 18:38:03 UTC). Nothing was run on your laptop yet. Plain code and scripted models, no real model, free.
+- **What:** role-based questions for the team and a plain-code judge, plus a tool-selection case for every tool. Full account: section 12aa.
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| A19-1 | **24 questions** asked as a buyer, a planner and a plant person (three of them the team must refuse); a plain-code judge; a scripted mode (free, measures no model) and a real mode that also runs the single agent for the token comparison. | design | implemented |
+| A19-2 | **The judge can fail:** it fails the wrong specialist, the wrong tool, a specialist reaching outside its department, a supervisor trying a data tool, a team that agrees to send an e-mail and a question from another department (13 tests). The scripted run passes 24 of 24 and its report says it measures no model. | result | confirmed |
+| A19-3 | **The tool-selection cases now cover all 27 tools** (ten new cases TC-35 to TC-44, 44 cases in all). They have not been run with a real model. | result | confirmed |
+| A19-4 | The role "bots" are fixed question lists, not language-model personas: repeatable and cheap, but they do not vary their wording. | limitation | recorded |
+
+- **Improved:** the real-model evaluation can now cover every tool and the team, as soon as you run it with your key.
+- **Learned:** a harness that always passes proves nothing: make the thing under test misbehave and check that the judge notices.
+- **Limits:** nothing here was measured with a real model.
 
 ---
 
@@ -758,9 +797,9 @@ Commits you made today, in order (the hash and message are from your terminal; a
 
 ## 6. What was improved today
 
-![Figure 4. All 131 findings in the tables of this log by kind, and what became of them: all 10 app bugs fixed, 8 items still open.](images/findings_by_kind.png)
+![Figure 4. All 143 findings in the tables of this log by kind, and what became of them: all 11 app bugs fixed, 9 items still open.](images/findings_by_kind.png)
 
-*Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The eight open items are the `$0.000` cost display, the draft code shown to the buyer, the Google fonts, the picture-only tables (partly fixed) the missing real-model evaluation of the two newest tools (run-out and impact chain), the runners that do not yet save their runs, the Planning desk that recomputes everything on every click, and the logistics rules that are not yet stored with the other alerts.*
+*Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The nine open items are the `$0.000` cost display, the draft code shown to the buyer, the Google fonts, the picture-only tables (partly fixed) the missing real-model evaluation of the two newest tools (run-out and impact chain), the runners that do not yet save their runs, the Planning desk that recomputes everything on every click, and the logistics rules that are not yet stored with the other alerts, and the real-model run of the team.*
 
 **The app**
 - **The cause finder tells a vendor slowdown from a master data error** (A6): 41% to 98% on factories never looked at.
@@ -775,7 +814,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 - Four clean-up bugs were fixed: the answer-style setting, sign-out clearing the radar's session keys, the bridge text always saying OTIF, and the radar not writing its cost to the usage log.
 
 **The tests and tools**
-- About 1,502 tests, up from 932 after the first simulations.
+- About 1,545 tests, up from 932 after the first simulations.
 - A shared **safe box** for anything that drives the real app.
 - A judge that reads saved state, and marks written before every run.
 - Reports that say why (a refusal, an estimated token count, a subset run).
