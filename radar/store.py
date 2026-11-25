@@ -22,6 +22,7 @@ EMAILS ARE A DRY RUN
 
 import json  # to store dictionaries as text
 import os  # environment variables
+import re
 import smtplib  # sending real email (only if you configure it)
 import sqlite3  # the small database that ships with Python
 from datetime import datetime, timedelta  # timestamps
@@ -32,13 +33,8 @@ from radar import (
     privacy,  # personal data is hidden before anything typed is stored
 )
 
-
-def _connect() -> sqlite3.Connection:
-    """Open the store and make sure the tables exist."""
-    config.RADAR_STORE_PATH.parent.mkdir(parents=True, exist_ok=True)  # the folder must exist
-    con = sqlite3.connect(config.RADAR_STORE_PATH)  # open (or create) the file
-    con.row_factory = sqlite3.Row  # rows behave like dictionaries
-    con.executescript("""
+BUSY_SECONDS = 30  # how long to wait for a busy database (SQLite waits 5 by default: too little for several people on a slow disk)
+SCHEMA = """
         CREATE TABLE IF NOT EXISTS alerts (
             alert_id TEXT PRIMARY KEY, department TEXT, severity TEXT, status TEXT, created TEXT, body TEXT);
         CREATE TABLE IF NOT EXISTS outbox (
@@ -56,7 +52,22 @@ def _connect() -> sqlite3.Connection:
             id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT, thread_id TEXT, question TEXT, answer TEXT, rating TEXT, comment TEXT, created TEXT);
         CREATE TABLE IF NOT EXISTS audit_log (
             id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, user_id TEXT, action TEXT, detail TEXT);
-    """)  # IF NOT EXISTS: safe to run every time
+    """
+TABLES = set(re.findall(r"CREATE TABLE IF NOT EXISTS (\w+)", SCHEMA))
+
+
+def _connect() -> sqlite3.Connection:
+    """Open the store and make sure the tables exist."""
+    config.RADAR_STORE_PATH.parent.mkdir(parents=True, exist_ok=True)  # the folder must exist
+    con = sqlite3.connect(
+        config.RADAR_STORE_PATH, timeout=BUSY_SECONDS
+    )  # open (or create) the file
+    con.row_factory = sqlite3.Row  # rows behave like dictionaries
+    have = {
+        row[0] for row in con.execute("SELECT name FROM sqlite_master WHERE type = 'table'")
+    }  # a READ: no write lock
+    if not TABLES.issubset(have):  # the tables are only created when they are missing
+        con.executescript(SCHEMA)
     for table in (
         "alerts",
         "chase_drafts",
@@ -80,6 +91,8 @@ def _recover(con: sqlite3.Connection, max_age_minutes: float = STALE_SEND_MINUTE
     cutoff = (datetime.now() - timedelta(minutes=max_age_minutes)).isoformat(timespec="seconds")
     for table, key in (("chase_drafts", "draft_id"), ("alerts", "alert_id")):
         stale = "status = 'sending' AND (claimed_at IS NULL OR claimed_at < ?)"
+        if not con.execute(f"SELECT 1 FROM {table} WHERE {stale} LIMIT 1", (cutoff,)).fetchone():  # noqa: S608  (fixed names)
+            continue  # nothing is stuck: no write, so no write lock (an UPDATE that changes no rows still takes the lock)
         con.execute(
             f"UPDATE {table} SET status = 'sent' WHERE {stale} AND {key} IN (SELECT alert_id FROM outbox)",
             (cutoff,),

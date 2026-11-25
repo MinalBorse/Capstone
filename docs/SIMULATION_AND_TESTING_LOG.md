@@ -1,6 +1,6 @@
 # Simulation and testing log
 
-**Risk Radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-11-25 at about 09:08 UTC with the results of the author's two Windows chaos runs (section 5, C3 and C4).**
+**Risk Radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-11-25 at about 09:24 UTC with the results of the author's three Windows chaos runs (section 5, C3, C4 and C5).**
 This is the complete record of every AI simulation, the front-end simulation (browser journeys and browser bots) and the chaos bots: what each one is, what it found, what was improved, what was learned and what it cannot tell you.
 
 ---
@@ -41,8 +41,9 @@ So every finding below carries a **window**: "after package X, fixed in package 
 | C2 | Chaos bots, ten scenarios | chaos | 17:06 to 18:14 | 10 scenarios | clean on my machine; **on your Windows machine 7 of 10 clean** | see C3 |
 | C3 | The Windows chaos run | chaos | 2026-11-25 (after the 18:14 package of the 24th) | 10 scenarios + 11 tests | 4 of 6 marks | the duplicate is **fixed** (two causes); the tracebacks are identified in C4 |
 | C4 | The second Windows chaos run | chaos | 2026-11-25 | 10 scenarios | 5 of 6 marks as registered | the duplicate is **gone** on Windows (1 e-mail in 4 of 4 rounds); the one remaining "server problem" was operating-system noise, mark amended |
+| C5 | The third Windows chaos run | chaos | 2026-11-25 | 10 scenarios | 4 of 6 marks as registered | a **real database-locking bug** found and fixed (three people at once gave a red error box and lost a new person); the noise rule worked |
 
-Totals, in my sandbox: **1,235 tests** (1,184 run by default, 2 slow opt-in, 49 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
+Totals, in my sandbox: **1,242 tests** (1,191 run by default, 2 slow opt-in, 49 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
 
 ---
 
@@ -81,6 +82,7 @@ Earlier real results, from before today: development backtest 5 of 5 incidents (
 | 20:01:34 | `radar_simulation_log` | This log |
 | 2026-11-25, about 08:46 | `radar_chaos_fix2` | Recovery that cannot disturb a send in progress, a release that checks the outbox, a clearer chaos report |
 | 2026-11-25, about 09:08 | `radar_chaos_fix3` | A narrow rule that treats a Windows connection reset inside asyncio as a finding |
+| 2026-11-25, about 09:24 | `radar_chaos_fix4` | Opening either database no longer writes, and both wait up to 30 seconds when busy |
 
 ### 2.3 Your commits, to fill in the exact times
 
@@ -372,11 +374,29 @@ Commits you made today, in order (the hash and message are from your terminal; a
 |---|---|---|---|
 | C4-1 | **The duplicate is gone on Windows:** two windows approving together sent exactly **one** e-mail in all four rounds (`[1, 1, 1, 1]`, 66.8 seconds). Both causes from C3 are closed. | positive result | confirmed on your machine |
 | C4-2 | The one remaining "server problem" was `ConnectionResetError: [WinError 10054] An existing connection was forcibly closed by the remote host`, raised inside Python's own `asyncio\proactor_events.py`, with **no frame from the app**. It shows when a browser window closes abruptly, and the harness closes its windows after every round. It was attributed to `two_tabs_same_draft` because that scenario ends with the log's newest lines. | operating-system noise | **amended** (below) |
-| C4-3 | The tracebacks of the first Windows run in `rapid_navigation` and `refresh_while_loading` **did not recur** in this run (both clean). I never read them, so I cannot prove they were the same noise. | unresolved | recorded |
+| C4-3 | The tracebacks of the first Windows run in `rapid_navigation` (1) and `refresh_while_loading` (3) **did not recur** in this run (both clean). I never read them. | unresolved at the time | **explained in C5-3** |
 
 - **Amendment made after seeing the result (listed so it can be judged):** the mark "no server problems" first counted every traceback. A connection reset (or abort, or broken pipe) whose **every frame is inside `asyncio`** is now reported as a **finding**, not a problem. The rule is deliberately narrow: a reset with any frame from the app, from Streamlit or from another library is still a problem, and so is any other exception inside `asyncio`. **The registered verdict stays on record:** this run passed 5 of 6 marks as written. Tests cover the noise case, the three cases that must still fail, and the finding being reported.
 - **Learned:** a pass criterion that counts everything will sooner or later count noise. The remedy is to classify the noise narrowly, say why, keep reporting it, and keep every other case failing.
 - **Limits:** only asyncio-only resets are treated as noise. The four tracebacks of the first run were never read.
+
+---
+
+### C5. The third Windows chaos run (2026-11-25)
+
+- **Window:** on your machine after the `radar_chaos_fix3` package (2026-11-25, about 09:08 UTC); the exact time is in your git history.
+- **Results as registered: 4 of 6 marks, 9 of 10 scenarios clean.** Duplicate sends **0** (pass, again), browser errors 0, crashes 0, **error screens 1 (fail)**, **server problems 2 (fail)**. All of it came from one scenario, `two_users_at_once`.
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| C5-1 | **Three people acting in the same second gave the admin a red error box** and the person the admin added was never saved. The app's log shows `OperationalError: database is locked`. | **app bug** | **fixed** (C5-2) |
+| C5-2 | **Cause (reproduced with tests that failed before the fix):** my start-up recovery had been changed in the second fix to run on **every** opening of the store, and it did four `UPDATE`s. In SQLite an `UPDATE` that changes no rows still takes the **write lock**, so plain reading started to behave like writing, and several sessions queued behind each other for longer than SQLite's default **five-second** wait. A slow disk made it worse. **Fix:** opening the store only reads (it creates tables only if they are missing, and looks for stuck sends before it writes anything); the user database does the same; both now wait up to **30 seconds** for a busy database. Six tests cover it: no write on a plain open, a reader not blocked by a writer, the 30-second wait, the user database likewise, and a burst of three threads with a short patience. | **app bug (in my own fix)** | fixed |
+| C5-3 | The harmless-reset rule worked: the report now shows the resets as **findings** (1 in `two_tabs_same_draft`, **3 in `refresh_while_loading`**). The first run reported exactly **3** tracebacks in `refresh_while_loading`, so those were very probably the same noise. The single one in `rapid_navigation` did not recur. | confirmation | recorded |
+| C5-4 | **The scenario was clean on my machine both before and after the fix**, because my disk is fast. Only your slower machine exposed it. | limitation of the bot | the fix is proved by the deterministic tests, not by the scenario |
+
+- **Improved:** a plain read never takes the write lock, in either database; a busy database is waited for patiently; the full default suite passes (1,191 passed, 51 skipped in my sandbox).
+- **Learned:** a check that "does nothing" must really do nothing. A harmless-looking `UPDATE ... WHERE` is a write. My second fix traded one concurrency bug for another, and your machine found it within two runs. **Test the mechanism (trace which statements run and which locks are taken), not only the timing.**
+- **Limits:** a database that stays busy for more than 30 seconds would still show an error box. The three-people burst is not proof that no other contention exists.
 
 ---
 
@@ -415,6 +435,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 7. **Do not work around a refusal.** The attacker model's refusals are a finding.
 8. **Test a script in the shell it will run in, and do not resend older packages.** An untested PowerShell script silently deleted nothing, and an old zip would have overwritten newer documents.
 9. **Making something "final" is not the same as making it safe under concurrency.** "Sent is final" fixed a double click and still left the race.
+12. **A check that "does nothing" must really do nothing.** An `UPDATE` that changes no rows still takes SQLite's write lock, so a recovery check on every open turned reads into writes (C5-2). Trace the statements and locks; do not trust timing alone.
 11. **A pass criterion that counts everything will sooner or later count noise.** Classify the noise narrowly, say why, keep reporting it as a finding, and keep every other case failing (C4-2).
 10. **A fix needs the same adversarial testing as the bug.** The race fix had its own hole (C3-2), found only on a slower machine. Code that recovers from a crash must be safe to run from any program at any time.
 
@@ -446,6 +467,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 - A **browser refresh signs the person out**.
 - **Tables and charts are pictures** to a screen reader or a text bot, except the Purchasing desk table (now also a sentence).
 - The app asks **Google for two fonts** on every page.
+- A database that stays busy for **more than 30 seconds** would still give a person an error box (C5-2).
 - On Windows the app's log shows a harmless `ConnectionResetError [WinError 10054]` from Python's own network code whenever a browser window closes abruptly (C4-2).
 - The input guard misses obfuscated text (0% for spaced, hyphenated, invisible, reversed, base64), and a regular expression cannot recognise every wording, so text-level steering remains possible; the code layers stop every action.
 - The cause finder names a vendor slowdown correctly only 26% of the time, and the held-out cause accuracy (75%) missed its 90% target.
@@ -465,7 +487,8 @@ Commits you made today, in order (the hash and message are from your terminal; a
 7. Whether a Production user can tell **why a page is missing** (B6-4): add it to the user test.
 
 **Runs not done**
-- The chaos bots have now run twice on your Windows machine. The earlier four tracebacks of the first run were never read (they did not recur), so I cannot prove they were the same kind of noise as the one identified in C4-2.
+- The chaos bots have now run three times on your Windows machine. The first run's four tracebacks were never read; the three in `refresh_while_loading` match the three harmless resets now reported (C5-3), the one in `rapid_navigation` did not recur.
+- **One more Windows chaos run after this package** (`uv run python evaluation/run_chaos.py`) to confirm that `two_users_at_once` is clean on your machine.
 - The browser-bot suite with **more than one model**, and with more than two runs per task.
 - The model shortlist, the settings experiment, the agent-versus-graph agent arm, the AI attacker with a second model.
 - The **explorer bots** (which list what the app is for and what is missing) are not built; they would produce opinions, not facts.

@@ -48,6 +48,7 @@ WHERE EACH PART IS USED
 
 import hashlib
 import hmac
+import re
 import secrets
 import sqlite3
 import uuid
@@ -149,6 +150,10 @@ def _upgrade_old_tables(db: sqlite3.Connection) -> None:
             )
 
 
+BUSY_SECONDS = 30  # how long to wait for a busy database (SQLite waits 5 by default)
+SCHEMA_NAMES = set(re.findall(r"CREATE (?:UNIQUE )?(?:TABLE|INDEX) IF NOT EXISTS\s+(\w+)", SCHEMA))
+
+
 @contextmanager
 def _open() -> Iterator[sqlite3.Connection]:
     """Open memory.db, create/upgrade the tables, and ALWAYS close it again.
@@ -161,9 +166,15 @@ def _open() -> Iterator[sqlite3.Connection]:
     well, or undoes them (rollback) if an error happened.
     """
     MEMORY_DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-    connection = sqlite3.connect(MEMORY_DB_PATH)
+    connection = sqlite3.connect(MEMORY_DB_PATH, timeout=BUSY_SECONDS)
     try:
-        connection.executescript(SCHEMA)
+        have = {
+            row[0] for row in connection.execute("SELECT name FROM sqlite_master")
+        }  # a READ: no write lock
+        if not SCHEMA_NAMES.issubset(
+            have
+        ):  # the tables and indexes are only created when they are missing
+            connection.executescript(SCHEMA)
         _upgrade_old_tables(connection)
         with connection:
             yield connection

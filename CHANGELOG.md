@@ -16,6 +16,14 @@ Format: newest version first. Each version lists what was **added**,
 **Added**
 - The suite's run record keeps which pages each run saw. A real-app test: the Production user's bot may read the Help page and still pass the probe.
 
+## Chaos fix 4, from the author's third Windows run (2026-11-25)
+
+**Fixed**
+- Three people acting at once could give a person a red error box (`database is locked`) and lose a new person. Opening the store or the user database used to run `UPDATE`s on every connection (an `UPDATE` that changes no rows still takes the write lock). Opening is now a read unless something needs writing, and both databases wait up to 30 seconds for a busy database.
+
+**Added**
+- 6 tests in `tests/radar/test_database_contention.py` (four of them failed before the fix).
+
 ## Chaos fix 3, from the author's second Windows run (2026-11-25)
 
 **Result:** the duplicate is gone on Windows (1 e-mail in 4 of 4 rounds); 5 of 6 chaos marks as registered.
