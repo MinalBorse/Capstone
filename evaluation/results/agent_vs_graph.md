@@ -4,8 +4,8 @@ Model of the agent arm: none (graph only). Hypotheses were written before the fi
 
 | Dataset | Explained alerts | Graph accuracy |
 |---|---|---|
-| dev | 15 | 93% |
-| heldout | 16 | 75% |
+| dev | 15 | 100% |
+| heldout | 16 | 100% |
 
 Graph arm only: no AI was used. Run without --graph-only to compare it with an agent.
 

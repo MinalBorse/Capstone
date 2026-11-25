@@ -1,0 +1,331 @@
+{
+ "per_seed": [
+  {
+   "seed": 2001,
+   "alerts": 22,
+   "right": 21
+  },
+  {
+   "seed": 2002,
+   "alerts": 17,
+   "right": 15
+  },
+  {
+   "seed": 2003,
+   "alerts": 13,
+   "right": 12
+  },
+  {
+   "seed": 2004,
+   "alerts": 20,
+   "right": 19
+  },
+  {
+   "seed": 2005,
+   "alerts": 36,
+   "right": 36
+  },
+  {
+   "seed": 2006,
+   "alerts": 13,
+   "right": 13
+  },
+  {
+   "seed": 2007,
+   "alerts": 22,
+   "right": 22
+  },
+  {
+   "seed": 2008,
+   "alerts": 14,
+   "right": 11
+  },
+  {
+   "seed": 2009,
+   "alerts": 13,
+   "right": 13
+  },
+  {
+   "seed": 2010,
+   "alerts": 16,
+   "right": 16
+  },
+  {
+   "seed": 2011,
+   "alerts": 23,
+   "right": 23
+  },
+  {
+   "seed": 2012,
+   "alerts": 36,
+   "right": 35
+  },
+  {
+   "seed": 2013,
+   "alerts": 13,
+   "right": 13
+  },
+  {
+   "seed": 2014,
+   "alerts": 13,
+   "right": 13
+  },
+  {
+   "seed": 2015,
+   "alerts": 24,
+   "right": 24
+  }
+ ],
+ "seeds": [
+  2001,
+  2002,
+  2003,
+  2004,
+  2005,
+  2006,
+  2007,
+  2008,
+  2009,
+  2010,
+  2011,
+  2012,
+  2013,
+  2014,
+  2015
+ ],
+ "alerts": 295,
+ "right": 286,
+ "accuracy": 0.9694915254237289,
+ "sent_to_human": 9,
+ "confident_wrong": 7,
+ "per_cause": {
+  "vendor_slowdown": {
+   "total": 150,
+   "right": 147,
+   "confident_wrong": 1,
+   "answers": {
+    "demand_surge": 3
+   }
+  },
+  "master_data_error": {
+   "total": 77,
+   "right": 77,
+   "confident_wrong": 0,
+   "answers": {}
+  },
+  "bad_batch": {
+   "total": 14,
+   "right": 14,
+   "confident_wrong": 0,
+   "answers": {}
+  },
+  "price_increase": {
+   "total": 32,
+   "right": 31,
+   "confident_wrong": 1,
+   "answers": {
+    "demand_surge": 1
+   }
+  },
+  "demand_surge": {
+   "total": 22,
+   "right": 17,
+   "confident_wrong": 5,
+   "answers": {
+    "price_increase": 2,
+    "master_data_error": 3
+   }
+  }
+ },
+ "misses": [
+  {
+   "seed": 2001,
+   "want": "vendor_slowdown",
+   "got": "demand_surge",
+   "top": [
+    [
+     "demand_surge",
+     0.04
+    ],
+    [
+     "master_data_error",
+     0.0
+    ],
+    [
+     "price_increase",
+     0.0
+    ]
+   ],
+   "alert_type": "STOCK_COVER_BREACH",
+   "first_detected": "2026-09-10"
+  },
+  {
+   "seed": 2002,
+   "want": "vendor_slowdown",
+   "got": "demand_surge",
+   "top": [
+    [
+     "demand_surge",
+     0.5
+    ],
+    [
+     "vendor_slowdown",
+     0.45
+    ],
+    [
+     "master_data_error",
+     0.0
+    ]
+   ],
+   "alert_type": "LEADTIME_DRIFT",
+   "first_detected": "2026-04-21"
+  },
+  {
+   "seed": 2002,
+   "want": "vendor_slowdown",
+   "got": "demand_surge",
+   "top": [
+    [
+     "demand_surge",
+     0.47
+    ],
+    [
+     "vendor_slowdown",
+     0.45
+    ],
+    [
+     "price_increase",
+     0.01
+    ]
+   ],
+   "alert_type": "STOCK_COVER_BREACH",
+   "first_detected": "2026-04-25"
+  },
+  {
+   "seed": 2003,
+   "want": "demand_surge",
+   "got": "price_increase",
+   "top": [
+    [
+     "price_increase",
+     1.0
+    ],
+    [
+     "vendor_slowdown",
+     0.15
+    ],
+    [
+     "demand_surge",
+     0.01
+    ]
+   ],
+   "alert_type": "STOCK_COVER_BREACH",
+   "first_detected": "2026-07-24"
+  },
+  {
+   "seed": 2004,
+   "want": "demand_surge",
+   "got": "master_data_error",
+   "top": [
+    [
+     "master_data_error",
+     1.0
+    ],
+    [
+     "demand_surge",
+     0.16
+    ],
+    [
+     "price_increase",
+     0.05
+    ]
+   ],
+   "alert_type": "STOCK_COVER_BREACH",
+   "first_detected": "2026-05-30"
+  },
+  {
+   "seed": 2008,
+   "want": "demand_surge",
+   "got": "master_data_error",
+   "top": [
+    [
+     "master_data_error",
+     1.0
+    ],
+    [
+     "demand_surge",
+     0.61
+    ],
+    [
+     "price_increase",
+     0.04
+    ]
+   ],
+   "alert_type": "STOCK_COVER_BREACH",
+   "first_detected": "2026-04-11"
+  },
+  {
+   "seed": 2008,
+   "want": "price_increase",
+   "got": "demand_surge",
+   "top": [
+    [
+     "demand_surge",
+     1.0
+    ],
+    [
+     "price_increase",
+     0.7
+    ],
+    [
+     "master_data_error",
+     0.0
+    ]
+   ],
+   "alert_type": "PRICE_JUMP",
+   "first_detected": "2026-04-17"
+  },
+  {
+   "seed": 2008,
+   "want": "demand_surge",
+   "got": "price_increase",
+   "top": [
+    [
+     "price_increase",
+     1.0
+    ],
+    [
+     "demand_surge",
+     0.86
+    ],
+    [
+     "master_data_error",
+     0.0
+    ]
+   ],
+   "alert_type": "STOCK_COVER_BREACH",
+   "first_detected": "2026-04-24"
+  },
+  {
+   "seed": 2012,
+   "want": "demand_surge",
+   "got": "master_data_error",
+   "top": [
+    [
+     "master_data_error",
+     1.0
+    ],
+    [
+     "vendor_slowdown",
+     0.02
+    ],
+    [
+     "demand_surge",
+     0.01
+    ]
+   ],
+   "alert_type": "STOCK_COVER_BREACH",
+   "first_detected": "2026-08-02"
+  }
+ ]
+}

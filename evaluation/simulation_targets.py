@@ -114,3 +114,22 @@ CHAOS = {
 }
 # NOT pass or fail, only reported (findings): pages that scroll sideways on a phone, whether the menu can be opened on a phone, whether the
 # Back button or a refresh signs the person out, and which odd inputs were saved or refused.
+
+
+# ---------------------------------------------------------------------------
+# THE CAUSE FINDER (written 2026-11-25, BEFORE any change to radar/investigation_graph.py and before any confirmation factory was looked at)
+# Why: the 30 random factories named a vendor slowdown correctly in only 26% of its alerts (29 of 113); the graph blamed master data instead.
+# How it is judged: ideas are TUNED on seeds 1001-1010 (already seen) and CONFIRMED once on seeds 2001-2015 (never looked at). A mark counts only
+# on the confirmation factories, so an idea that merely fits the tuning factories cannot pass. Accuracy here is per ALERT, over all alerts that
+# an incident explains (the earlier many-factories mark averaged per factory).
+# ---------------------------------------------------------------------------
+CAUSE_FINDER = {
+    "tuning_seeds": (1001, 1010),
+    "confirmation_seeds": (2001, 2015),
+    "min_vendor_slowdown_right": 0.60,  # of the vendor-slowdown alerts on the confirmation factories (it was 26% on the tuning ones)
+    "max_drop_other_causes": 0.05,  # bad batch, master data and price must each stay within 5 points of the OLD graph on the same factories
+    "min_cause_accuracy": 0.85,  # over all explained alerts on the confirmation factories (the old per-factory mark; it was 75%)
+    "dev_cause_accuracy_not_below": 0.93,  # the shipped development factory must not get worse
+    "heldout_cause_accuracy_not_below": 0.75,  # the shipped held-out factory must not get worse
+}
+# NOT a mark, only reported: demand surge (too few alerts: 5 in the first 30 factories), and how often the graph asks for a human.

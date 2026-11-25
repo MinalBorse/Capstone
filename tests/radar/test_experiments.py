@@ -436,7 +436,9 @@ def test_the_reports_for_both_modes():
 def test_the_graph_arm_reproduces_the_backtest_numbers_in_the_readme():
     cases = avg.build_cases("dev")
     assert (
-        len(cases) == 15 and round(sum(c["graph_correct"] for c in cases) / len(cases), 2) == 0.93
+        len(cases) == 15
+        and round(sum(c["graph_correct"] for c in cases) / len(cases), 2)
+        == 1.0  # was 0.93 before the cause finder change of 2026-11-25
     )
 
 

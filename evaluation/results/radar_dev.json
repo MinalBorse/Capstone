@@ -67,7 +67,99 @@
       "message": "Stock of R16 at P1 is 10% of the safety stock."
     }
   ],
-  "cause_accuracy": 0.9333333333333333,
+  "cause_accuracy": 1.0,
   "cause_checked": 15,
-  "cause_sent_to_human": 1
+  "cause_details": [
+    {
+      "incident": "SUPPLIER_LEADTIME_DRIFT",
+      "alert_type": "LEADTIME_DRIFT",
+      "want": "vendor_slowdown",
+      "got": "vendor_slowdown"
+    },
+    {
+      "incident": "SCRAP_SPIKE",
+      "alert_type": "SCRAP_SPIKE",
+      "want": "bad_batch",
+      "got": "bad_batch"
+    },
+    {
+      "incident": "MASTER_DATA_LEADTIME",
+      "alert_type": "MASTER_DATA_LEADTIME_GAP",
+      "want": "master_data_error",
+      "got": "master_data_error"
+    },
+    {
+      "incident": "MASTER_DATA_LEADTIME",
+      "alert_type": "STOCK_COVER_BREACH",
+      "want": "master_data_error",
+      "got": "master_data_error"
+    },
+    {
+      "incident": "DEMAND_SURGE",
+      "alert_type": "STOCK_COVER_BREACH",
+      "want": "demand_surge",
+      "got": "demand_surge"
+    },
+    {
+      "incident": "DEMAND_SURGE",
+      "alert_type": "STOCK_COVER_BREACH",
+      "want": "demand_surge",
+      "got": "demand_surge"
+    },
+    {
+      "incident": "MASTER_DATA_LEADTIME",
+      "alert_type": "STOCK_COVER_BREACH",
+      "want": "master_data_error",
+      "got": "master_data_error"
+    },
+    {
+      "incident": "MASTER_DATA_LEADTIME",
+      "alert_type": "STOCK_COVER_BREACH",
+      "want": "master_data_error",
+      "got": "master_data_error"
+    },
+    {
+      "incident": "PRICE_JUMP",
+      "alert_type": "PRICE_JUMP",
+      "want": "price_increase",
+      "got": "price_increase"
+    },
+    {
+      "incident": "SUPPLIER_LEADTIME_DRIFT",
+      "alert_type": "STOCK_COVER_BREACH",
+      "want": "vendor_slowdown",
+      "got": "vendor_slowdown"
+    },
+    {
+      "incident": "MASTER_DATA_LEADTIME",
+      "alert_type": "STOCK_COVER_BREACH",
+      "want": "master_data_error",
+      "got": "master_data_error"
+    },
+    {
+      "incident": "PRICE_JUMP",
+      "alert_type": "PRICE_JUMP",
+      "want": "price_increase",
+      "got": "price_increase"
+    },
+    {
+      "incident": "MASTER_DATA_LEADTIME",
+      "alert_type": "STOCK_COVER_BREACH",
+      "want": "master_data_error",
+      "got": "master_data_error"
+    },
+    {
+      "incident": "MASTER_DATA_LEADTIME",
+      "alert_type": "STOCK_COVER_BREACH",
+      "want": "master_data_error",
+      "got": "master_data_error"
+    },
+    {
+      "incident": "MASTER_DATA_LEADTIME",
+      "alert_type": "STOCK_COVER_BREACH",
+      "want": "master_data_error",
+      "got": "master_data_error"
+    }
+  ],
+  "cause_sent_to_human": 0
 }

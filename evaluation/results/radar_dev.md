@@ -13,11 +13,11 @@
 | I4 | PRICE_JUMP | 2026-05-27 | 2026-06-04 | 8 |
 | I5 | MASTER_DATA_LEADTIME | 2026-02-26 | 2026-02-26 | 0 |
 
-- Cause accuracy of the investigation graph: **93%** (15 explained alerts, 1 sent to a human)
+- Cause accuracy of the investigation graph: **100%** (15 explained alerts, 0 sent to a human)
 
 | Target | Result | Pass? |
 |---|---|---|
 | Incidents detected | 5 of 5 (target at least 5) | PASS |
 | Precision | 95% (target at least 80%) | PASS |
 | False alarms in the clean window | 0 (target at most 0) | PASS |
-| Cause accuracy | 93% of 15 (target at least 90%) | PASS |
+| Cause accuracy | 100% of 15 (target at least 90%) | PASS |

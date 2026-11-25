@@ -33,6 +33,11 @@ THE CAUSES IT CAN NAME
     bad_batch            a delivered batch has defects that raise scrap
     demand_surge         the material is used much faster than usual
     master_data_error    the planned lead time in master data is far too short
+
+TELLING A SLOWDOWN FROM A MASTER DATA ERROR (changed 2026-11-25; the two look alike today, they differ in HISTORY)
+    master data error    the plan was far below reality from the START of the data
+    vendor slowdown      the plan matched reality at first, then the vendor became slower (and may still be slow months later)
+So both specialists compare the PRESENT with how things were at the START, not with the last few weeks. See docs/README_full.md section 12m.
 """
 
 import operator  # operator.add: the reducer that appends lists
@@ -109,6 +114,22 @@ def build_investigation_graph(t: dict):
             (got["goods_receipt_date"] <= as_of - pd.Timedelta(days=28))
             & (got["goods_receipt_date"] > as_of - pd.Timedelta(days=150))
         ]["lead_time_days"]
+        # HOW THIS VENDOR USED TO DELIVER: its earliest receipts of this material. A vendor that slowed down months ago is still much slower
+        # than it used to be, even though the last four months show no further CHANGE (the old window of 28 against 122 days saw nothing).
+        earliest = got.sort_values("goods_receipt_date").head(8)
+        if len(earliest) >= 4 and earliest["goods_receipt_date"].max() <= as_of - pd.Timedelta(
+            days=28
+        ):
+            base = earliest["lead_time_days"]
+        # A SLOW VENDOR DELIVERS FEWER ORDERS, so the received orders alone hide the slowdown exactly when it is real. An order that is still
+        # open and more than 3 days past its promised date (the rule the Purchasing desk uses) has taken AT LEAST as long as it has waited.
+        still_open = mine[
+            (mine["order_date"] <= as_of)
+            & (mine["gr_posting_date"].isna() | (mine["gr_posting_date"] > as_of))
+            & (mine["promised_date"] + pd.Timedelta(days=3) < as_of)
+        ]
+        waiting = (as_of - still_open["order_date"]).dt.days
+        recent = pd.concat([recent, waiting.astype(float)])
         if len(recent) >= 2 and len(base) >= 4:
             rise = recent.mean() - base.mean()  # change in average days
             findings.append(
@@ -204,15 +225,20 @@ def build_investigation_graph(t: dict):
             & ((planned["plant_id"] == plant) if plant else True)
         ]
         po = t["purchase_orders"]
-        real = (
-            po[
-                (po["material_id"] == ctx["material"])
-                & po["gr_posting_date"].notna()
-                & (po["gr_posting_date"] <= as_of)
-            ]
-            .sort_values("goods_receipt_date")
-            .tail(10)["lead_time_days"]
-        )
+        received = po[
+            (po["material_id"] == ctx["material"])
+            & po["gr_posting_date"].notna()
+            & (po["gr_posting_date"] <= as_of)
+        ].sort_values("goods_receipt_date")
+        # A MASTER DATA ERROR is a gap between the plan and reality that has been there SINCE THE DATA BEGAN. A vendor slowdown opens the same
+        # gap LATER, so judging the plan against the latest receipts blamed master data for slowdowns (77 of 113 wrong answers in the first
+        # 30 random factories). Judge it against the EARLIEST receipts of this material instead; with too little history, use the latest.
+        real = received.tail(10)["lead_time_days"]
+        earliest = received.head(6)
+        if len(earliest) >= 3 and earliest["goods_receipt_date"].max() <= as_of - pd.Timedelta(
+            days=28
+        ):
+            real = earliest["lead_time_days"]
         if len(planned) and len(real) >= 3:
             planned_days = float(planned["planned_lead_time_days"].iloc[0])  # what master data says
             real_days = float(real.median())  # what really happens

@@ -153,7 +153,7 @@ None.
 | `evaluation/run_model_shortlist.py` | 208 | which is the cheapest model that passes the basic and the hard cases (not run with real models yet) |
 | `evaluation/run_settings_experiment.py` | 220 | temperature and reasoning effort, each run several times (not run with a real model yet) |
 | `evaluation/run_agent_vs_graph.py` | 273 | a plain agent against the investigation graph on the same alerts (graph arm run; agent arm not) |
-| `evaluation/results/agent_vs_graph.md` | 12 | the saved graph-only result (93% dev, 75% held-out) |
+| `evaluation/results/agent_vs_graph.md` | 12 | the saved graph-only result (100% dev, 100% held-out after the cause finder change of 2026-11-25; 93% and 75% before; the old file is `agent_vs_graph_before_cause_fix.md`) |
 | `docs/LOCAL_MODEL.md` | 47 | how to run the AI on this computer (LM Studio, Ollama), untested with a real local model |
 | `tests/radar/test_pii.py` | 210 | tests for PII redaction |
 | `tests/radar/test_llm_and_data_location.py` | 130 | tests for the model provider, settings and the data-location panel |

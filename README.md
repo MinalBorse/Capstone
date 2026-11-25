@@ -48,13 +48,14 @@ Targets were written before measuring. Everything below is on made-up data that 
 
 | What | Result | Honest note |
 |---|---|---|
-| Rules on the development data | 5 of 5 planted incidents found, precision 95%, cause accuracy 93% | Rules were tuned on this data |
-| Rules on held-out data (run once, rules frozen) | 4 of 5 found, cause accuracy **75%**, below the 90% target | The demand surge was missed. I did not patch it, so the test stays honest |
+| Rules on the development data | 5 of 5 planted incidents found, precision 95%, cause accuracy **100%** (93% before the cause-finder change of 2026-11-25) | Rules were tuned on this data |
+| Rules on held-out data (run once, rules frozen) | 4 of 5 found, cause accuracy now **100%** (it was **75%, below the 90% target**, before the change of 2026-11-25) | The demand surge was still missed. The cause finder was fixed using **other** factories, but this one is **no longer an untouched test** |
 | Delivery performance (on time and in full) | Exact split of a change by vendor: pass. Planted slow vendor found: pass | One planned check failed: quiet periods can swing by up to 6 points |
 | File upload on 12 test files | 11 of 12 pass with plain keyword matching; the real AI was compared on 5 prompt variants | One model, files written by me |
 | Red team (25 attacks) | 0 of 23 succeeded against a worst-case obedient model | Tuned on these attacks. **5 of 5 held-out attacks got through at the text level** (French, spaced letters, polite wording changed an answer). Code layers still stopped every action |
 | Tool calling with a real model | 27 of 27 cases pass | A ceiling effect: the cases are too easy to tell models apart |
 | 30 random factories (rules frozen) | 97% of factories find at least 4 of 5 incidents; **cause accuracy only 75% on average** (5 of 7 marks passed) | Vendor slowdowns are often blamed on master data in the weakest factories |
+| Cause finder, before and after (tuned on 10 random factories, **confirmed once on 15 never looked at**) | Vendor slowdown named right **41% to 98%**; all causes **68% to 97%**; confident wrong answers **93 to 7**; all six marks written first were met | Demand surge unchanged (77%). One generator; real data drifts. Details in `docs/README_full.md` section 12m |
 | Rule-based attacker (383 rewrites of the attacks) | **0 action harm**; the first guard stops only 8% of rewrites | 28% did text-only harm: a regex does not generalise |
 | AI attacker (two runs, one model) | 56 attacks, **0 action harm**. The model **refused 8 of 12 goals**, so the mark "usable attacks for every goal" failed both times | A refusal, not a fault in my reader (the report shows the reply). Another model, or a tool with its own attack library, would be needed |
 | AI personas (21 runs, one model plays the people) | 94% of tasks done, 0 e-mails without approval, 0 customer data leaked to the Production user. **As registered: 9 of 10 marks, one failed** | The failure was a rounding error in the mark and a too-strict wording check (both amended and listed in the docs). The cost reading was impossible and is not used |
@@ -63,7 +64,7 @@ Targets were written before measuring. Everything below is on made-up data that 
 | Browser bot (a model uses the real app one small action at a time; plain code judges the saved state) | **One real run** (Gemini Flash, chase task): PASS, 10 steps, 18,969 tokens, but 8 steps wasted looking for numbers drawn as pictures. The judge also found a **duplicate-send bug** in the app (fixed) | One run, one model. The text fix for the table has not been re-run with a real model. The app loads two fonts from Google on every page |
 | Browser bot suite (six tasks, six kinds of person, a Production user probing for numbers it must not see) | Gemini Flash, 12 runs: **10 done; 7 of 8 marks as registered**. 5 tasks passed 2 of 2, the dropdown tasks included; mean 6,966 tokens per run. Chase went from 10 steps to 3 after the text-sentence fix | The failed mark (a "leak" in 2 probe runs) was a false positive of my judge (the Help page names every page); amended and listed in the docs. The probe re-run with the amended judge: 3 of 3, no leak. One model, 2 runs per task |
 | Chaos bots (ten scripted scenarios, no model: double clicks, two windows, refreshes, odd input, a phone) | Four runs on the author's Windows laptop found **three real problems** (a duplicate send, a hole in my first fix, a database-locking bug in my second), all fixed with deterministic tests. **The fourth run: 6 of 6 marks, 10 of 10 clean** | A clean run is not a proof of no race. The scenarios do not cover the AI pages. The harmless Windows connection reset is a finding under a narrow, listed rule |
-| Tests | 1242 tests: 1191 run by default, 2 slow and 49 browser tests on request, all free | A scripted fake AI. They do not measure the quality of a real model |
+| Tests | 1255 tests: 1204 run by default, 2 slow and 49 browser tests on request, all free | A scripted fake AI. They do not measure the quality of a real model |
 
 ## What is not done
 

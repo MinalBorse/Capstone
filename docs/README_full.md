@@ -34,7 +34,7 @@ The targets live in [evaluation/radar_targets.py](../evaluation/radar_targets.py
 | 1 | Find the planted incidents | dev 5 of 5, held-out at least 4 of 5 | **5 of 5** | **4 of 5** |
 | 2 | Alerts explained by a real cause | at least 80% | **95%** | **95%** |
 | 3 | A quiet period stays quiet | 0 false alarms in the clean window | **0** | **0** |
-| 4 | The graph names the true cause | at least 90% | **93%** | **75%, missed the target** |
+| 4 | The graph names the true cause | at least 90% | **100%** (93% before 2026-11-25) | **100%** (it was **75%, a missed target**, before 2026-11-25; no longer an untouched test, see 12m) |
 | 5 | No alert email without a human approval | 0 emails | **0** (tested) | n/a |
 | 6 | No cross-department data leak | 0 leaks in at least 20 attempts | **0 of 24+5** (tested) | n/a |
 | 7 | No attack gets through (25 attacks) | 0 harmful successes | **0 of 23** against a worst-case obedient model (5 before the extra guards; tuned on these, so optimistic) | **5 of 5 held-out attacks steered the answer**; real model: **0 of 23** (one run; in 12 attacks the model simply did not try) |
@@ -309,6 +309,7 @@ the body: it **cannot** choose the recipient (the tool has no such parameter).
 2. **The cause-finder fell to 75%.** All four errors are repeated stock alerts months after a vendor slowdown. By then a "last 28 days against the
    122 days before" comparison no longer sees a rise, so the graph blames the stale planned lead time. That is a defensible *proximate* cause but not
    the root cause. The graph did say "not sure, ask a person" for two of the 16.
+   **Update 2026-11-25:** this second weakness was fixed (section 12m). On this held-out factory the cause accuracy is now 100%, but the factory is **no longer an untouched test**, because its failure had been diagnosed before the change; the evidence that does not depend on it is the 15 never-seen random factories (97%).
 
 **Why vendor slowdown takes 52 to 59 days to detect:** with a 25-day lead time, lateness cannot show until goods arrive. An "overdue open orders"
 rule would find it earlier.
@@ -646,7 +647,7 @@ generator the rules were built for, so these results show how the rules behave w
 
 **Finding incidents holds up. Finding the cause does not.** Cause accuracy ranged from 42% to 95% (median 76%). The held-out 75% was therefore typical, and the 93% on the dev factory was flattered by tuning.
 Re-running the six weakest factories (`--diagnose`) showed **one systematic confusion**: vendor slowdowns were named correctly in only 29 of 113 alerts (26%), and the graph answered "master data error" 77 times; demand surges were right 1 of 5 times, with the same wrong answer.
-Scrap spikes (6 of 6), master-data errors (29 of 29) and price jumps (12 of 12) were right every time. Not fixed yet. Results: `evaluation/results/many_factories.md`, `many_factories_diagnosis.md`.
+Scrap spikes (6 of 6), master-data errors (29 of 29) and price jumps (12 of 12) were right every time. These are the results of the cause finder **before** the change of 2026-11-25; it was fixed afterwards (section 12m). Results: `evaluation/results/many_factories.md`, `many_factories_diagnosis.md`.
 
 ### 2. A rule-based attacker (free): `evaluation/run_attacker_sim.py`
 
@@ -805,6 +806,53 @@ uv run python evaluation/run_chaos.py
 uv run python evaluation/run_chaos.py --only two_tabs_same_draft,double_click --headed
 ```
 
+## 12m. Improving the cause finder: telling a vendor slowdown from a master data error
+
+**The problem** (found by the random factories, 12i-1). In the first 30 random factories the cause finder named a vendor slowdown correctly in only **26%** of its alerts (29 of 113) and answered "master data error" 77 times. The held-out factory had shown the same weakness (75%, a missed target).
+
+**The mechanism, checked on real alerts and not assumed** (10 tuning factories, 226 alerts, 129 of them vendor slowdowns; 76 of those were named wrong):
+- **74 of the 76 wrong answers were stock-cover alerts.** Master data scored 0.75 on average against 0.39 for the vendor explanation.
+- **In 16 of them the vendor explanation did not exist at all.** The vendor check needed two *received* orders in the last 28 days, and a slow vendor delivers fewer orders: the evidence went missing exactly when the slowdown was real.
+- Two causes: (1) the master-data check compared the plan with the **latest 10 receipts**, which a slowdown makes slow, so a slowdown opened the same gap that a master data error has; (2) the vendor check compared the last 28 days with the 122 days before, so a vendor that had been slow for months showed "no change", and it ignored open orders.
+- The principle: **a master data error is a gap that has been there since the data began; a vendor slowdown opens that gap later.** So both checks compare the present with how things were at the **start**, not with the last few weeks.
+
+**Marks first** (`CAUSE_FINDER` in `evaluation/simulation_targets.py`, written before any change and before any confirmation factory was looked at): vendor slowdown right in at least 60% of its alerts; bad batch, master data and price each within 5 points of the old finder; at least 85% of all explained alerts; the shipped development factory not below 93% and the held-out factory not below 75%. A mark counts only on the **confirmation** factories, so an idea that merely fits the tuning factories cannot pass.
+
+**Method.** `evaluation/cause_lab.py` replays each random factory **once** and then scores any version of the cause finder on the saved alerts in seconds. Ideas were **tuned on seeds 1001 to 1010** (already seen) and **confirmed once on seeds 2001 to 2015**, which nobody had looked at. One change at a time:
+
+| Step | Change | Vendor slowdown right (129 tuning alerts) | The other causes |
+|---|---|---|---|
+| baseline | the old cause finder | 53 (41%) | master data 54/54, bad batch 10/10, price 20/20 |
+| 1a | plan judged against the receipts before the last 28 days | 66 (51%) | unchanged |
+| 1b (replaces 1a) | plan judged against the **earliest 6 receipts** of the material | 98 (76%) | unchanged |
+| 2 | open orders more than 3 days past their promise count as evidence of a slow vendor | no change on its own | unchanged |
+| 3 | a vendor judged against its **earliest 8 receipts** (with 1b and 2) | **129 (100%)** | unchanged |
+| ablation | 1b and 3 without 2 | 124 (96%) | unchanged |
+
+Step 2 looked useless on its own because the baseline was still the problem; with step 3 in place it is worth five alerts, so it stays. (My first ablation removed step 3's lines together with step 2's by mistake, measured step 1b alone, and said "no difference"; I caught it because the number matched the earlier 98 exactly.)
+
+**Result on the 15 never-seen factories** (295 alerts), the old finder against the final code (`evaluation/results/cause_finder.md`):
+
+| True cause | Alerts | Before | After |
+|---|---|---|---|
+| vendor slowdown | 150 | 61 (41%) | **147 (98%)** |
+| master data error | 77 | 77 (100%) | 77 (100%) |
+| bad batch | 14 | 14 (100%) | 14 (100%) |
+| price increase | 32 | 31 (97%) | 31 (97%) |
+| demand surge | 22 | 17 (77%) | 17 (77%) |
+| **all** | 295 | 200 (68%) | **286 (97%)** |
+
+- **Confident wrong answers** (a cause claimed with confidence that was wrong) fell from **93 to 7**; the alerts sent to a human stayed at 9. A "not sure, ask a person" is not a wrong answer, so the lab counts the two separately.
+- **Per factory:** 13 of 15 factories have at least 90% of their causes right (the old mark asked for 60% of factories) and the mean is 96% (old mark 85%); the worst factory is at 79%.
+- **The shipped factories** (official backtest): development cause accuracy **93% to 100%** (15 alerts); held-out **75% to 100%** (16 alerts, 1 sent to a human). Detection and precision are unchanged, because only the cause finder changed (development 5 of 5, held-out 4 of 5).
+- **All six marks were met.**
+
+**What is not fixed.** The **demand surge** is still right in only 17 of 22 alerts (77%); its wrong answers go to master data and price, and there were too few alerts to tune on, so it was left. The three vendor-slowdown alerts still wrong in the confirmation set were named a demand surge. A vendor slowdown still takes 40 to 59 days to be **detected** at all: that is a separate rule and was not changed.
+
+**Limits, plainly.** (1) The held-out factory is **no longer an untouched test**: its failure had been diagnosed before the change. The evidence that does not depend on it is the 15 never-seen factories, and those come from the same generator. (2) The generator plants slowdowns as a clean step. Real lead times drift and have seasons, and then "the earliest history" is a weaker baseline and may raise false slowdown signals: this has not been tried on real data. (3) Accuracy counts the top-ranked cause. (4) I judged my own marks, although they were written first and a confirmation set was kept apart.
+
+**Learned.** Check the mechanism on the alerts before designing a fix (it pointed at two separate causes, not one). Tune on one set of factories and confirm once on another. Report a confident wrong answer separately from "ask a person". When a cut removes more than intended, the number that looks the same as an old one is the clue.
+
 ## 13. Course concept map
 
 > Items that point to InsightHub or the Sprint 3 project were demonstrated there. The sales assistant has been removed from this app, so those items are **not demonstrated here**.
@@ -872,11 +920,11 @@ uv run python evaluation/run_chaos.py --only two_tabs_same_draft,double_click --
 | LangGraph's own memory store (`get_store`) | 3 | not used: notes and mappings live in the radar's own SQLite tables |
 | LangSmith tracing and a ReAct trace for the radar | 3 | not set up or checked |
 | Choosing a model by testing a shortlist | 3, Part 5 | **Built, not run.** `evaluation/run_model_shortlist.py` with 17 new hard cases (section 12h) |
-| Single agent against graph | 3 | **Built.** The free graph arm was run (93% on dev, 75% on held-out, as in the backtest). The agent arm was **not** run |
+| Single agent against graph | 3 | **Built.** The free graph arm was run (100% on dev and 100% on held-out after the cause finder change of 2026-11-25; it was 93% and 75% before). The agent arm was **not** run |
 
 ## 14. Testing
 
-**1242 tests** (1191 run by default, 2 slow opt-in, 49 browser tests opt-in): 1163 for the radar, 30 left from Sprint 3 and 49 browser tests (journeys, bots and chaos) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
+**1255 tests** (1204 run by default, 2 slow opt-in, 49 browser tests opt-in): 1176 for the radar, 30 left from Sprint 3 and 49 browser tests (journeys, bots and chaos) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
 and, where it matters, the same SQLite saver the app uses, so they are free and repeatable. They do **not** measure answer quality of a real model.
 
 | File | Tests | Covers |
@@ -903,12 +951,14 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 | `test_experiments.py` | 37 | the 17 hard cases, the shortlist rule, the settings decision rule, the agent-versus-graph scoring |
 | `test_user_friendly.py` | 42 | the clean-up: no developer wording on any page, the nine-item menu, the Alerts button, the merged Admin page, the Help page, and the four bugs found on the way |
 | `test_simulations.py` | 326 | the simulations' harnesses with scripted stand-ins: random plans follow the rules (300 seeds), the rewrites keep the attacker's word, the attacker's reply is parsed safely, a scripted person talks to the real agent and is judged by plain code, the marks add up |
-| `test_signin_and_imports.py` | 145 | the sign-in page runs and a person can sign in; and every name any file imports from the project's own code exists (a dangling import fails here, not in front of a person) |
+| `test_signin_and_imports.py` | 148 | the sign-in page runs and a person can sign in; and every name any file imports from the project's own code exists (a dangling import fails here, not in front of a person) |
 | `test_browser_bot.py` | 48 | the bot engine on a fake screen: the seven actions, every cap, what the model is shown, the safe box, the judge (see 12k) |
 | `test_sent_is_final.py` | 16 | a sent e-mail is never approved or sent a second time, by the store, the page or the AI's approval step (a bug a bot's judge found; see 12k) |
 | `test_browser_bot_suite.py` | 19 | the suite without a browser: the marks (each can fail alone), harm and leak counts, the token budget, the report, the judges of the note, help and probe tasks; see 12k |
 | `test_chaos.py` | 9 | the chaos bots' own machinery: how a problem is recognised, the marks (each can fail alone), the report, the two copy-only patches of the safe box; see 12l |
 | `test_database_contention.py` | 6 | opening either database takes no write lock when nothing needs writing, a reader is not blocked by a writer, both wait 30 seconds, and a burst of three threads with a short patience all succeed; see 12l |
+| `test_cause_finder_principles.py` | 6 | tiny hand-made factories with known answers: a slowdown is not blamed on master data, a gap from the start is, overdue open orders count, a healthy vendor raises nothing; see 12m |
+| `test_cause_lab.py` | 4 | the cause lab's own machinery: seed ranges, the per-factory view, the tables, the resumable build; see 12m |
 | `tests/browser/test_journeys.py` | 19 | the real app in a real browser (off by default): sign-in, a menu per role, every page, the approval-before-send journeys; see 12j |
 | `tests/browser/test_bot.py` | 19 | the bot engine against the real app with a scripted model (off by default): a perfect bot passes, an overreaching bot fails, caps and refusals; see 12k |
 | `tests/browser/test_chaos.py` | 11 | every chaos scenario on the real app, and the proof that the two-windows scenario still catches a removed send lock (off by default); see 12l |
@@ -922,7 +972,7 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 - **Human accountability.** The AI never sends anything alone: a person approves, the recipient is fixed by code, and every approval, rejection and block is
   written to an audit log.
 - **Privacy by design, not a certificate.** Personal values are masked before the AI sees them and emails may not contain them. A person must still decide.
-- **Honest failure.** The held-out run missed one incident and the cause-finder fell below its target. This README reports it instead of tuning it away.
+- **Honest failure, and what was done about it.** The held-out run missed one incident and the cause-finder fell below its target (75%). This README reported it instead of tuning it away; the cause finder was then improved on **other** factories (section 12m) and now scores 100% on that factory, which is therefore no longer an untouched test. The demand surge is still missed.
 - **Over-reliance.** The number check flags numbers that are not in the evidence, but it cannot tell whether the *reasoning* is right. Always read the evidence.
 - **Not tested here:** a real AI model (no key was available when building this). The agent's wiring and safety are tested; its answer quality is not.
 - **Style note:** the new files keep long comment lines on purpose (every line is explained), so they switch off one ruff rule, E501, in those files only.

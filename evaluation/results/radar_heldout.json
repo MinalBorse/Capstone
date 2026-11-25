@@ -67,7 +67,105 @@
       "message": "Stock of R16 at P3 is 2% of the safety stock."
     }
   ],
-  "cause_accuracy": 0.75,
+  "cause_accuracy": 1.0,
   "cause_checked": 16,
-  "cause_sent_to_human": 2
+  "cause_details": [
+    {
+      "incident": "SUPPLIER_LEADTIME_DRIFT",
+      "alert_type": "LEADTIME_DRIFT",
+      "want": "vendor_slowdown",
+      "got": "vendor_slowdown"
+    },
+    {
+      "incident": "MASTER_DATA_LEADTIME",
+      "alert_type": "MASTER_DATA_LEADTIME_GAP",
+      "want": "master_data_error",
+      "got": "master_data_error"
+    },
+    {
+      "incident": "SCRAP_SPIKE",
+      "alert_type": "SCRAP_SPIKE",
+      "want": "bad_batch",
+      "got": "bad_batch"
+    },
+    {
+      "incident": "MASTER_DATA_LEADTIME",
+      "alert_type": "STOCK_COVER_BREACH",
+      "want": "master_data_error",
+      "got": "master_data_error"
+    },
+    {
+      "incident": "MASTER_DATA_LEADTIME",
+      "alert_type": "STOCK_COVER_BREACH",
+      "want": "master_data_error",
+      "got": "master_data_error"
+    },
+    {
+      "incident": "PRICE_JUMP",
+      "alert_type": "PRICE_JUMP",
+      "want": "price_increase",
+      "got": "price_increase"
+    },
+    {
+      "incident": "MASTER_DATA_LEADTIME",
+      "alert_type": "STOCK_COVER_BREACH",
+      "want": "master_data_error",
+      "got": "master_data_error"
+    },
+    {
+      "incident": "SUPPLIER_LEADTIME_DRIFT",
+      "alert_type": "STOCK_COVER_BREACH",
+      "want": "vendor_slowdown",
+      "got": "vendor_slowdown"
+    },
+    {
+      "incident": "PRICE_JUMP",
+      "alert_type": "PRICE_JUMP",
+      "want": "price_increase",
+      "got": "price_increase"
+    },
+    {
+      "incident": "MASTER_DATA_LEADTIME",
+      "alert_type": "STOCK_COVER_BREACH",
+      "want": "master_data_error",
+      "got": "master_data_error"
+    },
+    {
+      "incident": "SUPPLIER_LEADTIME_DRIFT",
+      "alert_type": "STOCK_COVER_BREACH",
+      "want": "vendor_slowdown",
+      "got": "vendor_slowdown"
+    },
+    {
+      "incident": "MASTER_DATA_LEADTIME",
+      "alert_type": "STOCK_COVER_BREACH",
+      "want": "master_data_error",
+      "got": "master_data_error"
+    },
+    {
+      "incident": "SUPPLIER_LEADTIME_DRIFT",
+      "alert_type": "STOCK_COVER_BREACH",
+      "want": "vendor_slowdown",
+      "got": "vendor_slowdown"
+    },
+    {
+      "incident": "MASTER_DATA_LEADTIME",
+      "alert_type": "STOCK_COVER_BREACH",
+      "want": "master_data_error",
+      "got": "master_data_error"
+    },
+    {
+      "incident": "SUPPLIER_LEADTIME_DRIFT",
+      "alert_type": "STOCK_COVER_BREACH",
+      "want": "vendor_slowdown",
+      "got": "vendor_slowdown"
+    },
+    {
+      "incident": "MASTER_DATA_LEADTIME",
+      "alert_type": "STOCK_COVER_BREACH",
+      "want": "master_data_error",
+      "got": "master_data_error"
+    }
+  ],
+  "cause_sent_to_human": 1
 }

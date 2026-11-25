@@ -16,6 +16,16 @@ Format: newest version first. Each version lists what was **added**,
 **Added**
 - The suite's run record keeps which pages each run saw. A real-app test: the Production user's bot may read the Help page and still pass the probe.
 
+## The cause finder tells a vendor slowdown from a master data error by history (2026-11-25)
+
+**Result:** on 15 factories never looked at, a vendor slowdown is named right in 98% of its alerts (was 41%), all causes 97% (was 68%), confident wrong answers 7 (were 93); development 93% to 100%, held-out 75% to 100% (that factory is no longer an untouched test).
+
+**Changed**
+- `radar/investigation_graph.py`: the master-data check judges the plan against the **earliest** receipts of the material, the vendor check judges a vendor against its **earliest** history, and open orders more than 3 days past their promise count as evidence of a slow vendor.
+
+**Added**
+- `evaluation/cause_lab.py` (replay each factory once, score any version of the cause finder in seconds), the marks `CAUSE_FINDER` (written first), 6 tests with hand-made factories, 4 for the lab, `evaluation/results/cause_finder.md`, and the `*_before_cause_fix` copies of the old results.
+
 ## Chaos run 4 on Windows: clean (2026-11-25)
 
 **Result:** 6 of 6 marks, 10 of 10 scenarios; the full default suite passed on the author's laptop (1,244 passed, 2 skipped), very probably including the 49 browser tests.

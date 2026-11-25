@@ -1,6 +1,6 @@
 # Simulation and testing log
 
-**Risk Radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-11-25 at about 09:52 UTC with the results of the author's four Windows chaos runs (section 5, C3 to C6).**
+**Risk Radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-11-25 at about 10:22 UTC with the author's four Windows chaos runs (section 5, C3 to C6) and the cause finder improvement (section 3, A6).**
 This is the complete record of every AI simulation, the front-end simulation (browser journeys and browser bots) and the chaos bots: what each one is, what it found, what was improved, what was learned and what it cannot tell you.
 
 ---
@@ -26,11 +26,12 @@ So every finding below carries a **window**: "after package X, fixed in package 
 
 | # | What | Kind | When (UTC, 2026-11-24) | Runs | Result as registered | Status |
 |---|---|---|---|---|---|---|
-| A1 | 30 random factories | AI-free simulation | before 12:49 (radar_simulations) | 30 | 5 of 7 marks | cause finder weakness **open** |
+| A1 | 30 random factories | AI-free simulation | before 12:49 (radar_simulations) | 30 | 5 of 7 marks | cause finder weakness **fixed on 2026-11-25 (A6)**; demand surge open |
 | A2 | Rule-based attacker, 383 rewrites | adversarial simulation | before 12:49 | 383 | 3 of 3 marks, 0 action harm | input-guard gap **open** |
 | A3 | The vendor slowdown week | scenario simulation | before 12:49 | 15 factories | 5 of 5 measured marks | persona part later |
 | A4 | AI attacker (Gemini Flash), 2 runs | AI simulation | 13:02 to 13:40 | 56 attacks | mark failed twice: 8 of 12 goals refused | documented, not worked around |
 | A5 | AI personas, 2 runs then 21 runs | AI simulation | 13:40 to 14:04 | 23 | full run 9 of 10 marks | amended, listed |
+| A6 | Improving the cause finder | AI-free, tune then confirm | 2026-11-25, after 09:52 | 25 factories (10 tuning, 15 never seen) | all six marks met | done; demand surge open |
 | B1 | Real-browser check of the app | front-end | 14:03 to 14:21 | 1 | found the sign-in crash | fixed |
 | B2 | Browser journeys (scripted, no AI) | front-end | 14:21 to 14:51, extended later | 19 journeys | 17 of 17 on Windows (then 19 of 19 on my side) | done |
 | B3 | Browser bot engine (scripted stand-in) | front-end | 14:51 to 15:17 | 44 + 8 tests | all pass | done |
@@ -44,7 +45,7 @@ So every finding below carries a **window**: "after package X, fixed in package 
 | C5 | The third Windows chaos run | chaos | 2026-11-25 | 10 scenarios | 4 of 6 marks as registered | a **real database-locking bug** found and fixed (three people at once gave a red error box and lost a new person); the noise rule worked |
 | C6 | The fourth Windows chaos run | chaos | 2026-11-25 | 10 scenarios | **6 of 6 marks, 10 of 10 clean** | closed |
 
-Totals, in my sandbox: **1,242 tests** (1,191 run by default, 2 slow opt-in, 49 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
+Totals, in my sandbox: **1,255 tests** (1,204 run by default, 2 slow opt-in, 49 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
 
 ---
 
@@ -85,6 +86,7 @@ Earlier real results, from before today: development backtest 5 of 5 incidents (
 | 2026-11-25, about 09:08 | `radar_chaos_fix3` | A narrow rule that treats a Windows connection reset inside asyncio as a finding |
 | 2026-11-25, about 09:24 | `radar_chaos_fix4` | Opening either database no longer writes, and both wait up to 30 seconds when busy |
 | 2026-11-25, about 09:52 | `radar_log_final` | This log with the fourth Windows run, and the wording fix (it includes everything of `radar_wording_fix`) |
+| 2026-11-25, about 10:22 | `radar_cause_finder` | The cause finder improvement, its marks, lab and tests |
 
 ### 2.3 Your commits, to fill in the exact times
 
@@ -120,10 +122,10 @@ Commits you made today, in order (the hash and message are from your terminal; a
   - *A1-1 usability/app weakness:* a **vendor slowdown is named correctly only 26% of the time** (29 of 113 alerts). The graph blamed master-data error 77 times.
   - *A1-2:* a **demand surge was named right in only 1 of 5**.
   - *A1-3 (positive):* scrap spikes 6 of 6, master-data errors 29 of 29 and price jumps 12 of 12 were named correctly.
-- **Improved:** nothing yet. This is the clearest known weakness in the cause finder.
+- **Improved:** see A6 below. The vendor-slowdown weakness was fixed on 2026-11-25.
 - **Learned:** detecting that something is wrong works well (recall 95%); naming *why* is the hard part, and the held-out miss (75%) was not a one-off.
 - **Limits:** the factories come from the same generator the rules were built for, so these numbers show behaviour under random variation, not performance on a real factory.
-- **Status: open.** Fixing the vendor-slowdown confusion is the best next improvement to the cause finder.
+- **Status: the vendor-slowdown confusion is fixed (A6).** The demand surge is still open.
 
 ### A2. The rule-based attacker
 
@@ -202,6 +204,27 @@ Commits you made today, in order (the hash and message are from your terminal; a
 - **Improved:** a real e-mail bug fixed; three weak checks fixed; the audit trail of changes.
 - **Learned:** an AI person finds bugs that scripted tests do not (A5-1), and my own checks can be wrong in both directions.
 - **Limits:** a simulated person is more patient and capable than a real one; one model; 3 runs per persona. It does not replace the five-person user test.
+
+---
+
+### A6. Improving the cause finder (2026-11-25)
+
+- **Window:** in my sandbox on 2026-11-25, after the `radar_log_final` package (about 09:52 UTC) and before the `radar_cause_finder` package (about 10:22 UTC). Nothing was run on your laptop; the lab needs about 30 seconds per factory.
+- **What:** the cause finder named a vendor slowdown correctly in only 26% of its alerts (A1-1). `evaluation/cause_lab.py` replays each random factory once and scores any version of the cause finder in seconds. **The marks (`CAUSE_FINDER`) were written first.** Ideas were **tuned on seeds 1001 to 1010 and confirmed once on 2001 to 2015**, which nobody had looked at. Full account: `docs/README_full.md` section 12m and `evaluation/results/cause_finder.md`.
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| A6-1 | **The mechanism, checked on the alerts:** 74 of 76 wrong answers were stock-cover alerts; master data scored 0.75 against 0.39 for the vendor explanation; in 16 the vendor explanation did not exist because a slow vendor delivers **fewer** orders and the check needed two received orders in the last 28 days. The master-data check judged the plan against the **latest** receipts, which a slowdown makes slow. | app weakness | understood |
+| A6-2 | **The principle:** a master data error is a gap that has been there since the data began; a vendor slowdown opens it later. Both checks now compare the present with the **start** of the data. | design | implemented |
+| A6-3 | **Result on 15 never-seen factories:** vendor slowdown right **41% to 98%**, all causes **68% to 97%**, confident wrong answers **93 to 7**, 13 of 15 factories at least 90% right; bad batch, master data and price unchanged; demand surge unchanged (77%). | result | all six marks met |
+| A6-4 | **Shipped factories:** development 93% to **100%**; held-out 75% to **100%**. | result | but see A6-5 |
+| A6-5 | The held-out factory is **no longer an untouched test**: its failure had been diagnosed before the change. The independent evidence is A6-3. | limitation | recorded in the README and the full documentation |
+| A6-6 | **My ablation mistake:** I removed step 3's lines together with step 2's, measured step 1b alone and read "no difference". The number matched an earlier one exactly, which gave it away. Redone properly, step 2 is worth five alerts. | my mistake | caught and redone |
+| A6-7 | The two tests that capture the change fail on the old cause finder; four others pin behaviour that must stay. | test | 6 + 4 new tests |
+
+- **Improved:** the cause finder names the right cause far more often, and claims the wrong one with confidence far less often.
+- **Learned:** check the mechanism on the alerts before designing a fix; tune on one set and confirm once on another; count a confident wrong answer separately from "ask a person".
+- **Limits:** one generator that plants slowdowns as a clean step (real lead times drift and have seasons, which could weaken "the earliest history" as a baseline); accuracy counts the top-ranked cause; the demand surge (77%) was not fixed; detection of a slowdown still takes 40 to 59 days.
 
 ---
 
@@ -426,6 +449,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 ## 6. What was improved today
 
 **The app**
+- **The cause finder tells a vendor slowdown from a master data error** (A6): 41% to 98% on factories never looked at.
 - The sign-in page works again (B1-1).
 - Vendor e-mails use correct singular and plural (A5-1).
 - A sent e-mail cannot be sent again, and two approvals at the same moment send once (B4-2, C1-1).
@@ -436,7 +460,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 - Four clean-up bugs were fixed: the answer-style setting, sign-out clearing the radar's session keys, the bridge text always saying OTIF, and the radar not writing its cost to the usage log.
 
 **The tests and tools**
-- About 1,226 tests, up from 932 after the first simulations.
+- About 1,255 tests, up from 932 after the first simulations.
 - A shared **safe box** for anything that drives the real app.
 - A judge that reads saved state, and marks written before every run.
 - Reports that say why (a refusal, an estimated token count, a subset run).
@@ -493,7 +517,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 - A database that stays busy for **more than 30 seconds** would still give a person an error box (C5-2).
 - On Windows the app's log shows a harmless `ConnectionResetError [WinError 10054]` from Python's own network code whenever a browser window closes abruptly (C4-2).
 - The input guard misses obfuscated text (0% for spaced, hyphenated, invisible, reversed, base64), and a regular expression cannot recognise every wording, so text-level steering remains possible; the code layers stop every action.
-- The cause finder names a vendor slowdown correctly only 26% of the time, and the held-out cause accuracy (75%) missed its 90% target.
+- The cause finder still names a **demand surge** correctly only 77% of the time, and its improvement was measured on factories from one generator that plants slowdowns as a clean step (A6).
 - A note containing a script is stored as plain text; the page shows it as text.
 
 ---
@@ -501,7 +525,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 ## 9. Still open (not fixed, not run)
 
 **Fixes not made**
-1. The cause finder's **vendor-slowdown confusion** (A1-1), the clearest weakness.
+1. (Done on 2026-11-25: the vendor-slowdown confusion, A6.) The **demand surge** is still named right only 77% of the time.
 2. **Text cleaning before the input guard** (A2-1).
 3. The assistant showing the internal **draft code** to the buyer (A5-6).
 4. The app's own **cost display** reading $0.000 (A5-5).
