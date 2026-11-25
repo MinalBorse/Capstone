@@ -49,6 +49,12 @@ PAGES = {
         "path": "views/radar_planning.py",
         "icon": ":material/balance:",
     },
+    "production": {
+        "group": "Desks",
+        "title": "Production desk",
+        "path": "views/radar_production.py",
+        "icon": ":material/precision_manufacturing:",
+    },
     "upload": {
         "group": "Desks",
         "title": "Upload a file",
@@ -90,6 +96,8 @@ def visible_page_keys(ctx: RadarContext | None, is_admin: bool) -> list[str]:
         keys += ["purchasing", "upload"]
     if ctx.department in ("Logistics", "All"):
         keys += ["planning"]
+    if ctx.department in ("Production", "All"):
+        keys += ["production"]
     if ctx.role in ("manager", "steward", "admin"):
         keys += ["approvals"]
     if is_admin:

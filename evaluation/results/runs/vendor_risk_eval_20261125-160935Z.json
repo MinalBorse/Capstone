@@ -1,0 +1,121 @@
+{
+ "tuning": {
+  "seeds": [
+   1001,
+   1002,
+   1003,
+   1004,
+   1005,
+   1006,
+   1007,
+   1008,
+   1009,
+   1010
+  ],
+  "cases": 81,
+  "recall_at_3": {
+   "risk ranking": 0.6235,
+   "on-time share (baseline)": 0.3704,
+   "mean lateness (baseline)": 0.4691,
+   "lateness alone": 0.4691,
+   "lead_time_shift alone": 0.5988,
+   "defect_rate alone": 0.358,
+   "price_jump alone": 0.5247,
+   "overdue_orders alone": 0.4877
+  },
+  "by_incident_kind": {
+   "risk ranking": {
+    "lead-time drift": [
+     0.875,
+     40
+    ],
+    "scrap spike": [
+     0.438,
+     16
+    ],
+    "price jump": [
+     0.393,
+     28
+    ]
+   },
+   "on-time share (baseline)": {
+    "lead-time drift": [
+     0.625,
+     40
+    ],
+    "scrap spike": [
+     0.0,
+     16
+    ],
+    "price jump": [
+     0.179,
+     28
+    ]
+   }
+  },
+  "seconds_max": 0.092,
+  "chance": 0.3
+ },
+ "confirm": {
+  "seeds": [
+   2001,
+   2002,
+   2003,
+   2004,
+   2005,
+   2006,
+   2007,
+   2008,
+   2009,
+   2010,
+   2011,
+   2012,
+   2013,
+   2014,
+   2015
+  ],
+  "cases": 125,
+  "recall_at_3": {
+   "risk ranking": 0.524,
+   "on-time share (baseline)": 0.304,
+   "mean lateness (baseline)": 0.392,
+   "lateness alone": 0.392,
+   "lead_time_shift alone": 0.456,
+   "defect_rate alone": 0.368,
+   "price_jump alone": 0.556,
+   "overdue_orders alone": 0.484
+  },
+  "by_incident_kind": {
+   "risk ranking": {
+    "lead-time drift": [
+     0.797,
+     59
+    ],
+    "scrap spike": [
+     0.296,
+     27
+    ],
+    "price jump": [
+     0.279,
+     43
+    ]
+   },
+   "on-time share (baseline)": {
+    "lead-time drift": [
+     0.525,
+     59
+    ],
+    "scrap spike": [
+     0.111,
+     27
+    ],
+    "price jump": [
+     0.116,
+     43
+    ]
+   }
+  },
+  "seconds_max": 0.141,
+  "chance": 0.3
+ }
+}

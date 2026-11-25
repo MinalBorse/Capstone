@@ -22,15 +22,15 @@ def who(department, role="analyst"):
         ),
         ("Logistics", "analyst", ["alerts", "ask", "delivery", "planning", "help"]),
         ("Logistics", "manager", ["alerts", "ask", "delivery", "planning", "approvals", "help"]),
-        ("Production", "analyst", ["alerts", "ask", "help"]),
-        ("Production", "steward", ["alerts", "ask", "approvals", "help"]),
+        ("Production", "analyst", ["alerts", "ask", "production", "help"]),
+        ("Production", "steward", ["alerts", "ask", "production", "approvals", "help"]),
     ],
 )
 def test_each_department_and_role_sees_its_own_pages(department, role, expected):
     assert visible_page_keys(who(department, role), is_admin=False) == expected
 
 
-def test_an_admin_sees_all_nine_pages_and_nobody_else_sees_the_admin_page():
+def test_an_admin_sees_all_ten_pages_and_nobody_else_sees_the_admin_page():
     assert visible_page_keys(who("All", "admin"), is_admin=True) == [
         "alerts",
         "ask",
@@ -38,6 +38,7 @@ def test_an_admin_sees_all_nine_pages_and_nobody_else_sees_the_admin_page():
         "purchasing",
         "upload",
         "planning",
+        "production",
         "approvals",
         "admin",
         "help",
@@ -66,6 +67,7 @@ def test_the_specs_are_grouped_like_the_design_and_have_unique_addresses():
         "Monitor",
         "Monitor",
         "Performance",
+        "Desks",
         "Desks",
         "Desks",
         "Desks",
@@ -108,10 +110,10 @@ def test_the_whole_app_builds_the_grouped_sidebar_and_lands_on_alerts():
     )  # the default page is the radar's Alerts page
 
 
-def test_the_menu_has_nine_items_for_an_admin_instead_of_thirteen_and_no_sales_pages():
+def test_the_menu_has_ten_items_for_an_admin_instead_of_thirteen_and_no_sales_pages():
     """The sales assistant is gone: every menu item is a radar page, and the two admin pages are one."""
     specs = page_specs(who("All", "admin"), is_admin=True)
-    assert len(specs) == 9
+    assert len(specs) == 10
     assert [s["title"] for s in specs if s["group"] == "Governance"] == [
         "Approvals and audit",
         "Admin",
@@ -124,6 +126,7 @@ def test_the_menu_has_nine_items_for_an_admin_instead_of_thirteen_and_no_sales_p
             "delivery",
             "purchasing",
             "planning",
+            "production",
             "upload",
             "approvals",
             "admin",

@@ -1,6 +1,6 @@
 # Simulation and testing log
 
-**Risk Radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-11-25 at 14:51 UTC with the author's four Windows chaos runs (section 5, C3 to C6), the cause finder improvement (section 3, A6), a flaky test of mine (C7), the repository secret check and the history clean-up (section 5b, D1 and D2), the run-out projection (section 3, A7), the saving of every run (D3), four figures and the exact times of every package.**
+**Risk Radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-11-25 at 16:24 UTC with the author's four Windows chaos runs (section 5, C3 to C6), the cause finder improvement (section 3, A6), a flaky test of mine (C7), the repository secret check and the history clean-up (section 5b, D1 and D2), the run-out projection, the impact chain and batch A (section 3, A7 to A12), the saving of every run (D3), four figures and the exact times of every package.**
 This is the complete record of every AI simulation, the front-end simulation (browser journeys and browser bots) and the chaos bots: what each one is, what it found, what was improved, what was learned and what it cannot tell you.
 
 ---
@@ -39,6 +39,11 @@ So every finding below carries a **window**: "after package X, fixed in package 
 | A5 | AI personas, 2 runs then 21 runs | AI simulation | 13:40 to 14:04 | 23 | full run 9 of 10 marks | amended, listed |
 | A6 | Improving the cause finder | AI-free, tune then confirm | 2026-11-25, after 09:52 | 25 factories (10 tuning, 15 never seen) | all six marks met | done; the demand surge turned out to be a scoring ambiguity |
 | A7 | The run-out projection | AI-free, tune then confirm | 2026-11-25, after 12:13 | 25 factories (10 tuning, 15 never scored for this) | 4 of 6 marks (2 FAIL, kept on record) | built; the real-model tool evaluation is open |
+| A8 | The impact chain | AI-free, exactness against an independent computation | 2026-11-25, after 14:50 | 25 factories, every vendor, 3 days (750 cases) | 4 of 4 marks | built; it shows exposure, not lateness |
+| A9 | The vendor risk ranking | AI-free, tune then confirm | 2026-11-25, after 15:20 | 25 factories (10 tuning, 15 never scored) | 2 of 3 marks (recall FAILS, kept on record) | built; weak for price jumps and scrap spikes |
+| A10 | The quality view | AI-free, tune then confirm | 2026-11-25, after 15:20 | 25 factories | 3 of 3 marks (after a failed first design) | built; Production desk added |
+| A11 | The customer notice | AI-free, exactness and honesty | 2026-11-25, after 15:20 | 25 factories, 4 days (100 cases, 1,049 drafts) | 3 of 3 marks | built; draft only, never sent |
+| A12 | The cost of delay | AI-free, exactness | 2026-11-25, after 15:20 | 25 factories, every vendor, 3 days (750 cases) | 2 of 2 marks | built; at cost, rates are the user's |
 | B1 | Real-browser check of the app | front-end | 14:03 to 14:21 | 1 | found the sign-in crash | fixed |
 | B2 | Browser journeys (scripted, no AI) | front-end | 14:21 to 14:51, extended later | 19 journeys | 17 of 17 on Windows (then 19 of 19 on my side) | done |
 | B3 | Browser bot engine (scripted stand-in) | front-end | 14:51 to 15:17 | 44 + 8 tests | all pass | done |
@@ -53,7 +58,7 @@ So every finding below carries a **window**: "after package X, fixed in package 
 | C6 | The fourth Windows chaos run | chaos | 2026-11-25 | 10 scenarios | **6 of 6 marks, 10 of 10 clean** | closed |
 | C7 | A flaky test of mine on the laptop | test | 2026-11-25 | 1 of 1,263 tests | 1 failed once | fixed; cause not reproduced here |
 
-Totals, in my sandbox: **1,325 tests** (1,273 run by default, 2 slow opt-in, 50 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
+Totals, in my sandbox: **1,426 tests** (1,368 run by default, 2 slow opt-in, 56 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
 
 ---
 
@@ -109,6 +114,8 @@ The times are read from the files themselves. Figure 1 draws the same table.
 | 2026-11-25 | 12:13:23 | `radar_history_notes` | The entry D2 about cleaning the history, and the figures updated (the time is when this row was written; the zip was built a few minutes later) |
 | 2026-11-25 | 14:21:11 | `radar_runout` | The run-out projection: module, tool, Planning page section, harness, marks, tests and the documents (the time is when this row was written; the zip was built a few minutes later) |
 | 2026-11-25 | 14:51:43 | `radar_runs_and_polish` | Every run is saved (four runners wired) and the Planning desk table polished (the time is when this row was written; the zip was built a few minutes later) |
+| 2026-11-25 | 15:17:55 | `radar_impact_chain` | The impact chain: module, tool, two page sections, harness, marks, tests and the documents (the time is when this row was written; the zip was built a few minutes later) |
+| 2026-11-25 | 16:24:01 | `radar_batch_a` | Batch A: vendor risk ranking, quality view with a Production desk, customer notice, cost of delay: modules, tools, page sections, harnesses, marks, tests and the documents (the time is when this row was written; the zip was built a few minutes later) |
 
 ### 2.3 Your commits, to fill in the exact times
 
@@ -268,11 +275,98 @@ Commits you made today, in order (the hash and message are from your terminal; a
 | A7-4 | **Two registered marks FAIL on the unseen factories** (recall 55% against 80%, F1 gain +13 against +15); 4 of 6 pass. The marks were optimistic and were not edited. | limitation | recorded: the two FAILs stay on record |
 | A7-5 | My harness never ran the new variant at first: the first "rhythm" row equalled the existing projection exactly, which gave it away. The invalid file was overwritten and the harness fixed. | my mistake | fixed |
 | A7-6 | Two of my patches failed on code formatting and wrote nothing; both were caught before they could touch a result. | my mistake | fixed |
-| A7-7 | The real-model tool-selection evaluation does not cover the new tool `get_runout_dates` (its 34 cases cover 17 of 18 tools, and the saved real-model result is for the first 27 cases). | limitation | **open**: needs a real-model run |
+| A7-7 | The real-model tool-selection evaluation does not cover the new tool `get_runout_dates` (its 34 cases cover 17 of 23 tools, and the saved real-model result is for the first 27 cases; the five newer tools have none either). | limitation | **open**: needs a real-model run |
 
 - **Improved:** a planner gets a list of every stock, most urgent first, with a date and two tiers, a plain sentence on the Planning page, and a tool for the assistant. The old what-if calculator is unchanged. The table was polished later the same day (see D3).
 - **Learned:** measure before building (the baseline showed that the missing next orders mattered far more than lateness, my first idea); show a trade-off as two tiers and not as one number; marks written first can be optimistic, and they stay on record.
 - **Limits:** one generator with a very regular ordering rhythm, stock that never reaches zero in the data, 30 days judged, and no user test.
+
+### A8. The impact chain (2026-11-25)
+
+- **Window:** in my sandbox on 2026-11-25, after the `radar_runs_and_polish` package (14:5x UTC) and before the `radar_impact_chain` package (about 15:17:55 UTC). Nothing was run on your laptop yet. Plain code, no AI, free; the full evaluation takes about 2.5 minutes.
+- **What:** the chain from a vendor to its materials, the products that use them (every level of the bill of materials), the open customer orders and the customers. **The marks (`IMPACT`) were written first**, after a read-only look at what the data can prove. Full account: `docs/README_full.md` section 12p and `evaluation/results/impact_eval.md`.
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| A8-1 | **The practice data has no link between material shortages and late customer orders.** Late orders (2%) exist only from June 2026, on F01 and F06 (made at P1). Against component shortages at the producing plant: F01 had a tight component before 90% of ALL its orders, F06 was late MORE often when nothing was tight, F02 was never late. So lateness cannot validate a vendor-to-customer prediction. | finding | recorded |
+| A8-2 | The chain therefore claims **exposure only** (who depends on a vendor) and never "will be late". | design | implemented |
+| A8-3 | **750 of 750 cases exact** against an independent computation (25 factories, every vendor, 3 as-of days); invariants 750 of 750; 0 customer data in the Purchasing view; 95th percentile 0.59 s. 4 of 4 marks. The harness was shown to fail on a deliberately broken module (8 tests). | result | confirmed |
+| A8-4 | **Two levels of detail:** Purchasing sees the product level only (no customers, order counts or stock); Logistics and admins see the whole chain; Production is not offered the tool. | design | implemented |
+| A8-5 | The vendor with the most exposure stands behind **100%** of the open customer orders in every factory, because R16 is in the bill of materials of every product. | finding | recorded |
+| A8-6 | **The admin page lists tools by group and silently missed the new tool.** A test that compares the page with the real tool sets caught it. | app bug | fixed |
+| A8-7 | My evaluation first ran past its time limit: the privacy check searched for up to 5,000 order numbers one regular expression at a time. One pass over the words of the text fixed it. | my mistake | fixed |
+
+- **Improved:** a planner can see who depends on a vendor, down to the customers and the date a stock is projected to run short, and Purchasing sees the product level without any customer data.
+- **Learned:** check what the data can prove before promising a prediction; a harness must be shown to fail; test the privacy check too.
+- **Limits:** no ground truth for lateness; one vendor per material; "due after the shortage date" ignores production lead time; the real-model tool evaluation does not cover the two newest tools (counted in A7-7).
+
+### A9. The vendor risk ranking (2026-11-25)
+
+- **Window:** in my sandbox on 2026-11-25, after the `radar_impact_chain` package and before the `radar_batch_a` package (about 16:24:01 UTC). Nothing was run on your laptop yet. Plain code, no AI, free.
+- **What:** which vendors need attention first, from five signals compared across the vendors with equal weights chosen before measuring. **The marks (`RISK_RANKING`) were written first**, after measuring the baseline on the tuning factories. Full account: `docs/README_full.md` section 12q and `evaluation/results/vendor_risk_eval.md`.
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| A9-1 | The scorecard's headline ordering (lowest on-time share) finds an affected vendor in the top 3 only **37.0%** of the time on the tuning factories (30.4% on the unseen ones), close to chance (30%). | finding | recorded |
+| A9-2 | **The recall mark FAILS on the unseen factories:** the ranking finds 52.4% (mark: at least 60%). The gain over the on-time ordering is +22.0 points (mark: at least 15, PASS) and it is fast (0.141 s, PASS). 2 of 3 marks. The weights were not changed to rescue it. | limitation | recorded: the FAIL stays on record |
+| A9-3 | It is strong for lead-time drift (80% of 59 cases) and weak for price jumps (28% of 43) and scrap spikes (30% of 27). On the unseen factories the price jump signal alone (55.6%) beat the combination, so equal weights are not automatically best. The tuning number (62.4%) shrank to 52.4%. | finding | recorded |
+| A9-4 | The defect-rate signal from pooled inspection lots is no better than chance (35.8% and 36.8%): the planted bad batch is one lot, which pooling hides (see A10). | finding | recorded |
+
+- **Improved:** buyers get an ordered list with a plain reason per vendor, and it beats the on-time habit by 22 points.
+- **Learned:** a mark written first can be missed, and the miss is then visible; tuning numbers shrink on unseen factories.
+- **Limits:** it orders vendors by warning signs and does not say whose fault anything is; weak for price jumps and scrap spikes; no case for the tool in the real-model evaluation.
+
+### A10. The quality view (2026-11-25)
+
+- **Window:** in my sandbox on 2026-11-25, after the `radar_impact_chain` package and before the `radar_batch_a` package (about 16:24:01 UTC). Nothing was run on your laptop yet. Plain code, no AI, free.
+- **What:** which production batch is bad, from which vendor, and which products it hit. **The marks (`QUALITY`) were written first.** Full account: section 12r and `evaluation/results/quality_eval.md`.
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| A10-1 | **My first design used the wrong table.** Pooling the inspection lots of each vendor-material over 90 days found 9.5% of the real problems at best on the tuning factories. | my mistake | fixed |
+| A10-2 | The planted problem is **one bad batch** (BR08P20209, R08 from V06): its single inspection lot found 4 defects in 50, weeks before production used it, and seven production orders then used it with scrap of 5.5% to 8.7% (45 of 636 pieces, 7.1%, against a usual 2.0%; the 99th percentile of normal orders is 3.3%). | finding | recorded |
+| A10-3 | The view was rebuilt on production orders grouped by their key batch and linked to the vendor through the purchase order. The settings were chosen on the tuning factories only (30 days, 3 orders, 5% scrap: precision 71.4%, recall 95.2%). An amendment to the marks' comment was added; the marks themselves were not changed. | design | implemented |
+| A10-4 | **On the confirmation factories, judged once: precision 65.8%, recall 78.1%, vendor link 100%: 3 of 3 marks.** | result | confirmed |
+| A10-5 | Production had no page at all, so a **Production desk** was added to the menu with the quality view; the menu tests were updated on purpose. | design | implemented |
+| A10-6 | A batch stays suspect for up to 30 days after its incident window ends, which the strict truth counts as wrong (13 of the wrong flags are mostly this). | limitation | recorded |
+
+- **Improved:** Production can see which batch the scrap points to and which vendor it came from.
+- **Learned:** measure on the data before trusting a design: the thing to count was the batch, not the vendor-material pooled over months.
+- **Limits:** small inspection samples; flags linger; it does not prove the vendor caused the scrap; one generator.
+
+### A11. The customer notice (2026-11-25)
+
+- **Window:** in my sandbox on 2026-11-25, after the `radar_impact_chain` package and before the `radar_batch_a` package (about 16:24:01 UTC). Nothing was run on your laptop yet. Plain code, no AI, free.
+- **What:** an honest draft for a customer whose open orders are due on or after a likely shortage. **The marks (`NOTICE`) were written first.** Full account: section 12s and `evaluation/results/notice_eval.md`.
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| A11-1 | **The app only drafts.** There is no send path: the chase e-mail has three locks, an approvals page and race tests, and a customer notice would need the same machinery, which has not been built. A test pins that nothing can send one. | design | implemented |
+| A11-2 | Only a **likely** shortage produces a notice; orders that depend only on a possible shortage are left out. | design | implemented |
+| A11-3 | **100 of 100 cases exact** against an independent computation; **1,049 of 1,049 drafts honest** (the two required sentences, no vendor, material or stock figure, no promise); 0 personal data: 3 of 3 marks. The watch list takes 0.88 s at the 95th percentile. | result | confirmed |
+| A11-4 | "Honest" is checked by rules. No customer has read a draft, so whether it is welcome is untested. | limitation | recorded |
+
+- **Improved:** a planner gets a ready, careful draft per customer instead of writing one under pressure.
+- **Learned:** put the honesty rules in code and test the ways it could go wrong; and do not build a send path you cannot make safe.
+- **Limits:** no user test; sending not built; the practice data cannot check whether watched orders are really late.
+
+### A12. The cost of delay (2026-11-25)
+
+- **Window:** in my sandbox on 2026-11-25, after the `radar_impact_chain` package and before the `radar_batch_a` package (about 16:24:01 UTC). Nothing was run on your laptop yet. Plain code, no AI, free.
+- **What:** the open orders behind a vendor valued at cost, and a cost of waiting from the person's rates. **The marks (`COST_OF_DELAY`) were written first.** Full account: section 12t and `evaluation/results/cost_of_delay_eval.md`.
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| A12-1 | Customer orders have **no price**, so everything is **at cost** (production cost per good unit, last 20 finished orders), never a selling price. The penalty and carrying rates are the person's; they default to 0 and the app invents none. | design | implemented |
+| A12-2 | **750 of 750 cases exact** against an independent computation; 95th percentile 0.48 s: 2 of 2 marks. The invariants held in 750 of 750 cases. | result | confirmed |
+| A12-3 | Only managers, stewards and admins in Logistics, and admins, may use it: the rule the cost bridge already uses. | design | implemented |
+| A12-4 | It is an upper bound (if every exposed order were delayed), not a forecast, and there is no truth for a real cost. | limitation | recorded |
+| A12-5 | **My repeated whole-folder formatter runs reformatted six unrelated files** (about 400 lines of line-wrapping). Caught by comparing with your tree before packaging; the six files were restored and are not in the package. | my mistake | fixed |
+| A12-6 | **My progress summary was wrong twice:** it said the tool wiring was broken and the cost harness not started, when both existed. I read my memory and not the files; I now check the files before reporting. | my mistake | fixed |
+
+- **Improved:** a manager can put a number on what depends on a vendor, with the assumptions in view.
+- **Learned:** never invent a rate; and check the files, not memory, before saying what is done.
+- **Limits:** an upper bound; ignores production lead time; no user test.
 
 ---
 
@@ -571,9 +665,9 @@ Commits you made today, in order (the hash and message are from your terminal; a
 
 ## 6. What was improved today
 
-![Figure 4. All 78 findings in the tables of this log by kind, and what became of them: all 9 app bugs fixed, 6 items still open.](images/findings_by_kind.png)
+![Figure 4. All 105 findings in the tables of this log by kind, and what became of them: all 10 app bugs fixed, 6 items still open.](images/findings_by_kind.png)
 
-*Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The six open items are the `$0.000` cost display, the draft code shown to the buyer, the Google fonts, the picture-only tables (partly fixed) the missing real-model evaluation of the run-out tool, and the runners that do not yet save their runs.*
+*Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The six open items are the `$0.000` cost display, the draft code shown to the buyer, the Google fonts, the picture-only tables (partly fixed) the missing real-model evaluation of the two newest tools (run-out and impact chain), and the runners that do not yet save their runs.*
 
 **The app**
 - **The cause finder tells a vendor slowdown from a master data error** (A6): 41% to 98% on factories never looked at.
@@ -588,7 +682,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 - Four clean-up bugs were fixed: the answer-style setting, sign-out clearing the radar's session keys, the bridge text always saying OTIF, and the radar not writing its cost to the usage log.
 
 **The tests and tools**
-- About 1,325 tests, up from 932 after the first simulations.
+- About 1,426 tests, up from 932 after the first simulations.
 - A shared **safe box** for anything that drives the real app.
 - A judge that reads saved state, and marks written before every run.
 - Reports that say why (a refusal, an estimated token count, a subset run).

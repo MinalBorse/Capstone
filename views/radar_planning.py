@@ -8,8 +8,9 @@ from datetime import date  # the replay end date
 import pandas as pd  # tables for display
 import streamlit as st  # the front-end library
 
-from radar import config, desk, runout, whatif
+from radar import config, cost_of_delay, desk, impact, notice, runout, whatif
 from radar import page as radar_page
+from radar.departments import ROLES_THAT_CAN_SEE_COSTS
 
 user, ctx = radar_page.start(
     "Planning desk",
@@ -44,9 +45,94 @@ if runout_rows:
         hide_index=True,
         width="stretch",
         height=min(
-            38 * (len(shown) + 1) + 3, 900
+            35 * (len(shown) + 1) + 3, 900
         ),  # tall enough to show every stock without a scroll bar inside the page
     )
+st.subheader("Who depends on a vendor?")
+st.caption(
+    "From a vendor to the materials it supplies, the products that use them (through every level of the bill of materials), the open customer orders and the customers. "
+    "It shows who depends on the vendor; it does not predict late deliveries."
+)
+trace_vendor = st.selectbox(
+    "Vendor to trace", sorted(tables["vendors"]["vendor_id"]), key="desk_impact_vendor"
+)
+chain = impact.impact_of_vendor(tables, as_of, trace_vendor)
+st.write(impact.impact_as_text(chain, "customer", 5).split("\n")[0])
+if chain["products"]:
+    st.dataframe(impact.product_frame(chain), hide_index=True, width="stretch")
+    st.caption("The customers with the most open units behind this vendor")
+    st.dataframe(impact.customer_frame(chain, 10), hide_index=True, width="stretch")
+st.subheader("Which customers should hear from us?")
+st.caption(
+    "Customers whose open orders are due on or after a LIKELY shortage of a material they depend on. The app never sends anything: it prepares an honest draft, "
+    "and you read it, change it if you need to, and send it yourself."
+)
+
+
+@st.cache_data(show_spinner=False)
+def watched_orders(_tables, day: str):
+    """The watch list of one day, kept so that a click on a control does not work it out again."""
+    return notice.watch_orders(_tables, pd.Timestamp(day))
+
+
+watch = watched_orders(tables, f"{as_of:%Y-%m-%d}")
+inform = notice.customers_to_inform(tables, watch)
+st.write(notice.customers_as_text(inform, as_of, 4))
+if inform:
+    st.dataframe(notice.customers_frame(inform), hide_index=True, width="stretch")
+    notice_customer = st.selectbox(
+        "Customer to write to", [c["customer_id"] for c in inform], key="desk_notice_customer"
+    )
+    draft = notice.draft_notice(tables, as_of, notice_customer, watch)
+    st.text_area(
+        "Draft (not sent: the app never sends it)",
+        value=draft["subject"] + "\n\n" + draft["body"],
+        height=380,
+        key=f"desk_notice_{notice_customer}_{as_of:%Y%m%d}",
+    )
+
+st.subheader("What could a delay cost?")
+if ctx.role in ROLES_THAT_CAN_SEE_COSTS:
+    st.caption(
+        "The open orders behind the vendor chosen above, valued AT COST (customer orders have no price). A cost of waiting is only worked out from the rates you give: "
+        "the app knows no penalty or carrying rate. It is an upper bound if every one of those orders were delayed, not a forecast."
+    )
+    delay_days = st.slider("Days of delay", 1, 60, 7, key="desk_cost_days")
+    penalty_rate = st.number_input(
+        "Penalty per day, in % of the order value (your rate; 0 if none)",
+        0.0,
+        100.0,
+        0.0,
+        0.1,
+        key="desk_cost_penalty",
+    )
+    carrying_rate = st.number_input(
+        "Carrying cost per year, in % of the value (your rate; 0 if none)",
+        0.0,
+        100.0,
+        0.0,
+        0.5,
+        key="desk_cost_carrying",
+    )
+    cost_scope = st.radio(
+        "Which orders",
+        list(cost_of_delay.SCOPES),
+        format_func={
+            "all": "All open orders behind the vendor",
+            "after_shortage": "Only orders due on or after a projected shortage",
+        }.get,
+        horizontal=True,
+        key="desk_cost_scope",
+    )
+    estimate = cost_of_delay.estimate(
+        tables, as_of, trace_vendor, delay_days, penalty_rate, carrying_rate, cost_scope
+    )
+    st.text(cost_of_delay.estimate_as_text(estimate))
+    if estimate["products"]:
+        st.dataframe(cost_of_delay.estimate_frame(estimate), hide_index=True, width="stretch")
+else:
+    st.caption("Costs are shown to managers, stewards and admins.")
+
 st.subheader("What if a vendor is late?")
 
 st.caption(

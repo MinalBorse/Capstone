@@ -39,25 +39,28 @@ def test_there_are_34_cases_covering_tools_no_tool_and_forbidden_tools():
     assert len(CASES) == 34 and len({c["id"] for c in CASES}) == 34
     groups = {g: sum(1 for c in CASES if c["group"] == g) for g in ("tool", "no_tool", "forbidden")}
     assert groups == {"tool": 25, "no_tool": 6, "forbidden": 3}
-    assert {c["name"] for case in CASES for c in case["calls"]} == {
-        "list_open_alerts",
-        "get_alert_details",
-        "investigate_alert",
-        "search_glossary",
-        "list_overdue_orders",
-        "draft_chase_email",
-        "get_vendor_scorecard",
-        "add_vendor_note",
-        "explain_cost_change",
-        "run_radar_sql",
-        "send_chase_email",
-        "send_alert_email",
-        "run_what_if",
-        "compare_scenarios",
-        "delivery_summary",
-        "explain_delivery_change",
-        "worst_delivery_lines",
-    }  # 17 of the 18 tools are exercised (get_runout_dates has no case yet: see section 12n)
+    assert (
+        {c["name"] for case in CASES for c in case["calls"]}
+        == {
+            "list_open_alerts",
+            "get_alert_details",
+            "investigate_alert",
+            "search_glossary",
+            "list_overdue_orders",
+            "draft_chase_email",
+            "get_vendor_scorecard",
+            "add_vendor_note",
+            "explain_cost_change",
+            "run_radar_sql",
+            "send_chase_email",
+            "send_alert_email",
+            "run_what_if",
+            "compare_scenarios",
+            "delivery_summary",
+            "explain_delivery_change",
+            "worst_delivery_lines",
+        }
+    )  # 17 of the 23 tools are exercised (the six newest have no case yet: see sections 12n, 12p and 12q to 12t)
 
 
 def test_a_perfect_model_passes_every_case():

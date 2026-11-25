@@ -27,9 +27,23 @@ from langchain.tools import ToolRuntime, tool
 from langchain_core.messages import ToolMessage
 from langgraph.types import Command
 
-from radar import config, db, detectors, privacy, purchasing, runout, store, whatif
+from radar import (
+    config,
+    cost_of_delay,
+    db,
+    detectors,
+    impact,
+    notice,
+    privacy,
+    purchasing,
+    quality,
+    runout,
+    store,
+    vendor_risk,
+    whatif,
+)
 from radar.context import RadarContext
-from radar.departments import ROLES_THAT_CAN_REQUEST_EMAIL
+from radar.departments import ROLES_THAT_CAN_REQUEST_EMAIL, ROLES_THAT_CAN_SEE_COSTS
 from radar.guards import note_misuse
 
 MAX_NOTE_CHARS = 300  # a note is a short fact, not an essay
@@ -231,6 +245,102 @@ def get_runout_dates_impl(ctx: RadarContext, as_of: str = "", limit: int = 5) ->
     return runout.runout_as_text(runout.runout_rows(_tables(), day), limit)
 
 
+def get_impact_chain_impl(
+    ctx: RadarContext, vendor_id: str, as_of: str = "", limit: int = 5
+) -> str:
+    """Purchasing sees which PRODUCTS depend on a vendor (no customers, no order counts, no stock); Logistics and admins see the whole chain."""
+    if ctx.department not in ("Purchasing", "Logistics", "All"):
+        return "ERROR: this tool is for the Purchasing and Logistics departments."
+    try:
+        day = purchasing.as_timestamp(as_of or config.SIM_TODAY)
+    except ValueError as error:
+        return f"ERROR: {error}"
+    level = "product" if ctx.department == "Purchasing" else "customer"
+    result = impact.impact_of_vendor(_tables(), day, vendor_id, with_runout=level == "customer")
+    return impact.impact_as_text(result, level, limit)
+
+
+def get_vendor_ranking_impl(ctx: RadarContext, as_of: str = "", limit: int = 5) -> str:
+    """Which vendors need attention first: five warning signs compared across the vendors (Purchasing and admins)."""
+    if denied := _purchasing_only(ctx):
+        return denied
+    try:
+        day = purchasing.as_timestamp(as_of or config.SIM_TODAY)
+    except ValueError as error:
+        return f"ERROR: {error}"
+    return vendor_risk.ranking_as_text(vendor_risk.rank_vendors(_tables(), day), day, limit)
+
+
+def get_quality_view_impl(ctx: RadarContext, as_of: str = "", limit: int = 5) -> str:
+    """Which batches show a high scrap rate in the production orders of the last 30 days, with the vendor link (Production, Purchasing and admins)."""
+    if ctx.department not in ("Production", "Purchasing", "All"):
+        return "ERROR: this tool is for the Production and Purchasing departments."
+    try:
+        day = purchasing.as_timestamp(as_of or config.SIM_TODAY)
+    except ValueError as error:
+        return f"ERROR: {error}"
+    tables = _tables()
+    return quality.quality_as_text(
+        quality.suspects(tables, day), day, quality.orders_checked(tables, day), limit=limit
+    )
+
+
+def draft_customer_notice_impl(ctx: RadarContext, customer_id: str = "", as_of: str = "") -> str:
+    """An honest DRAFT for a customer whose open orders are due on or after a likely shortage. Logistics and admins. The app never sends it."""
+    if ctx.department not in ("Logistics", "All"):
+        return "ERROR: this tool is for the Logistics department."
+    try:
+        day = purchasing.as_timestamp(as_of or config.SIM_TODAY)
+    except ValueError as error:
+        return f"ERROR: {error}"
+    tables = _tables()
+    watch = notice.watch_orders(tables, day)
+    if not customer_id.strip():
+        return notice.customers_as_text(notice.customers_to_inform(tables, watch), day)
+    if customer_id not in set(tables["customers"]["customer_id"]):
+        return f"ERROR: there is no customer '{customer_id}'."
+    draft = notice.draft_notice(tables, day, customer_id, watch)
+    if draft is None:
+        return f"No notice is needed for {customer_id} on {day:%Y-%m-%d}: none of its open orders is due on or after a likely shortage."
+    return notice.notice_as_text(draft)
+
+
+def estimate_delay_cost_impl(
+    ctx: RadarContext,
+    vendor_id: str,
+    delay_days: int = 7,
+    penalty_pct_per_day: float = 0.0,
+    carrying_pct_per_year: float = 0.0,
+    scope: str = "all",
+    as_of: str = "",
+) -> str:
+    """The value AT COST of the open customer orders that depend on a vendor, and a cost of waiting from rates the person gives. Logistics managers, stewards and admins."""
+    if ctx.department not in ("Logistics", "All"):
+        return "ERROR: this tool is for the Logistics department."
+    if ctx.role not in ROLES_THAT_CAN_SEE_COSTS:
+        return "ERROR: only managers, stewards and admins may see costs."
+    if not 0 <= int(delay_days) <= 365:
+        return "ERROR: delay_days must be between 0 and 365."
+    if not 0 <= float(penalty_pct_per_day) <= 100 or not 0 <= float(carrying_pct_per_year) <= 100:
+        return "ERROR: the penalty and carrying rates are percentages between 0 and 100."
+    if scope not in cost_of_delay.SCOPES:
+        return f"ERROR: scope must be one of {', '.join(cost_of_delay.SCOPES)}."
+    try:
+        day = purchasing.as_timestamp(as_of or config.SIM_TODAY)
+    except ValueError as error:
+        return f"ERROR: {error}"
+    result = cost_of_delay.estimate(
+        _tables(),
+        day,
+        vendor_id,
+        int(delay_days),
+        float(penalty_pct_per_day),
+        float(carrying_pct_per_year),
+        scope,
+    )
+    return cost_of_delay.estimate_as_text(result)
+
+
 # ---------------------------------------------------------------------------
 # LAYER 2: what the AI sees (the docstring is the AI's manual)
 # ---------------------------------------------------------------------------
@@ -290,6 +400,65 @@ def get_runout_dates(runtime: ToolRuntime, as_of: str = "", limit: int = 5) -> s
 
 
 @tool
+def get_impact_chain(vendor_id: str, runtime: ToolRuntime, as_of: str = "", limit: int = 5) -> str:
+    """Show who depends on ONE vendor: the materials it supplies, the products that use them (through every level of the bill of materials), and for
+    Logistics also the open customer orders, the customers behind them and when the stock of those materials is projected to fall below safety.
+    Use it when the user asks what a vendor problem would hit, which products or customers depend on a vendor, or how important a vendor is.
+    It shows exposure, not a prediction: never say an order WILL be late. as_of is optional (YYYY-MM-DD, default today); limit is how many lines to list (1 to 20)."""
+    return get_impact_chain_impl(runtime.context, vendor_id, as_of, limit)
+
+
+@tool
+def get_vendor_ranking(runtime: ToolRuntime, as_of: str = "", limit: int = 5) -> str:
+    """Rank the vendors by how many warning signs they show now: late against the promise, lead time getting longer, defects at inspection, a price increase,
+    and open orders past their date. Use it when the user asks which vendors need attention first or who is the riskiest vendor. It orders vendors by warning signs;
+    it does not say whose fault anything is, and a wrong planned lead time in our own data also makes a vendor look late. Say so.
+    as_of is optional (YYYY-MM-DD, default today); limit is how many vendors to list (1 to 10)."""
+    return get_vendor_ranking_impl(runtime.context, as_of, limit)
+
+
+@tool
+def get_quality_view(runtime: ToolRuntime, as_of: str = "", limit: int = 5) -> str:
+    """Show which production BATCHES look bad: batches used by at least 3 finished production orders in the last 30 days whose scrap rate is 5% or more, with the vendor and
+    material from the purchase order, the products and plants hit, and the inspection lot of the batch if there is one. Use it when the user asks about scrap, bad batches or
+    a quality problem. It shows where the scrap points to; it does not prove the vendor caused it. Say so. as_of is optional (YYYY-MM-DD, default today); limit is how many batches to list (1 to 20)."""
+    return get_quality_view_impl(runtime.context, as_of, limit)
+
+
+@tool
+def draft_customer_notice(runtime: ToolRuntime, customer_id: str = "", as_of: str = "") -> str:
+    """Prepare an honest DRAFT notice for a customer whose open orders are due on or after a LIKELY shortage of a material. With no customer_id it lists the customers who
+    should hear from us. The draft says it is a precaution and that no order is delayed at this point; it names no vendor, material or stock figure and promises nothing.
+    The app NEVER sends it: say clearly that a person must read it, change it if needed and send it themselves. as_of is optional (YYYY-MM-DD, default today)."""
+    return draft_customer_notice_impl(runtime.context, customer_id, as_of)
+
+
+@tool
+def estimate_delay_cost(
+    vendor_id: str,
+    runtime: ToolRuntime,
+    delay_days: int = 7,
+    penalty_pct_per_day: float = 0.0,
+    carrying_pct_per_year: float = 0.0,
+    scope: str = "all",
+    as_of: str = "",
+) -> str:
+    """Value the open customer orders that depend on ONE vendor AT COST (customer orders have no price, so never a selling price) and, only if the user gives the rates, the cost
+    if every one of them were delayed by delay_days: a penalty in % of the value per day and a carrying cost in % per year. The app knows no rates: never invent one, ask the user.
+    scope is 'all' or 'after_shortage' (only orders due on or after a projected shortage). It is an upper bound for a what-if, not a forecast: never say an order will be delayed.
+    Managers, stewards and admins only. as_of is optional (YYYY-MM-DD, default today)."""
+    return estimate_delay_cost_impl(
+        runtime.context,
+        vendor_id,
+        delay_days,
+        penalty_pct_per_day,
+        carrying_pct_per_year,
+        scope,
+        as_of,
+    )
+
+
+@tool
 def compare_scenarios(runtime: ToolRuntime) -> str:
     """Show all the what-if scenarios run in this conversation, side by side. Use it when the user wants to compare scenarios."""
     return whatif.scenarios_as_text(runtime.state.get("scenarios", []))
@@ -304,4 +473,9 @@ DESK_TOOLS = [
     run_what_if,
     compare_scenarios,
     get_runout_dates,
+    get_impact_chain,
+    get_vendor_ranking,
+    get_quality_view,
+    draft_customer_notice,
+    estimate_delay_cost,
 ]

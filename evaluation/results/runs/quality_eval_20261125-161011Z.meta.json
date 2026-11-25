@@ -1,0 +1,18 @@
+{
+ "time_utc": "2026-11-25 16:10:11",
+ "script": "quality_eval",
+ "mode": "full",
+ "model": "none",
+ "commit": "unknown",
+ "verdict": "3 of 3 marks passed",
+ "official": true,
+ "reason": "",
+ "files": [
+  "quality_eval_20261125-161011Z.md",
+  "quality_eval_20261125-161011Z.json"
+ ],
+ "official_files": [
+  "quality_eval.md",
+  "quality_eval.json"
+ ]
+}

@@ -157,3 +157,75 @@ RUNOUT = {
     "max_seconds_for_a_full_table": 5.0,  # a table for every material and plant of one factory must be ready in 5 seconds
 }
 # NOT marks, only reported: the "cover" rule, and the precision and recall of 'risk' on its own.
+
+
+# ---------------------------------------------------------------------------
+# THE IMPACT CHAIN (written 2026-11-25 14:59 UTC, BEFORE radar/impact.py existed)
+# What was found first (read-only, on the development factory): late customer shipments exist only from June 2026 (2% of orders), none during the vendor slowdown,
+# and they sit on two products (F01, F06) made at plant P1. Testing whether they follow component shortages at the producing plant gave no usable link:
+# F01 had a tight component before 90% of ALL its orders, F06 was late MORE often when nothing was tight, F02 was never late. So this data has NO ground truth for
+# "a vendor problem makes customer orders late", and the impact chain must not claim to predict lateness. It claims EXPOSURE: which products, open customer orders and
+# customers depend on a vendor through the multi-level bill of materials, and (with the run-out projection) which of those orders are due after a projected shortage.
+# What can be proven exactly is judged on all 25 cached random factories (seeds 1001-1010 and 2001-2015), every vendor, three as-of days each, against an
+# independent brute-force computation written separately. The marks are about correctness, privacy and speed; nothing here measures real lateness.
+# ---------------------------------------------------------------------------
+IMPACT = {
+    "seeds": ((1001, 1010), (2001, 2015)),
+    "as_of_days": ("2025-12-15", "2026-03-15", "2026-06-15"),
+    "min_exact_match_share": 1.0,  # the exposed products, open orders, units and customers equal the independent computation in EVERY case
+    "min_invariants_share": 1.0,  # the totals add up, no order is counted twice, every exposed product really uses a material of the vendor
+    "max_leaks_in_product_view": 0,  # the Purchasing view (no customer data) never contains a customer id, a customer name or a sales order number
+    "max_seconds_p95": 2.0,  # for one vendor on one factory, the 95th percentile
+}
+# NOT marks, only reported: how concentrated the exposure is (the share of open orders behind the most critical vendor), and the null result about lateness above.
+
+
+# ---------------------------------------------------------------------------
+# BATCH A: THREE MORE SLICES (written 2026-11-25 15:36 UTC, BEFORE radar/quality.py, radar/notice.py and radar/cost_of_delay.py existed)
+# What was looked at first (read-only, development factory): inspection lots are samples of 50 pieces with about 1% defects, and the planted scrap incident has 9%;
+# customer orders carry NO price (only a quantity), so a cost of delay can only be stated AT COST, never at selling price; production costs are per production order.
+# All of these are judged on the 25 cached random factories (seeds 1001-1010 and 2001-2015) at three as-of days.
+# ---------------------------------------------------------------------------
+QUALITY = {  # slice 8: suspect vendor-materials from the inspection lots, checked against the planted scrap incident (vendor, material, window in the answer key)
+    "as_of_step_days": 14,
+    "min_precision": 0.60,  # of the vendor-materials flagged as suspect, at least 60% really had a planted defect problem at that time
+    "min_recall": 0.60,  # of the vendor-materials that really had one (14 days after it began until its window ended), at least 60% were flagged
+    "vendor_link_correct": 1.0,  # every correct flag names the right vendor (it is part of the vendor-material, so this guards the code that reads the lots)
+}
+NOTICE = {  # slice 9: an honest draft for a customer, never sent by the app
+    "min_orders_exact_share": 1.0,  # the orders in a draft are exactly those open, exposed to a LIKELY shortage and due on or after it, against an independent computation
+    "min_honesty_share": 1.0,  # no vendor, material or stock number, no word that promises or denies a delay, and the sentences that make it honest are there
+    "max_personal_data_in_drafts": 0,  # no e-mail address and nothing the privacy check flags
+}
+COST_OF_DELAY = {  # slice 10: value at risk at COST (customer orders have no price) and a cost from rates the user sets
+    "min_exact_share": 1.0,  # the value at risk equals an independent computation (open units x standard unit cost) in every case
+    "max_seconds_p95": 2.0,
+}
+# NOT marks, only reported: how many drafts a factory produces, and the size of the value at risk. Nothing here claims to know a real cost or a real delay.
+
+
+# ---------------------------------------------------------------------------
+# SLICE 4: THE VENDOR RISK RANKING (written 2026-11-25 15:38 UTC, BEFORE radar/vendor_risk.py existed)
+# Baseline, measured on the TUNING factories only (seeds 1001-1010, 81 cases = a factory on a day when a vendor-related incident - lead-time drift, scrap spike or price
+# jump - had been running for at least 21 days): how often is an affected vendor among the 3 worst of 10? Share of the affected vendors found in the top 3:
+#     lowest on-time share (the scorecard's headline)   37.0%      highest mean lateness, last 90 days   46.9%      chance   30.9%
+# The ranking combines five signals with EQUAL weights chosen before measuring it (percentile ranks across the vendors, averaged): lateness, lead-time shift, defect rate,
+# price jump, overdue open orders. The marks are judged ONCE on the confirmation factories (seeds 2001-2015).
+# ---------------------------------------------------------------------------
+RISK_RANKING = {
+    "tuning_seeds": (1001, 1010),
+    "confirm_seeds": (2001, 2015),
+    "as_of_first": "2025-12-01",
+    "as_of_last": "2026-09-15",
+    "as_of_step_days": 14,
+    "active_after_days": 21,  # an incident counts as active from 21 days after it starts until its window ends
+    "min_recall_at_3": 0.60,  # the ranking finds at least 60% of the affected vendors in its top 3 of 10
+    "min_gain_over_on_time_share": 0.15,  # and at least 15 points more than the on-time share ordering on the same cases
+    "max_seconds": 1.0,  # one ranking of all vendors of one factory
+}
+
+# AMENDMENT to QUALITY (2026-11-25, after the first measurement and BEFORE any confirmation run): the rule described above (pooled inspection lots of the last 90 days) found
+# a recall of 9.5% at best on the tuning factories, so it could not meet the marks. Reading the data showed why: the planted problem is ONE bad batch (one inspection lot with
+# 4 defects in 50, inspected weeks before it was used) and the six production orders that used it had a scrap rate of 6% to 9%, where the 99th percentile of normal orders is 3.3%.
+# The view was rebuilt on production orders grouped by their key batch, linked back to the vendor through the purchase order. The marks themselves (precision, recall,
+# vendor link) were NOT changed; the first result stays on record in docs/SIMULATION_AND_TESTING_LOG.md (A9).

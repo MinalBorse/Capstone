@@ -128,17 +128,54 @@ PURCHASING_TOOLS = {
     "add_vendor_note",
 }
 PLANNING_TOOLS = {"run_what_if", "compare_scenarios", "get_runout_dates"}
+IMPACT_TOOLS = {
+    "get_impact_chain"
+}  # Purchasing sees the product level only, Logistics and admins the whole chain: checked inside the tool
+VENDOR_RISK_TOOLS = {"get_vendor_ranking"}  # Purchasing and admins
+QUALITY_TOOLS = {"get_quality_view"}  # Production, Purchasing and admins
+NOTICE_TOOLS = {
+    "draft_customer_notice"
+}  # Logistics and admins: a DRAFT only, the app never sends it
 DELIVERY_TOOLS = {
     "delivery_summary",
     "explain_delivery_change",
     "worst_delivery_lines",
 }  # who may see which side is checked inside the tools
+COST_OF_DELAY_TOOLS = {
+    "estimate_delay_cost"
+}  # Logistics managers, stewards and admins: the role is checked inside the tool
 TOOLS_BY_DEPARTMENT = {
-    "Purchasing": BASE_TOOLS | COST_TOOLS | PURCHASING_TOOLS | DELIVERY_TOOLS,
-    "Production": BASE_TOOLS | COST_TOOLS,
-    "Logistics": BASE_TOOLS | PLANNING_TOOLS | DELIVERY_TOOLS,
+    "Purchasing": (
+        BASE_TOOLS
+        | COST_TOOLS
+        | PURCHASING_TOOLS
+        | DELIVERY_TOOLS
+        | IMPACT_TOOLS
+        | VENDOR_RISK_TOOLS
+        | QUALITY_TOOLS
+    ),
+    "Production": (BASE_TOOLS | COST_TOOLS | QUALITY_TOOLS),
+    "Logistics": (
+        BASE_TOOLS
+        | PLANNING_TOOLS
+        | DELIVERY_TOOLS
+        | IMPACT_TOOLS
+        | NOTICE_TOOLS
+        | COST_OF_DELAY_TOOLS
+    ),
 }
-ALL_TOOLS = BASE_TOOLS | COST_TOOLS | PURCHASING_TOOLS | PLANNING_TOOLS | DELIVERY_TOOLS
+ALL_TOOLS = (
+    BASE_TOOLS
+    | COST_TOOLS
+    | PURCHASING_TOOLS
+    | PLANNING_TOOLS
+    | DELIVERY_TOOLS
+    | IMPACT_TOOLS
+    | VENDOR_RISK_TOOLS
+    | QUALITY_TOOLS
+    | NOTICE_TOOLS
+    | COST_OF_DELAY_TOOLS
+)
 
 
 def allowed_tools(department: str) -> set:

@@ -31,6 +31,7 @@ from radar.departments import (
     COST_TOOLS,
     DELIVERY_TOOLS,
     DEPARTMENTS,
+    IMPACT_TOOLS,
     PLANNING_TOOLS,
     PURCHASING_TOOLS,
     TOOLS_BY_DEPARTMENT,
@@ -170,7 +171,11 @@ with people_tab:
         + sorted(PURCHASING_TOOLS)
         + sorted(PLANNING_TOOLS)
         + sorted(DELIVERY_TOOLS)
+        + sorted(IMPACT_TOOLS)
     )
+    order += sorted(
+        set(ALL_TOOLS) - set(order)
+    )  # a tool in no group above still shows up: the table can never miss one again
     matrix = pd.DataFrame(
         {
             "Tool": order,

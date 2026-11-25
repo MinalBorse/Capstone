@@ -26,6 +26,7 @@ LABELS = [
     "Purchasing desk",
     "Upload a file",
     "Planning desk",
+    "Production desk",
     "Approvals and audit",
     "Admin",
     "How it works",
@@ -49,7 +50,7 @@ MENUS = {
         "Approvals and audit",
         "How it works",
     ],
-    "paul": ["Alerts", "Ask the radar", "How it works"],
+    "paul": ["Alerts", "Ask the radar", "Production desk", "How it works"],
     "newbie": ["Alerts", "How it works"],
 }
 FORBIDDEN = [
@@ -291,6 +292,113 @@ def test_the_planning_desk_says_in_one_sentence_which_stocks_will_run_low(new_pa
     assert "safety level" in text and "stocks" in text, text
     assert "a projection, not a promise" in page.inner_text("body")
     assert_calm(page, "the Planning desk with the run-out section")
+
+
+def test_the_planning_desk_traces_a_vendor_to_its_customers_in_a_sentence(new_page, app_server):
+    """Logistics sees the whole chain, with a plain sentence a bot or a screen reader can read."""
+    import re
+
+    page = new_page()
+    sign_in(page, app_server["url"], "lena")
+    open_page(page, "Planning desk")
+    settle(page)
+    assert page.get_by_text("Who depends on a vendor?").first.is_visible()
+    sentence = page.get_by_text(re.compile("depends? on it")).first
+    sentence.wait_for(timeout=15000)
+    assert "Vendor " in sentence.inner_text()
+    assert "does not predict late deliveries" in page.inner_text("body")
+    assert_calm(page, "the Planning desk with the impact chain")
+
+
+def test_the_purchasing_desk_shows_which_products_depend_on_a_vendor_and_no_customer_data(
+    new_page, app_server
+):
+    """Purchasing may see the PRODUCT level only: no customers, no order counts, no stock."""
+    page = new_page()
+    sign_in(page, app_server["url"], "maria")
+    open_page(page, "Purchasing desk")
+    settle(page)
+    assert page.get_by_text("Which products depend on this vendor?").first.is_visible()
+    body = page.inner_text("body")
+    assert "Basis: this shows which products depend on the vendor" in body
+    assert (
+        "open customer order" not in body
+        and "Customer 0" not in body
+        and "below safety" not in body.split("Which products depend on this vendor?")[1]
+    )
+    assert_calm(page, "the Purchasing desk with the product view")
+
+
+def test_the_planning_desk_offers_an_honest_draft_for_a_customer_and_never_a_send_button(
+    new_page, app_server
+):
+    """The notice is a draft to copy: it says it is a precaution, holds no address, and there is no way to send it from the page."""
+    page = new_page()
+    sign_in(page, app_server["url"], "lena")
+    open_page(page, "Planning desk")
+    settle(page)
+    page.get_by_text("Which customers should hear from us?").first.wait_for(
+        timeout=20000
+    )  # the page may take a few seconds to draw
+    assert "never sends anything" in page.inner_text("body")
+    draft = page.get_by_role("textbox", name="Draft (not sent: the app never sends it)")
+    draft.wait_for(timeout=15000)
+    text = draft.input_value()
+    assert (
+        "This is a precaution. None of your orders is delayed at this point" in text
+        and "@" not in text
+    )
+    assert (
+        page.get_by_role("button", name="Send").count() == 0
+        and page.get_by_role("button", name="Approve and send").count() == 0
+    )
+    assert_calm(page, "the Planning desk with the customer notice")
+
+
+def test_the_planning_desk_values_the_orders_behind_a_vendor_at_cost_for_a_manager(
+    new_page, app_server
+):
+    page = new_page()
+    sign_in(page, app_server["url"], "lena")
+    open_page(page, "Planning desk")
+    settle(page)
+    page.get_by_text("What could a delay cost?").first.wait_for(
+        timeout=20000
+    )  # the page may take a few seconds to draw
+    body = page.inner_text("body")
+    assert (
+        "AT COST" in body and "customer orders have no price" in body and "not a forecast" in body
+    )
+    assert_calm(page, "the Planning desk with the cost of delay")
+
+
+def test_the_production_desk_says_in_one_sentence_which_batches_look_bad(new_page, app_server):
+    import re
+
+    page = new_page()
+    sign_in(page, app_server["url"], "paul")
+    open_page(page, "Production desk")
+    settle(page)
+    page.get_by_text("Which batches look bad?").first.wait_for(
+        timeout=20000
+    )  # the page may take a few seconds to draw
+    sentence = page.get_by_text(re.compile(r"no batch shows|batches? shows?")).first
+    sentence.wait_for(timeout=15000)
+    assert "scrap rate of 5% or more" in sentence.inner_text()
+    assert_calm(page, "the Production desk")
+
+
+def test_the_purchasing_desk_ranks_the_vendors_by_warning_signs_in_a_sentence(new_page, app_server):
+    page = new_page()
+    sign_in(page, app_server["url"], "maria")
+    open_page(page, "Purchasing desk")
+    settle(page)
+    page.get_by_text("Which vendors need attention first?").first.wait_for(
+        timeout=20000
+    )  # the page may take a few seconds to draw
+    body = page.inner_text("body")
+    assert "Vendors to look at first on" in body and "does not say whose fault anything is" in body
+    assert_calm(page, "the Purchasing desk with the vendor ranking")
 
 
 # ---------------------------------------------------------------------------

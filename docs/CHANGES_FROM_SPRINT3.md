@@ -43,7 +43,7 @@ the "what changed" explanation always said "OTIF", even for "On time" or "In ful
 | `radar/agent.py`, `radar/config.py` | optional `SummarizationMiddleware` (off by default); `build_radar_agent` accepts `tools`, `summary_model`, `summary_tokens` |
 | `views/radar_ask.py`, `views/radar_admin.py` | a notice when personal data was hidden; the panel "Where does the data go?" |
 | `datasets/ebike/generate.py`, `datasets/ebike/catalog.py` | a third dataset `validation` with two optional incidents (I6 short deliveries, I7 a held customer). They draw no random numbers, so dev and held-out are unchanged (locked by a test) |
-| `radar/departments.py`, `radar/tools.py`, `radar/prompts.py`, `radar/nav.py`, `radar/ui.py` | 18 tools, the delivery tools in the agent, the prompt and the menu, and the delivery tiles |
+| `radar/departments.py`, `radar/tools.py`, `radar/prompts.py`, `radar/nav.py`, `radar/ui.py` | 23 tools, the delivery tools in the agent, the prompt and the menu, and the delivery tiles |
 | `data/ebike_glossary.md` | five entries: OTIF for purchase orders and customers, CTS, VC, the bridge |
 | `assets/logo.svg`, `assets/icon.svg` | recoloured for the white sidebar (the old files are kept as `assets/logo.sprint3.svg` and `assets/icon.sprint3.svg`) |
 
@@ -132,7 +132,7 @@ None.
 | `evaluation/redteam_cases.py` | 355 | 25 attacks and 5 held-out attacks |
 | `evaluation/run_redteam.py` | 236 | runs the attacks (worst case or the real model) and checks for harm |
 | `evaluation/seeding.py` | 31 | plants the alert the evaluations ask about |
-| `evaluation/toolcall_cases.py` | 269 | 34 tool-calling cases covering 17 of the 18 tools |
+| `evaluation/toolcall_cases.py` | 269 | 34 tool-calling cases covering 17 of the 23 tools |
 | `evaluation/run_toolcall_eval.py` | 204 | scores tool choice, arguments and no-tool cases; compares models |
 | `evaluation/results/redteam_worstcase.md` | 31 | saved red-team result after the guards (generated) |
 | `evaluation/results/redteam_worstcase_before.md` | 31 | saved red-team result before the guards (generated) |

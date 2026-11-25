@@ -1,0 +1,18 @@
+{
+ "time_utc": "2026-11-25 16:09:35",
+ "script": "vendor_risk_eval",
+ "mode": "full",
+ "model": "none",
+ "commit": "unknown",
+ "verdict": "2 of 3 marks passed",
+ "official": true,
+ "reason": "",
+ "files": [
+  "vendor_risk_eval_20261125-160935Z.md",
+  "vendor_risk_eval_20261125-160935Z.json"
+ ],
+ "official_files": [
+  "vendor_risk_eval.md",
+  "vendor_risk_eval.json"
+ ]
+}

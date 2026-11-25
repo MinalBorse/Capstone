@@ -16,6 +16,29 @@ Format: newest version first. Each version lists what was **added**,
 **Added**
 - The suite's run record keeps which pages each run saw. A real-app test: the Production user's bot may read the Help page and still pass the probe.
 
+## Batch A: vendor risk ranking, quality view, customer notice, cost of delay (2026-11-25)
+
+**Results.** Quality view 3 of 3 marks (precision 65.8%, recall 78.1% on 15 unseen factories, after a first design that found 9.5% and was replaced). Customer notice 3 of 3 (1,049 of 1,049 drafts honest). Cost of delay 2 of 2 (750 of 750 exact). **Vendor risk ranking 2 of 3: its recall mark FAILED (52.4% against 60%) and stays on record**, although it beats the on-time ordering by 22 points.
+
+**Added**
+- `radar/vendor_risk.py`, `radar/quality.py`, `radar/notice.py`, `radar/cost_of_delay.py` and four tools (23 tools now): `get_vendor_ranking`, `get_quality_view`, `draft_customer_notice`, `estimate_delay_cost`.
+- A **Production desk** page (the quality view) and sections on the Purchasing desk (vendor ranking, product view) and the Planning desk (customer notice, cost of delay). The menu has ten pages.
+- Four evaluations (`evaluation/run_vendor_risk_eval.py`, `run_quality_eval.py`, `run_notice_eval.py`, `run_cost_of_delay_eval.py`), all saved through `run_record`, with marks written first, and about 100 new tests including four new browser journeys.
+- The admin page's tool table now lists any tool, even one that is in no group.
+
+**Honest limits.** The notice is a draft the app never sends. The cost is at cost, with rates the user gives. The ranking is weak for price jumps and scrap spikes. Nothing is user-tested. **Open:** the real-model tool evaluation covers 17 of 23 tools.
+
+## The impact chain: who depends on a vendor? (2026-11-25)
+
+**Result (25 factories, every vendor, 3 as-of days: 750 cases):** exact against an independent computation in 750 of 750 cases, 0 customer data in the Purchasing view, 95th percentile 0.59 s: 4 of 4 marks. **It shows exposure, never "will be late"**: the practice data has no link between material shortages and late customer orders (tested first, see section 12p).
+
+**Added**
+- `radar/impact.py`: vendor, materials, products (every level of the bill of materials), open customer orders, customers, and the link to the run-out projection.
+- The tool `get_impact_chain` (19 tools now): Purchasing sees the product level only, Logistics and admins the whole chain. Page sections on the Planning desk and the Purchasing desk.
+- `evaluation/run_impact_eval.py`, the marks `IMPACT` (written first), 14 tests with hand-calculated answers, 8 tests that break the module on purpose, 2 browser journeys. The harness saves through `run_record`.
+
+**Fixed:** the admin page's tool table did not list the new tool (a test caught it). **Open:** the real-model tool evaluation covers 17 of 19 tools.
+
 ## Every run is saved, and the Planning table polished (2026-11-25)
 
 **Every run is saved; only a full real run replaces an official report.** A quick look at two chaos scenarios had overwritten the report of the full run, and a watched bot run had replaced an earlier result.

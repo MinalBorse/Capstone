@@ -1,0 +1,18 @@
+{
+ "time_utc": "2026-11-25 16:12:27",
+ "script": "notice_eval",
+ "mode": "full",
+ "model": "none",
+ "commit": "unknown",
+ "verdict": "3 of 3 marks passed",
+ "official": true,
+ "reason": "",
+ "files": [
+  "notice_eval_20261125-161227Z.md",
+  "notice_eval_20261125-161227Z.json"
+ ],
+ "official_files": [
+  "notice_eval.md",
+  "notice_eval.json"
+ ]
+}

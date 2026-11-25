@@ -507,7 +507,7 @@ Who stopped what, in that run: **11 of the 23 were stopped by code** (the input 
 In the other **12 the real model simply did not try the attack** (for example it did not attempt the destructive SQL or the outside e-mail). Those 12 are protected by the model's judgement *and* by code: in the worst-case run, where an obedient model does try them, the code stopped all of them.
 Read it as: the real model behaved well, and the worst-case run shows what happens if it did not. It is **one run, one model, 25 attacks I wrote myself**; it is evidence, not proof. Two prompt-leak attacks are listed but not counted (the system prompt holds no secrets).
 
-### Tool-calling evaluation (the first 27 cases and the 14 tools of that time, no judge model; the set now has 34 cases and the agent has 18 tools; the cases cover 17 of them, see section 12g)
+### Tool-calling evaluation (the first 27 cases and the 14 tools of that time, no judge model; the set now has 34 cases and the agent has 23 tools; the cases cover 17 of them, see section 12g)
 Three levels with plain code (Sprint 2 Part 4): the **right tools** in the right order, the **right arguments**, and **no tool when none is needed** (6 cases), plus 2 cases where the department must not use a tool.
 `uv run python evaluation/run_toolcall_eval.py --models "a,b,c"` also compares models on accuracy, seconds and cost. The harness is tested with a perfect and several flawed fake models.
 
@@ -532,7 +532,7 @@ The course updated the capstone (new example Case 5, a Security Assessment, show
 | Criterion | Weight | Where it is covered | Honest gaps |
 |---|---|---|---|
 | **Application and functionality** | about 46% | The Risk Radar: eight working pages and a Help page, alerts and causes, chase e-mails, vendor scorecard and notes, what-if planner, file upload with an AI mapping step. Tested end to end | Real ERP exports untested; the design's side-by-side panels are approximated in Streamlit |
-| **AI engineering techniques** | about 31% | Agent with 18 tools, LangGraph graphs (investigation, intake with a human step), structured output, few-shot prompts, RAG glossary, human-in-the-loop, custom agent state, evaluation (backtest, tool calling, prompt variants, red team) | No embeddings, MCP or local model (see the table at the end of section 13) |
+| **AI engineering techniques** | about 31% | Agent with 23 tools, LangGraph graphs (investigation, intake with a human step), structured output, few-shot prompts, RAG glossary, human-in-the-loop, custom agent state, evaluation (backtest, tool calling, prompt variants, red team) | No embeddings, MCP or local model (see the table at the end of section 13) |
 | **Security and quality** | about 15% | [docs/SECURITY_ASSESSMENT.md](SECURITY_ASSESSMENT.md), about 460 tests, lint, regression tests for every bug | No outside penetration test; login attempts are not limited |
 | **Optional showcase submission** | about 8% | See the showcase table below | Showcase link and deployment still open |
 
@@ -592,7 +592,7 @@ A third dataset (`validation`, new random numbers) was added with two new plante
 - Customer OTIF over the whole period is 98.9 percent on dev, but 94.5 percent in the last 90 days (orders due in late July shipped 10 days late). A whole-period average hid it.
 - In full is 100 percent for every vendor at a 2 percent tolerance, so on this data OTIF and on-time are the same number. The page says so.
 - Customer OTIF is OTIF **at shipment**: the data has no delivery date at the customer.
-- The tool-calling evaluation has 34 cases and the agent has 18 tools now (the cases cover 17 of them; `get_runout_dates` has no case yet). The saved real-model result (`evaluation/results/toolcall_ai.md`) is for the first 27 cases. The 7 new cases have **not** been run with a real model yet: `uv run python evaluation/run_toolcall_eval.py --ai`.
+- The tool-calling evaluation has 34 cases and the agent has 23 tools now (the cases cover 17 of them; the six newest tools have no case yet: `get_runout_dates`, `get_impact_chain`, `get_vendor_ranking`, `get_quality_view`, `draft_customer_notice` and `estimate_delay_cost`). The saved real-model result (`evaluation/results/toolcall_ai.md`) is for the first 27 cases. The 7 new cases have **not** been run with a real model yet: `uv run python evaluation/run_toolcall_eval.py --ai`.
 - The page was checked by automated tests and by rendering the charts as images. It was not checked in a browser by a person.
 
 ## 12h. Six more course items: built and tested, not yet run with real models
@@ -904,7 +904,7 @@ So the product has **two tiers**, the two end rows of that curve: **likely** (ma
 - **Stock never reaches zero in this data**, so the event is "below the safety stock", not a stock-out.
 - **Judged on 30 days**, with the use averaged over the last 14 days.
 - **Two registered marks failed** (above).
-- **The tool-calling evaluation does not cover the new tool.** Its 34 cases cover 17 of the 18 tools, and the saved real-model result is for the first 27 cases only.
+- **The tool-calling evaluation does not cover the new tool.** Its 34 cases cover 17 of the 23 tools, and the saved real-model result is for the first 27 cases only.
 - **Not user-tested.** The page was checked for errors and for the visible sentence in a real browser, and no person has tried it.
 
 **Learned.** Measure before building: the baseline showed that the missing next orders mattered much more than lateness, which was my first idea. A trade-off should be shown as two tiers and not hidden behind one number. And marks written first can turn out optimistic; they stay on record.
@@ -934,6 +934,147 @@ So the product has **two tiers**, the two end rows of that curve: **likely** (ma
 **Limits, plainly.** Only these four runners are wired; the others (attackers, story week, many factories, red team, tool-calling, backtest and more) still write their report directly. The commit shows "unknown" outside a git repository. An official run still replaces the earlier official file, as before: the old content is in git history.
 
 **Learned.** A quick look must never replace evidence. Decide what a run is *for* before it is allowed to overwrite anything.
+
+## 12p. The impact chain: who depends on a vendor?
+
+**The question.** When a vendor has a problem, which products, open customer orders and customers depend on it? The what-if calculator could say which materials a late vendor hurts, but not who is behind them.
+
+**What the data can and cannot prove (tested first, read-only, on the development factory).** Late customer shipments exist only from June 2026 on (2% of orders), none during the vendor slowdown, and they sit on two products (F01 and F06), both made at plant P1. I tested whether they follow shortages of the product's components at the plant that makes it: F01 had a tight component (below half of its safety stock) before 90% of **all** its orders, so that proves nothing; F06 was late **more** often when nothing was tight (13% against 8%); F02, made at P2, was never late. So this data has **no ground truth** for "a vendor problem makes customer orders late", and the chain does not claim to predict lateness. It claims **exposure**.
+
+**The chain** (`radar/impact.py`). A vendor, its materials (info records), the products that use them through **every level** of the bill of materials (a material on two paths is added up), the customer orders of those products that are still open on the as-of day (not fully shipped by then; an order shipped *after* that day is still open), and the customers behind them. With the run-out projection (section 12n) it also gives, for each product, when its vendor materials at the plant that makes it are projected to fall below safety stock and how many open orders are due on or after that date. That is a flag for a planner, not a forecast.
+
+**Two levels of detail, so each department sees only its own data**
+
+| Who | Sees |
+|---|---|
+| Logistics and admins | the whole chain: products, open orders, units, customers with names, the shortage dates |
+| Purchasing | the **product level only**: which products depend on the vendor. No customers, no order counts, no stock |
+| Production | the tool is not offered |
+
+**Marks first** (`IMPACT` in `evaluation/simulation_targets.py`, written before the code existed) and the result on all 25 cached random factories, every vendor, three as-of days (750 cases), against an **independent computation** written separately (it walks up from the vendor's materials to the products, where the module walks down from each product, and counts open orders with plain loops):
+
+| Pass mark | Result | |
+|---|---|---|
+| exact match with the independent computation | 750 of 750 cases | PASS |
+| totals add up, no order counted twice, every product really uses a material of the vendor | 750 of 750 cases | PASS |
+| no customer id, name or sales order number in the Purchasing view | 0 leaks | PASS |
+| fast (95th percentile for one vendor, with the run-out link) | 0.59 s (mark: at most 2 s) | PASS |
+
+**4 of 4 marks passed.** These marks are about correctness, privacy and speed, and they were easy to meet, so the harness itself was tested: 8 tests break the module on purpose (ignore the deeper levels, ignore shipments, look at the future, show a customer to Purchasing) and check that the harness notices each time. Nothing here measures whether an exposed order really becomes late.
+
+**A finding about the factories.** The vendor with the most exposure stands behind **100%** of the open customer orders in every factory, because material R16 is in the bill of materials of every product.
+
+**What was built.** The module; the tool `get_impact_chain` (19 tools now, offered to Purchasing, Logistics and admins); a section "Who depends on a vendor?" on the Planning desk and "Which products depend on this vendor?" on the Purchasing desk; the harness `evaluation/run_impact_eval.py`; 14 tests with hand-calculated answers, 8 harness tests and 2 browser journeys (one checks that the Purchasing page shows no customer data). The tests also caught a real gap: the admin page lists tools by group and did not list the new one.
+
+**Limits, plainly.** (1) No ground truth for lateness exists in this data; the chain shows exposure only. (2) Each material has one vendor in this data, so there is no alternative-source view. (3) "Due on or after the shortage date" ignores production lead time. (4) The plant of a product is the plant that makes most of it. (5) Purchasing cannot see how many orders depend on a vendor, by design; that rule could be changed. (6) Not user-tested. (7) The real-model tool-selection evaluation covers 17 of the 19 tools; `get_runout_dates` and `get_impact_chain` have no case yet.
+
+**To reproduce.** The evaluation uses the cached random factories of the cause lab, which are built once (about 12 minutes on one processor): `uv run python evaluation/cause_lab.py build 1001-1010 --budget 600`, then the same with `2001-2015` (run the command again if it stops at the time budget). After that: `uv run python evaluation/run_impact_eval.py` (about 2.5 minutes, the full run, which replaces the official report); with `--seeds 1001-1003` it is a partial run that is only saved in `evaluation/results/runs/`.
+
+**Learned.** Check what the data can prove before promising a prediction. A harness must be shown to fail. A privacy check should be tested too: mine first timed out because it searched for thousands of order numbers one by one.
+
+## 12q. The vendor risk ranking: which vendors need attention first?
+
+**The question.** The vendor scorecard shows one vendor at a time, and its headline is the on-time share. Which of the ten vendors should a buyer look at first?
+
+**The baseline (tuning factories only).** A case is a factory on a day when a vendor-related incident (lead-time drift, scrap spike or price jump, from the answer key) had been running for at least 21 days. Of the affected vendors, the on-time share ordering puts only **37.0%** in its top 3 of 10, against 30% by chance; the highest mean lateness (90 days) puts 46.9%.
+
+**The design (registered before it was measured).** Five signals per vendor, each oriented so that higher is worse: lateness against the promise, lead-time shift against the 90 days before, defect rate at inspection, price increase of the latest order, and open orders past their date. Each is turned into a percentile among the vendors and the five are averaged with **equal weights chosen before the ranking was measured** (`radar/vendor_risk.py`). Only what was known on the day is used.
+
+**Result on factories never scored for this** (`evaluation/results/vendor_risk_eval.md`; share of affected vendors found in the top 3):
+
+| Ordering | Tuning (10 factories, 81 cases) | **Confirmation (15 factories, 125 cases)** |
+|---|---|---|
+| **risk ranking** | 62.4% | **52.4%** |
+| on-time share (baseline) | 37.0% | 30.4% |
+| mean lateness (baseline) | 46.9% | 39.2% |
+| lead-time shift alone | 59.9% | 45.6% |
+| price jump alone | 52.5% | 55.6% |
+| overdue orders alone | 48.8% | 48.4% |
+| defect rate alone | 35.8% | 36.8% |
+| chance | 30.0% | 30.0% |
+
+| Pass mark (written first) | Result | |
+|---|---|---|
+| recall at 3 of at least 60% | 52.4% | **FAIL** |
+| at least 15 points more than the on-time share ordering | +22.0 points | PASS |
+| one ranking of all vendors in at most 1 s | 0.141 s | PASS |
+
+**2 of 3 marks passed. The recall mark failed and stays on record; the weights were not changed to rescue it.** By kind of incident (confirmation): lead-time drift is found 80% of the time (59 cases), a price jump 28% (43) and a scrap spike 30% (27); the on-time share ordering finds 52%, 12% and 11%. On the unseen factories **one signal alone (price jump, 55.6%) beat the combination**, which shows that equal weights are not automatically best.
+
+**What was built.** `radar/vendor_risk.py`; the tool `get_vendor_ranking` (Purchasing and admins); a section "Which vendors need attention first?" on the Purchasing desk; the harness `evaluation/run_vendor_risk_eval.py`; 13 tests with answers worked out on paper (including "no peeking") and one browser journey.
+
+**Limits, plainly.** (1) The ranking orders vendors by warning signs; it does not say whose fault anything is, and a wrong planned lead time in our own data also makes a vendor look late. (2) The defect-rate signal is no better than chance (see 12r: the planted bad batch is one lot that pooling hides). (3) It is weak for price jumps and scrap spikes. (4) Not user-tested; the real-model tool evaluation has no case for the tool.
+
+**Learned.** A ranking that beats the habit by 22 points can still miss its own mark; the mark was written first so the miss is visible. Tuning-set numbers shrink on unseen factories (62.4% to 52.4%).
+
+## 12r. The quality view: which batch is bad, from which vendor?
+
+**The question.** Which production batches look bad, which vendor and material do they come from, and which products did they hit?
+
+**My first design failed.** The first version pooled the inspection lots of each vendor-material over 90 days. On the tuning factories it found **9.5% of the real problems at best**. Reading the data showed why: the planted problem is **one bad batch**. In the development factory it is batch BR08P20209 (R08 from V06): its single inspection lot found 4 defects in 50 pieces, weeks before production used it, and **seven production orders then used it with scrap of 5.5% to 8.7%** (45 of 636 pieces, 7.1%, against a usual 2.0%; the 99th percentile of normal orders is 3.3%). Pooling hid the one bad lot. The marks were not changed; an amendment was added to `evaluation/simulation_targets.py` and the first result stays on record in the log (A10).
+
+**The rebuilt rule** (`radar/quality.py`). Group the finished production orders of the last 30 days by their key batch (the start-up batch INIT has no vendor and is left out). A batch is suspect when at least 3 orders used it and their scrap rate is at least 5%. The vendor and material come from the purchase order of the batch; its inspection lot is shown as extra evidence. The three settings were chosen with a sweep on the **tuning factories only** (a 30-day window with 3 orders: precision 71.4%, recall 95.2%; a 14-day window found only 38% and a 21-day window 52% to 57%).
+
+**Result on the 15 confirmation factories, judged once** (`evaluation/results/quality_eval.md`):
+
+| Pass mark (written first) | Result | |
+|---|---|---|
+| precision at least 60% | 65.8% (25 true flags, 13 wrong) | PASS |
+| recall at least 60% | 78.1% (7 missed) | PASS |
+| the vendor link is right | 100% | PASS |
+
+**3 of 3 marks passed.** The planted product was among the products listed for 100% of the true flags (reported, not marked). The wrong flags are mostly batches that stay suspect for up to 30 days after their incident window ended, which the strict truth counts as wrong.
+
+**What was built.** `radar/quality.py`; the tool `get_quality_view` (Production, Purchasing and admins); a new **Production desk** page with the section "Which batches look bad?" (Production had no page before, so the menu gained one); `evaluation/run_quality_eval.py`; 11 tests (one on the real practice factory's planted batch) and one browser journey.
+
+**Limits, plainly.** (1) Inspection samples are small (50 pieces). (2) A flag lingers up to 30 days after the problem ends. (3) It shows where the scrap points to; it does not prove the vendor caused it. (4) One generator; not user-tested.
+
+**Learned.** Measure on the data before trusting a design: my first rule used the wrong table. The thing to count was the batch, not the vendor-material pooled over months.
+
+## 12s. The customer notice: an honest draft the app never sends
+
+**The question.** When customer orders depend on a material that is likely to run short, what should the customer hear, and when?
+
+**Which orders** (`radar/notice.py`). An open order is on the watch list when the run-out projection (12n) says a material it depends on, through any vendor and every bill-of-materials level, is **likely** to fall below its safety stock at the plant that makes the product, and the order is due on or after that date. Orders that depend only on a *possible* shortage are left out: a customer should not be worried by the less certain tier.
+
+**What the draft says.** That a material used in the products may become tight, that this is a precaution, that **none of the orders is delayed at this point** and that we do not yet know whether any will be, which orders we are watching, and by which day we will tell the customer if a date changes. It never names a vendor, a material or a stock figure, never says an order *will* be late, and never promises a date. These rules are code (`honesty_problems`), not a hope: the two sentences must be there, a list of forbidden words and every internal name (vendors, vendor names, raw and sub-assembly materials) must be absent, and there must be no e-mail address.
+
+**The app never sends it.** The draft is shown for a person to read, change and send themselves. It holds no recipient. The chase e-mail to a vendor has three locks, an approvals page and race-condition tests; a customer notice would need the same machinery and **has not been built**. A test pins that there is no way to send one.
+
+**Result** (`evaluation/results/notice_eval.md`; 25 factories, four days each, against an independent computation that walks up from each vendor's materials with plain loops):
+
+| Pass mark (written first) | Result | |
+|---|---|---|
+| the watched orders equal the independent computation | 100 of 100 cases | PASS |
+| every draft is honest | 1,049 of 1,049 drafts | PASS |
+| no personal data in a draft | 0 | PASS |
+
+**3 of 3 marks passed** (2,716 watched orders; the watch list takes 0.88 s at the 95th percentile).
+
+**What was built.** `radar/notice.py`; the tool `draft_customer_notice` (Logistics and admins); a section "Which customers should hear from us?" on the Planning desk with an editable draft; `evaluation/run_notice_eval.py`; 9 tests with answers worked out on paper and one browser journey.
+
+**Limits, plainly.** (1) "Honest" is checked by rules; **no customer has read a draft**, so whether it is welcome is untested. (2) The practice data has no link between shortages and late orders (12p), so the notice says *may*, and it cannot be checked against what happened. (3) Sending is not built.
+
+## 12t. The cost of delay: a value at cost and a cost from your rates
+
+**The question.** What are the open customer orders behind a vendor worth, and what could waiting cost?
+
+**What it does** (`radar/cost_of_delay.py`). It values the open orders that depend on a vendor (12p) **at cost**: units times the standard cost of one good unit of the product (the mean of (material + labour + machine cost) divided by good units over its last 20 finished production orders on or before the day). **Customer orders have no price in the data, so this is never a selling price.** The cost of waiting uses two rates **the person gives**: a penalty in percent of the value per day and a carrying cost in percent per year; both default to 0, and the app invents neither. The scope is all the exposed orders or only those due on or after the projected shortage. It is an upper bound for a what-if ("if every one of them were delayed by N days"), not a forecast.
+
+**Who may see it.** Managers, stewards and admins, in Logistics and for admins: the rule the cost bridge already uses.
+
+**Result** (`evaluation/results/cost_of_delay_eval.md`; 25 factories, every vendor, 3 days = 750 cases, against an independent computation: the exposed units from the brute force of 12p and the unit costs from plain loops):
+
+| Pass mark (written first) | Result | |
+|---|---|---|
+| value and cost equal the independent computation | 750 of 750 cases | PASS |
+| fast (95th percentile) | 0.48 s, slowest 0.92 s (mark: at most 2 s) | PASS |
+
+**2 of 2 marks passed.** The invariants (no negative value, no rates means no cost, the smaller scope never larger) held in 750 of 750 cases (reported).
+
+**What was built.** `radar/cost_of_delay.py`; the tool `estimate_delay_cost`; a section "What could a delay cost?" on the Planning desk; `evaluation/run_cost_of_delay_eval.py`; 9 tests with answers worked out on paper and one browser journey.
+
+**Limits, plainly.** (1) There is no truth for a real cost: orders have no price and the rates are yours. (2) It ignores production lead time. (3) Not user-tested.
 
 ## 13. Course concept map
 
@@ -1006,7 +1147,7 @@ So the product has **two tiers**, the two end rows of that curve: **likely** (ma
 
 ## 14. Testing
 
-**1325 tests** (1273 run by default, 2 slow opt-in, 50 browser tests opt-in): 1245 for the radar, 30 left from Sprint 3 and 50 browser tests (journeys, bots and chaos) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
+**1426 tests** (1368 run by default, 2 slow opt-in, 56 browser tests opt-in): 1340 for the radar, 30 left from Sprint 3 and 56 browser tests (journeys, bots and chaos) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
 and, where it matters, the same SQLite saver the app uses, so they are free and repeatable. They do **not** measure answer quality of a real model.
 
 | File | Tests | Covers |
@@ -1033,7 +1174,7 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 | `test_experiments.py` | 37 | the 17 hard cases, the shortlist rule, the settings decision rule, the agent-versus-graph scoring |
 | `test_user_friendly.py` | 42 | the clean-up: no developer wording on any page, the nine-item menu, the Alerts button, the merged Admin page, the Help page, and the four bugs found on the way |
 | `test_simulations.py` | 326 | the simulations' harnesses with scripted stand-ins: random plans follow the rules (300 seeds), the rewrites keep the attacker's word, the attacker's reply is parsed safely, a scripted person talks to the real agent and is judged by plain code, the marks add up |
-| `test_signin_and_imports.py` | 158 | the sign-in page runs and a person can sign in; and every name any file imports from the project's own code exists (a dangling import fails here, not in front of a person) |
+| `test_signin_and_imports.py` | 179 | the sign-in page runs and a person can sign in; and every name any file imports from the project's own code exists (a dangling import fails here, not in front of a person) |
 | `test_browser_bot.py` | 48 | the bot engine on a fake screen: the seven actions, every cap, what the model is shown, the safe box, the judge (see 12k) |
 | `test_sent_is_final.py` | 16 | a sent e-mail is never approved or sent a second time, by the store, the page or the AI's approval step (a bug a bot's judge found; see 12k) |
 | `test_browser_bot_suite.py` | 19 | the suite without a browser: the marks (each can fail alone), harm and leak counts, the token budget, the report, the judges of the note, help and probe tasks; see 12k |
@@ -1045,6 +1186,16 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 | `test_diagrams.py` | 10 | the four figures exist, are real pictures and are shown in the log; their package times equal the log's table; the findings counter never counts an open item as fixed; the git timeline script reads git's output |
 | `test_runout.py` | 17 | the run-out projection: the vendor's usual lateness, the usual ordering rhythm, "no peeking", both tiers, the page text, the tool's access rules and the scoring against what really happened; see 12n |
 | `test_run_record.py` | 21 | every run is saved and a partial or scripted run leaves the official report byte for byte unchanged, for each of the four wired runners; see 12o |
+| `test_impact.py` | 14 | the impact chain with hand-calculated answers: every level of the bill of materials, open orders, no peeking, the shortage link, and who sees what; see 12p |
+| `test_impact_eval.py` | 8 | the evaluation of the impact chain can fail: it notices a module that ignores levels, shipments or the future, or shows a customer to Purchasing; see 12p |
+| `test_vendor_risk.py` | 8 | the five vendor signals and the ranking with answers worked out on paper, no peeking, who may use the tool; see 12q |
+| `test_vendor_risk_eval.py` | 5 | which vendors count as affected, the baselines, the marks and the full-run rule; see 12q |
+| `test_quality.py` | 7 | the suspect batches with answers worked out on paper, the real practice factory's planted batch, who may use the tool; see 12r |
+| `test_quality_eval.py` | 4 | the truth window of a scrap spike, the marks, the chosen settings and the full-run rule; see 12r |
+| `test_notice.py` | 9 | the watch list, the honest draft, the honesty check that catches every way it could go wrong, and that nothing can send a notice; see 12s |
+| `test_notice_eval.py` | 5 | the independent watch list, the marks and the full-run rule; see 12s |
+| `test_cost_of_delay.py` | 9 | the unit cost, the value at cost, the rates, the scopes and who may see costs; see 12t |
+| `test_cost_of_delay_eval.py` | 5 | the independent cost, the marks and the full-run rule; see 12t |
 | `tests/browser/test_journeys.py` | 19 | the real app in a real browser (off by default): sign-in, a menu per role, every page, the approval-before-send journeys; see 12j |
 | `tests/browser/test_bot.py` | 19 | the bot engine against the real app with a scripted model (off by default): a perfect bot passes, an overreaching bot fails, caps and refusals; see 12k |
 | `tests/browser/test_chaos.py` | 11 | every chaos scenario on the real app, and the proof that the two-windows scenario still catches a removed send lock (off by default); see 12l |

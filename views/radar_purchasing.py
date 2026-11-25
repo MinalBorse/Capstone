@@ -8,7 +8,7 @@ from datetime import date  # the replay end date
 import pandas as pd  # tables for display
 import streamlit as st  # the front-end library
 
-from radar import config, desk, purchasing, store
+from radar import config, desk, impact, purchasing, store, vendor_risk
 from radar import page as radar_page
 from radar.departments import ROLES_THAT_CAN_REQUEST_EMAIL
 
@@ -58,6 +58,10 @@ else:
             (st.error if message.startswith("ERROR") else st.success)(message)
     else:
         st.caption("Only data stewards and admins may send chase emails.")
+st.markdown("#### Which vendors need attention first?")
+_ranking = vendor_risk.rank_vendors(tables, as_of)
+st.text(vendor_risk.ranking_as_text(_ranking, as_of, 3))
+st.dataframe(vendor_risk.ranking_frame(_ranking), hide_index=True, width="stretch")
 st.markdown("#### Vendor scorecard")
 card_vendor = st.selectbox("Vendor", sorted(tables["vendors"]["vendor_id"]), key="desk_card_vendor")
 st.text(desk.get_vendor_scorecard_impl(ctx, card_vendor, f"{as_of:%Y-%m-%d}"))
@@ -77,3 +81,9 @@ for note in store.list_vendor_notes(card_vendor):
     if st.button("Forget this note", key=f"forget_note_{note['id']}"):
         store.forget_vendor_note(note["id"])
         st.rerun()
+st.markdown("#### Which products depend on this vendor?")
+st.text(
+    impact.impact_as_text(
+        impact.impact_of_vendor(tables, as_of, card_vendor, with_runout=False), "product", 10
+    )
+)

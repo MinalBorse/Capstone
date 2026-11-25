@@ -1,0 +1,18 @@
+{
+ "time_utc": "2026-11-25 16:15:41",
+ "script": "cost_of_delay_eval",
+ "mode": "full",
+ "model": "none",
+ "commit": "unknown",
+ "verdict": "2 of 2 marks passed",
+ "official": true,
+ "reason": "",
+ "files": [
+  "cost_of_delay_eval_20261125-161541Z.md",
+  "cost_of_delay_eval_20261125-161541Z.json"
+ ],
+ "official_files": [
+  "cost_of_delay_eval.md",
+  "cost_of_delay_eval.json"
+ ]
+}
