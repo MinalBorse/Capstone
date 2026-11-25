@@ -1,0 +1,72 @@
+{
+ "tuning": {
+  "seeds": [
+   3001,
+   3002,
+   3003,
+   3004,
+   3005,
+   3006,
+   3007,
+   3008
+  ],
+  "incidents": 24,
+  "recall": 1.0,
+  "recall_by_kind": {
+   "CUSTOMER_HOLD": [
+    1.0,
+    8
+   ],
+   "CARRIER_DELAY": [
+    1.0,
+    8
+   ],
+   "FREIGHT_JUMP": [
+    1.0,
+    8
+   ]
+  },
+  "false_alarms_per_factory": 0.0,
+  "alerts_per_factory": 5.0,
+  "median_days_to_detect": 9.5,
+  "seconds_max": 0.129,
+  "misses": []
+ },
+ "confirm": {
+  "seeds": [
+   4001,
+   4002,
+   4003,
+   4004,
+   4005,
+   4006,
+   4007,
+   4008,
+   4009,
+   4010,
+   4011,
+   4012
+  ],
+  "incidents": 36,
+  "recall": 1.0,
+  "recall_by_kind": {
+   "CUSTOMER_HOLD": [
+    1.0,
+    12
+   ],
+   "CARRIER_DELAY": [
+    1.0,
+    12
+   ],
+   "FREIGHT_JUMP": [
+    1.0,
+    12
+   ]
+  },
+  "false_alarms_per_factory": 0.167,
+  "alerts_per_factory": 5.17,
+  "median_days_to_detect": 9.0,
+  "seconds_max": 0.146,
+  "misses": []
+ }
+}

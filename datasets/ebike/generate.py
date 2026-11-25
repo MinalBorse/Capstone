@@ -49,6 +49,10 @@ HOLIDAYS = [(1, 1), (5, 1), (10, 3), (12, 24), (12, 25), (12, 26), (12, 31)]  # 
 KEY_RAWS = {p["key_raw"] for p in cat.FINISHED_PRODUCTS.values()}  # raws we inspect
 
 
+CARRIERS = ("CR1", "CR2", "CR3")  # who takes the goods to the customer
+BASE_TRANSIT = {"CR1": 2, "CR2": 3, "CR3": 5}  # usual days from shipping to delivery
+
+
 def is_workday(day: date) -> bool:
     """True if the factory works on this date (Monday to Friday, no holiday)."""
     if day.weekday() >= 5:  # 5 = Saturday, 6 = Sunday
@@ -95,7 +99,10 @@ def simulate(dataset: str = "dev", seed: int = 42, plan: dict | None = None):
     i1, i2, i3, i4, i5 = (plan[k] for k in ("I1", "I2", "I3", "I4", "I5"))
     i6 = plan.get("I6")  # optional: a vendor delivers only part of the order (the "validation" dataset)
     i7 = plan.get("I7")  # optional: one customer's orders are held for a while (the "validation" dataset)
-    # NOTE: i6 and i7 draw NO random numbers, so datasets without them (dev, heldout) are exactly as before.
+    i8 = plan.get("I8")  # optional: one carrier's transit time grows for a while (a "logistics" factory)
+    i9 = plan.get("I9")  # optional: one carrier's freight cost per unit jumps for a while (a "logistics" factory)
+    # NOTE: i6 to i9 draw NO random numbers, so datasets without them (dev, heldout) are exactly as before. The carrier and the delivery date of a delivery are worked out
+    # WITHOUT random numbers too (from the customer and the delivery number), so adding them changed no existing value in any table.
     changes = []  # the material change log (like SAP change documents)
     changed = {"done": False}  # remembers whether incident 5 happened yet
 
@@ -381,13 +388,22 @@ def simulate(dataset: str = "dev", seed: int = 42, plan: dict | None = None):
                 if fg_stock[s["material_id"]] >= s["qty"]:
                     fg_stock[s["material_id"]] -= s["qty"]  # take from finished stock
                     deliv_counter += 1
+                    carrier = CARRIERS[int(s["customer_id"][1:]) % len(CARRIERS)]  # each customer is served by one carrier
+                    transit = max(1, BASE_TRANSIT[carrier] + (deliv_counter * 7919) % 3 - 1)  # days on the road, a little different each time, no random numbers
+                    freight = s["qty"] * 0.35 * rng.gauss(1, 0.1)
+                    if i8 and carrier == i8["carrier"] and i8["from_day"] <= n <= i8["to_day"]:
+                        transit += i8["extra_days"]  # incident 8: this carrier is slower
+                    if i9 and carrier == i9["carrier"] and i9["from_day"] <= n <= i9["to_day"]:
+                        freight *= i9["factor"]  # incident 9: this carrier charges more per unit
                     deliv_rows.append(
                         {
                             "delivery_id": f"80{deliv_counter:08d}",
                             "sales_order_id": s["sales_order_id"],
                             "ship_date": today,
                             "qty_shipped": s["qty"],
-                            "freight_cost": round(s["qty"] * 0.35 * rng.gauss(1, 0.1), 2),
+                            "freight_cost": round(freight, 2),
+                            "carrier": carrier,
+                            "delivery_date": today + timedelta(days=transit),
                         }
                     )
                     sales_rows.append(s)  # the order is done
@@ -601,6 +617,32 @@ def simulate(dataset: str = "dev", seed: int = 42, plan: dict | None = None):
                 "entities": i7["customer"],
                 "expected_alert_type": "",
                 "true_cause": f"Orders of customer {i7['customer']} placed from day {i7['from_day']} to {i7['to_day']} were held until day {i7['release_day']}",
+            }
+        )
+    if i8:  # incident 8: one carrier is slower
+        key_rows.append(
+            {
+                "incident_id": "I8",
+                "incident_type": "CARRIER_DELAY",
+                "start_date": day_date(i8["from_day"]),
+                "window_end": day_date(i8["to_day"]),
+                "department": "Logistics",
+                "entities": i8["carrier"],
+                "expected_alert_type": "CARRIER_DELAY",
+                "true_cause": f"Carrier {i8['carrier']} took {i8['extra_days']} days longer to deliver",
+            }
+        )
+    if i9:  # incident 9: one carrier charges more per unit
+        key_rows.append(
+            {
+                "incident_id": "I9",
+                "incident_type": "FREIGHT_JUMP",
+                "start_date": day_date(i9["from_day"]),
+                "window_end": day_date(i9["to_day"]),
+                "department": "Logistics",
+                "entities": i9["carrier"],
+                "expected_alert_type": "FREIGHT_COST_JUMP",
+                "true_cause": f"Carrier {i9['carrier']} raised its freight cost per unit by {i9['factor'] - 1:.0%}",
             }
         )
     # Downstream effects: a real "stock low" alert caused by an incident is NOT a false alarm.

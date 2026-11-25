@@ -55,6 +55,9 @@ ALERT_TYPE_LABELS = {
     "SCRAP_SPIKE": "Scrap spike",
     "STOCK_COVER_BREACH": "Stock below safety",
     "MASTER_DATA_LEADTIME_GAP": "Master data gap",
+    "CARRIER_DELAY": "Carrier slower",
+    "FREIGHT_COST_JUMP": "Freight cost jump",
+    "BACKLOG_AGE": "Customer backlog",
 }
 SEVERITY_LABELS = {"urgent": "Urgent", "warn": "Warning", "info": "Info"}
 

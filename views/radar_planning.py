@@ -8,7 +8,17 @@ from datetime import date  # the replay end date
 import pandas as pd  # tables for display
 import streamlit as st  # the front-end library
 
-from radar import config, cost_of_delay, desk, impact, inventory, notice, runout, whatif
+from radar import (
+    config,
+    cost_of_delay,
+    desk,
+    impact,
+    inventory,
+    logistics_alerts,
+    notice,
+    runout,
+    whatif,
+)
 from radar import page as radar_page
 from radar.departments import ROLES_THAT_CAN_SEE_COSTS
 
@@ -143,6 +153,19 @@ st.write(inventory.advice_as_text(stock_rows, as_of, 3).split("\n")[0])
 _advice = inventory.advice_frame(stock_rows)
 if len(_advice):
     st.dataframe(_advice, hide_index=True, width="stretch")
+st.subheader("Are carriers or customers causing trouble?")
+st.caption(
+    "Three rules, each comparing the last 14 days with the 90 days before: a carrier that takes clearly longer to deliver, a carrier that charges clearly more per unit, and one customer whose orders "
+    "wait 14 days or more while the others do not. A rule that fires says where to look, not why."
+)
+logistics_found = logistics_alerts.run_logistics_detectors(tables, as_of)
+st.write(logistics_alerts.alerts_as_text(logistics_found, as_of, tables).split("\n")[0])
+if logistics_found:
+    st.dataframe(logistics_alerts.alerts_frame(logistics_found), hide_index=True, width="stretch")
+if not logistics_alerts.has_carrier_data(tables):
+    st.caption(
+        "This dataset has no carrier data, so the two carrier rules say nothing. Regenerate the practice data to get them."
+    )
 st.subheader("What if a vendor is late?")
 
 st.caption(

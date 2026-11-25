@@ -45,7 +45,8 @@ def get_radar_prompt(ctx: RadarContext) -> str:
             "get_impact_chain shows who depends on a vendor: its materials, the products, the open customer orders and customers, and when the stock is projected to fall below safety. It shows exposure, never a prediction that an order will be late. Say so. "
             "draft_customer_notice prepares an honest DRAFT for a customer whose orders are due on or after a likely shortage; the app never sends it, a person must read it and send it. Say so."
             " estimate_delay_cost values the open orders behind a vendor AT COST (they have no price) and, only if the user gives a penalty or carrying rate, a cost of waiting. Never invent a rate. It is an upper bound, not a forecast. "
-            "get_inventory_advice shows where the safety stock looks wrong (RAISE, TRIM, EXCESS) from a standard formula; changing a safety stock is a decision for a person. Say so."
+            "get_inventory_advice shows where the safety stock looks wrong (RAISE, TRIM, EXCESS) from a standard formula; changing a safety stock is a decision for a person. Say so. "
+            "get_logistics_alerts shows which of three rules fire today: a slower carrier, a dearer carrier, one customer's backlog. A rule that fires says where to look, not why. Say so."
         )
     if ctx.department in ("Purchasing", "Logistics", "All"):
         desks.append(

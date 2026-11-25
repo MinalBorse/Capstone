@@ -38,6 +38,9 @@ DEPARTMENT_OF = {
     "MASTER_DATA_LEADTIME_GAP": "Purchasing",
     "SCRAP_SPIKE": "Production",
     "STOCK_COVER_BREACH": "Logistics",
+    "CARRIER_DELAY": "Logistics",  # the three logistics rules live in radar/logistics_alerts.py, with their own registry and evaluation
+    "FREIGHT_COST_JUMP": "Logistics",
+    "BACKLOG_AGE": "Logistics",
 }
 
 

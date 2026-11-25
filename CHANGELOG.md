@@ -16,6 +16,17 @@ Format: newest version first. Each version lists what was **added**,
 **Added**
 - The suite's run record keeps which pages each run saw. A real-app test: the Production user's bot may read the Help page and still pass the probe.
 
+## Batch C: the logistics data and three logistics alerts (2026-11-25)
+
+**Results.** Three logistics alerts (a slower carrier, a dearer carrier, one customer's backlog): **5 of 5 marks** on 12 factories never used for tuning (all 36 planted incidents found, 0.167 false alarms per factory, a median of 9.0 days). The backlog rule was amended once on the tuning factories after its first version raised 16 false alarms in one factory; the marks were not changed. **The generator change is proven harmless:** the dev, held-out and validation datasets regenerate identical in every existing table, column and value and in every answer key; only two columns were added.
+
+**Added**
+- `datasets/ebike/generate.py`: the columns `carrier` and `delivery_date` on `deliveries`, and two optional incidents (a slower carrier, a dearer carrier), none of which draws a random number. **Regenerate the practice data once** (`uv run python datasets/ebike/generate.py`) to get the columns.
+- `radar/logistics_alerts.py` (its own registry), the three alert types in the alert model, a tool `get_logistics_alerts` (27 tools now) and a Planning desk section "Are carriers or customers causing trouble?".
+- `evaluation/run_logistics_eval.py`, the marks `LOGISTICS` (written first), and about 30 new tests including seven regression tests on the generator and one browser journey.
+
+**Honest limits.** Simulated clean windows. A dataset made before the change has no carrier columns: the carrier rules then say nothing and the page says why. **Open:** the three rules are not yet stored with the other alerts or explained by the cause finder.
+
 ## Batch B: production readiness, inventory advice, the daily briefing (2026-11-25)
 
 **Results (factories never scored for these slices).** Inventory advice 4 of 4 marks (stocks advised RAISE had 97.0% late starts against 51.8% for the unflagged). Daily briefing 3 of 3 (150 of 150 briefings consistent, no leaks). **Production readiness 3 of 5: its recall mark (19.2% against 35%) and its gain over the simple habit (+8.9 against +15 points) FAILED and stay on record**; its requirement is exact (100% of 123,656 rows within 5% of what was consumed).

@@ -420,7 +420,7 @@ BUYER, PLANNER, MAKER, BOSS = (
 
 
 def test_every_tool_the_agent_has_is_known_to_the_department_rules():
-    assert {t.name for t in RADAR_TOOLS} == ALL_TOOLS and len(ALL_TOOLS) == 26
+    assert {t.name for t in RADAR_TOOLS} == ALL_TOOLS and len(ALL_TOOLS) == 27
 
 
 def test_the_delivery_tools_obey_the_access_rules(ebike_dev_path):

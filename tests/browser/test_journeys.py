@@ -533,3 +533,21 @@ def test_the_planning_desk_says_in_one_sentence_where_the_safety_stock_looks_wro
     sentence.wait_for(timeout=15000)
     assert "decision for a person" in page.inner_text("body")
     assert_calm(page, "the Planning desk with the safety stock advice")
+
+
+def test_the_planning_desk_says_in_one_sentence_whether_a_carrier_or_a_customer_is_causing_trouble(
+    new_page, app_server
+):
+    import re
+
+    page = new_page()
+    sign_in(page, app_server["url"], "lena")
+    open_page(page, "Planning desk")
+    settle(page)
+    page.get_by_text("Are carriers or customers causing trouble?").first.wait_for(timeout=30000)
+    sentence = page.get_by_text(
+        re.compile("none of the three logistics rules fires|logistics rules? fires?")
+    ).first
+    sentence.wait_for(timeout=30000)
+    assert "says where to look, not why" in page.inner_text("body")
+    assert_calm(page, "the Planning desk with the logistics rules")

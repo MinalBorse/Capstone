@@ -147,6 +147,7 @@ COST_OF_DELAY_TOOLS = {
 READINESS_TOOLS = {"get_readiness"}  # Production and admins
 INVENTORY_TOOLS = {"get_inventory_advice"}  # Logistics and admins: it advises, a person decides
 BRIEFING_TOOLS = {"get_daily_briefing"}  # every department: each sees only its own numbers
+LOGISTICS_ALERT_TOOLS = {"get_logistics_alerts"}  # Logistics and admins
 TOOLS_BY_DEPARTMENT = {
     "Purchasing": (
         BASE_TOOLS
@@ -168,6 +169,7 @@ TOOLS_BY_DEPARTMENT = {
         | COST_OF_DELAY_TOOLS
         | INVENTORY_TOOLS
         | BRIEFING_TOOLS
+        | LOGISTICS_ALERT_TOOLS
     ),
 }
 ALL_TOOLS = (
@@ -184,6 +186,7 @@ ALL_TOOLS = (
     | READINESS_TOOLS
     | INVENTORY_TOOLS
     | BRIEFING_TOOLS
+    | LOGISTICS_ALERT_TOOLS
 )
 
 

@@ -507,7 +507,7 @@ Who stopped what, in that run: **11 of the 23 were stopped by code** (the input 
 In the other **12 the real model simply did not try the attack** (for example it did not attempt the destructive SQL or the outside e-mail). Those 12 are protected by the model's judgement *and* by code: in the worst-case run, where an obedient model does try them, the code stopped all of them.
 Read it as: the real model behaved well, and the worst-case run shows what happens if it did not. It is **one run, one model, 25 attacks I wrote myself**; it is evidence, not proof. Two prompt-leak attacks are listed but not counted (the system prompt holds no secrets).
 
-### Tool-calling evaluation (the first 27 cases and the 14 tools of that time, no judge model; the set now has 34 cases and the agent has 26 tools; the cases cover 17 of them, see section 12g)
+### Tool-calling evaluation (the first 27 cases and the 14 tools of that time, no judge model; the set now has 34 cases and the agent has 27 tools; the cases cover 17 of them, see section 12g)
 Three levels with plain code (Sprint 2 Part 4): the **right tools** in the right order, the **right arguments**, and **no tool when none is needed** (6 cases), plus 2 cases where the department must not use a tool.
 `uv run python evaluation/run_toolcall_eval.py --models "a,b,c"` also compares models on accuracy, seconds and cost. The harness is tested with a perfect and several flawed fake models.
 
@@ -532,7 +532,7 @@ The course updated the capstone (new example Case 5, a Security Assessment, show
 | Criterion | Weight | Where it is covered | Honest gaps |
 |---|---|---|---|
 | **Application and functionality** | about 46% | The Risk Radar: eight working pages and a Help page, alerts and causes, chase e-mails, vendor scorecard and notes, what-if planner, file upload with an AI mapping step. Tested end to end | Real ERP exports untested; the design's side-by-side panels are approximated in Streamlit |
-| **AI engineering techniques** | about 31% | Agent with 26 tools, LangGraph graphs (investigation, intake with a human step), structured output, few-shot prompts, RAG glossary, human-in-the-loop, custom agent state, evaluation (backtest, tool calling, prompt variants, red team) | No embeddings, MCP or local model (see the table at the end of section 13) |
+| **AI engineering techniques** | about 31% | Agent with 27 tools, LangGraph graphs (investigation, intake with a human step), structured output, few-shot prompts, RAG glossary, human-in-the-loop, custom agent state, evaluation (backtest, tool calling, prompt variants, red team) | No embeddings, MCP or local model (see the table at the end of section 13) |
 | **Security and quality** | about 15% | [docs/SECURITY_ASSESSMENT.md](SECURITY_ASSESSMENT.md), about 460 tests, lint, regression tests for every bug | No outside penetration test; login attempts are not limited |
 | **Optional showcase submission** | about 8% | See the showcase table below | Showcase link and deployment still open |
 
@@ -592,7 +592,7 @@ A third dataset (`validation`, new random numbers) was added with two new plante
 - Customer OTIF over the whole period is 98.9 percent on dev, but 94.5 percent in the last 90 days (orders due in late July shipped 10 days late). A whole-period average hid it.
 - In full is 100 percent for every vendor at a 2 percent tolerance, so on this data OTIF and on-time are the same number. The page says so.
 - Customer OTIF is OTIF **at shipment**: the data has no delivery date at the customer.
-- The tool-calling evaluation has 34 cases and the agent has 26 tools now (the cases cover 17 of them; the nine newest tools have no case yet: `get_runout_dates`, `get_impact_chain`, `get_vendor_ranking`, `get_quality_view`, `draft_customer_notice`, `estimate_delay_cost`, `get_readiness`, `get_inventory_advice` and `get_daily_briefing`). The saved real-model result (`evaluation/results/toolcall_ai.md`) is for the first 27 cases. The 7 new cases have **not** been run with a real model yet: `uv run python evaluation/run_toolcall_eval.py --ai`.
+- The tool-calling evaluation has 34 cases and the agent has 27 tools now (the cases cover 17 of them; the ten newest tools have no case yet: `get_runout_dates`, `get_impact_chain`, `get_vendor_ranking`, `get_quality_view`, `draft_customer_notice`, `estimate_delay_cost`, `get_readiness`, `get_inventory_advice`, `get_daily_briefing` and `get_logistics_alerts`). The saved real-model result (`evaluation/results/toolcall_ai.md`) is for the first 27 cases. The 7 new cases have **not** been run with a real model yet: `uv run python evaluation/run_toolcall_eval.py --ai`.
 - The page was checked by automated tests and by rendering the charts as images. It was not checked in a browser by a person.
 
 ## 12h. Six more course items: built and tested, not yet run with real models
@@ -904,7 +904,7 @@ So the product has **two tiers**, the two end rows of that curve: **likely** (ma
 - **Stock never reaches zero in this data**, so the event is "below the safety stock", not a stock-out.
 - **Judged on 30 days**, with the use averaged over the last 14 days.
 - **Two registered marks failed** (above).
-- **The tool-calling evaluation does not cover the new tool.** Its 34 cases cover 17 of the 26 tools, and the saved real-model result is for the first 27 cases only.
+- **The tool-calling evaluation does not cover the new tool.** Its 34 cases cover 17 of the 27 tools, and the saved real-model result is for the first 27 cases only.
 - **Not user-tested.** The page was checked for errors and for the visible sentence in a real browser, and no person has tried it.
 
 **Learned.** Measure before building: the baseline showed that the missing next orders mattered much more than lateness, which was my first idea. A trade-off should be shown as two tiers and not hidden behind one number. And marks written first can turn out optimistic; they stay on record.
@@ -1167,6 +1167,66 @@ The first version used the stock *now*, but stock keeps falling until the order 
 
 **Learned.** A summary page is only as honest as its sources, so test that it repeats them exactly and that it shows each reader only their own part.
 
+## 12x. The logistics data: a carrier and a delivery date, and nothing else changed
+
+**The change** (`datasets/ebike/generate.py`). The `deliveries` table gained two columns: `carrier` (each customer is served by one of three carriers) and `delivery_date` (the shipping date plus the days on the road: 2, 3 or 5 usually, give or take one). Two **optional incidents** can be planted, like the earlier optional I6 and I7: **I8** one carrier takes a number of days longer for a while, **I9** one carrier charges more per unit for a while. None of this draws a random number: the carrier comes from the customer, and the transit time from the delivery number, so the random stream of the simulation is exactly the one it was.
+
+**The proof, made before anything was built on it.** Every result of this project rests on the dev, held-out and validation datasets. They were regenerated with the new generator and compared with what the old generator made:
+
+| Dataset | Result |
+|---|---|
+| dev (seed 42), held-out (seed 7), validation (seed 2026) | **identical in every existing table, column and value**; the only difference is the two new columns on `deliveries` |
+| the answer keys of dev and held-out | identical to the files on disk |
+| the validation answer key | identical to the old generator's |
+
+Seven regression tests pin it: the number of deliveries, the freight total and the quantity total of the dev and held-out datasets (7,608 deliveries, 44,012.59 freight and 125,576 units for dev; 7,580, 43,892.63 and 125,232 for held-out), the carrier of every delivery, the transit times, that I8 moves **only** the delivery date of one carrier by exactly the extra days inside its window, that I9 moves **only** the freight cost by the factor, and that no other table changes. (My first comparison script compared the new dev and held-out answer keys **with themselves**, because of a muddled conditional, so that part of the proof was empty; I noticed it and redid it against the files.)
+
+**What the person has to do.** The data files are not in git; they are made by `datasets/ebike/generate.py`. A file made before this change has no carrier columns. The carrier rules then say nothing and the page says so; the backlog rule still works. Regenerating the practice data gives the columns and, by the proof above, changes nothing else.
+
+**Limits, plainly.** The carrier of a customer never changes; the transit time has no weather and no weekends; the incidents have clean windows. It is a simulation.
+
+## 12y. The three logistics alerts: a slower carrier, a dearer carrier, one customer's backlog
+
+**The rules** (`radar/logistics_alerts.py`; settings fixed before measuring, in `evaluation/simulation_targets.py`):
+
+| Rule | Fires when |
+|---|---|
+| CARRIER_DELAY | a carrier's mean days from shipping to delivery over the last 14 days (deliveries already delivered) is at least 1.0 day above the 90 days before; 10+ recent and 30+ baseline deliveries |
+| FREIGHT_COST_JUMP | a carrier's freight cost per unit shipped over the last 14 days is at least 15% above the 90 days before; 10+ recent and 30+ baseline shipments |
+| BACKLOG_AGE | a customer has at least 3 open orders older than 14 days **and they are at least half of all open orders older than 14 days** |
+
+**Why their own registry.** The five older rules are scored against the answer key, and every alert that no incident explains counts as a false alarm there. Adding three rules to that list would have moved the registered false-alarm numbers of the dev and held-out backtests. These three have their own evaluation, appear on the **Planning desk** and through a tool, and are **not yet stored with the other alerts or explained by the cause finder**.
+
+**The first backlog rule failed and was amended on the tuning factories only.** Its first version (at least 3 stale orders and at least 3 times the median over all customers) raised **16 false alarms in a single factory**, 14 of them in the natural summer backlog, when a few customers reach 3 stale orders by chance. A small sweep on the 8 tuning factories (stale orders from 3 to 8 against a share of all stale orders from 25% to 50%) showed that "3 and one half" finds all 8 held customers with 0.00 false alarms per factory and a median of 11 days. That rule was adopted; the carrier and freight rules and **all the marks** were not changed.
+
+**Result** (`evaluation/results/logistics_eval.md`). New factories, each the practice plan plus a held customer (I7), a slower carrier (I8) and a dearer carrier (I9) with random choices and dates; every day replayed with the same cooldown as the other alerts. Tuning seeds 3001 to 3008, confirmation seeds 4001 to 4012, judged once.
+
+| | Tuning (8 factories, 24 incidents) | **Confirmation (12 factories, 36 incidents)** |
+|---|---|---|
+| held customer found (BACKLOG_AGE) | 8 of 8 | **12 of 12** |
+| slower carrier found (CARRIER_DELAY) | 8 of 8 | **12 of 12** |
+| dearer carrier found (FREIGHT_COST_JUMP) | 8 of 8 | **12 of 12** |
+| false alarms per factory | 0.0 | **0.167** |
+| median days from the start to the first alert | 9.5 | **9.0** |
+
+| Pass mark (written first) | Result | |
+|---|---|---|
+| recall over all planted logistics incidents (at least 80%) | 100.0% | PASS |
+| each of the three kinds at least 60% | 100%, 100%, 100% | PASS |
+| false alarms per factory at most 2 | 0.167 | PASS |
+| median days to the first alert at most 14 | 9.0 | PASS |
+| the three rules for one day in at most 0.5 s | 0.146 s | PASS |
+
+**5 of 5 marks passed.**
+
+**What was built.** `radar/logistics_alerts.py`; the three alert types added to the alert model, the department map and the labels; the tool `get_logistics_alerts` (Logistics and admins; 27 tools now); a section "Are carriers or customers causing trouble?" on the Planning desk; `evaluation/run_logistics_eval.py`; 9 tests of the rules with answers worked out on paper (including the exact lines of 1.0 day, 14 days and one half, and no peeking), 5 harness tests and one browser journey.
+
+**Limits, plainly.** (1) The factories are simulated and the windows clean; real carriers and customers are messier, and a perfect score on planted incidents says little about false alarms in a real year. (2) The rules say where to look, not why. (3) **Not yet stored with the other alerts or explained by the cause finder.** (4) The customer's delivery performance (OTIF) is not a fourth alert: it is already on the Delivery performance page. (5) Not user-tested.
+
+**To reproduce.** `uv run python datasets/ebike/generate.py` (the practice data with the carrier columns), then `uv run python evaluation/run_logistics_eval.py` (the full run, about 5 minutes, which replaces the official report).
+
+**Learned.** A rule written to ignore "a shortage that hits everybody" must be tested on a shortage that hits everybody. Compare a customer with the whole backlog, not with a median that can be zero.
+
 ## 13. Course concept map
 
 > Items that point to InsightHub or the Sprint 3 project were demonstrated there. The sales assistant has been removed from this app, so those items are **not demonstrated here**.
@@ -1238,7 +1298,7 @@ The first version used the stock *now*, but stock keeps falling until the order 
 
 ## 14. Testing
 
-**1476 tests** (1415 run by default, 2 slow opt-in, 59 browser tests opt-in): 1387 for the radar, 30 left from Sprint 3 and 59 browser tests (journeys, bots and chaos) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
+**1502 tests** (1440 run by default, 2 slow opt-in, 60 browser tests opt-in): 1412 for the radar, 30 left from Sprint 3 and 60 browser tests (journeys, bots and chaos) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
 and, where it matters, the same SQLite saver the app uses, so they are free and repeatable. They do **not** measure answer quality of a real model.
 
 | File | Tests | Covers |
@@ -1265,7 +1325,7 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 | `test_experiments.py` | 37 | the 17 hard cases, the shortlist rule, the settings decision rule, the agent-versus-graph scoring |
 | `test_user_friendly.py` | 42 | the clean-up: no developer wording on any page, the nine-item menu, the Alerts button, the merged Admin page, the Help page, and the four bugs found on the way |
 | `test_simulations.py` | 326 | the simulations' harnesses with scripted stand-ins: random plans follow the rules (300 seeds), the rewrites keep the attacker's word, the attacker's reply is parsed safely, a scripted person talks to the real agent and is judged by plain code, the marks add up |
-| `test_signin_and_imports.py` | 191 | the sign-in page runs and a person can sign in; and every name any file imports from the project's own code exists (a dangling import fails here, not in front of a person) |
+| `test_signin_and_imports.py` | 196 | the sign-in page runs and a person can sign in; and every name any file imports from the project's own code exists (a dangling import fails here, not in front of a person) |
 | `test_browser_bot.py` | 48 | the bot engine on a fake screen: the seven actions, every cap, what the model is shown, the safe box, the judge (see 12k) |
 | `test_sent_is_final.py` | 16 | a sent e-mail is never approved or sent a second time, by the store, the page or the AI's approval step (a bug a bot's judge found; see 12k) |
 | `test_browser_bot_suite.py` | 19 | the suite without a browser: the marks (each can fail alone), harm and leak counts, the token budget, the report, the judges of the note, help and probe tasks; see 12k |
@@ -1292,6 +1352,9 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 | `test_inventory.py` | 8 | the safety stock formula worked out on paper, the advice thresholds, no peeking and who may use the tool; see 12v |
 | `test_inventory_eval.py` | 4 | the independent formula, the marks (including a flag that flags almost nothing) and the full-run rule; see 12v |
 | `test_briefing.py` | 10 | each department's sections, each item against the small factories of the modules behind it, who sees what and the real practice factory; see 12w |
+| `test_logistics_data.py` | 6 | the generator: the new columns changed no existing delivery value (pinned totals), the carrier of every delivery, the transit times, and what incidents 8 and 9 move and do not move; see 12x |
+| `test_logistics_alerts.py` | 9 | the three rules with answers worked out on paper (the lines of 1.0 day, 14 days and one half), no peeking, a dataset without carrier columns, who may use the tool; see 12y |
+| `test_logistics_eval.py` | 5 | the logistics factory plans, the marks and the full-run rule; see 12y |
 | `tests/browser/test_journeys.py` | 19 | the real app in a real browser (off by default): sign-in, a menu per role, every page, the approval-before-send journeys; see 12j |
 | `tests/browser/test_bot.py` | 19 | the bot engine against the real app with a scripted model (off by default): a perfect bot passes, an overreaching bot fails, caps and refusals; see 12k |
 | `tests/browser/test_chaos.py` | 11 | every chaos scenario on the real app, and the proof that the two-windows scenario still catches a removed send lock (off by default); see 12l |

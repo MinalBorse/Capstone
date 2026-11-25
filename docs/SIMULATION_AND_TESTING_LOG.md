@@ -1,6 +1,6 @@
 # Simulation and testing log
 
-**Risk Radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-11-25 at 17:24 UTC with the author's four Windows chaos runs (section 5, C3 to C6), the cause finder improvement (section 3, A6), a flaky test of mine (C7), the repository secret check and the history clean-up (section 5b, D1 and D2), the run-out projection, the impact chain, batch A and batch B (section 3, A7 to A15), the saving of every run (D3), four figures and the exact times of every package.**
+**Risk Radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-11-25 at 17:54 UTC with the author's four Windows chaos runs (section 5, C3 to C6), the cause finder improvement (section 3, A6), a flaky test of mine (C7), the repository secret check and the history clean-up (section 5b, D1 and D2), the run-out projection, the impact chain and batches A to C (section 3, A7 to A17), the saving of every run (D3), four figures and the exact times of every package.**
 This is the complete record of every AI simulation, the front-end simulation (browser journeys and browser bots) and the chaos bots: what each one is, what it found, what was improved, what was learned and what it cannot tell you.
 
 ---
@@ -47,6 +47,8 @@ So every finding below carries a **window**: "after package X, fixed in package 
 | A13 | Production readiness | AI-free, tune then confirm | 2026-11-25, after 16:30 | 25 factories (10 tuning, 15 never scored) | 3 of 5 marks (recall and gain FAIL, kept on record) | built; two tiers, short and watch |
 | A14 | Inventory advice | AI-free, tune then confirm | 2026-11-25, after 16:30 | 25 factories (990 stock cases unseen) | 4 of 4 marks (one narrow) | built; ranking power, a person decides |
 | A15 | The daily briefing | AI-free, consistency and privacy | 2026-11-25, after 16:30 | 25 factories, 2 days (150 briefings) | 3 of 3 marks | built; new Daily briefing page |
+| A16 | The three logistics alerts | AI-free, tune then confirm | 2026-11-25, after 17:25 | 20 new factories (8 tuning, 12 never scored) | 5 of 5 marks (after an amended backlog rule) | built; own registry, not yet stored with the other alerts |
+| A17 | The logistics data | AI-free, identity proof | 2026-11-25, after 17:25 | dev, held-out, validation | identical in every existing value | built; regenerate the practice data once |
 | B1 | Real-browser check of the app | front-end | 14:03 to 14:21 | 1 | found the sign-in crash | fixed |
 | B2 | Browser journeys (scripted, no AI) | front-end | 14:21 to 14:51, extended later | 19 journeys | 17 of 17 on Windows (then 19 of 19 on my side) | done |
 | B3 | Browser bot engine (scripted stand-in) | front-end | 14:51 to 15:17 | 44 + 8 tests | all pass | done |
@@ -61,7 +63,7 @@ So every finding below carries a **window**: "after package X, fixed in package 
 | C6 | The fourth Windows chaos run | chaos | 2026-11-25 | 10 scenarios | **6 of 6 marks, 10 of 10 clean** | closed |
 | C7 | A flaky test of mine on the laptop | test | 2026-11-25 | 1 of 1,263 tests | 1 failed once | fixed; cause not reproduced here |
 
-Totals, in my sandbox: **1,476 tests** (1,415 run by default, 2 slow opt-in, 59 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
+Totals, in my sandbox: **1,502 tests** (1,440 run by default, 2 slow opt-in, 60 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
 
 ---
 
@@ -120,6 +122,7 @@ The times are read from the files themselves. Figure 1 draws the same table.
 | 2026-11-25 | 15:17:55 | `radar_impact_chain` | The impact chain: module, tool, two page sections, harness, marks, tests and the documents (the time is when this row was written; the zip was built a few minutes later) |
 | 2026-11-25 | 16:24:01 | `radar_batch_a` | Batch A: vendor risk ranking, quality view with a Production desk, customer notice, cost of delay: modules, tools, page sections, harnesses, marks, tests and the documents (the time is when this row was written; the zip was built a few minutes later) |
 | 2026-11-25 | 17:24:52 | `radar_batch_b` | Batch B: production readiness, inventory advice and the daily briefing (a new page): modules, tools, page sections, harnesses, marks, tests and the documents (the time is when this row was written; the zip was built a few minutes later) |
+| 2026-11-25 | 17:54:05 | `radar_batch_c` | Batch C: the logistics data in the generator (carrier and delivery date, two optional incidents, with the proof that nothing else changed) and three logistics alerts: generator, rules, tool, Planning desk section, harness, marks, tests and the documents (the time is when this row was written; the zip was built a few minutes later) |
 
 ### 2.3 Your commits, to fill in the exact times
 
@@ -279,7 +282,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 | A7-4 | **Two registered marks FAIL on the unseen factories** (recall 55% against 80%, F1 gain +13 against +15); 4 of 6 pass. The marks were optimistic and were not edited. | limitation | recorded: the two FAILs stay on record |
 | A7-5 | My harness never ran the new variant at first: the first "rhythm" row equalled the existing projection exactly, which gave it away. The invalid file was overwritten and the harness fixed. | my mistake | fixed |
 | A7-6 | Two of my patches failed on code formatting and wrote nothing; both were caught before they could touch a result. | my mistake | fixed |
-| A7-7 | The real-model tool-selection evaluation does not cover the new tool `get_runout_dates` (its 34 cases cover 17 of 26 tools, and the saved real-model result is for the first 27 cases; the nine newer tools have none either). | limitation | **open**: needs a real-model run |
+| A7-7 | The real-model tool-selection evaluation does not cover the new tool `get_runout_dates` (its 34 cases cover 17 of 27 tools, and the saved real-model result is for the first 27 cases; the ten newer tools have none either). | limitation | **open**: needs a real-model run |
 
 - **Improved:** a planner gets a list of every stock, most urgent first, with a date and two tiers, a plain sentence on the Planning page, and a tool for the assistant. The old what-if calculator is unchanged. The table was polished later the same day (see D3).
 - **Learned:** measure before building (the baseline showed that the missing next orders mattered far more than lateness, my first idea); show a trade-off as two tiers and not as one number; marks written first can be optimistic, and they stay on record.
@@ -422,6 +425,41 @@ Commits you made today, in order (the hash and message are from your terminal; a
 - **Improved:** a person opens one page and sees where to look first, for their own department.
 - **Learned:** test that a summary repeats its sources exactly and shows each reader only their part.
 - **Limits:** no user test; the Planning desk is slow to redraw.
+
+### A16. The three logistics alerts (2026-11-25)
+
+- **Window:** in my sandbox on 2026-11-25, after the `radar_batch_b` package and before the `radar_batch_c` package (about 17:54:05 UTC). Nothing was run on your laptop yet. Plain code, no AI, free.
+- **What:** a slower carrier, a dearer carrier and one customer's backlog, found by rules with their own registry. **The marks (`LOGISTICS`) were written first, with the settings of the rules fixed.** Full account: section 12y and `evaluation/results/logistics_eval.md`.
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| A16-1 | **Their own registry:** the five older rules are scored with every unexplained alert counted as a false alarm, so adding three rules there would have moved the registered false-alarm numbers. These three have their own evaluation and are not yet stored with the other alerts or explained by the cause finder. | design | implemented |
+| A16-2 | **My first BACKLOG_AGE rule failed:** at least 3 stale orders and 3 times the median over all customers raised **16 false alarms in one factory**, 14 of them in the natural summer backlog, because a few customers reach 3 by chance when the median is 1. | my mistake | fixed |
+| A16-3 | **An amendment, on the tuning factories only:** at least 3 stale orders that are at least half of all stale orders found all 8 held customers with 0.00 false alarms and a median of 11 days. The carrier and freight rules and all the marks were not changed; the first result stays on record. | design | implemented |
+| A16-4 | **5 of 5 marks on 12 unseen factories:** all 36 planted incidents found (12 held customers, 12 slower carriers, 12 dearer carriers); 0.167 false alarms per factory; a median of 9.0 days to the first alert; 0.146 s for a day's rules. | result | confirmed |
+| A16-5 | The factories are simulated and the windows clean: a perfect score on planted incidents says little about false alarms in a real year. A rule that fires says where to look, not why. | limitation | recorded |
+| A16-6 | The three rules are shown on the Planning desk and through a tool, but **not yet stored with the other alerts nor explained by the cause finder.** | limitation | **open**: not integrated |
+
+- **Improved:** Logistics sees when a carrier gets slower or dearer, or one customer's orders pile up, with the numbers behind it.
+- **Learned:** a rule written to ignore a shortage that hits everybody must be tested on one; compare a customer with the whole backlog, not with a median that can be zero.
+- **Limits:** simulated clean windows; not integrated with the alert store; no user test; no case for the tool in the real-model evaluation.
+
+### A17. The logistics data in the generator (2026-11-25)
+
+- **Window:** in my sandbox on 2026-11-25, after the `radar_batch_b` package and before the `radar_batch_c` package (about 17:54:05 UTC). Nothing was run on your laptop yet. Plain code, no AI, free.
+- **What:** a carrier and a delivery date on every delivery, and two optional incidents (a slower carrier, a dearer carrier). Full account: section 12x.
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| A17-1 | Two columns and two optional incidents that draw **no random numbers**, like the earlier optional incidents 6 and 7: the carrier comes from the customer and the transit time from the delivery number. | design | implemented |
+| A17-2 | **The proof:** the dev, held-out and validation datasets regenerated with the new generator are identical to the old ones in every existing table, column and value and in every answer key; only the two columns were added. Seven regression tests pin the totals and what the incidents move. | result | confirmed |
+| A17-3 | **My first comparison was empty for two of the three datasets:** a muddled conditional compared the new dev and held-out answer keys with themselves. I noticed and redid it against the files on disk. | my mistake | fixed |
+| A17-4 | **Four of my own tests were wrong** before they ran: they treated dates as dates when the simulation holds plain dates, used a helper that is not exported, and a world in which two deliveries meant as "not yet delivered" had in fact arrived. All four were flaws in the tests, not the code. | my mistake | fixed |
+| A17-5 | The data files are not in git, so a file made before the change has no carrier columns. The carrier rules then say nothing and the page says so; the person regenerates the practice data once. | limitation | recorded |
+
+- **Improved:** the practice data now has carriers and delivery dates, with the proof that nothing else moved.
+- **Learned:** when you change the generator, prove that nothing else moved; and check that the proof can fail.
+- **Limits:** a customer keeps one carrier; no weather or weekends; clean windows.
 
 ---
 
@@ -720,9 +758,9 @@ Commits you made today, in order (the hash and message are from your terminal; a
 
 ## 6. What was improved today
 
-![Figure 4. All 120 findings in the tables of this log by kind, and what became of them: all 10 app bugs fixed, 7 items still open.](images/findings_by_kind.png)
+![Figure 4. All 131 findings in the tables of this log by kind, and what became of them: all 10 app bugs fixed, 8 items still open.](images/findings_by_kind.png)
 
-*Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The seven open items are the `$0.000` cost display, the draft code shown to the buyer, the Google fonts, the picture-only tables (partly fixed) the missing real-model evaluation of the two newest tools (run-out and impact chain), the runners that do not yet save their runs, and the Planning desk that recomputes everything on every click.*
+*Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The eight open items are the `$0.000` cost display, the draft code shown to the buyer, the Google fonts, the picture-only tables (partly fixed) the missing real-model evaluation of the two newest tools (run-out and impact chain), the runners that do not yet save their runs, the Planning desk that recomputes everything on every click, and the logistics rules that are not yet stored with the other alerts.*
 
 **The app**
 - **The cause finder tells a vendor slowdown from a master data error** (A6): 41% to 98% on factories never looked at.
@@ -737,7 +775,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 - Four clean-up bugs were fixed: the answer-style setting, sign-out clearing the radar's session keys, the bridge text always saying OTIF, and the radar not writing its cost to the usage log.
 
 **The tests and tools**
-- About 1,476 tests, up from 932 after the first simulations.
+- About 1,502 tests, up from 932 after the first simulations.
 - A shared **safe box** for anything that drives the real app.
 - A judge that reads saved state, and marks written before every run.
 - Reports that say why (a refusal, an estimated token count, a subset run).

@@ -1,6 +1,6 @@
 # ruff: noqa: E501  (long lines are kept on purpose: every line is explained in plain words)
 """
-evaluation/toolcall_cases.py - 34 questions with a known right way to use 17 of the 26 tools (the nine newest have no case yet).
+evaluation/toolcall_cases.py - 34 questions with a known right way to use 17 of the 27 tools (the ten newest have no case yet).
 
 THE SPRINT 2 IDEA (Part 4: evaluating tool calling): check three levels, with plain code, no judge model:
     1. did the AI call the RIGHT TOOLS (in the right order)?

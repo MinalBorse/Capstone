@@ -269,3 +269,32 @@ BRIEFING = {
     "max_seconds_p95": 3.0,
 }
 # NOT marks, only reported: how many orders are flagged per week, how many stocks get advice, and the length of a briefing.
+
+
+# ---------------------------------------------------------------------------
+# BATCH C: THE LOGISTICS DATA AND THE THREE LOGISTICS ALERTS (written 2026-11-25 17:35 UTC, BEFORE radar/logistics_alerts.py existed)
+# THE DATA (slice 5). The generator gained two columns on deliveries (carrier, delivery_date) and two optional incidents, I8 (one carrier takes longer) and I9 (one carrier charges
+# more per unit), none of which draws a random number. PROOF, made before anything else: the dev, held-out and validation datasets regenerated with the new generator are identical
+# to the old ones in every existing table, column and value, and in every answer key; only the two new columns were added.
+# THE ALERTS (slice 6), judged on NEW logistics factories (the practice plan plus the customer hold I7, the slower carrier I8 and the dearer carrier I9, with random customers, carriers and
+# dates): tuning seeds 3001-3008, confirmation seeds 4001-4012, a replay of every day with the same cooldown as the other alerts. The rules, with their settings FIXED HERE:
+#   CARRIER_DELAY      per carrier: mean days from shipping to delivery of the last 14 days (deliveries already delivered) at least 1.0 day above that of the 90 days before; 10+ recent, 30+ baseline
+#   FREIGHT_COST_JUMP  per carrier: freight cost per unit shipped in the last 14 days at least 15% above that of the 90 days before; 10+ recent, 30+ baseline
+#   BACKLOG_AGE        per customer: at least 3 open orders older than 14 days, and at least 3 times the median over all customers (so a shortage that hits everybody does not raise it)
+# A HIT is an alert of the right type for the right entity first raised between the start and the end of the incident's window. A FALSE ALARM is an alert of one of these three types that no
+# logistics incident explains. The existing rules and scoring are NOT touched: these rules have their own registry (radar/logistics_alerts.py).
+# ---------------------------------------------------------------------------
+LOGISTICS = {
+    "tuning_seeds": (3001, 3008),
+    "confirm_seeds": (4001, 4012),
+    "min_recall": 0.80,  # of all planted logistics incidents (I7, I8, I9), at least 80% get a hit
+    "min_recall_each": 0.60,  # and each of the three kinds gets at least 60%
+    "max_false_alarms_per_factory": 2.0,  # over a whole replay of 457 days
+    "max_median_days_to_detect": 14,  # from the start of the incident to the first alert
+    "max_seconds_per_day": 0.5,  # the three rules for one day of one factory
+}
+
+# AMENDMENT to LOGISTICS (2026-11-25, after the first measurement and BEFORE any confirmation run): the first version of BACKLOG_AGE (at least 3 stale orders and 3 times the median over all
+# customers) raised 16 false alarms in a single factory, 14 of them in the natural summer backlog, when a few customers reach 3 by chance. On the TUNING factories only (seeds 3001-3008) a small
+# sweep of "stale orders" x "share of all stale orders" gave: 3 and one half finds all 8 held customers with 0.00 false alarms per factory and a median of 11 days. That setting was adopted.
+# The carrier and freight rules, and ALL the marks above, were NOT changed. The first result stays on record in docs/SIMULATION_AND_TESTING_LOG.md (A16).

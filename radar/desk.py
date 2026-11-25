@@ -35,6 +35,7 @@ from radar import (
     detectors,
     impact,
     inventory,
+    logistics_alerts,
     notice,
     privacy,
     purchasing,
@@ -377,6 +378,20 @@ def get_daily_briefing_impl(ctx: RadarContext, as_of: str = "") -> str:
     )
 
 
+def get_logistics_alerts_impl(ctx: RadarContext, as_of: str = "") -> str:
+    """Which of the three logistics rules fire on a day: a slower carrier, a dearer carrier, one customer's backlog (Logistics and admins)."""
+    if ctx.department not in ("Logistics", "All"):
+        return "ERROR: this tool is for the Logistics department."
+    try:
+        day = purchasing.as_timestamp(as_of or config.SIM_TODAY)
+    except ValueError as error:
+        return f"ERROR: {error}"
+    tables = _tables()
+    return logistics_alerts.alerts_as_text(
+        logistics_alerts.run_logistics_detectors(tables, day), day, tables
+    )
+
+
 # ---------------------------------------------------------------------------
 # LAYER 2: what the AI sees (the docstring is the AI's manual)
 # ---------------------------------------------------------------------------
@@ -519,6 +534,14 @@ def get_daily_briefing(runtime: ToolRuntime, as_of: str = "") -> str:
 
 
 @tool
+def get_logistics_alerts(runtime: ToolRuntime, as_of: str = "") -> str:
+    """Show which of the three logistics rules fire on a day: a carrier taking clearly longer to deliver, a carrier charging clearly more per unit, and one customer with several orders waiting
+    14 days or more that are most of all such orders. Each compares the last 14 days with the 90 days before. A rule that fires says where to look; it does not say why. Say so.
+    If the data has no carrier columns the carrier rules stay silent and the answer says so. as_of is optional (YYYY-MM-DD, default today)."""
+    return get_logistics_alerts_impl(runtime.context, as_of)
+
+
+@tool
 def compare_scenarios(runtime: ToolRuntime) -> str:
     """Show all the what-if scenarios run in this conversation, side by side. Use it when the user wants to compare scenarios."""
     return whatif.scenarios_as_text(runtime.state.get("scenarios", []))
@@ -541,4 +564,5 @@ DESK_TOOLS = [
     get_readiness,
     get_inventory_advice,
     get_daily_briefing,
+    get_logistics_alerts,
 ]

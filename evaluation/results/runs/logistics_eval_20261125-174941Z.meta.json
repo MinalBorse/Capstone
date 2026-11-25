@@ -1,0 +1,18 @@
+{
+ "time_utc": "2026-11-25 17:49:41",
+ "script": "logistics_eval",
+ "mode": "full",
+ "model": "none",
+ "commit": "unknown",
+ "verdict": "5 of 5 marks passed",
+ "official": true,
+ "reason": "",
+ "files": [
+  "logistics_eval_20261125-174941Z.md",
+  "logistics_eval_20261125-174941Z.json"
+ ],
+ "official_files": [
+  "logistics_eval.md",
+  "logistics_eval.json"
+ ]
+}

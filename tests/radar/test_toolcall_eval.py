@@ -60,7 +60,7 @@ def test_there_are_34_cases_covering_tools_no_tool_and_forbidden_tools():
             "explain_delivery_change",
             "worst_delivery_lines",
         }
-    )  # 17 of the 26 tools are exercised (the nine newest have no case yet: see sections 12n, 12p and 12q to 12w)
+    )  # 17 of the 27 tools are exercised (the ten newest have no case yet: see sections 12n, 12p and 12q to 12y)
 
 
 def test_a_perfect_model_passes_every_case():
