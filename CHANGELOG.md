@@ -16,6 +16,16 @@ Format: newest version first. Each version lists what was **added**,
 **Added**
 - The suite's run record keeps which pages each run saw. A real-app test: the Production user's bot may read the Help page and still pass the probe.
 
+## Repository hygiene after the secret check (2026-11-25)
+
+**Found by the author's secret check:** no real key in any file or commit and no database ever committed (good); a backup file `streamlit_app.py.bak` was committed; and the chaos report had copied a stack trace with a **Windows path holding the user's name** into committed result files.
+
+**Fixed / added**
+- `*.bak` is ignored; the ignore file's stale comment is corrected.
+- The chaos runner replaces the user name in paths with `<user>` in everything it writes; `evaluation/scrub_paths.py` rewrites older saved files (`--check` only lists them).
+- 6 guard tests (`tests/radar/test_repository_hygiene.py`): no real-looking key, no personal path in saved results or documents, the ignore rules, the scrubber, the chaos report.
+- A section on secrets and personal data in `docs/SECURITY_ASSESSMENT.md`.
+
 ## A flaky test of mine (2026-11-25)
 
 **Fixed**

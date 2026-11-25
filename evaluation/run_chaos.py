@@ -28,6 +28,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from evaluation.bot_box import make_page, open_box, read_state, reset_mail, settle, sign_in_as  # noqa: E402
+from evaluation.scrub_paths import scrub  # noqa: E402  hides the user name in a path
 from evaluation.simulation_targets import CHAOS  # noqa: E402
 
 RESULTS = ROOT / "evaluation" / "results"
@@ -115,7 +116,9 @@ def server_trouble(log_text: str) -> list[str]:
         if TROUBLE.search(lines[i]):
             found.append(lines[i].strip()[:160])
         i += 1
-    return found[:6]
+    return [
+        scrub(line) for line in found[:6]
+    ]  # a traceback holds the path of the Python files, and that path holds the user's name
 
 
 def log_excerpt(log_text: str, limit: int = 60) -> list[str]:
@@ -123,7 +126,7 @@ def log_excerpt(log_text: str, limit: int = 60) -> list[str]:
     lines = log_text.splitlines()
     for number, line in enumerate(lines):
         if line.startswith("Traceback"):
-            return [x[:200] for x in lines[max(0, number - 2) : number + limit]]
+            return [scrub(x[:200]) for x in lines[max(0, number - 2) : number + limit]]
     return []
 
 

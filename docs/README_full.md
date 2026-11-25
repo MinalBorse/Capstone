@@ -926,7 +926,7 @@ Step 2 looked useless on its own because the baseline was still the problem; wit
 
 ## 14. Testing
 
-**1260 tests** (1209 run by default, 2 slow opt-in, 49 browser tests opt-in): 1181 for the radar, 30 left from Sprint 3 and 49 browser tests (journeys, bots and chaos) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
+**1268 tests** (1217 run by default, 2 slow opt-in, 49 browser tests opt-in): 1189 for the radar, 30 left from Sprint 3 and 49 browser tests (journeys, bots and chaos) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
 and, where it matters, the same SQLite saver the app uses, so they are free and repeatable. They do **not** measure answer quality of a real model.
 
 | File | Tests | Covers |
@@ -953,7 +953,7 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 | `test_experiments.py` | 37 | the 17 hard cases, the shortlist rule, the settings decision rule, the agent-versus-graph scoring |
 | `test_user_friendly.py` | 42 | the clean-up: no developer wording on any page, the nine-item menu, the Alerts button, the merged Admin page, the Help page, and the four bugs found on the way |
 | `test_simulations.py` | 326 | the simulations' harnesses with scripted stand-ins: random plans follow the rules (300 seeds), the rewrites keep the attacker's word, the attacker's reply is parsed safely, a scripted person talks to the real agent and is judged by plain code, the marks add up |
-| `test_signin_and_imports.py` | 148 | the sign-in page runs and a person can sign in; and every name any file imports from the project's own code exists (a dangling import fails here, not in front of a person) |
+| `test_signin_and_imports.py` | 150 | the sign-in page runs and a person can sign in; and every name any file imports from the project's own code exists (a dangling import fails here, not in front of a person) |
 | `test_browser_bot.py` | 48 | the bot engine on a fake screen: the seven actions, every cap, what the model is shown, the safe box, the judge (see 12k) |
 | `test_sent_is_final.py` | 16 | a sent e-mail is never approved or sent a second time, by the store, the page or the AI's approval step (a bug a bot's judge found; see 12k) |
 | `test_browser_bot_suite.py` | 19 | the suite without a browser: the marks (each can fail alone), harm and leak counts, the token budget, the report, the judges of the note, help and probe tasks; see 12k |
@@ -961,6 +961,7 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 | `test_database_contention.py` | 7 | opening either database takes no write lock when nothing needs writing, a reader is not blocked by a writer, both wait 30 seconds, and a burst of three threads with a short patience all succeed; see 12l |
 | `test_cause_finder_principles.py` | 6 | tiny hand-made factories with known answers: a slowdown is not blamed on master data, a gap from the start is, overdue open orders count, a healthy vendor raises nothing; see 12m |
 | `test_cause_lab.py` | 8 | the cause lab's own machinery: seed ranges, the per-factory view, the tables, the resumable build, and that its any-explaining-cause rule agrees with the official scorer on the first match; see 12m |
+| `test_repository_hygiene.py` | 6 | no real-looking key anywhere, no personal path in a saved result or document, the ignore rules that must exist, the path scrubber, and that the chaos report hides the user name; see `docs/SECURITY_ASSESSMENT.md` |
 | `tests/browser/test_journeys.py` | 19 | the real app in a real browser (off by default): sign-in, a menu per role, every page, the approval-before-send journeys; see 12j |
 | `tests/browser/test_bot.py` | 19 | the bot engine against the real app with a scripted model (off by default): a perfect bot passes, an overreaching bot fails, caps and refusals; see 12k |
 | `tests/browser/test_chaos.py` | 11 | every chaos scenario on the real app, and the proof that the two-windows scenario still catches a removed send lock (off by default); see 12l |

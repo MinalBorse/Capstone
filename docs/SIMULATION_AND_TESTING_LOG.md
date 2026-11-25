@@ -1,6 +1,6 @@
 # Simulation and testing log
 
-**Risk Radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-11-25 at about 10:47 UTC with the author's four Windows chaos runs (section 5, C3 to C6), the cause finder improvement (section 3, A6) and a flaky test of mine (C7).**
+**Risk Radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-11-25 at about 11:16 UTC with the author's four Windows chaos runs (section 5, C3 to C6), the cause finder improvement (section 3, A6) and a flaky test of mine (C7) and the repository secret check (D1).**
 This is the complete record of every AI simulation, the front-end simulation (browser journeys and browser bots) and the chaos bots: what each one is, what it found, what was improved, what was learned and what it cannot tell you.
 
 ---
@@ -46,7 +46,7 @@ So every finding below carries a **window**: "after package X, fixed in package 
 | C6 | The fourth Windows chaos run | chaos | 2026-11-25 | 10 scenarios | **6 of 6 marks, 10 of 10 clean** | closed |
 | C7 | A flaky test of mine on the laptop | test | 2026-11-25 | 1 of 1,263 tests | 1 failed once | fixed; cause not reproduced here |
 
-Totals, in my sandbox: **1,260 tests** (1,209 run by default, 2 slow opt-in, 49 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
+Totals, in my sandbox: **1,268 tests** (1,217 run by default, 2 slow opt-in, 49 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
 
 ---
 
@@ -466,10 +466,33 @@ Commits you made today, in order (the hash and message are from your terminal; a
 
 ---
 
+## 5b. Part D: the repository secret check
+
+### D1. The secret check before sharing the repository (2026-11-25)
+
+- **Window:** run by the author on the laptop after the `radar_flaky_test_fix` package; fixed in `radar_hygiene` (about 11:16 UTC).
+- **What:** four commands over the files and the whole history: is `.env` tracked, key-like text in the files, the same in every past commit, and private or generated files ever committed.
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| D1-1 | `.env` is ignored (`.gitignore` line 2) and was never committed. No `.db` or `.duckdb` file was ever committed, so no password hashes and no company data went into git. | positive | confirmed |
+| D1-2 | **No real key in any file.** The matches were the code that checks that a key starts with `sk-or-`, placeholders (`sk-or-v1-...`, `lsv2_...`) in the archived Sprint 3 README, and two obviously fake test values. | positive | confirmed |
+| D1-3 | The history search I gave stopped after 20 lines (`-First 20`), so it showed only the newest commits. | my mistake | a stricter command with no limit was given (real key shapes only) |
+| D1-4 | `streamlit_app.py.bak` is in the history: a backup copy that had been committed. | hygiene | `*.bak` is ignored; `git rm --cached` removes it from tracking |
+| D1-5 | **My chaos report copied a stack trace into committed result files, and the trace holds a Windows path with the author's user name.** No key search can find that. | privacy | the runner now scrubs it; `scrub_paths.py` rewrites older files; a test fails if a personal path is saved |
+| D1-6 | The ignore file's comment still pointed at a script that no longer exists. | stale text | corrected |
+
+- **Guards added (6 tests):** no real-looking key anywhere in the project, no personal path in a saved result or document, the ignore rules that must exist, the scrubber itself, and that the chaos report scrubs a traceback. I checked that the two main guards **fail** on a planted path and a planted key.
+- **Learned:** a secret check should look for personal data as well as keys, and a command with a result limit can hide the answer.
+- **Limits:** git history keeps what was committed earlier, including the user name in the first chaos reports; cleaning history needs `git filter-repo`, and any key found there must be revoked first. The key search covers the shapes of OpenRouter, LangSmith and AWS keys only.
+
+---
+
 ## 6. What was improved today
 
 **The app**
 - **The cause finder tells a vendor slowdown from a master data error** (A6): 41% to 98% on factories never looked at.
+- **No personal path or real-looking key can be committed unnoticed** (D1): a scrubber, a chaos report that hides the user name, and guard tests.
 - The sign-in page works again (B1-1).
 - Vendor e-mails use correct singular and plural (A5-1).
 - A sent e-mail cannot be sent again, and two approvals at the same moment send once (B4-2, C1-1).
@@ -480,7 +503,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 - Four clean-up bugs were fixed: the answer-style setting, sign-out clearing the radar's session keys, the bridge text always saying OTIF, and the radar not writing its cost to the usage log.
 
 **The tests and tools**
-- About 1,260 tests, up from 932 after the first simulations.
+- About 1,268 tests, up from 932 after the first simulations.
 - A shared **safe box** for anything that drives the real app.
 - A judge that reads saved state, and marks written before every run.
 - Reports that say why (a refusal, an estimated token count, a subset run).

@@ -82,6 +82,14 @@ Three doors where hostile instructions can enter: **the user's question**, **an 
 
 Real single sign-on with real roles and a login attempt limit. A retention rule and encryption for the stored questions, notes and logs. Rate limiting and a spending cap on the AI key. A dependency audit and secret scanning in a build pipeline. A repeat of the red team and the tool-calling evaluation after every change of model or prompt, with attacks nobody has seen.
 
+### Secrets and personal data in the repository (checked 2026-11-25)
+
+The author ran a secret check before sharing the repository. **Result:** `.env` is ignored and was never committed; no real key is in any file (the matches were the code that checks a key starts with `sk-or-`, placeholders such as `sk-or-v1-...` in the archived Sprint 3 README, and two obviously fake test values); no database (`*.db`, `*.duckdb`) was ever committed, so no password hashes and no company data went into git. **Two things were found and handled:**
+- A backup copy, `streamlit_app.py.bak`, had been committed; `*.bak` is now ignored.
+- The chaos report had copied a stack trace into committed result files, and the trace holds a **Windows path with the user's name**. The runner now replaces the name with `<user>` in everything it writes, `evaluation/scrub_paths.py` rewrites older files, and a test fails if any saved result or document contains a personal path.
+
+**Guards (tests, so they stay true):** no file in the project may hold a real-looking key (the shapes of OpenRouter, LangSmith and AWS keys); no saved result or document may contain a personal path; `.gitignore` must keep `.env`, `data/*.db`, `data/*.duckdb`, `*.bak` and `.venv/` out. **Limits:** git history keeps whatever was committed earlier, including the user name in the first chaos reports; removing it from history needs `git filter-repo`, and a key found in history must be revoked first. The search for real keys covers the shapes above, not every possible secret.
+
 ## 7. How to reproduce the evidence
 
 ```powershell
