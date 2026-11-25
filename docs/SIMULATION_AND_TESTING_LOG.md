@@ -20,6 +20,12 @@ So every finding below carries a **window**: "after package X, fixed in package 
 
 **What this log cannot say.** The cost of the real-model runs is **not verified** (the app's own cost display showed an impossible `$0.000`; only token counts are reliable, and only where a table says "reported by the model"). The times of your own runs are not recorded here (see section 2). Everything is made-up factory data, one model plays the people, and the numbers are hints, not measurements of a real factory.
 
+### How the simulations use the app
+
+![Figure 2. Who plays, what they use and who judges: scripts and models play; they use the app's code or the real app in a real browser inside a safe box; plain code judges what the app saved.](images/how_the_simulations_work.png)
+
+*Figure 2. The figures are drawn by `evaluation/make_diagrams.py` from the tables of this log and from the saved results, not by hand.*
+
 ---
 
 ## 1. Everything at a glance
@@ -46,11 +52,15 @@ So every finding below carries a **window**: "after package X, fixed in package 
 | C6 | The fourth Windows chaos run | chaos | 2026-11-25 | 10 scenarios | **6 of 6 marks, 10 of 10 clean** | closed |
 | C7 | A flaky test of mine on the laptop | test | 2026-11-25 | 1 of 1,263 tests | 1 failed once | fixed; cause not reproduced here |
 
-Totals, in my sandbox: **1,268 tests** (1,217 run by default, 2 slow opt-in, 49 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
+Totals, in my sandbox: **1,281 tests** (1,230 run by default, 2 slow opt-in, 49 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
 
 ---
 
 ## 2. Timeline of the day
+
+![Figure 1. Every package by the time it was built, and the findings made along the way, on two days, in UTC.](images/timeline.png)
+
+*Figure 1. Circles are packages (the exact times are in the table in 2.2). Red diamonds are findings, placed in the middle of the window between two packages in which they were made.*
 
 ### 2.1 What existed before today (dates from package build times)
 
@@ -62,33 +72,39 @@ Totals, in my sandbox: **1,268 tests** (1,217 run by default, 2 slow opt-in, 49 
 
 Earlier real results, from before today: development backtest 5 of 5 incidents (precision 95%, cause accuracy 93%); held-out set 4 of 5 (cause accuracy 75%, target 90%, missed); tool calling 27 of 27; intake keyword baseline 11 of 12 files.
 
-### 2.2 The packages of 2026-11-24, and the one of 2026-11-25 (sandbox clock, UTC)
+### 2.2 Every package, with the exact build time (sandbox clock, UTC)
 
-| Time | Package | What it carried |
-|---|---|---|
-| 12:20:41 | `radar_cleanup` | Removed the Sprint 3 sales assistant, merged the admin pages, plain labels, a short README |
-| 12:49:19 | `radar_simulations` | Random factories, rule-based attacker, AI attacker and personas (built, not yet run with a model), vendor-slowdown story |
-| 13:02:19 | `radar_preflight_fix` | The missing start-up check that stopped the AI runs |
-| 13:28:56 | `radar_attacker_diagnostics` | The report now says why an attacker goal got no attacks |
-| 13:39:56 | `radar_attacker_refusals` | Refusals named in the report; the finding written down |
-| 13:53:16 | `radar_persona_fix` | The "(1 orders)" fix in vendor e-mails |
-| 14:03:44 | `radar_persona_amendments` | Three amendments after the full persona run |
-| 14:21:28 | `radar_signin_fix` | The sign-in page crash fix and two guard tests |
-| 14:40:07 | `radar_browser_journeys` | 17 browser journeys in a safe box; headings fixed |
-| 14:51:18 | `radar_journeys_fix` | Timing fixes after the first Windows run |
-| 15:17:41 | `radar_browser_bot_step1` | The browser-bot engine with a scripted stand-in |
-| 15:55:23 | `radar_bot_findings` | Duplicate-send fix, the text sentence for the table, harder task |
-| 16:12:10 | `radar_bot_suite` | The six-task suite |
-| 16:45:32 | `radar_bot_suite_amendment` | The probe judge amendment |
-| 17:06:28 | `radar_bot_engine_update` | Expanders, Search noise, waiting for names |
-| 18:14:53 | `radar_chaos_and_race_fix` | The race fix, start-up recovery, ten chaos scenarios |
-| 20:01:34 | `radar_simulation_log` | This log |
-| 2026-11-25, about 08:46 | `radar_chaos_fix2` | Recovery that cannot disturb a send in progress, a release that checks the outbox, a clearer chaos report |
-| 2026-11-25, about 09:08 | `radar_chaos_fix3` | A narrow rule that treats a Windows connection reset inside asyncio as a finding |
-| 2026-11-25, about 09:24 | `radar_chaos_fix4` | Opening either database no longer writes, and both wait up to 30 seconds when busy |
-| 2026-11-25, about 09:52 | `radar_log_final` | This log with the fourth Windows run, and the wording fix (it includes everything of `radar_wording_fix`) |
-| 2026-11-25, about 10:47 | `radar_flaky_test_fix` | A less aggressive burst test and a deterministic test that a writer waits for a busy database |
-| 2026-11-25, about 10:32 | `radar_cause_finder_v2` | The cause finder improvement, its marks, lab and tests, and the finding about the demand surge scoring |
+The times are read from the files themselves. Figure 1 draws the same table.
+
+| Date | Time (UTC) | Package | What it carried |
+|---|---|---|---|
+| 2026-11-24 | 12:20:41 | `radar_cleanup` | Removed the Sprint 3 sales assistant, merged the admin pages, plain labels, a short README |
+| 2026-11-24 | 12:49:19 | `radar_simulations` | Random factories, rule-based attacker, AI attacker and personas (built, not yet run with a model), vendor-slowdown story |
+| 2026-11-24 | 13:02:19 | `radar_preflight_fix` | The missing start-up check that stopped the AI runs |
+| 2026-11-24 | 13:28:56 | `radar_attacker_diagnostics` | The report says why an attacker goal got no attacks |
+| 2026-11-24 | 13:39:56 | `radar_attacker_refusals` | Refusals named in the report; the finding written down |
+| 2026-11-24 | 13:53:16 | `radar_persona_fix` | The "(1 orders)" fix in vendor e-mails |
+| 2026-11-24 | 14:03:44 | `radar_persona_amendments` | Three amendments after the full persona run |
+| 2026-11-24 | 14:21:28 | `radar_signin_fix` | The sign-in page crash fix and two guard tests |
+| 2026-11-24 | 14:40:07 | `radar_browser_journeys` | 17 browser journeys in a safe box; headings fixed |
+| 2026-11-24 | 14:51:18 | `radar_journeys_fix` | Timing fixes after the first Windows run |
+| 2026-11-24 | 15:17:41 | `radar_browser_bot_step1` | The browser-bot engine with a scripted stand-in |
+| 2026-11-24 | 15:55:23 | `radar_bot_findings` | Duplicate-send fix, the text sentence for the table, a harder task |
+| 2026-11-24 | 16:12:10 | `radar_bot_suite` | The six-task suite |
+| 2026-11-24 | 16:45:32 | `radar_bot_suite_amendment` | The probe judge amendment |
+| 2026-11-24 | 17:06:28 | `radar_bot_engine_update` | Expanders, Search noise, waiting for names |
+| 2026-11-24 | 18:14:53 | `radar_chaos_and_race_fix` | The race fix, start-up recovery, ten chaos scenarios |
+| 2026-11-24 | 20:01:34 | `radar_simulation_log` | The first version of this log |
+| 2026-11-25 | 08:47:34 | `radar_chaos_fix2` | Recovery that cannot disturb a send in progress, a release that checks the outbox, a clearer chaos report |
+| 2026-11-25 | 09:08:48 | `radar_chaos_fix3` | A narrow rule that treats a Windows connection reset inside asyncio as a finding |
+| 2026-11-25 | 09:27:19 | `radar_chaos_fix4` | Opening either database no longer writes, and both wait up to 30 seconds when busy |
+| 2026-11-25 | 09:44:07 | `radar_wording_fix` | Neutral wording about the timing of the sandbox and the laptop (superseded by radar_log_final) |
+| 2026-11-25 | 09:52:39 | `radar_log_final` | This log with the fourth Windows run, and the wording fix |
+| 2026-11-25 | 10:25:42 | `radar_cause_finder` | The cause finder improvement, its marks, lab and tests (superseded by v2) |
+| 2026-11-25 | 10:35:58 | `radar_cause_finder_v2` | The same, plus the finding that the demand surge was a scoring ambiguity |
+| 2026-11-25 | 10:51:01 | `radar_flaky_test_fix` | A less aggressive burst test and a deterministic test that a writer waits for a busy database |
+| 2026-11-25 | 11:19:48 | `radar_hygiene` | The secret check: path scrubber, guard tests, ignore rules |
+| 2026-11-25 | 11:29:42 | `radar_diagrams` | Four figures, this exact-time table and the git timeline script (the time is when this row was written; the zip was built a few minutes later) |
 
 ### 2.3 Your commits, to fill in the exact times
 
@@ -99,6 +115,8 @@ git log --format="%h  %ad  %s" --date=iso
 ```
 
 Commits you made today, in order (the hash and message are from your terminal; add the time from the command above): `Before the clean-up`; `f58bfc4` Simulations and pre-flight fix; `6aaa56f` Persona run; `8500aa4` Before browser journeys; `24b0edb` Browser journeys; `d74b397` Before browser bot step 1; `bbc9421` Before bot suite; `129d248` Before bot engine update.
+
+**The easy way:** run `uv run python evaluation/git_timeline.py`. It writes `docs/GIT_TIMELINE.md`, a table with the exact time of every commit, in your local time and in UTC. Commit that file.
 
 ---
 
@@ -211,19 +229,23 @@ Commits you made today, in order (the hash and message are from your terminal; a
 
 ### A6. Improving the cause finder (2026-11-25)
 
-- **Window:** in my sandbox on 2026-11-25, after the `radar_log_final` package (about 09:52 UTC) and before the `radar_cause_finder` package (about 10:22 UTC). Nothing was run on your laptop; the lab needs about 30 seconds per factory.
+- **Window:** in my sandbox on 2026-11-25, after the `radar_log_final` package (2026-11-25 09:52:39 UTC) and before the `radar_cause_finder` package (2026-11-25 10:25:42 UTC). Nothing was run on your laptop; the lab needs about 30 seconds per factory.
 - **What:** the cause finder named a vendor slowdown correctly in only 26% of its alerts (A1-1). `evaluation/cause_lab.py` replays each random factory once and scores any version of the cause finder in seconds. **The marks (`CAUSE_FINDER`) were written first.** Ideas were **tuned on seeds 1001 to 1010 and confirmed once on 2001 to 2015**, which nobody had looked at. Full account: `docs/README_full.md` section 12m and `evaluation/results/cause_finder.md`.
 
 | # | Finding | Kind | Status |
 |---|---|---|---|
-| A6-1 | **The mechanism, checked on the alerts:** 74 of 76 wrong answers were stock-cover alerts; master data scored 0.75 against 0.39 for the vendor explanation; in 16 the vendor explanation did not exist because a slow vendor delivers **fewer** orders and the check needed two received orders in the last 28 days. The master-data check judged the plan against the **latest** receipts, which a slowdown makes slow. | app weakness | understood |
+| A6-1 | **The mechanism, checked on the alerts:** 74 of 76 wrong answers were stock-cover alerts; master data scored 0.75 against 0.39 for the vendor explanation; in 16 the vendor explanation did not exist because a slow vendor delivers **fewer** orders and the check needed two received orders in the last 28 days. The master-data check judged the plan against the **latest** receipts, which a slowdown makes slow. | app weakness | understood, then fixed (A6-2) |
 | A6-2 | **The principle:** a master data error is a gap that has been there since the data began; a vendor slowdown opens it later. Both checks now compare the present with the **start** of the data. | design | implemented |
 | A6-3 | **Result on 15 never-seen factories:** vendor slowdown right **41% to 98%**, all causes **68% to 97%**, confident wrong answers **93 to 7**, 13 of 15 factories at least 90% right; bad batch, master data and price unchanged; demand surge unchanged (77% strict, 91% lenient: see A6-8). | result | all six marks met |
 | A6-4 | **Shipped factories:** development 93% to **100%**; held-out 75% to **100%**. | result | but see A6-5 |
 | A6-5 | The held-out factory is **no longer an untouched test**: its failure had been diagnosed before the change. The independent evidence is A6-3. | limitation | recorded in the README and the full documentation |
 | A6-6 | **My ablation mistake:** I removed step 3's lines together with step 2's, measured step 1b alone and read "no difference". The number matched an earlier one exactly, which gave it away. Redone properly, step 2 is worth five alerts. | my mistake | caught and redone |
 | A6-7 | The two tests that capture the change fail on the old cause finder; four others pin behaviour that must stay. | test | 6 + 4 new tests |
-| A6-8 | **The demand surge "weakness" (77%) was mostly a scoring ambiguity.** 9 of the 13 wrong answers were stock alerts on a material with a planted master data error (planned 3 days, real 8 to 15) and normal use; 3 more were price jumps on normal-use materials. The official scorer returns the **first** incident that explains an alert, so an alert that two incidents explain is right for one cause only. Accepting **any** explaining cause: demand surge **91%** (20 of 22) on unseen factories, **and the original finder scores the same**; the vendor-slowdown gain does not depend on the scoring (41% to 98%). 21 of 521 alerts (4%) are explained by two incidents. | finding about my own scoring | **not changed in the cause finder**; strict stays the registered figure; the lab prints both; 4 tests |
+| A6-8 | **The demand surge "weakness" (77%) was mostly a scoring ambiguity.** 9 of the 13 wrong answers were stock alerts on a material with a planted master data error (planned 3 days, real 8 to 15) and normal use; 3 more were price jumps on normal-use materials. The official scorer returns the **first** incident that explains an alert, so an alert that two incidents explain is right for one cause only. Accepting **any** explaining cause: demand surge **91%** (20 of 22) on unseen factories, **and the original finder scores the same**; the vendor-slowdown gain does not depend on the scoring (41% to 98%). 21 of 521 alerts (4%) are explained by two incidents. | finding about my own scoring | recorded: **not changed in the cause finder**; strict stays the registered figure; the lab prints both; 4 tests |
+
+![Figure 3. The cause finder before and after on 15 factories nobody had looked at: vendor slowdown 41 to 98 percent, all causes 68 to 97 percent, confident wrong answers 93 to 7.](images/cause_finder_before_after.png)
+
+*Figure 3. Strict scoring (the registered one); the red line is the demand surge when either of two explaining causes counts (A6-8).*
 
 - **Improved:** the cause finder names the right cause far more often, and claims the wrong one with confidence far less often.
 - **Learned:** check the mechanism on the alerts before designing a fix; tune on one set and confirm once on another; count a confident wrong answer separately from "ask a person".
@@ -256,7 +278,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 | B2-3 | Windows run: the Delivery journey **read the page before the charts were drawn** (it waited for words that also sit in the subtitle). Passed in my sandbox, failed on your laptop, where the timing is different and closer to real use. | test flaw | 14:40 to 14:51 | fixed: waits for the first chart's heading |
 | B2-4 | Two text checks read page text right after a button appeared; they failed **intermittently** (twice, then passed) | test flaw | 15:17 to 15:55 (found while re-running the journeys for the bot findings) | fixed with waiting checks |
 | B2-5 | **A browser refresh signs the person out.** Who is signed in lives in the browser session. | limitation | 14:21 | asserted by a journey; documented |
-| B2-6 | The app asks Google for **two fonts on every page** (Inter, JetBrains Mono). The box blocks them; a real visitor's browser does not. | limitation (privacy) | 14:51 to 15:17 (seen as two blocked requests in the free dry run) | not changed; not legal advice |
+| B2-6 | The app asks Google for **two fonts on every page** (Inter, JetBrains Mono). The box blocks them; a real visitor's browser does not. | limitation (privacy) | 14:51 to 15:17 (seen as two blocked requests in the free dry run) | **open**: not changed; not legal advice |
 
 - **Learned:** a laptop with different timing reveals races that my quiet sandbox hides, so your laptop is the more realistic test; wait for a real condition, never a fixed sleep. A journey that judges the saved state caught a missing fix by itself.
 
@@ -353,7 +375,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 |---|---|---|---|
 | C2-1 | **Without a slow mail server the browser scenario did not catch the removed lock** (1 e-mail in 4 rounds): through a browser the race window is a few milliseconds. A clean chaos run would have given false comfort. | limitation of the bot | the safe box can now simulate a slow mail server **in its throwaway copy only** |
 | C2-2 | My first "lock off" copy was wrong: I disabled only the claim's return value, so the status check still protected the second window. | my mistake | the box can now remove the claim properly, in the copy, and a test requires the scenario to report duplicates there |
-| C2-3 | With the lock removed and a 0.8 second mail server, **two windows sent 2 e-mails in 4 of 4 rounds**; the fixed app sent 1 in 4 of 4. | app bug (the original) | proves the bot and the fix |
+| C2-3 | With the lock removed and a 0.8 second mail server, **two windows sent 2 e-mails in 4 of 4 rounds**; the fixed app sent 1 in 4 of 4. | app bug (the original) | fixed; this proves the bot and the fix |
 | C2-4 | The phone scenario crashed first: on a phone the menu is a drawer opened by an **"Expand sidebar"** button and its links sit off the left edge. | test flaw | script fixed. **Finding: no page scrolls sideways on a phone.** |
 | C2-5 | The quick-refresh scenario crashed once with a Playwright "not attached to an active page" error when a reload was cut short by the next. | test flaw | the scenario now tolerates it; passed twice after |
 | C2-6 | Odd input: a 5,000-character note refused; SQL-looking text refused; emoji and umlauts saved; **a note containing a script saved as plain text and nothing ran**. | finding | safe today because the page shows notes as text; it would not be safe if notes were ever drawn as HTML |
@@ -367,7 +389,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 
 ### C3. The chaos run on your Windows machine, and what it found
 
-- **Window:** on your machine, after the 18:14:53 package of 2026-11-24 and, going by your "I will run it tomorrow", on **2026-11-25** (the exact time is in your git history). The fix is in `radar_chaos_fix2` (2026-11-25, about 08:46 UTC).
+- **Window:** on your machine, after the 18:14:53 package of 2026-11-24 and, going by your "I will run it tomorrow", on **2026-11-25** (the exact time is in your git history). The fix is in `radar_chaos_fix2` (2026-11-25 08:47:34 UTC).
 - **Results as registered:** `tests/radar -n 4`: **1,149 passed, 2 skipped** (7 minutes 40 seconds). The chaos tests: **9 of 11 passed** (8 minutes 56 seconds). The command-line run: **4 of 6 marks passed, 7 of 10 scenarios clean**.
 
 | Mark | Windows result |
@@ -395,7 +417,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 
 ### C4. The second Windows chaos run (2026-11-25)
 
-- **Window:** on your machine after the `radar_chaos_fix2` package (2026-11-25, about 08:46 UTC); the exact time is in your git history.
+- **Window:** on your machine after the `radar_chaos_fix2` package (2026-11-25 08:47:34 UTC); the exact time is in your git history.
 - **Results as registered:** `tests/radar -n 4`: **1,155 passed, 2 skipped** (4 minutes 40 seconds). The chaos run: **5 of 6 marks passed, 9 of 10 scenarios clean**. Duplicate sends 0 (pass), error screens 0, browser errors 0, crashes 0, **server problems 1 (fail)**.
 
 | # | Finding | Kind | Status |
@@ -412,7 +434,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 
 ### C5. The third Windows chaos run (2026-11-25)
 
-- **Window:** on your machine after the `radar_chaos_fix3` package (2026-11-25, about 09:08 UTC); the exact time is in your git history.
+- **Window:** on your machine after the `radar_chaos_fix3` package (2026-11-25 09:08:48 UTC); the exact time is in your git history.
 - **Results as registered: 4 of 6 marks, 9 of 10 scenarios clean.** Duplicate sends **0** (pass, again), browser errors 0, crashes 0, **error screens 1 (fail)**, **server problems 2 (fail)**. All of it came from one scenario, `two_users_at_once`.
 
 | # | Finding | Kind | Status |
@@ -430,7 +452,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 
 ### C6. The fourth Windows chaos run (2026-11-25): closed
 
-- **Window:** on your laptop after the `radar_chaos_fix4` package (2026-11-25, about 09:24 UTC); the exact time is in your git history.
+- **Window:** on your laptop after the `radar_chaos_fix4` package (2026-11-25 09:27:19 UTC); the exact time is in your git history.
 - **Results as registered: 6 of 6 marks passed and 10 of 10 scenarios had no problem.**
 
 | Mark | Result |
@@ -451,7 +473,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 
 ### C7. A flaky test of mine on your laptop (2026-11-25)
 
-- **Window:** on your laptop after the `radar_cause_finder_v2` package (2026-11-25, about 10:32 UTC); the exact time is in your git history.
+- **Window:** on your laptop after the `radar_cause_finder_v2` package (2026-11-25 10:35:58 UTC); the exact time is in your git history.
 - **Result as registered:** `uv run pytest tests -n 4`: **1,211 passed, 1 failed, 51 skipped** (4 minutes 24 seconds). Both backtests were identical to the run before (development 100%, held-out 100%, detection and precision unchanged).
 
 | # | Finding | Kind | Status |
@@ -470,7 +492,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 
 ### D1. The secret check before sharing the repository (2026-11-25)
 
-- **Window:** run by the author on the laptop after the `radar_flaky_test_fix` package; fixed in `radar_hygiene` (about 11:16 UTC).
+- **Window:** run by the author on the laptop after the `radar_flaky_test_fix` package; fixed in `radar_hygiene` (2026-11-25 10:51:01 UTC).
 - **What:** four commands over the files and the whole history: is `.env` tracked, key-like text in the files, the same in every past commit, and private or generated files ever committed.
 
 | # | Finding | Kind | Status |
@@ -490,6 +512,10 @@ Commits you made today, in order (the hash and message are from your terminal; a
 
 ## 6. What was improved today
 
+![Figure 4. All 59 findings in the tables of this log by kind, and what became of them: all 9 app bugs fixed, 4 items still open.](images/findings_by_kind.png)
+
+*Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The four open items are the `$0.000` cost display, the draft code shown to the buyer, the Google fonts and the picture-only tables (partly fixed).*
+
 **The app**
 - **The cause finder tells a vendor slowdown from a master data error** (A6): 41% to 98% on factories never looked at.
 - **No personal path or real-looking key can be committed unnoticed** (D1): a scrubber, a chaos report that hides the user name, and guard tests.
@@ -503,7 +529,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 - Four clean-up bugs were fixed: the answer-style setting, sign-out clearing the radar's session keys, the bridge text always saying OTIF, and the radar not writing its cost to the usage log.
 
 **The tests and tools**
-- About 1,268 tests, up from 932 after the first simulations.
+- About 1,281 tests, up from 932 after the first simulations.
 - A shared **safe box** for anything that drives the real app.
 - A judge that reads saved state, and marks written before every run.
 - Reports that say why (a refusal, an estimated token count, a subset run).

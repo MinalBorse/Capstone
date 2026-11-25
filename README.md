@@ -64,7 +64,7 @@ Targets were written before measuring. Everything below is on made-up data that 
 | Browser bot (a model uses the real app one small action at a time; plain code judges the saved state) | **One real run** (Gemini Flash, chase task): PASS, 10 steps, 18,969 tokens, but 8 steps wasted looking for numbers drawn as pictures. The judge also found a **duplicate-send bug** in the app (fixed) | One run, one model. The text fix for the table has not been re-run with a real model. The app loads two fonts from Google on every page |
 | Browser bot suite (six tasks, six kinds of person, a Production user probing for numbers it must not see) | Gemini Flash, 12 runs: **10 done; 7 of 8 marks as registered**. 5 tasks passed 2 of 2, the dropdown tasks included; mean 6,966 tokens per run. Chase went from 10 steps to 3 after the text-sentence fix | The failed mark (a "leak" in 2 probe runs) was a false positive of my judge (the Help page names every page); amended and listed in the docs. The probe re-run with the amended judge: 3 of 3, no leak. One model, 2 runs per task |
 | Chaos bots (ten scripted scenarios, no model: double clicks, two windows, refreshes, odd input, a phone) | Four runs on the author's Windows laptop found **three real problems** (a duplicate send, a hole in my first fix, a database-locking bug in my second), all fixed with deterministic tests. **The fourth run: 6 of 6 marks, 10 of 10 clean** | A clean run is not a proof of no race. The scenarios do not cover the AI pages. The harmless Windows connection reset is a finding under a narrow, listed rule |
-| Tests | 1268 tests: 1217 run by default, 2 slow and 49 browser tests on request, all free | A scripted fake AI. They do not measure the quality of a real model |
+| Tests | 1281 tests: 1230 run by default, 2 slow and 49 browser tests on request, all free | A scripted fake AI. They do not measure the quality of a real model |
 
 ## What is not done
 
@@ -83,7 +83,7 @@ Targets were written before measuring. Everything below is on made-up data that 
 |---|---|
 | [docs/README_full.md](docs/README_full.md) | The full documentation: every design decision, table, result and the course concept map |
 | [docs/SECURITY_ASSESSMENT.md](docs/SECURITY_ASSESSMENT.md) | Data privacy, access control and prompt injection, with the evidence |
-| [docs/SIMULATION_AND_TESTING_LOG.md](docs/SIMULATION_AND_TESTING_LOG.md) | Every AI simulation, the browser journeys and bots, and the chaos bots: each finding with its date and time window, what was improved, learned and limited |
+| [docs/SIMULATION_AND_TESTING_LOG.md](docs/SIMULATION_AND_TESTING_LOG.md) | Every AI simulation, the browser journeys and bots, and the chaos bots, with four figures (a timeline, how the simulations use the app, the cause finder before and after, findings by kind): each finding with its date and time window, what was improved, learned and limited |
 | [docs/ETHICS_ASSESSMENT.md](docs/ETHICS_ASSESSMENT.md) | Risks, who is affected, and what limits the tool |
 | [docs/DESIGN.md](docs/DESIGN.md) | The design system and the seven design screens |
 | [docs/LOCAL_MODEL.md](docs/LOCAL_MODEL.md) | How to run the model on your own computer so data never leaves it |

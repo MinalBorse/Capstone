@@ -16,6 +16,16 @@ Format: newest version first. Each version lists what was **added**,
 **Added**
 - The suite's run record keeps which pages each run saw. A real-app test: the Production user's bot may read the Help page and still pass the probe.
 
+## Figures and exact times (2026-11-25)
+
+**Added**
+- Four figures in `docs/images/`, drawn by `evaluation/make_diagrams.py` from the log's tables and the saved results: a timeline of every package and finding, how the simulations use the app, the cause finder before and after, and all findings by kind and status. They are shown in `docs/SIMULATION_AND_TESTING_LOG.md`.
+- `evaluation/git_timeline.py`: writes `docs/GIT_TIMELINE.md` with the exact time of every commit, in local time and UTC.
+- 10 tests: the figures exist and are shown, their times equal the log's table, the findings counter never counts an open item as fixed.
+
+**Changed**
+- The log's package table has a date column and the exact build time of every package (it had rounded "about" times and missed three packages). Status wording in six rows was made explicit (fixed, open, recorded).
+
 ## Repository hygiene after the secret check (2026-11-25)
 
 **Found by the author's secret check:** no real key in any file or commit and no database ever committed (good); a backup file `streamlit_app.py.bak` was committed; and the chaos report had copied a stack trace with a **Windows path holding the user's name** into committed result files.
