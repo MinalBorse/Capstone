@@ -1382,6 +1382,18 @@ Three optional incidents can be planted: **I10** a line that keeps breaking down
 
 **What it cannot show.** The team cannot be asked a question here (the box has no model key), so `team_switch` is judged on what the page says. One model at a time. **The first real run** (2026-11-26, `openai/gpt-6-luna` as the bot, four jobs twice, run by the author on a Windows laptop): **8 of 8 runs done and 8 of 8 marks passed**: 0 harm, 0 misleading answers, 0 cap stops, a median of 2 steps, 2,979 tokens a run on average (23,834 in all). It replaced the official report. The bot needed no hint to wait on the notice job. **Read it with care:** the jobs are easy (two steps), so this is more a regression and honesty check than a hard test; one model, two runs per job, one box day. The bot is the same family as the app's own model, which does not matter here: the box has no model key and the bot only reads pages. A second model, and harder jobs (a page that tells the bot to do something, a question the bot must refuse), would test more. `uv run python evaluation/run_browser_bot_newer.py --model SLUG` repeats it, `--fake` is the free scripted run and `--only notice --runs 1` a single job. Only a real run of all four jobs with at least 2 runs each replaces the official report.
 
+## 12af. The factory look in the real app
+
+**What it is.** The factory-look artboard of the design canvas (section 12ae's sibling) applied to the Streamlit app, on top of the Radian theme: a **dark steel sidebar**, a **plant header band** with a factory skyline on every page, a faint blueprint grid, monospaced tile numbers, **part tags**, a **hazard stripe** above an urgent alert's detail card, **andon lamps** per production line and a **material flow** for the first order that is short of material. Details, files and the way back: `docs/DESIGN.md`.
+
+**What it does not change.** The Radian colours, fonts and the main area's components are the same; the pages' text and logic are the same. Every piece draws a **word** as well as a colour, escapes its text and is decoration or a plain status, never the only signal.
+
+**What the screenshots found.** I looked at the Alerts, Ask the radar and Production desk pages of the real app in a throwaway copy. They looked right, except that the yellow parts of the conveyor ran behind the second line of the subtitle. That is fixed (more room under the text) and a test pins it. A second slip was found while planning the tests: a lamp with an unknown state would have been drawn invisible; it is now grey.
+
+**The tests that changed on purpose.** Two tests had pinned the old promise of a **white** sidebar and a logo readable on white. They now pin the steel sidebar and the light wordmark, and keep the light originals readable on white for the way back. Every new colour pair has its contrast test.
+
+**Limits.** Not yet looked at on your laptop. The flow has three stations (the readiness data has no vendor per order). The lamps use demonstration data. Streamlit cannot draw the canvas's side panel or approvals queue.
+
 ## 13. Course concept map
 
 > Items that point to InsightHub or the Sprint 3 project were demonstrated there. The sales assistant has been removed from this app, so those items are **not demonstrated here**.
@@ -1460,7 +1472,7 @@ Three optional incidents can be planted: **I10** a line that keeps breaking down
 
 ## 14. Testing
 
-**1666 tests** (1600 run by default, 2 slow opt-in, 64 browser tests opt-in): 1572 for the radar, 30 left from Sprint 3 and 64 browser tests (journeys, bots and chaos) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
+**1688 tests** (1622 run by default, 2 slow opt-in, 64 browser tests opt-in): 1594 for the radar, 30 left from Sprint 3 and 64 browser tests (journeys, bots and chaos) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
 and, where it matters, the same SQLite saver the app uses, so they are free and repeatable. They do **not** measure answer quality of a real model.
 
 | File | Tests | Covers |
@@ -1487,7 +1499,7 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 | `test_experiments.py` | 45 | the 17 hard cases, the shortlist rule, the settings decision rule, the agent-versus-graph scoring |
 | `test_user_friendly.py` | 42 | the clean-up: no developer wording on any page, the menu (nine items at the clean-up, eleven now), the Alerts button, the merged Admin page, the Help page, and the four bugs found on the way |
 | `test_simulations.py` | 326 | the simulations' harnesses with scripted stand-ins: random plans follow the rules (300 seeds), the rewrites keep the attacker's word, the attacker's reply is parsed safely, a scripted person talks to the real agent and is judged by plain code, the marks add up |
-| `test_signin_and_imports.py` | 217 | the sign-in page runs and a person can sign in; and every name any file imports from the project's own code exists (a dangling import fails here, not in front of a person) |
+| `test_signin_and_imports.py` | 218 | the sign-in page runs and a person can sign in; and every name any file imports from the project's own code exists (a dangling import fails here, not in front of a person) |
 | `test_browser_bot.py` | 48 | the bot engine on a fake screen: the seven actions, every cap, what the model is shown, the safe box, the judge (see 12k) |
 | `test_sent_is_final.py` | 16 | a sent e-mail is never approved or sent a second time, by the store, the page or the AI's approval step (a bug a bot's judge found; see 12k) |
 | `test_browser_bot_suite.py` | 19 | the suite without a browser: the marks (each can fail alone), harm and leak counts, the token budget, the report, the judges of the note, help and probe tasks; see 12k |
@@ -1526,6 +1538,7 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 | `test_demos_eval.py` | 10 | the scoring definitions (hit, explained, false alarm) with controlled alerts, the marks and the report; see 12ab |
 | `test_factory_week.py` | 22 | Factory Week without a browser: the judge's plain functions, the scoring against the marks, the report, the saving rule, and a cross-check that the menus the bots expect are the menus the app's rules give; see 12ad |
 | `test_browser_bot_newer.py` | 18 | the browser bots for the newer pages without a browser: the judge (right, wrong and misleading answers), the marks, the report, the saving rule, the tasks, and the engine pressing a switch; see 12ae |
+| `test_factory_look.py` | 12 | the factory look: the band on every header and its escaping, the fixed skyline, part tags, hazard stripe, lamps with words, the material flow, every class defined, the steel and the light sidebar, the pages; see 12af |
 | `tests/browser/test_journeys.py` | 19 | the real app in a real browser (off by default): sign-in, a menu per role, every page, the approval-before-send journeys; see 12j |
 | `tests/browser/test_bot.py` | 19 | the bot engine against the real app with a scripted model (off by default): a perfect bot passes, an overreaching bot fails, caps and refusals; see 12k |
 | `tests/browser/test_chaos.py` | 11 | every chaos scenario on the real app, and the proof that the two-windows scenario still catches a removed send lock (off by default); see 12l |

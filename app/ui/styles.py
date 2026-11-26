@@ -1,3 +1,4 @@
+# ruff: noqa: E501  (long lines are kept on purpose: the CSS and the skyline are one rule or one shape per line)
 """
 styles.py - small style touches that the Streamlit theme cannot do by itself.
 
@@ -88,6 +89,67 @@ CSS = f"""
 """
 
 
+STEEL = "#1F2830"  # the plant header band and the part tags
+YELLOW = "#F2B705"  # safety yellow: the part-number text and the hazard stripe
+
+FACTORY_CSS = """
+<style>
+/* THE FACTORY LOOK (from the design canvas): a faint blueprint grid, the plant header band, status lamps, a hazard stripe, part tags and the material flow */
+[data-testid="stMain"] {
+    background-image: linear-gradient(rgba(31, 40, 48, 0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(31, 40, 48, 0.045) 1px, transparent 1px);
+    background-size: 24px 24px;
+}
+.pl-band {
+    position: relative; overflow: hidden; background: #1F2830; border-radius: 12px;
+    padding: 1.35rem 1.6rem 3.4rem 1.6rem; margin: 0 0 1.2rem 0; min-height: 150px;
+}
+.pl-band svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.pl-band .ih-header { position: relative; margin: 0; }
+.pl-band .ih-eyebrow { color: #C3CBD3; }
+.pl-band h1 { color: #FFFFFF; }
+.pl-band p { color: #D5DBE1; }
+.rr-kpi-value { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+.pl-tag {
+    font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 500;
+    padding: 2px 6px; border-radius: 4px; background: #1F2830; color: #F2B705;
+}
+.pl-hazard {
+    height: 8px; border-radius: 8px 8px 0 0; margin-bottom: -6px;
+    background: repeating-linear-gradient(-45deg, #F2B705 0px, #F2B705 12px, #1F2830 12px, #1F2830 24px);
+}
+.pl-lamps {
+    display: flex; flex-wrap: wrap; gap: 10px 28px; align-items: center; margin: 0.25rem 0 1rem 0;
+    background: #FFFFFF; border-radius: 12px; padding: 12px 20px; box-shadow: inset 0 0 0 1px #E9EAEC, 0 1px 1px rgba(25, 24, 27, 0.04);
+}
+.pl-lamp { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: #19181B; }
+.pl-dot { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
+.pl-d-ok { background: #067647; box-shadow: 0 0 0 4px #ECFDF3; }
+.pl-d-warn { background: #B54708; box-shadow: 0 0 0 4px #FFFAEB; }
+.pl-d-bad { background: #B42318; box-shadow: 0 0 0 4px #FEF3F2; }
+.pl-d-neutral { background: #8A949E; box-shadow: 0 0 0 4px #F2F4F7; }
+.pl-flow {
+    display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; margin: 0.25rem 0 0.5rem 0;
+}
+.pl-station {
+    flex: 1 1 180px; min-width: 0; background: #F7F7F8; border-radius: 10px; padding: 12px 14px;
+    box-shadow: inset 0 0 0 1px #E9EAEC; display: flex; flex-direction: column; gap: 6px;
+}
+.pl-station-label { font-size: 14px; font-weight: 500; color: #19181B; }
+.pl-status { font-size: 13px; font-weight: 600; }
+.pl-t-ok { color: #067647; }
+.pl-t-warn { color: #B54708; }
+.pl-t-bad { color: #B42318; }
+.pl-t-neutral { color: #5E6470; }
+.pl-link { flex: 0 1 56px; min-width: 24px; align-self: center; height: 4px; }
+.pl-l-neutral { background: repeating-linear-gradient(90deg, #8A949E 0px, #8A949E 10px, transparent 10px, transparent 16px); }
+.pl-l-ok { background: repeating-linear-gradient(90deg, #067647 0px, #067647 10px, transparent 10px, transparent 16px); }
+.pl-l-warn { background: repeating-linear-gradient(90deg, #B54708 0px, #B54708 10px, transparent 10px, transparent 16px); }
+.pl-l-bad { background: repeating-linear-gradient(90deg, #B42318 0px, #B42318 10px, transparent 10px, transparent 16px); }
+</style>
+"""
+
+
 def apply_styles() -> None:
     """Add the CSS to the page. Call once, at the top of the app."""
     st.markdown(CSS, unsafe_allow_html=True)
+    st.markdown(FACTORY_CSS, unsafe_allow_html=True)

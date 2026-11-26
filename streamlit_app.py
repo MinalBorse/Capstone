@@ -49,7 +49,9 @@ logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(messag
 # ---------------------------------------------------------------------------
 st.set_page_config(page_title=APP_NAME, page_icon="assets/icon.svg", layout="wide")
 # The logo at the top of the sidebar (the small icon is used when the sidebar is closed)
-st.logo("assets/logo.svg", icon_image="assets/icon.svg", size="large")
+st.logo(
+    "assets/logo_steel.svg", icon_image="assets/icon_steel.svg", size="large"
+)  # light wordmark: the sidebar is dark steel
 apply_styles()
 
 # On the very first start, create the admin user from the .env password.

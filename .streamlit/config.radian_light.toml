@@ -1,0 +1,39 @@
+# Streamlit settings: the look of the whole app.
+# THEME: the Radian design system (violet, Inter, white sidebar), as in the Risk Radar design canvas.
+# The previous Sprint 3 look (cobalt blue, IBM Plex, dark navy sidebar) is kept in config.sprint3.toml:
+# to go back, copy that file over this one.
+
+[client]
+toolbarMode = "minimal"              # hide developer menus from normal users
+
+[browser]
+gatherUsageStats = false             # do not send usage statistics
+
+# ---------------------------------------------------------------------------
+# Main area: Radian's cool grey canvas, white cards, one violet accent
+# ---------------------------------------------------------------------------
+[theme]
+base = "light"
+primaryColor = "#623DF5"             # Radian violet: buttons, links, focus (white text on it is 6.0:1)
+backgroundColor = "#F7F7F8"          # Radian canvas (fill 1)
+secondaryBackgroundColor = "#FFFFFF" # cards, inputs, chat bubbles
+textColor = "#19181B"                # Radian ink
+borderColor = "#DEE0E3"              # Radian border
+showWidgetBorder = true
+baseRadius = "0.5rem"                # Radian large radius, 8 px
+# Fonts are loaded from Google Fonts: "Name:URL"
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+codeFont = "JetBrains Mono:https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
+headingFontWeights = [600, 600, 600, 600, 600, 600]
+dataframeHeaderBackgroundColor = "#F7F7F8"
+chartCategoricalColors = ["#623DF5", "#0F766E", "#D97706", "#1D4ED8", "#BE123C"]
+
+# ---------------------------------------------------------------------------
+# Sidebar: white with a soft border, like the Radian app shell
+# ---------------------------------------------------------------------------
+[theme.sidebar]
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F7F7F8"  # inputs and expanders in the sidebar
+textColor = "#19181B"
+primaryColor = "#623DF5"
+borderColor = "#E9EAEC"

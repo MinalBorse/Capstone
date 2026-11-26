@@ -48,6 +48,54 @@ def kpi_tiles(items: list[dict]) -> None:
     st.markdown(kpi_html(items), unsafe_allow_html=True)
 
 
+TONES = (
+    "ok",
+    "warn",
+    "bad",
+    "neutral",
+)  # the only tones the factory pieces know: anything else becomes neutral
+
+
+def _tone(value) -> str:
+    return value if value in TONES else "neutral"
+
+
+def tag_html(text: str) -> str:
+    """A part number as a small dark plate with safety-yellow text (R06, V04, a line, an order). Escaped, like everything that goes into HTML."""
+    return f"<span class='pl-tag'>{html.escape(str(text))}</span>"
+
+
+def hazard_html() -> str:
+    """The yellow and black hazard stripe above an urgent card. Decoration only: the word Urgent and the badge say it too."""
+    return "<div class='pl-hazard' aria-hidden='true'></div>"
+
+
+def lamps_html(items: list[dict]) -> str:
+    """A row of andon lamps. Each item: label, state ('ok', 'warn' or 'bad') and word. The WORD is always shown, so colour is never the only signal."""
+    lamps = [
+        f"<span class='pl-lamp'><span class='pl-dot pl-d-{_tone(item.get('state'))}' aria-hidden='true'></span>"
+        f"{html.escape(str(item['label']))} · {html.escape(str(item['word']))}</span>"
+        for item in items
+    ]
+    return "<div class='pl-lamps'>" + "".join(lamps) + "</div>"
+
+
+def flow_html(stations: list[dict]) -> str:
+    """The material flow as stations joined by dashed links. Each station: label, optional tag, status (a word) and tone.
+    A link takes the tone of the station BEFORE it, so a red link shows where the flow breaks."""
+    parts = []
+    for index, station in enumerate(stations):
+        tone = _tone(station.get("tone"))
+        tag = f" {tag_html(station['tag'])}" if station.get("tag") else ""
+        parts.append(
+            f"<div class='pl-station'><div class='pl-station-label'>{html.escape(str(station['label']))}{tag}</div>"
+            f"<div class='pl-status pl-t-{tone}'>{html.escape(str(station['status']))}</div></div>"
+        )
+        if index < len(stations) - 1:
+            parts.append(f"<div class='pl-link pl-l-{tone}' aria-hidden='true'></div>")
+    return "<div class='pl-flow'>" + "".join(parts) + "</div>"
+
+
 # Plain words for the table, as in the design (the database keeps the short codes).
 ALERT_TYPE_LABELS = {
     "LEADTIME_DRIFT": "Lead time drift",

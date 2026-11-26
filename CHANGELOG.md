@@ -16,6 +16,16 @@ Format: newest version first. Each version lists what was **added**,
 **Added**
 - The suite's run record keeps which pages each run saw. A real-app test: the Production user's bot may read the Help page and still pass the probe.
 
+## The factory look in the real app (2026-11-26)
+
+**Added.** The factory-look artboard of the design canvas, applied to the Streamlit app on top of the Radian theme: a **dark steel sidebar** with a light wordmark (`assets/logo_steel.svg`), a **plant header band** with a factory skyline on every page, a blueprint grid, monospaced tile numbers, **part tags**, a **hazard stripe** above an urgent alert, **andon lamps** per production line (demonstration data) and a **material flow** for the first order that is short of material. 12 new tests. The way back: `.streamlit/config.radian_light.toml`.
+
+**Changed on purpose.** Two tests that pinned a white sidebar and a logo readable on white now pin the steel sidebar and the light wordmark.
+
+**Found on a screenshot of the real app, fixed.** The conveyor parts in the header band ran behind the subtitle text. A lamp with an unknown state would have been invisible; it is now grey.
+
+**Not the same as the canvas.** The flow has three stations (the readiness data has no vendor per order). Streamlit cannot draw the side panel or the approvals queue. **Not yet looked at on your laptop.**
+
 ## Agent against graph: the heldout agent numbers are void (2026-11-26)
 
 **A flaw in my comparison, found in the agent's own answers.** The agent's tools read the dev database unless the app is told otherwise, and the comparison never pointed them at the heldout data: **for every heldout alert the agent was shown another factory's data.** Five heldout answers said the alert's stock figure (for example 132) was far below the stock snapshot of the same date (1,100), which is how it showed. **Every heldout agent number from every run is void.** Dev is unaffected and the graph arm always read its own data. Fixed in the experiment only (each alert is investigated on its own dataset, the setting is restored afterwards, 3 new tests); the real app is untouched.

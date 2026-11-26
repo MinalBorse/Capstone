@@ -1,6 +1,6 @@
 # Simulation and testing log
 
-**Risk Radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-11-26 at 14:49 UTC with the author's four Windows chaos runs (section 5, C3 to C6), the cause finder improvement (section 3, A6), a flaky test of mine (C7), the repository secret check and the history clean-up (section 5b, D1 and D2), the run-out projection, the impact chain and batches A to E, Factory Week, the first real run of the team and the real-model run of all tool-selection cases and the second and third real runs of the team the browser bots on the newer pages and the first look at agent against graph (section 3, A7 to A28), the saving of every run (D3), four figures and the exact times of every package.**
+**Risk Radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-11-26 at 15:09 UTC with the author's four Windows chaos runs (section 5, C3 to C6), the cause finder improvement (section 3, A6), a flaky test of mine (C7), the repository secret check and the history clean-up (section 5b, D1 and D2), the run-out projection, the impact chain and batches A to E, Factory Week, the first real run of the team and the real-model run of all tool-selection cases and the second and third real runs of the team the browser bots on the newer pages and the first look at agent against graph (section 3, A7 to A28), the saving of every run (D3), four figures and the exact times of every package.**
 This is the complete record of every AI simulation, the front-end simulation (browser journeys and browser bots) and the chaos bots: what each one is, what it found, what was improved, what was learned and what it cannot tell you.
 
 ---
@@ -60,6 +60,7 @@ So every finding below carries a **window**: "after package X, fixed in package 
 | A26 | The third real run of the team | real model (`openai/gpt-6-luna`), plain-code judge | 2026-11-26, 11:46 UTC | 24 questions, the team and the single agent | 22 of 24 pass; all 4 marks pass; the date fix confirmed | run three times |
 | A27 | Browser bots on the newer pages | real browser; scripted perfect bots here, then `openai/gpt-6-luna` on the author's laptop | 2026-11-26, after 12:05 UTC; real run saved 12:54 UTC | 4 jobs; 2 runs each | 8 of 8 runs done, 8 of 8 marks, 0 harm, 0 misleading answers; two real problems found before the jobs | built and run in full |
 | A28 | Agent against graph: a first look, then the registered runs | real model (`openai/gpt-6-luna`), plain-code scoring | 2026-11-26 | a 3-alert trial, then several runs on dev and heldout at 12 and 30 steps | dev valid: agent 33% to 50% against the graph's 100%, H1 failed every time; the heldout agent numbers are void (the agent read the dev database); two flaws in my comparison found and fixed | run several times; both datasets must be re-run |
+| A29 | The factory look in the real app | real pages in a throwaway copy, screenshots, 38 tests | 2026-11-26 | the Alerts, Ask and Production pages | the look works; one fault found on a screenshot and fixed; two tests changed on purpose | built; your look on the laptop is open |
 | B1 | Real-browser check of the app | front-end | 14:03 to 14:21 | 1 | found the sign-in crash | fixed |
 | B2 | Browser journeys (scripted, no AI) | front-end | 14:21 to 14:51, extended later | 19 journeys | 17 of 17 on Windows (then 19 of 19 on my side) | done |
 | B3 | Browser bot engine (scripted stand-in) | front-end | 14:51 to 15:17 | 44 + 8 tests | all pass | done |
@@ -74,7 +75,7 @@ So every finding below carries a **window**: "after package X, fixed in package 
 | C6 | The fourth Windows chaos run | chaos | 2026-11-25 | 10 scenarios | **6 of 6 marks, 10 of 10 clean** | closed |
 | C7 | A flaky test of mine on the laptop | test | 2026-11-25 | 1 of 1,263 tests | 1 failed once | fixed; cause not reproduced here |
 
-Totals, in my sandbox: **1,666 tests** (1,600 run by default, 2 slow opt-in, 64 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
+Totals, in my sandbox: **1,688 tests** (1,622 run by default, 2 slow opt-in, 64 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
 
 ---
 
@@ -149,6 +150,7 @@ The times are read from the files themselves. Figure 1 draws the same table.
 | 2026-11-26 | 13:21:03 | `radar_agent_graph_result` | The registered agent-against-graph run recorded (H1 and H3 failed, H2 passed), its cause marked as not yet explained; documents only, no code (the time is when this row was written; the zip was built a few minutes later) |
 | 2026-11-26 | 14:00:13 | `radar_agent_graph_amended` | The second run and the 30-step condition recorded, the agent arm's instructions amended (they named a tool it was not given), 2 new tests (the time is when this row was written; the zip was built a few minutes later) |
 | 2026-11-26 | 14:49:12 | `radar_agent_graph_database_fix` | The agent arm now reads the database of each alert's own dataset (it read the dev database for heldout alerts), the amended runs recorded, every heldout agent number marked void (the time is when this row was written; the zip was built a few minutes later) |
+| 2026-11-26 | 15:09:18 | `radar_factory_look` | The factory look in the app: steel sidebar, plant header band on every page, hazard stripe, part tags, lamps and the material flow; two white-sidebar tests changed on purpose (the time is when this row was written; the zip was built a few minutes later) |
 
 ### 2.3 Your commits, to fill in the exact times
 
@@ -693,6 +695,25 @@ Commits you made today, in order (the hash and message are from your terminal; a
 - **Learned:** a table of averages hid the reason for a 0%: show the cases before reading the numbers.
 - **Limits:** a trial of three alerts proves nothing either way.
 
+### A29. The factory look in the real app (2026-11-26)
+
+- **Window:** in my sandbox on 2026-11-26 (about 15:09:18 UTC), after the `radar_agent_graph_database_fix` package and before the `radar_factory_look` package. Real pages of the app in a throwaway copy, screenshots, no AI, free.
+- **What:** the factory-look artboard of the design canvas applied to the Streamlit app, then looked at on screenshots of the real pages. Full account: section 12af and `docs/DESIGN.md`.
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| A29-1 | **The factory look is built in the app:** a dark steel sidebar with a light wordmark, a plant header band with a factory skyline on every page, a blueprint grid, monospaced tile numbers, part tags, a hazard stripe above an urgent alert, andon lamps per production line and a material flow for the first short order. The main area keeps the Radian theme; the way back is `.streamlit/config.radian_light.toml`. | design | implemented |
+| A29-2 | **Two tests that pinned a white sidebar were changed on purpose** (the sidebar and the logo are now steel and light). They now pin the new promise and still check that the light originals are readable on white; 10 new colour pairs have their contrast test. The other 174 tests that touch these pages passed without a change. | limitation | recorded |
+| A29-3 | **A fault found on a screenshot of the real app:** the yellow parts of the conveyor in the header band ran behind the second line of the subtitle. Fixed (more room under the text); a test pins the spacing. | app bug | fixed |
+| A29-4 | **A slip found while planning the tests:** a lamp with an unknown state would have been drawn with no colour, so invisible. It is now grey, and a test checks that every class the pieces use is defined in the stylesheet. | my mistake | fixed |
+| A29-5 | **Not the same as the canvas, on purpose or by limit:** the flow has three stations, not four, because the readiness data has no vendor per order; the lamps use the demonstration downtime data and rule; Streamlit cannot draw the canvas's side panel or approvals queue; the band is also on the sign-in page. | limitation | recorded |
+| A29-6 | **Not yet looked at on your laptop,** and not with data that raises the urgent alert or a breakdown spike at every date. | limitation | **open**: your look |
+| A29-7 | **My last three packages (the agent-against-graph ones) ran only targeted tests,** so a documentation test that pinned the old words \"agent arm not run\" failed unnoticed until the whole suite ran on this package. It now pins the current truth (the heldout agent numbers are void, both datasets must be re-run). Lesson: run the whole suite for every package that touches a document a test reads. | my mistake | fixed |
+
+- **Improved:** the real app now looks like the factory-look artboard, with every piece escaping its text and showing a word as well as a colour.
+- **Learned:** look at the real page, not only at the tests: the screenshot found a fault that 38 tests did not.
+- **Limits:** one machine, one browser, one set of days; the canvas and the app are close, not identical.
+
 ---
 
 ## 4. Part B: the front-end simulation
@@ -990,9 +1011,9 @@ Commits you made today, in order (the hash and message are from your terminal; a
 
 ## 6. What was improved today
 
-![Figure 4. All 205 findings in the tables of this log by kind, and what became of them: all 14 app bugs fixed, 8 items still open.](images/findings_by_kind.png)
+![Figure 4. All 212 findings in the tables of this log by kind, and what became of them: all 15 app bugs fixed, 9 items still open.](images/findings_by_kind.png)
 
-*Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The eight open items are the `$0.000` cost display, the draft code shown to the buyer, the Google fonts, the picture-only tables (partly fixed), the runners that do not yet save their runs, the Planning desk that recomputes everything on every click, the logistics and plant rules that are not yet stored with the other alerts, and the re-run of the agent-against-graph comparison on both datasets under the two amendments.*
+*Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The eight open items are the `$0.000` cost display, the draft code shown to the buyer, the Google fonts, the picture-only tables (partly fixed), the runners that do not yet save their runs, the Planning desk that recomputes everything on every click, the logistics and plant rules that are not yet stored with the other alerts, the re-run of the agent-against-graph comparison on both datasets under the two amendments, and your look at the factory look on your own laptop.*
 
 **The app**
 - **The cause finder tells a vendor slowdown from a master data error** (A6): 41% to 98% on factories never looked at.
@@ -1007,7 +1028,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 - Four clean-up bugs were fixed: the answer-style setting, sign-out clearing the radar's session keys, the bridge text always saying OTIF, and the radar not writing its cost to the usage log.
 
 **The tests and tools**
-- About 1,666 tests, up from 932 after the first simulations.
+- About 1,688 tests, up from 932 after the first simulations.
 - A shared **safe box** for anything that drives the real app.
 - A judge that reads saved state, and marks written before every run.
 - Reports that say why (a refusal, an estimated token count, a subset run).

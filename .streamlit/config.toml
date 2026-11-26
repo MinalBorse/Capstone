@@ -1,5 +1,5 @@
 # Streamlit settings: the look of the whole app.
-# THEME: the Radian design system (violet, Inter, white sidebar), as in the Risk Radar design canvas.
+# THEME: the Radian design system (violet, Inter) with the FACTORY LOOK (dark steel sidebar, plant header band), as in the Risk Radar design canvas.
 # The previous Sprint 3 look (cobalt blue, IBM Plex, dark navy sidebar) is kept in config.sprint3.toml:
 # to go back, copy that file over this one.
 
@@ -29,11 +29,11 @@ dataframeHeaderBackgroundColor = "#F7F7F8"
 chartCategoricalColors = ["#623DF5", "#0F766E", "#D97706", "#1D4ED8", "#BE123C"]
 
 # ---------------------------------------------------------------------------
-# Sidebar: white with a soft border, like the Radian app shell
+# Sidebar: dark steel, the FACTORY LOOK (2026-11-26, from the design canvas). The Radian light sidebar is kept in config.radian_light.toml.
 # ---------------------------------------------------------------------------
 [theme.sidebar]
-backgroundColor = "#FFFFFF"
-secondaryBackgroundColor = "#F7F7F8"  # inputs and expanders in the sidebar
-textColor = "#19181B"
-primaryColor = "#623DF5"
-borderColor = "#E9EAEC"
+backgroundColor = "#1F2830"          # steel
+secondaryBackgroundColor = "#2A3540"  # inputs, expanders and the selected page in the sidebar
+textColor = "#E8ECEF"                # 12:1 on the steel
+primaryColor = "#B9A9FF"             # a light violet that reads on steel (7:1)
+borderColor = "#3A4753"

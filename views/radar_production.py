@@ -10,6 +10,7 @@ import streamlit as st  # the front-end library
 
 from radar import config, desk, maintenance, plant_alerts, quality, readiness, safety
 from radar import page as radar_page
+from radar import ui as radar_ui
 
 user, ctx = radar_page.start(
     "Production desk",
@@ -29,6 +30,9 @@ today = st.date_input(
     key="desk_day",
 )
 as_of = pd.Timestamp(today)
+plant_found = plant_alerts.run_plant_detectors(
+    tables, as_of
+)  # used by the line lamps and by the plant rules below
 
 st.subheader("Which batches look bad?")
 st.caption(
@@ -52,6 +56,38 @@ st.caption(
 )
 upcoming_orders = readiness.look_ahead(tables, as_of)
 st.write(readiness.readiness_as_text(upcoming_orders, as_of).split("\n")[0])
+short_orders = [r for r in upcoming_orders if r["tier"] == "short"]
+if short_orders:  # the material flow of the first order that is short: where the flow breaks
+    first = short_orders[0]
+    material, missing = first["short_of"][0]
+    st.markdown(
+        radar_ui.flow_html(
+            [
+                {
+                    "label": "Stock of",
+                    "tag": material,
+                    "status": f"Short by {missing:g}",
+                    "tone": "bad",
+                },
+                {
+                    "label": "Production order",
+                    "tag": first["order_id"],
+                    "status": f"Starts {first['planned_start']}",
+                    "tone": "neutral",
+                },
+                {
+                    "label": "Finished product",
+                    "tag": first["product"],
+                    "status": f"{first['pieces']} pieces",
+                    "tone": "neutral",
+                },
+            ]
+        ),
+        unsafe_allow_html=True,
+    )
+    st.caption(
+        "The red link shows where the flow breaks. This shows a shortage of stock, not a late delivery."
+    )
 if upcoming_orders:
     st.dataframe(
         readiness.readiness_frame(
@@ -75,6 +111,28 @@ if downtime is None:
     )
 else:
     st.write(maintenance.downtime_as_text(downtime, as_of).split("\n")[0])
+    spiking = {a.entity: a.severity for a in plant_found if a.alert_type == "BREAKDOWN_SPIKE"}
+    lamp_words = {
+        "urgent": ("bad", "Breaking down far more than usual"),
+        "warn": ("warn", "Breaking down more than usual"),
+    }
+    st.markdown(
+        radar_ui.lamps_html(
+            [
+                {
+                    "label": f"Line {row['line']}",
+                    "state": lamp_words.get(
+                        spiking.get(row["line"]), ("ok", "No unusual downtime")
+                    )[0],
+                    "word": lamp_words.get(spiking.get(row["line"]), ("ok", "No unusual downtime"))[
+                        1
+                    ],
+                }
+                for row in downtime["lines"]
+            ]
+        ),
+        unsafe_allow_html=True,
+    )
     st.dataframe(maintenance.downtime_frame(downtime), hide_index=True, width="stretch")
     st.caption(
         "Scheduled time is 16 hours for every day a line had an order. Planned maintenance is known 28 days ahead; a breakdown is known when it happens. "
@@ -97,7 +155,6 @@ else:
         st.dataframe(safety.safety_frame(safety_now), hide_index=True, width="stretch")
 
 st.subheader("Do the plant rules fire today? (demonstration data)")
-plant_found = plant_alerts.run_plant_detectors(tables, as_of)
 st.write(plant_alerts.alerts_as_text(plant_found, as_of, tables).split("\n")[0])
 if plant_found:
     st.dataframe(plant_alerts.alerts_frame(plant_found), hide_index=True, width="stretch")

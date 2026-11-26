@@ -37,7 +37,10 @@ def test_the_theme_is_radian_not_the_old_cobalt_and_navy():
         and THEME["backgroundColor"] == "#F7F7F8"
         and THEME["borderColor"] == "#DEE0E3"
     )
-    assert THEME["font"].startswith("Inter:") and SIDEBAR["backgroundColor"] == "#FFFFFF"
+    assert (
+        THEME["font"].startswith("Inter:") and SIDEBAR["backgroundColor"] == "#1F2830"
+    )  # the FACTORY LOOK: dark steel (the Radian light sidebar is kept in config.radian_light.toml)
+    assert SIDEBAR["backgroundColor"] != "#101826"  # and it is not the old Sprint 3 navy
     assert "#1F4FD1" not in styles.CSS and "#623DF5" in styles.CSS  # the CSS moved too
 
 
@@ -58,6 +61,15 @@ def test_the_old_look_is_kept_so_you_can_go_back():
         ("secondary text on white", styles.MUTED, "#FFFFFF"),
         ("secondary text on the page", styles.MUTED, THEME["backgroundColor"]),
         ("sidebar text", SIDEBAR["textColor"], SIDEBAR["backgroundColor"]),
+        ("sidebar links", SIDEBAR["primaryColor"], SIDEBAR["backgroundColor"]),
+        ("part number on its plate", styles.YELLOW, styles.STEEL),
+        ("band title", "#FFFFFF", styles.STEEL),
+        ("band label", "#C3CBD3", styles.STEEL),
+        ("band text", "#D5DBE1", styles.STEEL),
+        ("flow status: on track", "#067647", "#F7F7F8"),
+        ("flow status: warning", "#B54708", "#F7F7F8"),
+        ("flow status: broken", "#B42318", "#F7F7F8"),
+        ("flow status: neutral", styles.MUTED, "#F7F7F8"),
         ("healthy pill", "#067647", "#ECFDF3"),
         ("warning pill", "#B54708", "#FFFAEB"),
         ("urgent number on a tile", "#B42318", "#FFFFFF"),
@@ -140,19 +152,23 @@ def _svg_colours(name: str) -> dict:
     }
 
 
-def test_the_logo_and_icon_are_readable_on_the_white_sidebar():
-    logo, icon = _svg_colours("logo.svg"), _svg_colours("icon.svg")
-    white = SIDEBAR["backgroundColor"]
+def test_the_logo_and_icon_are_readable_on_the_steel_sidebar_and_the_light_originals_on_white():
+    steel = SIDEBAR["backgroundColor"]
+    logo, icon = _svg_colours("logo_steel.svg"), _svg_colours("icon_steel.svg")
     assert logo["text"] and all(
-        contrast(c, white) >= 4.5 for c in logo["text"]
+        contrast(c, steel) >= 4.5 for c in logo["text"]
     )  # the wordmark: normal text rule
     assert all(
-        contrast(c, white) >= 3.0 for c in logo["stroke"] | icon["stroke"]
+        contrast(c, steel) >= 3.0 for c in logo["stroke"] | icon["stroke"]
     )  # the bars: 3:1 for graphics
+    light_logo, light_icon = (
+        _svg_colours("logo.svg"),
+        _svg_colours("icon.svg"),
+    )  # kept for the light sidebar (config.radian_light.toml)
+    assert light_logo["text"] and all(contrast(c, "#FFFFFF") >= 4.5 for c in light_logo["text"])
+    assert all(contrast(c, "#FFFFFF") >= 3.0 for c in light_logo["stroke"] | light_icon["stroke"])
     old = _svg_colours("logo.sprint3.svg")
-    assert old["text"] == {
-        "#FFFFFF"
-    }  # the old file is kept, and it is exactly what would vanish on white
+    assert old["text"] == {"#FFFFFF"}  # the Sprint 3 file is kept too
 
 
 def test_the_alert_table_uses_plain_words_and_puts_urgent_first():

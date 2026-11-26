@@ -87,11 +87,14 @@ else:
         "Look at one alert", list(labels), format_func=lambda alert_id: labels[alert_id]
     )
     alert = store.get_alert(chosen_id)
+    if alert["severity"] == "urgent":  # the hazard stripe is only for the urgent ones
+        st.markdown(radar_ui.hazard_html(), unsafe_allow_html=True)
     with st.container(border=True):  # the detail card from the design
         st.markdown(
             f"{radar_ui.severity_badge(alert['severity'])} {alert['department']} · first detected {alert['first_detected']}"
         )
         st.markdown(f"**{alert['message']}**".replace("$", "\\$"))
+        st.markdown("Applies to " + radar_ui.tag_html(alert["entity"]), unsafe_allow_html=True)
         with st.expander("The numbers behind it"):
             st.dataframe(
                 pd.DataFrame(
