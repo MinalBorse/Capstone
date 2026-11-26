@@ -626,3 +626,91 @@ def test_the_agent_versus_graph_command_stops_before_any_work_when_the_model_is_
     with pytest.raises(SystemExit, match="could not answer a test question"):
         avg.main()  # fast: it stops before the 20-second replay
     assert not (tmp_path / "agent_vs_graph.md").exists()
+
+
+# ---------------------------------------------------------------- the per-alert view and the step limit (added 2026-11-26 after a 3-alert trial showed 0% and 12.3 steps on average)
+def test_an_agent_that_never_stops_is_recorded_as_cut_off_by_the_step_limit_and_one_that_answers_is_not():
+    from tests.fake_model import tool_call
+
+    class Broken(ScriptedModel):
+        def _generate(self, messages, stop=None, run_manager=None, **kwargs):
+            raise RuntimeError("the network is down")
+
+    endless = ScriptedModel(
+        replies=[tool_call("search_glossary", {"query": f"term {n}"}, f"c{n}") for n in range(40)]
+    )
+    cut = avg.ask_agent(CASE, endless)
+    assert (
+        cut["stopped_by_limit"] is True
+        and cut["label_missing"] is True
+        and cut["agent"] is None
+        and "I stopped because" in cut["answer"]
+    )
+    answered = avg.ask_agent(CASE, scripted("The vendor raised the price.\nCAUSE: price_increase"))
+    assert answered["stopped_by_limit"] is False and "CAUSE: price_increase" in answered["answer"]
+    assert (
+        avg.ask_agent(CASE, Broken(replies=[]))["stopped_by_limit"] is False
+    )  # a crash is not a cut-off
+
+
+def agent_rows():
+    return [
+        {
+            **CASE,
+            "dataset": "dev",
+            "graph": "price_increase",
+            "graph_correct": True,
+            "agent": None,
+            "agent_correct": False,
+            "label_missing": True,
+            "steps": 12,
+            "tokens": 30000,
+            "seconds": 20.0,
+            "cost": 0.002,
+            "answer": "I stopped because this took more than 12 steps.",
+            "stopped_by_limit": True,
+        },
+        {
+            **CASE,
+            "dataset": "dev",
+            "graph": "price_increase",
+            "graph_correct": True,
+            "agent": "bad_batch",
+            "agent_correct": False,
+            "label_missing": False,
+            "steps": 7,
+            "tokens": 20000,
+            "seconds": 12.0,
+            "cost": 0.001,
+            "answer": "Looks like scrap.\nCAUSE: bad_batch",
+            "stopped_by_limit": False,
+        },
+    ]
+
+
+def test_the_report_shows_each_alert_what_the_agent_said_and_how_many_were_cut_off():
+    rows = agent_rows()
+    summaries = {"dev": avg.summarise(rows, True)}
+    assert summaries["dev"]["step_limit_stops"] == 1
+    text = avg.report(summaries, avg.judge(summaries), True, "some-model", rows, 12)
+    assert "cut off by the step limit in 1 of 2 alerts" in text and "the limit was 12 steps" in text
+    assert (
+        "| dev | " in text
+        and "(no valid label)" in text
+        and "| bad_batch |" in text
+        and "Looks like scrap." in text
+    )
+    plain = avg.report(
+        summaries, avg.judge(summaries), True, "some-model"
+    )  # without rows the report is as before
+    assert "Alert by alert" not in plain and "cut off by the step limit in 1 of 2" in plain
+
+
+def test_a_second_step_limit_is_applied_only_when_asked_and_the_apps_own_stays_otherwise(
+    monkeypatch,
+):
+    from radar import service
+
+    monkeypatch.setattr(service, "MAX_AGENT_STEPS", 12)
+    assert avg.apply_step_limit(0) == 12 and service.MAX_AGENT_STEPS == 12
+    assert avg.apply_step_limit(30) == 30 and service.MAX_AGENT_STEPS == 30

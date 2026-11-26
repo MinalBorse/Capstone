@@ -11,9 +11,10 @@ HOW TO RUN
     uv run python evaluation/run_agent_vs_graph.py --graph-only                         free, no AI: the graph arm alone
     uv run python evaluation/run_agent_vs_graph.py --datasets dev,heldout --max-alerts 12   the real comparison (a few cents to a dollar)
     uv run python evaluation/run_agent_vs_graph.py --local --model qwen2.5-7b-instruct       with a model on this computer
+    uv run python evaluation/run_agent_vs_graph.py --datasets dev --max-alerts 6 --max-steps 30   a second condition: does a larger step limit change the agent's result?
 
 The hypotheses were written before any run (evaluation/experiment_targets.py). NOTHING here has been run with a real model yet.
-Result: evaluation/results/agent_vs_graph.md.
+Result: evaluation/results/agent_vs_graph.md (with --max-steps N: agent_vs_graph_stepsN.md, so the registered comparison is never overwritten by the second condition).
 """
 
 import argparse
@@ -108,6 +109,8 @@ def ask_agent(case: dict, llm) -> dict:
             "agent_correct": False,
             "label_missing": True,
             "error": f"{type(error).__name__}: {error}",
+            "answer": "",
+            "stopped_by_limit": False,
             "steps": 0,
             "tokens": 0,
             "seconds": None,
@@ -119,6 +122,12 @@ def ask_agent(case: dict, llm) -> dict:
         "agent_correct": label == case["truth"],
         "label_missing": label is None,
         "error": None,
+        "answer": (out["answer"] or "")[
+            :600
+        ],  # kept, so that a wrong or missing label can be looked at
+        "stopped_by_limit": (out["answer"] or "").startswith(
+            service.STEP_LIMIT_MESSAGE.split(".")[0]
+        ),  # cut off by the step limit before it could answer
         "steps": len(out["steps"]),
         "tokens": out["tokens"],
         "seconds": out["elapsed_s"],
@@ -148,6 +157,7 @@ def summarise(rows: list[dict], with_agent: bool) -> dict:
             "avg_seconds": sum(seconds) / len(seconds) if seconds else None,
             "cost_per_alert": sum(costs) / n if costs else None,
             "used_graph_tool": sum(bool(r.get("used_graph_tool")) for r in rows),
+            "step_limit_stops": sum(bool(r.get("stopped_by_limit")) for r in rows),
         }
     return out
 
@@ -184,7 +194,14 @@ def judge(summaries: dict, targets: dict = AGENT_VS_GRAPH) -> dict:
     return verdicts
 
 
-def report(summaries: dict, verdicts: dict, with_agent: bool, model: str = "") -> str:
+def report(
+    summaries: dict,
+    verdicts: dict,
+    with_agent: bool,
+    model: str = "",
+    rows: list | None = None,
+    step_limit: int | None = None,
+) -> str:
     pct = lambda x: "n/a" if x is None else f"{x:.0%}"  # noqa: E731
     lines = [
         "# Single agent versus investigation graph",
@@ -214,6 +231,30 @@ def report(summaries: dict, verdicts: dict, with_agent: bool, model: str = "") -
             "",
             f"The agent arm was not offered the investigation tool (tool calls to it, which must be 0: {used}).",
         ]
+        cut = sum(s.get("step_limit_stops", 0) for s in summaries.values())
+        total = sum(s["alerts"] for s in summaries.values())
+        limit_text = str(step_limit) if step_limit else "the app's own"
+        lines += [
+            "",
+            f"**The agent was cut off by the step limit in {cut} of {total} alerts** (the limit was {limit_text} steps; a cut-off answer has no label).",
+        ]
+        if rows:
+            lines += [
+                "",
+                "## Alert by alert",
+                "",
+                "| Dataset | Alert | True cause | Graph said | Agent said | Steps | Cut off by the step limit |",
+                "|---|---|---|---|---|---|---|",
+            ]
+            lines += [
+                f"| {r.get('dataset', '-')} | {r['alert'].alert_id} | {r['truth']} | {r['graph']} | {r['agent'] or '(no valid label)'} | {r['steps']} | {'yes' if r.get('stopped_by_limit') else 'no'} |"
+                for r in rows
+            ]
+            lines += ["", "## What the agent answered (the first 300 characters)", ""]
+            lines += [
+                f"- {r.get('dataset', '-')} {r['alert'].alert_id}: {(r.get('answer') or r.get('error') or '(nothing)')[:300].replace(chr(10), ' ')}"
+                for r in rows
+            ]
     else:
         lines += ["| Dataset | Explained alerts | Graph accuracy |", "|---|---|---|"]
         lines += [
@@ -231,6 +272,13 @@ def report(summaries: dict, verdicts: dict, with_agent: bool, model: str = "") -
     return "\n".join(lines)
 
 
+def apply_step_limit(limit: int) -> int:
+    """Set the step limit of the agent arm (0 keeps the app's own) and return the limit in force. The registered comparison uses the app's own limit; a larger one is a second condition."""
+    if limit:
+        service.MAX_AGENT_STEPS = limit
+    return service.MAX_AGENT_STEPS
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--datasets", default="dev,heldout")
@@ -245,11 +293,18 @@ def main() -> None:
         "--model", default="", help="the REAL model name (default: the model in .env)"
     )
     parser.add_argument("--local", action="store_true")
+    parser.add_argument(
+        "--max-steps",
+        type=int,
+        default=0,
+        help="the agent's step limit (default: the app's own); a larger one is a second condition and writes its own file",
+    )
     args = parser.parse_args()
     if args.local:
         os.environ["LLM_PROVIDER"] = "local"
         if args.model:
             os.environ["LOCAL_MODEL"] = args.model
+    step_limit = apply_step_limit(args.max_steps)
     summaries, verdict_rows = {}, []
     llm = None
     if not args.graph_only:
@@ -265,15 +320,20 @@ def main() -> None:
         cases = build_cases(dataset, None if args.graph_only else args.max_alerts)
         rows = cases if args.graph_only else run_agent_arm(cases, lambda _case: llm)
         summaries[dataset] = summarise(rows, not args.graph_only)
-        verdict_rows += rows
+        verdict_rows += [{**row, "dataset": dataset} for row in rows]
     text = report(
         summaries,
         {} if args.graph_only else judge(summaries),
         not args.graph_only,
         "" if args.graph_only else (args.model or "the model in .env"),
+        None if args.graph_only else verdict_rows,
+        None if args.graph_only else step_limit,
     )
     RESULTS.mkdir(parents=True, exist_ok=True)
-    (RESULTS / "agent_vs_graph.md").write_text(text, encoding="utf-8")
+    (
+        RESULTS
+        / (f"agent_vs_graph_steps{args.max_steps}.md" if args.max_steps else "agent_vs_graph.md")
+    ).write_text(text, encoding="utf-8")
     print(text)
 
 

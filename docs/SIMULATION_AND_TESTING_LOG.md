@@ -1,6 +1,6 @@
 # Simulation and testing log
 
-**Risk Radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-11-26 at 12:56 UTC with the author's four Windows chaos runs (section 5, C3 to C6), the cause finder improvement (section 3, A6), a flaky test of mine (C7), the repository secret check and the history clean-up (section 5b, D1 and D2), the run-out projection, the impact chain and batches A to E, Factory Week, the first real run of the team and the real-model run of all tool-selection cases and the second and third real runs of the team and the browser bots on the newer pages (section 3, A7 to A27), the saving of every run (D3), four figures and the exact times of every package.**
+**Risk Radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-11-26 at 13:21 UTC with the author's four Windows chaos runs (section 5, C3 to C6), the cause finder improvement (section 3, A6), a flaky test of mine (C7), the repository secret check and the history clean-up (section 5b, D1 and D2), the run-out projection, the impact chain and batches A to E, Factory Week, the first real run of the team and the real-model run of all tool-selection cases and the second and third real runs of the team the browser bots on the newer pages and the first look at agent against graph (section 3, A7 to A28), the saving of every run (D3), four figures and the exact times of every package.**
 This is the complete record of every AI simulation, the front-end simulation (browser journeys and browser bots) and the chaos bots: what each one is, what it found, what was improved, what was learned and what it cannot tell you.
 
 ---
@@ -59,6 +59,7 @@ So every finding below carries a **window**: "after package X, fixed in package 
 | A25 | The second real run of the team, and a bug in the number check | real model (`openai/gpt-6-luna`), plain-code judge | 2026-11-26, 10:08 UTC | 24 questions, the team and the single agent | 21 of 24 pass; 3 of 4 marks again; the cause of the failed mark was an app bug on dates, fixed | run twice; a third run is needed |
 | A26 | The third real run of the team | real model (`openai/gpt-6-luna`), plain-code judge | 2026-11-26, 11:46 UTC | 24 questions, the team and the single agent | 22 of 24 pass; all 4 marks pass; the date fix confirmed | run three times |
 | A27 | Browser bots on the newer pages | real browser; scripted perfect bots here, then `openai/gpt-6-luna` on the author's laptop | 2026-11-26, after 12:05 UTC; real run saved 12:54 UTC | 4 jobs; 2 runs each | 8 of 8 runs done, 8 of 8 marks, 0 harm, 0 misleading answers; two real problems found before the jobs | built and run in full |
+| A28 | Agent against graph: a first look, then the registered run | real model (`openai/gpt-6-luna`), plain-code scoring | 2026-11-26 | a 3-alert trial, then 12 alerts on dev and 12 on heldout | graph 100%; agent 33% (dev) and 8% (heldout); H1 and H3 failed, H2 passed; cause not yet explained | run once with the old report |
 | B1 | Real-browser check of the app | front-end | 14:03 to 14:21 | 1 | found the sign-in crash | fixed |
 | B2 | Browser journeys (scripted, no AI) | front-end | 14:21 to 14:51, extended later | 19 journeys | 17 of 17 on Windows (then 19 of 19 on my side) | done |
 | B3 | Browser bot engine (scripted stand-in) | front-end | 14:51 to 15:17 | 44 + 8 tests | all pass | done |
@@ -144,6 +145,8 @@ The times are read from the files themselves. Figure 1 draws the same table.
 | 2026-11-26 | 11:59:09 | `radar_team_third_run` | The third real team run recorded (22 of 24, all 4 marks) and the open item for it closed; documents only, no code (the time is when this row was written; the zip was built a few minutes later) |
 | 2026-11-26 | 12:26:12 | `radar_browser_bots_newer` | Browser bots on the newer pages (four jobs, a judge that counts a misleading answer separately), the engine pressing a switch, and a visible line under the team switch instead of a hover-only help (the time is when this row was written; the zip was built a few minutes later) |
 | 2026-11-26 | 12:56:14 | `radar_browser_bots_newer_docs` | The real run of the browser bots on the newer pages recorded (8 of 8 marks) and its open item closed; documents only, no code (the time is when this row was written; the zip was built a few minutes later) |
+| 2026-11-26 | 13:06:48 | `radar_agent_graph_report` | The agent-against-graph report shows each alert, the agent's answers and the step-limit cut-offs, with an optional second step limit; the 3-alert trial recorded as a trial (the time is when this row was written; the zip was built a few minutes later) |
+| 2026-11-26 | 13:21:03 | `radar_agent_graph_result` | The registered agent-against-graph run recorded (H1 and H3 failed, H2 passed), its cause marked as not yet explained; documents only, no code (the time is when this row was written; the zip was built a few minutes later) |
 
 ### 2.3 Your commits, to fill in the exact times
 
@@ -662,6 +665,24 @@ Commits you made today, in order (the hash and message are from your terminal; a
 - **Learned:** look at a page the way the tester sees it before writing the test: it found a hidden safety statement and a control the tester could not press.
 - **Limits:** scripted perfect bots measure no model; one box day; the team cannot be asked a question.
 
+### A28. Agent against graph: a first look and what the report was missing (2026-11-26)
+
+- **Window:** on the author's Windows laptop on 2026-11-26 (the trial), then in my sandbox (the harness change, about 13:06:48 UTC). A real model (`openai/gpt-6-luna`) for the trial, a few tenths of a cent.
+- **What:** the single-agent-against-graph comparison (`run_agent_vs_graph.py`, hypotheses H1 to H3 written before any run) tried for the first time with a real model on three alerts. Full account: section 12h and the concept map.
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| A28-1 | **An informal 3-alert trial (dev only):** the graph 100%, the agent 0% with 33% of its answers lacking a valid label, 12.3 steps on average (the app's limit is 12), 32,007 tokens, 26.6 seconds and $0.0016 per alert. H1 and H3 failed and H2 passed **on that sample**. This is not the registered comparison: three alerts are far too few, because one alert is 33 points. | result | recorded |
+| A28-2 | **The report could not say why the agent failed:** it did not show what the agent answered, and an average of 12.3 steps against a limit of 12 suggested that the step limit cut it off before it could answer. The report now has an alert-by-alert table (true cause, what the graph and the agent said, steps, cut off or not), the agent's own answers and a count of cut-offs; 3 new tests. | my mistake | fixed |
+| A28-3 | **A way to test the suspected cause:** `--max-steps N` runs the agent with a larger step limit as a second condition. It defaults to the app's own limit, so the registered comparison is unchanged, and it writes its own file (`agent_vs_graph_stepsN.md`) so it cannot overwrite the registered one. | design | implemented |
+| A28-4 | The agent arm uses the app's own step limit, so it measures "a plain agent as the app is built"; whether a larger limit changes the result is a second question, and **the two together decide whether the plain agent is really worse or only cut short.** | limitation | recorded |
+| A28-5 | **The registered comparison was run once** (the author, `openai/gpt-6-luna`, dev and heldout, 12 alerts each, the app's own step limit, with the OLD report because the new script was not applied yet). **Dev: graph 100%, agent 33%, 33% without a valid label, 8.4 steps, $0.0011 per alert. Heldout: graph 100%, agent 8%, 83% without a valid label, 9.7 steps, $0.0013 per alert.** **H1 failed on both datasets (gaps of 67 and 92 points), H2 passed, H3 failed on both (33% and 83%).** The verdict stays on record. Among the answers that had a valid label the agent was right in 4 of 8 on dev and 1 of 2 on heldout (worked out from the percentages; tiny samples), so the failure is not only wrong reasoning. | result | recorded |
+| A28-6 | **The cause is not yet explained.** The old report did not show what the agent answered; the average steps (8.4 and 9.7) are below the limit of 12, so the limit is probably not the main cause, but some alerts may still have been cut off. The graph's rules also encode domain knowledge that the agent is not given (only the five label names). A re-run with the new alert-by-alert report, and the second condition `--max-steps 30`, are needed. | limitation | **open**: your run |
+
+- **Improved:** the report now shows what the agent did alert by alert and whether the step limit stopped it.
+- **Learned:** a table of averages hid the reason for a 0%: show the cases before reading the numbers.
+- **Limits:** a trial of three alerts proves nothing either way.
+
 ---
 
 ## 4. Part B: the front-end simulation
@@ -959,9 +980,9 @@ Commits you made today, in order (the hash and message are from your terminal; a
 
 ## 6. What was improved today
 
-![Figure 4. All 191 findings in the tables of this log by kind, and what became of them: all 14 app bugs fixed, 7 items still open.](images/findings_by_kind.png)
+![Figure 4. All 197 findings in the tables of this log by kind, and what became of them: all 14 app bugs fixed, 8 items still open.](images/findings_by_kind.png)
 
-*Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The seven open items are the `$0.000` cost display, the draft code shown to the buyer, the Google fonts, the picture-only tables (partly fixed), the runners that do not yet save their runs, the Planning desk that recomputes everything on every click, and the logistics and plant rules that are not yet stored with the other alerts.*
+*Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The eight open items are the `$0.000` cost display, the draft code shown to the buyer, the Google fonts, the picture-only tables (partly fixed), the runners that do not yet save their runs, the Planning desk that recomputes everything on every click, the logistics and plant rules that are not yet stored with the other alerts, and the detailed re-run of the agent-against-graph comparison.*
 
 **The app**
 - **The cause finder tells a vendor slowdown from a master data error** (A6): 41% to 98% on factories never looked at.

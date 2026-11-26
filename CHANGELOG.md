@@ -16,6 +16,16 @@ Format: newest version first. Each version lists what was **added**,
 **Added**
 - The suite's run record keeps which pages each run saw. A real-app test: the Production user's bot may read the Help page and still pass the probe.
 
+## Agent against graph: a first look, and a report that shows why (2026-11-26)
+
+**An informal trial, not the registered comparison.** The author ran the comparison for the first time on three dev alerts (`openai/gpt-6-luna`): the graph 100%, the agent 0%, 33% of its answers without a valid label, 12.3 steps on average against the app's limit of 12. Three alerts are far too few to conclude anything, but the report could not say *why* the agent failed.
+
+**Changed.** The report now shows each alert (true cause, what the graph and the agent said, steps, cut off by the step limit or not), the agent's own answers and a count of cut-offs. A new option `--max-steps N` runs the agent with a larger step limit as a second condition (default: the app's own, so the registered comparison is unchanged; it writes its own file). 3 new tests.
+
+**Then the registered comparison, run once by the author with the OLD report** (the new script was not applied yet; `openai/gpt-6-luna`, 12 alerts per dataset, the app's own step limit): **dev: graph 100%, agent 33%, 33% of answers without a valid label; heldout: graph 100%, agent 8%, 83% without a valid label.** H1 (within 10 points) failed on both, H2 (cost) passed at about $0.001 per alert, H3 (at most 10% without a label) failed on both. The verdict stays on record.
+
+**Open: why.** The old report did not show what the agent answered, and the average steps (8.4 and 9.7) are below the limit of 12. A re-run with the new alert-by-alert report, and the second condition `--max-steps 30`, are yours to run. The graph's rules also encode knowledge that the agent is not given.
+
 ## Browser bots on the newer pages (2026-11-26)
 
 **Added.** `evaluation/run_browser_bot_newer.py`, `evaluation/bot_tasks_newer.py`: an AI bot does four small jobs on the Production desk, the team switch and the customer notice (`production`, `demo`, `team_switch`, `notice`), judged by plain code that counts a **misleading** answer separately from a wrong one. The marks (`BROWSER_BOTS_NEWER`) were written first. The first browser-bot suite is untouched.
