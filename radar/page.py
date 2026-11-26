@@ -20,12 +20,13 @@ def start(
     need_data: bool = True,
     admin_only: bool = False,
     need_department: bool = True,
+    tagline: str = "",
 ):
     """Draw the page title. Returns (user, ctx). Stops the page (st.stop) if the person may not be here.
 
     need_department=False is for pages everybody may read (Help): ctx can then be None."""
     user = current_user()  # streamlit_app.py only shows pages when someone is signed in
-    page_header(title, subtitle, eyebrow="Risk Radar")
+    page_header(title, subtitle, eyebrow="Risk Radar", tagline=tagline)
     if (
         admin_only and user.role != "admin"
     ):  # lock 2 (lock 1 is the menu): a typed address must not open an admin page

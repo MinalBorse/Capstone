@@ -206,15 +206,97 @@ def draw(side: str) -> None:
     try:
         result = delivery.bridge(lines, before, after, measure)
     except ValueError as error:
-        st.info(str(error))
+        st.info(str(error), icon=":material/info:")
     else:
-        left, right = st.columns([3, 2])
-        with left:
-            st.altair_chart(charts.bridge_chart(result.rows, names), width="stretch")
-        with right:
+        word = delivery.MEASURE_WORDS.get(measure, "On time and in full")
+        change = result.change_points
+        arrow = "▲" if change > 0 else "▼" if change < 0 else "–"
+        radar_ui.kpi_tiles(
+            [
+                {
+                    "label": f"Before · {result.before[0]:%d %b} to {result.before[1]:%d %b %Y}",
+                    "value": f"{result.otif_before:.1%}",
+                    "caption": f"{result.lines_before} lines",
+                },
+                {
+                    "label": f"After · {result.after[0]:%d %b} to {result.after[1]:%d %b %Y}",
+                    "value": f"{result.otif_after:.1%}",
+                    "caption": f"{result.lines_after} lines",
+                },
+                {
+                    "label": f"Change in {word[0].lower() + word[1:]}",
+                    "value": f"{arrow} {change:+.1f} points",
+                    "caption": "better" if change > 0 else "worse" if change < 0 else "no change",
+                    "tone": "good" if change > 0 else "urgent" if change < 0 else "",
+                },
+            ]
+        )
+        unsure = int((result.rows["signal"] == "within noise").sum())
+        if unsure:
+            st.warning(
+                f"{unsure} of the {len(result.rows)} changes below could be chance: few lines, or within the usual swing. They are drawn pale and marked. Treat them as leads to check, not as facts.",
+                icon=":material/warning:",
+            )
+        else:
+            st.success(
+                "Every change below is larger than the usual swing.", icon=":material/check_circle:"
+            )
+        st.altair_chart(charts.bridge_chart(result.rows, names), width="stretch")
+        table = radar_ui.change_table(result.rows, names, who.capitalize())
+        st.dataframe(
+            table,
+            hide_index=True,
+            width="stretch",
+            column_config={
+                "Trend": st.column_config.TextColumn(width="small"),
+                "Change": st.column_config.NumberColumn(
+                    format="%+.1f",
+                    width="small",
+                    help="How much this one moved the total, in percentage points. The rows add up to the total change.",
+                ),
+                "Own": st.column_config.NumberColumn(
+                    format="%+.1f",
+                    width="small",
+                    help="The part that comes from this one delivering better or worse than before.",
+                ),
+                "Share": st.column_config.NumberColumn(
+                    format="%+.1f",
+                    width="small",
+                    help="The part that comes from this one having more or fewer lines than before.",
+                ),
+                "Before": st.column_config.NumberColumn(format="%.0f%%", width="small"),
+                "After": st.column_config.NumberColumn(format="%.0f%%", width="small"),
+                "Lines": st.column_config.TextColumn(width="small"),
+                "Reading": st.column_config.TextColumn(
+                    width="medium",
+                    help="'Could be chance' means few lines, or a change within the usual swing.",
+                ),
+            },
+        )
+        st.caption(
+            "**Change = Own + Share**, in percentage points. Own: it delivered better or worse than before. Share: it had more or fewer lines than before."
+        )
+        st.download_button(
+            "Download this table",
+            data=table.to_csv(index=False),
+            file_name=f"what_changed_{side}_{measure}.csv",
+            mime="text/csv",
+            icon=":material/download:",
+            key=f"dlv_download_{side}",
+        )
+        with st.expander("How to read this", icon=":material/info:"):
+            st.markdown(
+                "- **One bar per "
+                + who
+                + "**, the worst at the top. The number is how much it moved the total, in percentage points; a minus is worse.\n"
+                "- **Red** is worse and **green** is better, when the change is likely real. A **pale grey** bar could be chance: do not chase it yet.\n"
+                "- The table splits each change into its **own performance** (it delivered better or worse) and its **share of lines** (it had more or fewer lines).\n"
+                "- Hover over a bar for the numbers behind it. The rows add up to the total change."
+            )
+        with st.expander("The same in words", icon=":material/notes:"):
             st.markdown(result.as_text(names).replace("$", "\\$"))
         st.caption(
-            "Calculated by code, not by the AI, so the parts add up to the total change. A pale bar could be chance. "
+            "Calculated by code, not by the AI, so the parts add up to the total change. "
             f"Treat any bar as a lead to check, not as proof, because with many {who}s an occasional false alarm is normal."
         )
 

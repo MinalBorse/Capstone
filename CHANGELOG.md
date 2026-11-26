@@ -16,6 +16,40 @@ Format: newest version first. Each version lists what was **added**,
 **Added**
 - The suite's run record keeps which pages each run saw. A real-app test: the Production user's bot may read the Help page and still pass the probe.
 
+## A readable "What changed?" section, and a banner drawing you can see (2026-11-26)
+
+**Changed, after the author's feedback.** On Delivery performance, the "What changed?" section had a chart whose names were cut off, next to a wall of text. It now has three tiles (before, after, the change with an arrow), a warning when some changes could be chance (or an all-clear), **one bar per vendor or customer with its number and full name**, a table with a trend symbol and word, a marker for chance and the change split in two, a download button, and two folded parts ("How to read this", "The same in words").
+
+**The banner drawing.** The faint network was almost invisible. It is replaced by a clearly visible drawing of the flow of material (vendor, stock with an orange warning, plant, customer), shown only when the banner's column is wide enough, so the banner stays slim and the sign-in page stays safe.
+
+**Found on screenshots, fixed.** The table's warning column was cut off; then the narrow number columns cut off their own headers. They now have one-word headers and one line that explains them.
+
+**Tests.** 5 new tests (the chart, the table, the green tile, the page section); the test that pinned one table and four tiles per tab now pins two and six, on purpose.
+
+## A slim banner, and the sign-in page fixed (2026-11-26)
+
+**Fixed, found by the author.** On the sign-in page the banner's title was squeezed to one letter per line: the banner kept 330 px free for its drawing, and that page puts it in a narrow column. I had looked at two work pages and not at the sign-in page.
+
+**Changed, after the author's feedback** (the work comes first, the design stays in the background). The banner is now a **slim strip**, about half as tall (about 120 px on a work page). The network drawing sits faintly in the background and takes no width; it is hidden when the banner's own column is narrower than 640 px. The orange dot pattern is gone, the conveyor is a thin line, the tagline is on the sign-in page only. The small icon shown when the sidebar is closed is the violet one again, because it then sits on the light page.
+
+**Tested.** A new real-browser test measures the banner on the sign-in page and on a work page at two window widths (1440 and 600 px); a layout cannot be seen by a test without a browser. Looked at on screenshots of the sign-in page and the Alerts page.
+
+## The AI ERP Manager banner in the app (2026-11-26)
+
+**Changed.** The dark steel header band on every page is now the **AI ERP Manager banner**, from the design canvas: a white banner with the brand line, the page title in a bold blue headline font (Poppins), orange and blue squares, an orange dot pattern, a hub-and-spoke network with six supply-chain icons and a steel conveyor strip with yellow parts. The Alerts page adds the tagline "How AI in ERP is transforming business, supply chain and logistics". The sidebar wordmark says "AI ERP Manager". The artwork is original, in the style of the pictures that were shared.
+
+**Kept.** Every page keeps its own title as its main heading; the network drawing is hidden on a narrow screen. 6 new tests; the banner geometry test and three contrast pairs were replaced on purpose.
+
+**Looked at.** On screenshots of the real Alerts page and Production desk in a throwaway copy: no fault found. **Not yet looked at on your laptop.** Poppins is loaded from Google Fonts like Inter.
+
+## Agent against graph: the first valid measurement on both datasets (2026-11-26)
+
+**Results** (the author, `openai/gpt-6-luna`, 12 alerts per dataset, each read from its own dataset, under both amendments). The graph scored 100% on both. At the app's 12-step limit: **dev 33%, heldout 33%**, with 25% and 33% of answers cut off by the step limit. With `--max-steps 30`: **dev 58%, heldout 67%**, with 8% and 0% without a label.
+
+**What it says.** H1 (within 10 points of the graph) **failed in every run** (the smallest gap is 33 points); H2 (cost) passed ($0.0013 to $0.0017 per alert); H3 (labels) failed at 12 steps and **passed at 30**, so the step budget decided it. With 30 steps the agent was right on all 7 direct-evidence alerts (price jump, lead-time drift, scrap spike, master-data gap) but only 8 of 17 times on the stock-cover breaches, and when it was wrong it almost always named a vendor slowdown (although the data really shows the vendor late as well).
+
+**Limits.** 24 alerts, one run each, one model; dev at 30 steps scored 42% and then 58%, which is two alerts. The graph's 100% was tuned on other factories; the scoring counts only the planted cause. The earlier heldout agent numbers were void and are superseded.
+
 ## The factory look in the real app (2026-11-26)
 
 **Added.** The factory-look artboard of the design canvas, applied to the Streamlit app on top of the Radian theme: a **dark steel sidebar** with a light wordmark (`assets/logo_steel.svg`), a **plant header band** with a factory skyline on every page, a blueprint grid, monospaced tile numbers, **part tags**, a **hazard stripe** above an urgent alert, **andon lamps** per production line (demonstration data) and a **material flow** for the first order that is short of material. 12 new tests. The way back: `.streamlit/config.radian_light.toml`.

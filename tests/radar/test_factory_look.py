@@ -129,7 +129,7 @@ def test_the_steel_sidebar_is_set_and_the_light_one_is_kept_to_go_back():
     assert now["primaryColor"] == light["primaryColor"] == "#623DF5"  # the main area did not change
     entry = (ROOT / "streamlit_app.py").read_text(encoding="utf-8")
     assert (
-        "logo_steel.svg" in entry and "icon_steel.svg" in entry
+        "logo_steel.svg" in entry and 'icon_image="assets/icon.svg"' in entry
     )  # a light wordmark on the dark sidebar
 
 
@@ -194,8 +194,84 @@ def test_the_production_desk_draws_no_flow_on_a_day_without_a_short_order():
     assert "pl-flow" not in quiet_day and "pl-lamps" in quiet_day
 
 
-def test_the_band_leaves_room_under_the_text_so_the_conveyor_never_runs_behind_it():
-    """Found on 2026-11-26 in a screenshot of the real app: the yellow parts of the belt ran behind the second line of the subtitle."""
-    rule = re.search(r"\.pl-band \{[^}]*\}", styles.FACTORY_CSS).group(0)
-    bottom = re.search(r"padding: ([\d.]+)rem ([\d.]+)rem ([\d.]+)rem", rule).group(3)
-    assert float(bottom) >= 3.0 and "min-height: 150px" in rule
+def test_the_banner_is_a_slim_strip_that_can_never_squeeze_its_text():
+    """The author's screenshot of 2026-11-26: on the sign-in page the banner sits in a narrow column, a fixed 330px was kept free for the drawing, and the title wrapped to one letter per line.
+    Room for the drawing is now kept ONLY inside the rule for a wide column; by default the drawing is not drawn and no width is reserved."""
+    css = styles.FACTORY_CSS
+    rule = re.search(r"\.pl-band \{[^}]*\}", css).group(0)
+    assert (
+        not re.search(r"padding:[^;]*\d{3}px", rule)
+        and "min-height" not in rule
+        and "container-type: inline-size" in rule
+    )
+    assert (
+        ".pl-band svg { display: none; }" in css
+    )  # by default: no drawing, so nothing can squeeze the text
+    wide = css[css.index("@container (min-width: 760px)") :]
+    assert (
+        "display: block" in wide
+        and "padding-right: 330px" in wide
+        and css.count("padding-right: 330px") == 1
+    )  # room is kept only when there is room
+    assert "opacity" not in re.search(r"\.pl-band svg \{ display: block;[^}]*\}", wide).group(
+        0
+    )  # and then the drawing is clearly visible, not a faint mark
+    assert float(re.search(r"\.pl-band h1 \{[^}]*font-size: ([\d.]+)rem", css).group(1)) <= 1.5
+
+
+def test_the_banner_names_the_product_and_shows_a_tagline_only_when_one_is_given(monkeypatch):
+    plain = captured(monkeypatch, components.page_header, "Alerts", "Sub", eyebrow="Risk Radar")
+    assert (
+        "AI ERP Manager · Risk Radar" in plain
+        and "pl-tagline" not in plain
+        and "<h1>Alerts</h1>" in plain
+    )  # the page title stays the main heading
+    tagged = captured(
+        monkeypatch, components.page_header, "Alerts", "Sub", tagline="How <AI> works & more"
+    )
+    assert (
+        "pl-tagline" in tagged
+        and "How &lt;AI&gt; works &amp; more" in tagged
+        and "<AI>" not in tagged
+    )
+
+
+def test_the_decoration_is_fixed_text_and_every_class_it_uses_is_defined():
+    decor = components.BAND_DECOR
+    assert (
+        "<script" not in decor.lower()
+        and "http" not in decor.lower()
+        and "href" not in decor.lower()
+    )
+    for name in set(re.findall(r"pl-[a-z0-9-]+", decor)):
+        assert f".{name}" in styles.FACTORY_CSS, name
+    assert (
+        "pl-belt" in decor and decor.count("pl-sq pl-sq") == 5 and "pl-p4" in decor
+    )  # five squares, a belt, a red part
+
+
+def test_the_drawing_is_the_flow_of_material_with_a_warning_on_the_stock_and_is_decoration_only():
+    svg = components.BAND_SVG
+    assert svg.startswith("<svg aria-hidden='true'")  # decoration: a screen reader skips it
+    for label in ("Vendor", "Stock", "Plant", "Customer"):
+        assert f">{label}</text>" in svg
+    assert (
+        svg.count("r='20'") == 4 and svg.count("translate(") == 4 and ">!</text>" in svg
+    )  # four stations, four icons, one warning
+
+
+def test_the_work_pages_show_no_tagline_and_the_sign_in_page_does():
+    memory.create_user("root", "Root", "secret12345", "admin")
+    store.save_alerts([alert("warn")])
+    at = AppTest.from_file(str(ROOT / "views" / "radar_alerts.py"), default_timeout=30)
+    at.session_state["user_id"] = "root"
+    at.run()
+    assert not at.exception, at.exception
+    work = " ".join(m.value for m in at.markdown)
+    assert (
+        "AI ERP Manager · Risk Radar" in work and "pl-tagline" not in work
+    )  # a work page keeps the banner slim
+    sign_in = (ROOT / "views" / "login.py").read_text(encoding="utf-8")
+    assert (
+        'tagline="How AI in ERP is transforming business, supply chain and logistics"' in sign_in
+    )  # the welcome page has the room for it

@@ -27,7 +27,12 @@ _, middle, _ = st.columns([1, 1.4, 1])
 
 with middle:
     st.write("")  # a little space above the card
-    page_header("Welcome to InsightHub", APP_TAGLINE, eyebrow="Sign in")
+    page_header(
+        "Welcome to InsightHub",
+        APP_TAGLINE,
+        eyebrow="Sign in",
+        tagline="How AI in ERP is transforming business, supply chain and logistics",
+    )
 
     # No users yet and no admin password in .env: explain how to start.
     if memory.count_users() == 0 and not ADMIN_PASSWORD:

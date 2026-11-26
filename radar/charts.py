@@ -269,10 +269,11 @@ def lateness_chart(lines: pd.DataFrame, early_days: int, late_days: int, side: s
     )
 
 
-def bridge_chart(rows: pd.DataFrame, names: dict | None = None, top: int = 10) -> alt.Chart:
-    """What changed: points per vendor or customer, split into 'its own performance' and 'its share of the lines'.
+def bridge_chart(rows: pd.DataFrame, names: dict | None = None, top: int = 10) -> alt.LayerChart:
+    """What changed: ONE bar per vendor or customer, the net change in points, worst at the top.
 
-    A PALE bar means the change is within noise: it could be chance, so do not chase it yet.
+    Red = worse and likely real, green = better and likely real, grey and PALE = could be chance (do not chase it yet), soft violet = new or gone.
+    Every bar carries its number, the names are never cut off, and the tooltip holds the split (its own performance, its share of the lines), before, after and the lines.
     """
     data = rows.copy()
     data["who"] = _label(data, names)
@@ -282,56 +283,79 @@ def bridge_chart(rows: pd.DataFrame, names: dict | None = None, top: int = 10) -
         .sort_values("total_points")
     )
     order = data["who"].tolist()
-    parts = data.melt(
-        id_vars=["who", "total_points", "signal"],
-        value_vars=["performance_points", "mix_points"],
-        var_name="part",
-        value_name="points",
-    )
-    parts["part"] = parts["part"].map(
-        {"performance_points": "Its own performance", "mix_points": "Its share of the lines"}
-    )
-    parts["real_change"] = parts[
-        "signal"
-    ].map(  # plain words for the tooltip (the codes stay in the data)
-        {"signal": "Likely real", "within noise": "Could be chance", "new or gone": "New or gone"}
+    reading = {
+        "signal": "Likely real",
+        "within noise": "Could be chance",
+        "new or gone": "New or gone",
+    }
+    data["real_change"] = data["signal"].map(reading)
+
+    def kind(row) -> str:
+        if row["signal"] == "within noise":
+            return "Could be chance"
+        if row["signal"] == "new or gone":
+            return "New or gone"
+        return "Worse" if row["total_points"] < 0 else "Better"
+
+    data["kind"] = data.apply(kind, axis=1) if len(data) else pd.Series(dtype=str)
+    data["label"] = data["total_points"].map(lambda value: f"{value:+.1f}")
+    y = alt.Y(
+        "who:N",
+        sort=order,
+        title=None,
+        axis=alt.Axis(
+            labelLimit=320,
+            labelFontSize=12,
+            labelColor=INK,
+            ticks=False,
+            domain=False,
+            labelPadding=8,
+        ),
     )
     bars = (
-        alt.Chart(parts)
-        .mark_bar()
+        alt.Chart(data)
+        .mark_bar(cornerRadius=3, size=18)
         .encode(
-            y=alt.Y("who:N", sort=order, title=None),
-            x=alt.X("points:Q", title="Change in percentage points"),
+            y=y,
+            x=alt.X(
+                "total_points:Q",
+                title="Change in percentage points (a minus is worse)",
+                axis=alt.Axis(format="+.1f", gridColor="#EEF0F2", titleColor=GREY, labelColor=GREY),
+            ),
             color=alt.Color(
-                "part:N",
+                "kind:N",
                 scale=alt.Scale(
-                    domain=["Its own performance", "Its share of the lines"],
-                    range=[VIOLET, GREY_SOFT],
+                    domain=["Worse", "Better", "Could be chance", "New or gone"],
+                    range=[BAD, GOOD, GREY_SOFT, VIOLET_SOFT],
                 ),
-                legend=alt.Legend(title=None, orient="top"),
+                legend=alt.Legend(title=None, orient="top", labelColor=INK, symbolType="square"),
             ),
             opacity=alt.condition(
                 alt.datum.signal == "within noise", alt.value(0.35), alt.value(1.0)
             ),
             tooltip=[
-                alt.Tooltip("who:N", title="who"),
-                alt.Tooltip("part:N"),
-                alt.Tooltip("points:Q", format="+.2f"),
+                alt.Tooltip("who:N", title="Who"),
+                alt.Tooltip("total_points:Q", format="+.2f", title="Change (points)"),
+                alt.Tooltip("performance_points:Q", format="+.2f", title="Its own performance"),
+                alt.Tooltip("mix_points:Q", format="+.2f", title="Its share of the lines"),
+                alt.Tooltip("otif_before:Q", format=".0%", title="Before"),
+                alt.Tooltip("otif_after:Q", format=".0%", title="After"),
+                alt.Tooltip("lines_before:Q", title="Lines before"),
+                alt.Tooltip("lines_after:Q", title="Lines after"),
                 alt.Tooltip("real_change:N", title="Real change?"),
             ],
         )
     )
-    totals = (
-        alt.Chart(data)
-        .mark_point(shape="diamond", size=110, filled=True, color=INK)
-        .encode(
-            y=alt.Y("who:N", sort=order),
-            x="total_points:Q",
-            tooltip=[
-                alt.Tooltip("who:N", title="who"),
-                alt.Tooltip("total_points:Q", format="+.2f", title="total points"),
-            ],
-        )
+    text = alt.Chart(data).encode(y=alt.Y("who:N", sort=order), x="total_points:Q", text="label:N")
+    below = text.transform_filter(alt.datum.total_points < 0).mark_text(
+        align="right", dx=-6, fontSize=12, color=INK
+    )
+    above = text.transform_filter(alt.datum.total_points >= 0).mark_text(
+        align="left", dx=6, fontSize=12, color=INK
     )
     zero = alt.Chart(pd.DataFrame({"zero": [0]})).mark_rule(color=GREY).encode(x="zero:Q")
-    return (bars + totals + zero).properties(height=max(120, 30 * len(data)))
+    return (
+        (bars + below + above + zero)
+        .properties(height=max(180, 34 * len(data) + 50))
+        .configure_view(stroke=None)
+    )

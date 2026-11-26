@@ -63,9 +63,9 @@ def test_the_old_look_is_kept_so_you_can_go_back():
         ("sidebar text", SIDEBAR["textColor"], SIDEBAR["backgroundColor"]),
         ("sidebar links", SIDEBAR["primaryColor"], SIDEBAR["backgroundColor"]),
         ("part number on its plate", styles.YELLOW, styles.STEEL),
-        ("band title", "#FFFFFF", styles.STEEL),
-        ("band label", "#C3CBD3", styles.STEEL),
-        ("band text", "#D5DBE1", styles.STEEL),
+        ("banner title and brand line", "#0B4DA2", "#FFFFFF"),
+        ("banner tagline", "#1F5FBF", "#FFFFFF"),
+        ("banner text", "#3D4A5C", "#FFFFFF"),
         ("flow status: on track", "#067647", "#F7F7F8"),
         ("flow status: warning", "#B54708", "#F7F7F8"),
         ("flow status: broken", "#B42318", "#F7F7F8"),
@@ -152,21 +152,21 @@ def _svg_colours(name: str) -> dict:
     }
 
 
-def test_the_logo_and_icon_are_readable_on_the_steel_sidebar_and_the_light_originals_on_white():
+def test_the_logo_is_readable_on_the_steel_sidebar_and_the_icon_on_the_light_page():
     steel = SIDEBAR["backgroundColor"]
-    logo, icon = _svg_colours("logo_steel.svg"), _svg_colours("icon_steel.svg")
+    logo = _svg_colours("logo_steel.svg")
     assert logo["text"] and all(
         contrast(c, steel) >= 4.5 for c in logo["text"]
-    )  # the wordmark: normal text rule
-    assert all(
-        contrast(c, steel) >= 3.0 for c in logo["stroke"] | icon["stroke"]
-    )  # the bars: 3:1 for graphics
-    light_logo, light_icon = (
-        _svg_colours("logo.svg"),
-        _svg_colours("icon.svg"),
-    )  # kept for the light sidebar (config.radian_light.toml)
+    )  # the wordmark on the dark sidebar: normal text rule
+    assert all(contrast(c, steel) >= 3.0 for c in logo["stroke"])  # its bars: 3:1 for graphics
+    icon = _svg_colours(
+        "icon.svg"
+    )  # the small icon is shown when the sidebar is CLOSED, so it sits on the light page (found on the sign-in page on 2026-11-26)
+    assert icon["stroke"] and all(
+        contrast(c, THEME["backgroundColor"]) >= 3.0 for c in icon["stroke"]
+    )
+    light_logo = _svg_colours("logo.svg")  # kept for the light sidebar (config.radian_light.toml)
     assert light_logo["text"] and all(contrast(c, "#FFFFFF") >= 4.5 for c in light_logo["text"])
-    assert all(contrast(c, "#FFFFFF") >= 3.0 for c in light_logo["stroke"] | light_icon["stroke"])
     old = _svg_colours("logo.sprint3.svg")
     assert old["text"] == {"#FFFFFF"}  # the Sprint 3 file is kept too
 

@@ -95,20 +95,45 @@ YELLOW = "#F2B705"  # safety yellow: the part-number text and the hazard stripe
 FACTORY_CSS = """
 <style>
 /* THE FACTORY LOOK (from the design canvas): a faint blueprint grid, the plant header band, status lamps, a hazard stripe, part tags and the material flow */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@700&display=swap');  /* the headline font, loaded from Google Fonts like Inter */
 [data-testid="stMain"] {
     background-image: linear-gradient(rgba(31, 40, 48, 0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(31, 40, 48, 0.045) 1px, transparent 1px);
     background-size: 24px 24px;
 }
 .pl-band {
-    position: relative; overflow: hidden; background: #1F2830; border-radius: 12px;
-    padding: 1.35rem 1.6rem 3.4rem 1.6rem; margin: 0 0 1.2rem 0; min-height: 150px;
+    /* A SLIM strip (2026-11-26, after the author's feedback: the work comes first, the design stays in the background). It reserves NO width for the drawing:
+       a first version kept 330px on the right, and in the narrow column of the sign-in page the text was squeezed to one letter per line. */
+    position: relative; overflow: hidden; background: #FFFFFF; border-radius: 12px;
+    padding: 0.7rem 1.2rem 0.9rem 3.5rem; margin: 0 0 1rem 0;
+    box-shadow: inset 0 0 0 1px #E9EAEC, 0 1px 1px rgba(25, 24, 27, 0.04);
+    container-type: inline-size;
 }
-.pl-band svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.pl-band svg { display: none; }
 .pl-band .ih-header { position: relative; margin: 0; }
-.pl-band .ih-eyebrow { color: #C3CBD3; }
-.pl-band h1 { color: #FFFFFF; }
-.pl-band p { color: #D5DBE1; }
+.pl-band .ih-eyebrow { color: #0B4DA2; font-family: Poppins, Inter, sans-serif; font-weight: 700; font-size: 0.68rem; letter-spacing: 0.04em; margin: 0; }
+.pl-band h1 { font-family: Poppins, Inter, sans-serif; font-weight: 700; color: #0B4DA2; font-size: 1.35rem !important; line-height: 1.25; margin: 0.1rem 0 !important; padding: 0 !important; }
+.pl-tagline { font-family: Poppins, Inter, sans-serif; font-weight: 700; color: #1F5FBF; font-size: 0.85rem; margin: 0 0 0.15rem 0; }
+.pl-band p { color: #3D4A5C; font-size: 0.88rem; margin: 0; }
+.pl-sq { position: absolute; display: block; }
+.pl-sq1 { left: 0; top: 0; width: 24px; height: 18px; background: #F39A1E; }
+.pl-sq2 { left: 26px; top: 0; width: 10px; height: 10px; background: #FDBB6D; }
+.pl-sq3 { left: 0; top: 20px; width: 13px; height: 13px; background: #FDBB6D; }
+.pl-sq4 { left: 16px; top: 12px; width: 18px; height: 18px; background: #5B83C2; }
+.pl-sq5 { left: 36px; top: 20px; width: 6px; height: 6px; background: #1F5FBF; }
+.pl-belt { position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: #1F2830; }
+.pl-part { position: absolute; bottom: 0; width: 14px; height: 5px; background: #F2B705; }
+.pl-p1 { left: 12%; }
+.pl-p2 { left: 30%; }
+.pl-p3 { left: 48%; }
+.pl-p4 { left: 70%; background: #E5484D; }
+.pl-p5 { left: 88%; }
+@container (min-width: 760px) {
+    /* The drawing is CLEARLY visible, but only when the banner's own column is wide enough; only then is room kept for it. In a narrow column (the sign-in page) it is simply not drawn. */
+    .pl-band svg { display: block; position: absolute; right: 18px; top: 50%; transform: translateY(-54%); width: 300px; height: 79px; pointer-events: none; }
+    .pl-band .ih-header { padding-right: 330px; }
+}
 .rr-kpi-value { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+.rr-kpi-good .rr-kpi-value { color: #067647; }
 .pl-tag {
     font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 500;
     padding: 2px 6px; border-radius: 4px; background: #1F2830; color: #F2B705;

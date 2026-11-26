@@ -16,7 +16,7 @@ Navigation is grouped by job (Monitor, Desks, Governance). Anything that sends o
 | The admin form moved to its own page, with the tool matrix per department | `views/radar_admin.py` |
 | Summary tiles on the Alerts page | `radar/ui.py` (`kpi_tiles`) and `views/radar_alerts.py` |
 | Severity badges (Urgent, Warning) and the bordered detail card | `radar/ui.py` and `views/radar_alerts.py` |
-| Logo and icon: violet bars with dark text for a light sidebar; light-violet bars with white text for the steel sidebar | `assets/logo.svg` and `assets/icon.svg` (light sidebar), `assets/logo_steel.svg` and `assets/icon_steel.svg` (in use), the Sprint 3 ones kept as `*.sprint3.svg` |
+| Logo and icon: violet bars with dark text for a light sidebar; light-violet bars with a white wordmark (now "AI ERP Manager") for the steel sidebar | `assets/logo.svg` and `assets/icon.svg` (light sidebar), `assets/logo_steel.svg` and `assets/icon_steel.svg` (in use), the Sprint 3 ones kept as `*.sprint3.svg` |
 | The alert table in plain words (Urgent, Price jump, First detected) | `radar/ui.py` (`alerts_frame`) |
 | Readable colours | tested: every colour pair meets the 4.5:1 contrast rule (`tests/radar/test_theme.py`) |
 
@@ -28,7 +28,7 @@ Added on top of Radian, not instead of it: the main area keeps the Radian colour
 | Piece | In the app |
 |---|---|
 | **Dark steel sidebar** with a light wordmark | `.streamlit/config.toml` (`[theme.sidebar]`), `assets/logo_steel.svg`, `assets/icon_steel.svg`, `streamlit_app.py` |
-| **Plant header band** with a factory skyline and a conveyor belt of yellow parts, on **every page** (the login page too) | `app/ui/components.py` (`page_header`, `BAND_SVG`), `app/ui/styles.py` (`FACTORY_CSS`) |
+| **AI ERP Manager banner** on **every page**: a **slim** white strip (about 120 px on a work page) with the brand line, the page title in a bold blue headline font (Poppins, loaded from Google Fonts like Inter), small orange and blue squares and a thin steel conveyor line with yellow parts. **When the banner's own column is wide enough (760 px or more) it also shows a clearly visible drawing of the flow of material**: vendor, stock with an orange warning, plant, customer; in a narrow column (the sign-in page) the drawing is not drawn and no width is kept for it. The sign-in page adds the tagline "How AI in ERP is transforming business, supply chain and logistics"; the work pages do not | `app/ui/components.py` (`page_header`, `BAND_SVG`, `BAND_DECOR`), `app/ui/styles.py` (`FACTORY_CSS`), `views/login.py` (the tagline) |
 | A faint **blueprint grid** behind the page | `app/ui/styles.py` |
 | **Monospaced numbers** on the summary tiles and **part tags** (R06, V04, a line, an order) as small dark plates with yellow text | `app/ui/styles.py`, `radar/ui.py` (`tag_html`) |
 | A **hazard stripe** above the detail card of an **urgent** alert (decoration: the badge and the word Urgent say it) | `radar/ui.py` (`hazard_html`), `views/radar_alerts.py` |
@@ -37,9 +37,14 @@ Added on top of Radian, not instead of it: the main area keeps the Radian colour
 
 **To go back to the light Radian sidebar:** copy `.streamlit/config.radian_light.toml` over `.streamlit/config.toml` and set the logo line in `streamlit_app.py` back to `assets/logo.svg` and `assets/icon.svg`.
 
+**The banner and the canvas:** the canvas's screens have a tall banner with a large drawing. **The app's banner is deliberately slim** (the author's feedback of 2026-11-26: the work comes first, the design stays in the background): every page keeps its own title as its main heading, the drawing is clearly visible in a wide column and not drawn at all in a narrow one (a first slim version drew it so faintly that it was almost invisible), and the long line is a tagline on the sign-in page only. The artwork is original, in the style of the pictures that were shared, not a copy of them. The sidebar wordmark says "AI ERP Manager"; the small icon shown when the sidebar is closed is the violet one, because it then sits on the light page. The app's name in the browser tab and on the sign-in page is unchanged.
+
 **Not the same as the canvas:** the flow shows three stations, not four, because the readiness data has no vendor for an order (the vendor is on the Purchasing desk). The lamps are drawn only from the demonstration downtime data and rule. The canvas's always-visible right panel and approvals queue are still not possible in Streamlit.
 
 **Checked** on screenshots of the real app in a throwaway copy (Alerts, Ask the radar, Production desk), and by tests: every colour pair of the new pieces meets the 4.5:1 rule, every piece escapes its text, every class the pieces use is defined, and the lamps always show a word. **Not yet looked at on your laptop.**
+
+## The "What changed?" section of Delivery performance (2026-11-26)
+The author's feedback: the chart's names were cut off and the explanation was a wall of text. The section now reads from top to bottom: **three tiles** (before, after, and the change with an arrow, green for better and red for worse); **a warning** when some changes could be chance, or an all-clear; **one bar per vendor or customer** with its number and its full name, the worst at the top (red = worse, green = better, pale grey = could be chance, soft violet = new or gone); **a table** with a trend symbol and word, the change split into its own part and its share part, before and after, the lines, and a marker for chance; **a download button**; and two folded parts, "How to read this" and "The same in words" (the exact text the assistant also uses). Files: `radar/charts.py` (`bridge_chart`), `radar/ui.py` (`change_table`), `views/radar_delivery.py`. In the default period all ten changes could be chance, so every bar is pale: that is the data's verdict, not a display fault.
 
 ## Added after the canvas: Delivery performance
 The page `views/radar_delivery.py` (group **Performance**) is **not on the design canvas**. Its look follows the same Radian rules (tiles, violet series, status as a word plus a colour). It has not been mocked up or user-tested.

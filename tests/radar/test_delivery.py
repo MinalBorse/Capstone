@@ -678,11 +678,14 @@ def test_the_page_draws_the_tiles_and_all_six_charts_per_tab(ebike_dev_path):
     make_user("buyer", department="Purchasing")
     at = run_page("buyer")
     assert not at.exception, at.exception
-    assert len(at.get("vega_lite_chart")) == 6 and len(at.dataframe) == 1
+    assert (
+        len(at.get("vega_lite_chart")) == 6 and len(at.dataframe) == 2
+    )  # the table of what changed, and the worst lines
     page = " ".join(m.value for m in at.markdown)
     captions = " ".join(c.value for c in at.caption)
     assert (
-        page.count("rr-kpi'>") == 4
+        page.count("rr-kpi'>")
+        == 6  # four tiles at the top, plus Before and After of 'What changed?' (its third tile is green or red)
         and "Below target" in page
         and "Definition: on time = received from 3 days before" in captions
     )
@@ -815,3 +818,110 @@ def test_the_saved_evaluation_report_lists_every_target_with_a_verdict_and_label
         goals.TARGETS
     )  # nothing is dropped or hidden
     assert "Added after T5 failed (NOT pre-registered)" in text
+
+
+# ---------------------------------------------------------------- the 'What changed?' section, redesigned on 2026-11-26 (the names were cut off and the text was a wall)
+def test_the_what_changed_chart_names_every_bar_in_full_writes_its_number_and_colours_it_by_direction(
+    tables,
+):
+    import re
+
+    lines = delivery.supplier_lines(tables, "2026-09-30", D)
+    result = delivery.bridge(lines, ("2025-10-01", "2025-12-31"), ("2026-02-01", "2026-04-30"))
+    spec = charts.bridge_chart(result.rows, {"V04": "Vendor 04 Cells"}).to_dict()
+    text = str(spec)
+    assert "'labelLimit': 320" in text  # a long name is not cut off
+    marks = [
+        layer["mark"]["type"] if isinstance(layer["mark"], dict) else layer["mark"]
+        for layer in spec["layer"]
+    ]
+    assert (
+        marks.count("text") == 2 and "bar" in marks and "rule" in marks
+    )  # the bars, their numbers on both sides of zero, and the zero line
+    rows = next(rows for rows in spec["datasets"].values() if rows and "label" in rows[0])
+    assert rows and all(
+        re.fullmatch(r"[+-]\d+\.\d", row["label"]) for row in rows
+    )  # every bar carries its number with a sign
+    for row in rows:
+        expected = {"within noise": "Could be chance", "new or gone": "New or gone"}.get(
+            row["signal"], "Worse" if row["total_points"] < 0 else "Better"
+        )
+        assert row["kind"] == expected
+    assert (
+        charts.BAD in text
+        and charts.GOOD in text
+        and "Its own performance" in text
+        and "Lines before" in text
+    )  # red and green, and the split is in the tooltip
+
+
+def test_the_change_table_puts_the_worst_first_with_a_symbol_a_word_and_a_marker_for_chance():
+    import pandas as pd
+
+    rows = pd.DataFrame(
+        {
+            "entity": ["A", "B", "C"],
+            "total_points": [0.6, -2.7, 0.0],
+            "performance_points": [0.5, -2.8, 0.0],
+            "mix_points": [0.1, 0.1, 0.0],
+            "signal": ["within noise", "signal", "new or gone"],
+            "otif_before": [0.8, 0.9, float("nan")],
+            "otif_after": [0.85, 0.7, 0.5],
+            "lines_before": [10, 30, 0],
+            "lines_after": [11, 30, 4],
+        }
+    )
+    table = radar_ui.change_table(rows, {"B": "Vendor B"}, "Vendor")
+    assert list(table["Vendor"]) == ["B Vendor B", "C", "A"]  # the worst first
+    assert list(table["Trend"]) == ["▼ Worse", "– No change", "▲ Better"]  # a symbol AND a word
+    assert list(table["Reading"]) == ["Likely real", "New or gone", "⚠ Could be chance"]
+    assert (
+        table.loc[0, "Change"] == -2.7
+        and table.loc[0, "Lines"] == "30 → 30"
+        and table.loc[0, "Before"] == 90
+    )
+    assert round(float(table["Change"].sum()), 1) == round(
+        float(rows["total_points"].sum()), 1
+    )  # the rows still add up
+    assert all(
+        abs(c - (o + s)) < 0.11
+        for c, o, s in zip(table["Change"], table["Own"], table["Share"], strict=True)
+    )  # Change = Own + Share, as the page says
+
+
+def test_a_tile_can_be_green_for_better_and_red_for_worse_and_an_unknown_tone_is_ignored():
+    from app.ui import styles
+
+    html_text = radar_ui.kpi_html(
+        [
+            {"label": "a", "value": "▲ +0.3 points", "tone": "good"},
+            {"label": "b", "value": "▼ -1.0 points", "tone": "urgent"},
+            {"label": "c", "value": "x", "tone": "<evil>"},
+        ]
+    )
+    assert (
+        "rr-kpi rr-kpi-good" in html_text
+        and "rr-kpi rr-kpi-urgent" in html_text
+        and "evil" not in html_text
+    )
+    assert ".rr-kpi-good .rr-kpi-value" in styles.FACTORY_CSS
+
+
+def test_the_what_changed_section_has_tiles_a_warning_or_an_all_clear_a_table_a_download_and_its_words(
+    ebike_dev_path,
+):
+    make_user("root", "admin")
+    at = run_page("root")
+    assert not at.exception, at.exception
+    text = " ".join(m.value for m in at.markdown)
+    assert "Before ·" in text and "After ·" in text and " points" in text  # the three tiles
+    assert any("could be chance" in w.value for w in at.warning) or any(
+        "larger than the usual swing" in s.value for s in at.success
+    )
+    labels = [e.label for e in at.expander]
+    assert "How to read this" in labels and "The same in words" in labels
+    assert (
+        "Biggest drops" in text or "No entity lowered" in text
+    )  # the exact words are still on the page, folded away
+    assert any("Trend" in list(frame.value.columns) for frame in at.dataframe)
+    assert len(at.get("download_button")) >= 1

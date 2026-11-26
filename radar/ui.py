@@ -32,7 +32,7 @@ def kpi_html(items: list[dict]) -> str:
     """HTML for a row of summary tiles. Each item: label, value, optional caption, optional tone ('urgent')."""
     tiles = []
     for item in items:
-        tone = " rr-kpi-urgent" if item.get("tone") == "urgent" else ""
+        tone = {"urgent": " rr-kpi-urgent", "good": " rr-kpi-good"}.get(item.get("tone"), "")
         tiles.append(
             f"<div class='rr-kpi{tone}'>"
             f"<div class='rr-kpi-label'>{html.escape(str(item['label']))}</div>"
@@ -46,6 +46,39 @@ def kpi_html(items: list[dict]) -> str:
 def kpi_tiles(items: list[dict]) -> None:
     """Draw the summary tiles."""
     st.markdown(kpi_html(items), unsafe_allow_html=True)
+
+
+def change_table(
+    rows: pd.DataFrame, names: dict | None = None, who: str = "Vendor"
+) -> pd.DataFrame:
+    """The table under the 'What changed?' chart: one row per vendor or customer, the worst first. A symbol AND a word for the trend, and a marker when the change could be chance."""
+    names = names or {}
+    data = rows.sort_values("total_points")
+
+    def trend(points: float) -> str:
+        return "▼ Worse" if points <= -0.05 else "▲ Better" if points >= 0.05 else "– No change"
+
+    reading = {
+        "signal": "Likely real",
+        "within noise": "⚠ Could be chance",
+        "new or gone": "New or gone",
+    }
+    return pd.DataFrame(
+        {
+            "Trend": [trend(p) for p in data["total_points"]],
+            who: [f"{e} {names[e]}" if e in names else str(e) for e in data["entity"]],
+            "Change": data["total_points"].round(1).tolist(),
+            "Own": data["performance_points"].round(1).tolist(),
+            "Share": data["mix_points"].round(1).tolist(),
+            "Before": (data["otif_before"] * 100).round(0).tolist(),
+            "After": (data["otif_after"] * 100).round(0).tolist(),
+            "Lines": [
+                f"{int(b)} → {int(a)}"
+                for b, a in zip(data["lines_before"], data["lines_after"], strict=True)
+            ],
+            "Reading": [reading.get(s, str(s)) for s in data["signal"]],
+        }
+    )
 
 
 TONES = (

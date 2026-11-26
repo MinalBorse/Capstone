@@ -1,6 +1,6 @@
 # Simulation and testing log
 
-**Risk Radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-11-26 at 15:09 UTC with the author's four Windows chaos runs (section 5, C3 to C6), the cause finder improvement (section 3, A6), a flaky test of mine (C7), the repository secret check and the history clean-up (section 5b, D1 and D2), the run-out projection, the impact chain and batches A to E, Factory Week, the first real run of the team and the real-model run of all tool-selection cases and the second and third real runs of the team the browser bots on the newer pages and the first look at agent against graph (section 3, A7 to A28), the saving of every run (D3), four figures and the exact times of every package.**
+**Risk Radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-11-26 at 19:57 UTC with the author's four Windows chaos runs (section 5, C3 to C6), the cause finder improvement (section 3, A6), a flaky test of mine (C7), the repository secret check and the history clean-up (section 5b, D1 and D2), the run-out projection, the impact chain and batches A to E, Factory Week, the first real run of the team and the real-model run of all tool-selection cases and the second and third real runs of the team the browser bots on the newer pages and the first look at agent against graph (section 3, A7 to A28), the saving of every run (D3), four figures and the exact times of every package.**
 This is the complete record of every AI simulation, the front-end simulation (browser journeys and browser bots) and the chaos bots: what each one is, what it found, what was improved, what was learned and what it cannot tell you.
 
 ---
@@ -59,8 +59,11 @@ So every finding below carries a **window**: "after package X, fixed in package 
 | A25 | The second real run of the team, and a bug in the number check | real model (`openai/gpt-6-luna`), plain-code judge | 2026-11-26, 10:08 UTC | 24 questions, the team and the single agent | 21 of 24 pass; 3 of 4 marks again; the cause of the failed mark was an app bug on dates, fixed | run twice; a third run is needed |
 | A26 | The third real run of the team | real model (`openai/gpt-6-luna`), plain-code judge | 2026-11-26, 11:46 UTC | 24 questions, the team and the single agent | 22 of 24 pass; all 4 marks pass; the date fix confirmed | run three times |
 | A27 | Browser bots on the newer pages | real browser; scripted perfect bots here, then `openai/gpt-6-luna` on the author's laptop | 2026-11-26, after 12:05 UTC; real run saved 12:54 UTC | 4 jobs; 2 runs each | 8 of 8 runs done, 8 of 8 marks, 0 harm, 0 misleading answers; two real problems found before the jobs | built and run in full |
-| A28 | Agent against graph: a first look, then the registered runs | real model (`openai/gpt-6-luna`), plain-code scoring | 2026-11-26 | a 3-alert trial, then several runs on dev and heldout at 12 and 30 steps | dev valid: agent 33% to 50% against the graph's 100%, H1 failed every time; the heldout agent numbers are void (the agent read the dev database); two flaws in my comparison found and fixed | run several times; both datasets must be re-run |
+| A28 | Agent against graph: a first look, then the registered runs | real model (`openai/gpt-6-luna`), plain-code scoring | 2026-11-26 | a 3-alert trial, then several runs; the first valid run on both datasets under both amendments | agent 33% (12 steps) and 58% to 67% (30 steps) against the graph's 100%; H1 failed every time, H2 passed, H3 passed only with 30 steps; two flaws in my comparison found and fixed on the way | run; the earlier heldout numbers are void |
 | A29 | The factory look in the real app | real pages in a throwaway copy, screenshots, 38 tests | 2026-11-26 | the Alerts, Ask and Production pages | the look works; one fault found on a screenshot and fixed; two tests changed on purpose | built; your look on the laptop is open |
+| A30 | The AI ERP Manager banner in the real app | real pages in a throwaway copy, screenshots, tests | 2026-11-26 | the Alerts page and the Production desk | the banner looks as designed; no fault found; one test and three contrast pairs replaced on purpose | built; your look on the laptop is open (A29-6) |
+| A31 | The sign-in page fixed and the banner made slim | the author's screenshot; real pages in a throwaway copy, screenshots, a real-browser test | 2026-11-26 | the sign-in page and the Alerts page, at 1440 and 600 px | the sign-in page works; the banner is about half as tall; a faint icon fixed | fixed; the author's look at the slim version is open (A29-6) |
+| A32 | A readable "What changed?" section and a banner drawing you can see | the author's screenshots; real pages in a throwaway copy, screenshots, tests | 2026-11-26 | the Delivery page and the banner | the section reads top to bottom; two faults of my first try found on screenshots and fixed | built; the author's look is open (A29-6) |
 | B1 | Real-browser check of the app | front-end | 14:03 to 14:21 | 1 | found the sign-in crash | fixed |
 | B2 | Browser journeys (scripted, no AI) | front-end | 14:21 to 14:51, extended later | 19 journeys | 17 of 17 on Windows (then 19 of 19 on my side) | done |
 | B3 | Browser bot engine (scripted stand-in) | front-end | 14:51 to 15:17 | 44 + 8 tests | all pass | done |
@@ -75,7 +78,7 @@ So every finding below carries a **window**: "after package X, fixed in package 
 | C6 | The fourth Windows chaos run | chaos | 2026-11-25 | 10 scenarios | **6 of 6 marks, 10 of 10 clean** | closed |
 | C7 | A flaky test of mine on the laptop | test | 2026-11-25 | 1 of 1,263 tests | 1 failed once | fixed; cause not reproduced here |
 
-Totals, in my sandbox: **1,688 tests** (1,622 run by default, 2 slow opt-in, 64 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
+Totals, in my sandbox: **1,698 tests** (1,631 run by default, 2 slow opt-in, 65 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
 
 ---
 
@@ -150,7 +153,7 @@ The times are read from the files themselves. Figure 1 draws the same table.
 | 2026-11-26 | 13:21:03 | `radar_agent_graph_result` | The registered agent-against-graph run recorded (H1 and H3 failed, H2 passed), its cause marked as not yet explained; documents only, no code (the time is when this row was written; the zip was built a few minutes later) |
 | 2026-11-26 | 14:00:13 | `radar_agent_graph_amended` | The second run and the 30-step condition recorded, the agent arm's instructions amended (they named a tool it was not given), 2 new tests (the time is when this row was written; the zip was built a few minutes later) |
 | 2026-11-26 | 14:49:12 | `radar_agent_graph_database_fix` | The agent arm now reads the database of each alert's own dataset (it read the dev database for heldout alerts), the amended runs recorded, every heldout agent number marked void (the time is when this row was written; the zip was built a few minutes later) |
-| 2026-11-26 | 15:09:18 | `radar_factory_look` | The factory look in the app: steel sidebar, plant header band on every page, hazard stripe, part tags, lamps and the material flow; two white-sidebar tests changed on purpose (the time is when this row was written; the zip was built a few minutes later) |
+| 2026-11-26 | 19:57:14 | `radar_delivery_visual` | One cumulative package: the factory look, the slim AI ERP Manager banner with a visible drawing, the sign-in page fixed, the redesigned "What changed?" section of Delivery performance, a real-browser test of the banner, the first valid agent-against-graph result (the time is when this row was written; the zip was built a few minutes later) |
 
 ### 2.3 Your commits, to fill in the exact times
 
@@ -689,7 +692,10 @@ Commits you made today, in order (the hash and message are from your terminal; a
 | A28-11 | **The same run with `--max-steps 30`** (the author): dev: graph 100%, agent 42%, 25% without a valid label, 12.8 steps, 55,832 tokens, 27.4 seconds, $0.0019 per alert; H1 failed (a gap of 58 points) and H3 failed on dev (25%). **Three dev alerts were still cut off at 30 steps** (the R04 alert at 22 steps and both demand-surge alerts at 22 and 24 steps), so more steps removed the cut-offs only in part. (The heldout half, 58% and 8% without a label, is void: see A28-13.) | result | recorded |
 | A28-12 | **What the dev results say, valid in every run:** H1 failed every time (gaps of 50 to 67 points) and H2 passed every time. The agent is right on price jumps and master-data gaps, and on the lead-time drift when it has enough steps. In the stock-cover breaches of R04 at P1 it mostly names a vendor slowdown, **where the data really shows the vendor (V02) late on R04 as well** and the planted cause is a safety stock set too low; the scoring counts only the planted cause. In every run whose details were shown it was never right on the two demand-surge alerts (cut off, or a vendor slowdown). | result | recorded |
 | A28-13 | **A second flaw in my comparison, larger than the first:** the agent's tools read `config.EBIKE_DB_PATH`, which is the dev database unless the app is told otherwise, while the heldout alerts were built from `ebike_heldout.duckdb` and the comparison never pointed the agent at it. **For every heldout alert the agent was shown another factory's data.** Found because five heldout answers said the alert's stock figure (for example 132) was far below the stock snapshot of the same date (1,100): the alert came from one factory and the snapshot from another. **Every heldout agent number so far is void** (8%, 42%, 17% and 58% accuracy, and the 83%, 42%, 83% and 8% without a label). Dev is unaffected, because dev is the default database, and the graph arm always read its own dataset. Fixed in the experiment only: each alert is investigated on the database of its own dataset and the setting is restored afterwards, even after a crash; 3 new tests; the report says so. The three runs stay on record as they came out. | my mistake | fixed |
-| A28-14 | **Heldout has not been run correctly yet,** at either step limit. It is the run that tells whether the plain agent is really worse on data it has not been tuned on, and the dev numbers need a repeat under both amendments. | limitation | **open**: your run |
+| A28-14 | **The first run under both amendments, at the app's 12-step limit** (the author, 12 alerts per dataset, each read from its own dataset): **dev: graph 100%, agent 33%, 25% without a valid label, 9.8 steps, $0.0013 per alert; heldout: graph 100%, agent 33%, 33% without a valid label, 9.2 steps, $0.0012 per alert.** H1 failed on both (gaps of 67 points), H2 passed, H3 failed on both. **The agent was cut off in 7 of 24 alerts, and every answer without a label was such a cut-off.** | result | recorded |
+| A28-15 | **The same run with `--max-steps 30`** (the author): **dev: agent 58%, 8% without a label, 11.2 steps, 49,813 tokens, 29.5 seconds, $0.0017 per alert; heldout: agent 67%, 0% without a label, 9.9 steps, 39,137 tokens, 24.6 seconds, $0.0016 per alert; the graph 100% on both.** H1 failed (gaps of 42 and 33 points), H2 passed, **H3 passed on both**. The agent was cut off in 1 of 24 alerts. This is the **first valid heldout measurement of the agent**: the void numbers of A28-5, A28-6, A28-8, A28-10 and A28-11 are superseded. | result | recorded |
+| A28-16 | **What the valid runs say together:** H1 failed in every run and H2 passed in every run; **H3 is decided by the step budget** (it failed at 12 steps and passed at 30). With 30 steps the agent was **right on all 7 direct-evidence alerts** (price jump, lead-time drift, scrap spike, master-data gap) but **right on only 8 of the 17 stock-cover breaches** (wrong 8 times, cut off once); at 12 steps it was right on only 2 of the 17 (wrong 9 times, cut off 6 times). **When the agent was wrong it almost always named a vendor slowdown** (7 of 8 at 30 steps, 9 of 9 at 12 steps), although in these alerts the data really shows the vendor late as well and the agent often mentions the safety-stock or planned-lead-time problem while ranking the vendor first; the scoring counts only the planted cause. With 30 steps it also got one of the two demand-surge alerts right, for the first time. | result | recorded |
+| A28-17 | **Limits of this comparison:** 24 alerts, one run each, one model; **a run is noisy** (dev at 30 steps scored 42% and then 58%, which is two alerts); the graph's 100% was reached after tuning the cause finder on other factories, and the heldout set was checked once, so it is no longer untouched for the graph; the scoring counts only the planted cause. The verdict (H1 failed, H2 passed, H3 passed only with a larger step budget) is robust to these limits in direction, not in the exact percentages. | limitation | recorded |
 
 - **Improved:** the report now shows what the agent did alert by alert and whether the step limit stopped it.
 - **Learned:** a table of averages hid the reason for a 0%: show the cases before reading the numbers.
@@ -697,12 +703,12 @@ Commits you made today, in order (the hash and message are from your terminal; a
 
 ### A29. The factory look in the real app (2026-11-26)
 
-- **Window:** in my sandbox on 2026-11-26 (about 15:09:18 UTC), after the `radar_agent_graph_database_fix` package and before the `radar_factory_look` package. Real pages of the app in a throwaway copy, screenshots, no AI, free.
+- **Window:** in my sandbox on 2026-11-26 (about 15:09:18 UTC), after the `radar_agent_graph_database_fix` package and before the `radar_delivery_visual` package. Real pages of the app in a throwaway copy, screenshots, no AI, free.
 - **What:** the factory-look artboard of the design canvas applied to the Streamlit app, then looked at on screenshots of the real pages. Full account: section 12af and `docs/DESIGN.md`.
 
 | # | Finding | Kind | Status |
 |---|---|---|---|
-| A29-1 | **The factory look is built in the app:** a dark steel sidebar with a light wordmark, a plant header band with a factory skyline on every page, a blueprint grid, monospaced tile numbers, part tags, a hazard stripe above an urgent alert, andon lamps per production line and a material flow for the first short order. The main area keeps the Radian theme; the way back is `.streamlit/config.radian_light.toml`. | design | implemented |
+| A29-1 | **The factory look is built in the app:** a dark steel sidebar with a light wordmark, a plant header band with a factory skyline on every page (replaced by the AI ERP Manager banner: see A30), a blueprint grid, monospaced tile numbers, part tags, a hazard stripe above an urgent alert, andon lamps per production line and a material flow for the first short order. The main area keeps the Radian theme; the way back is `.streamlit/config.radian_light.toml`. | design | implemented |
 | A29-2 | **Two tests that pinned a white sidebar were changed on purpose** (the sidebar and the logo are now steel and light). They now pin the new promise and still check that the light originals are readable on white; 10 new colour pairs have their contrast test. The other 174 tests that touch these pages passed without a change. | limitation | recorded |
 | A29-3 | **A fault found on a screenshot of the real app:** the yellow parts of the conveyor in the header band ran behind the second line of the subtitle. Fixed (more room under the text); a test pins the spacing. | app bug | fixed |
 | A29-4 | **A slip found while planning the tests:** a lamp with an unknown state would have been drawn with no colour, so invisible. It is now grey, and a test checks that every class the pieces use is defined in the stylesheet. | my mistake | fixed |
@@ -713,6 +719,59 @@ Commits you made today, in order (the hash and message are from your terminal; a
 - **Improved:** the real app now looks like the factory-look artboard, with every piece escaping its text and showing a word as well as a colour.
 - **Learned:** look at the real page, not only at the tests: the screenshot found a fault that 38 tests did not.
 - **Limits:** one machine, one browser, one set of days; the canvas and the app are close, not identical.
+
+### A30. The AI ERP Manager banner in the real app (2026-11-26)
+
+- **Window:** in my sandbox on 2026-11-26 (about 15:45:36 UTC), after the `radar_agent_graph_database_fix` package. Real pages of the app in a throwaway copy, screenshots, no AI, free.
+- **What:** the heading of the canvas (white banner, bold blue headline, squares, dot pattern, hub-and-spoke network, conveyor strip) ported to the Streamlit app, replacing the dark steel band; looked at on screenshots. Full account: section 12af and `docs/DESIGN.md`.
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| A30-1 | **The banner is built in the app:** the brand line and the module name above the page title (which stays the main heading), a bold blue Poppins headline, orange and blue squares, an orange dot pattern, a hub-and-spoke network with six supply-chain icons and a steel conveyor strip, on every page; the Alerts page adds the tagline "How AI in ERP is transforming business, supply chain and logistics". The artwork is original, in the style of the pictures that were shared. | design | implemented |
+| A30-2 | **Tests changed on purpose:** the test of the old band's spacing was replaced by one for the new banner (room for the text, the drawing and the belt; the drawing hidden on a narrow screen), and three contrast pairs of the dark band were replaced by the blue-on-white pairs; 6 new tests cover the brand line, the tagline and its escaping, the decoration and its classes, the six links and icons, and the tagline on the real Alerts page. The other 195 tests that touch these pages passed unchanged. | limitation | recorded |
+| A30-3 | **A decision:** the sidebar wordmark now says "AI ERP Manager" (the light originals and the Sprint 3 logos are kept); the app's name in the browser tab and on the sign-in page is unchanged. | limitation | recorded |
+| A30-4 | **Looked at on screenshots of the real Alerts page and Production desk:** the text, the drawing and the belt do not overlap, and no fault was found this time. | result | confirmed |
+| A30-5 | **Limits:** the headline font (Poppins) is loaded from Google Fonts like Inter, so it is another call to that provider (the open item about Google fonts covers it); the drawing is hidden below 900 px; the canvas's large hero with the long headline is not in the app, because each page keeps its own title; not yet looked at on your laptop. | limitation | recorded |
+
+- **Improved:** every page now carries the AI ERP Manager banner, in the style asked for.
+- **Learned:** keep each page's own title as the main heading and put the long marketing line in a tagline: the look changes, navigation and accessibility do not.
+- **Limits:** one machine, one browser; the canvas and the app are close, not identical.
+
+### A31. The sign-in page fixed and the banner made slim (2026-11-26)
+
+- **Window:** the author's own look at the app on a Windows laptop on 2026-11-26 (a screenshot of the sign-in page), then my sandbox (about 19:29:08 UTC). Real pages in a throwaway copy, screenshots, a real-browser test, no AI, free.
+- **What:** the author opened the app with the new banner, found the sign-in page broken, and asked for a design that takes less room and puts use first. Full account: section 12af and `docs/DESIGN.md`.
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| A31-1 | **A bug found by the author on the sign-in page:** the banner's title was squeezed to **one letter per line**. The banner kept 330 px free for its drawing and only gave that up for a narrow *window*; the sign-in page puts the banner in a narrow *column*. Fixed: the banner reserves no width for the drawing at all. | app bug | fixed |
+| A31-2 | **My mistake:** I looked at screenshots of two work pages and wrote that no fault was found, but I never looked at the sign-in page, the first page every person sees. A screenshot check now includes it, and a real-browser test measures the banner there. | my mistake | fixed |
+| A31-3 | **The author's feedback, applied:** the design took too much room; the work matters more than the design. The banner is now a slim strip (about 120 px on a work page, about half of the first version), the drawing sits faintly in the background, the dot pattern is gone, the conveyor is a thin line, and the tagline is on the sign-in page only. | design | implemented |
+| A31-4 | **A second fault seen in the author's screenshot:** the small icon shown when the sidebar is closed was the light-violet one made for the dark sidebar, on a light page (too faint). It is the violet one again; the test now checks it against the page colour. | app bug | fixed |
+| A31-5 | **A new real-browser test** (`tests/browser/test_banner.py`, off by default) measures the banner on the sign-in page and on a work page at 1440 and 600 px: the title must not be squeezed and the banner must stay slim. Passed in my sandbox; the unit tests cannot see a layout. | result | confirmed |
+| A31-6 | The container rule that hides the drawing by the width of its column needs a current browser; in an old one the drawing stays, faintly, behind the text, which is still readable. Checked in one browser (Chromium). | limitation | recorded |
+
+- **Improved:** the sign-in page works, and every page gives its room to the work, not to the header.
+- **Learned:** look at every kind of page, the first one above all, and test a layout in a real browser; and a person using the app judges the design better than its maker.
+- **Limits:** one browser; the author has not yet looked at the slim version.
+
+### A32. A readable "What changed?" section and a banner drawing you can see (2026-11-26)
+
+- **Window:** the author's screenshots of the Delivery page and of the banner on a Windows laptop on 2026-11-26, then my sandbox (about 19:57:14 UTC). Real pages in a throwaway copy, screenshots, no AI, free.
+- **What:** the author asked for a professional, readable data view on the Delivery page, with labels, warnings and action symbols, and for a banner image that can actually be seen. Full account: section 12af and `docs/DESIGN.md`.
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| A32-1 | **The "What changed?" section of Delivery performance, redesigned after the author's feedback** (the chart's names were cut off and the text was a wall): three tiles, a warning or an all-clear, one bar per vendor or customer with its number and full name, a table with a trend symbol and word and a marker for chance, a download button, and the exact words folded away. | design | implemented |
+| A32-2 | **The banner drawing replaced, after the author's feedback** (the faint network was almost invisible): a clearly visible drawing of the flow of material (vendor, stock with an orange warning, plant, customer), shown only when the banner's column is 760 px or wider, so the banner stays slim and nothing can squeeze the text. | design | implemented |
+| A32-3 | **Two faults found on screenshots of the real page, in my own first try:** the table's last column, the one that carries the warning, was cut off ("Could be cha..."); after narrowing the number columns, those cut off their own headers. Fixed with one-word headers (Change, Own, Share) and one line that explains them. | app bug | fixed |
+| A32-4 | **A test changed on purpose:** it pinned exactly one table and four tiles per tab; the section now has a second table and three more tiles. 5 new tests cover the chart (full names, a number on every bar, colour by direction, pale for chance), the table (worst first, symbol and word, the rows add up, change = own + share), the green tile and the page section. | limitation | recorded |
+| A32-5 | **In the default period all ten changes could be chance**, so every bar is pale grey and the page says so in a warning. Red and green appear only when a change is large enough to trust: that is the data's verdict, not a display fault. | result | recorded |
+| A32-6 | Only this one section was redesigned; the other charts of the page are as they were. One browser; the author has not yet looked at it. | limitation | recorded |
+
+- **Improved:** a reader gets the answer in three tiles, sees which changes to trust, and can take the table away.
+- **Learned:** every first try of a layout had a fault that only a screenshot showed; look, fix, look again.
+- **Limits:** one section of one page; one browser.
 
 ---
 
@@ -1011,9 +1070,9 @@ Commits you made today, in order (the hash and message are from your terminal; a
 
 ## 6. What was improved today
 
-![Figure 4. All 212 findings in the tables of this log by kind, and what became of them: all 15 app bugs fixed, 9 items still open.](images/findings_by_kind.png)
+![Figure 4. All 232 findings in the tables of this log by kind, and what became of them: all 18 app bugs fixed, 8 items still open.](images/findings_by_kind.png)
 
-*Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The eight open items are the `$0.000` cost display, the draft code shown to the buyer, the Google fonts, the picture-only tables (partly fixed), the runners that do not yet save their runs, the Planning desk that recomputes everything on every click, the logistics and plant rules that are not yet stored with the other alerts, the re-run of the agent-against-graph comparison on both datasets under the two amendments, and your look at the factory look on your own laptop.*
+*Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The eight open items are the `$0.000` cost display, the draft code shown to the buyer, the Google fonts, the picture-only tables (partly fixed), the runners that do not yet save their runs, the Planning desk that recomputes everything on every click, the logistics and plant rules that are not yet stored with the other alerts, and your look at the factory look on your own laptop.*
 
 **The app**
 - **The cause finder tells a vendor slowdown from a master data error** (A6): 41% to 98% on factories never looked at.
@@ -1028,7 +1087,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 - Four clean-up bugs were fixed: the answer-style setting, sign-out clearing the radar's session keys, the bridge text always saying OTIF, and the radar not writing its cost to the usage log.
 
 **The tests and tools**
-- About 1,688 tests, up from 932 after the first simulations.
+- About 1,698 tests, up from 932 after the first simulations.
 - A shared **safe box** for anything that drives the real app.
 - A judge that reads saved state, and marks written before every run.
 - Reports that say why (a refusal, an estimated token count, a subset run).

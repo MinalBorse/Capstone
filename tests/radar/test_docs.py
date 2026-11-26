@@ -65,8 +65,8 @@ def test_the_full_documentation_says_plainly_which_experiments_have_not_been_run
     for needle in (
         "not yet run with real models",
         "cannot call a real model",
-        "HELDOUT agent numbers are void",  # the agent arm HAS been run (dev valid, heldout void): the text says so plainly
-        "both datasets must be re-run",
+        "First valid measurement on both datasets",  # the agent arm HAS been run: the text says what it showed, and what it did not
+        "H1 failed in every run",
         "no local model ever run",
         "Machinery tested, not run",
     ):
