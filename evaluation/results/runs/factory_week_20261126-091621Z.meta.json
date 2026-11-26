@@ -1,0 +1,15 @@
+{
+ "time_utc": "2026-11-26 09:16:21",
+ "script": "factory_week",
+ "mode": "partial: 1 of 3 rounds",
+ "model": "none",
+ "commit": "unknown",
+ "verdict": "4 of 4 marks passed",
+ "official": false,
+ "reason": "a partial run",
+ "files": [
+  "factory_week_20261126-091621Z.md",
+  "factory_week_20261126-091621Z.json"
+ ],
+ "official_files": []
+}

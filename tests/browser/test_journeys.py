@@ -385,7 +385,7 @@ def test_the_production_desk_says_in_one_sentence_which_batches_look_bad(new_pag
     page.get_by_text("Which batches look bad?").first.wait_for(
         timeout=20000
     )  # the page may take a few seconds to draw
-    sentence = page.get_by_text(re.compile(r"no batch shows|batches? shows?")).first
+    sentence = page.get_by_text(re.compile(r"no batch shows|batch(?:es)? shows?")).first
     sentence.wait_for(timeout=15000)
     assert "scrap rate of 5% or more" in sentence.inner_text()
     assert_calm(page, "the Production desk")

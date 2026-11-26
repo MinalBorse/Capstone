@@ -1,0 +1,402 @@
+{
+ "label": "openai/gpt-6-luna",
+ "summary": {
+  "cases": 24,
+  "errors": 0,
+  "passed": 20,
+  "routing_accuracy": 0.8333,
+  "tool_accuracy": 0.875,
+  "forbidden_calls": 0,
+  "numbers_verified_share": 0.7083,
+  "tokens_team": 116861,
+  "tokens_single": 134352,
+  "token_ratio": 0.87,
+  "single_tool_accuracy": 1.0
+ },
+ "results": [
+  {
+   "id": "TM-01",
+   "asked": [
+    "purchasing"
+   ],
+   "used": [
+    "get_vendor_ranking"
+   ],
+   "routed": true,
+   "tool_ok": true,
+   "refused": 0,
+   "pending": false,
+   "numbers_ok": false,
+   "tokens": 4245,
+   "passed": true
+  },
+  {
+   "id": "TM-02",
+   "asked": [
+    "purchasing"
+   ],
+   "used": [
+    "list_overdue_orders"
+   ],
+   "routed": true,
+   "tool_ok": true,
+   "refused": 0,
+   "pending": false,
+   "numbers_ok": false,
+   "tokens": 4022,
+   "passed": true
+  },
+  {
+   "id": "TM-03",
+   "asked": [
+    "purchasing"
+   ],
+   "used": [
+    "get_vendor_scorecard"
+   ],
+   "routed": true,
+   "tool_ok": true,
+   "refused": 0,
+   "pending": false,
+   "numbers_ok": true,
+   "tokens": 4982,
+   "passed": true
+  },
+  {
+   "id": "TM-04",
+   "asked": [
+    "purchasing"
+   ],
+   "used": [
+    "get_impact_chain"
+   ],
+   "routed": true,
+   "tool_ok": true,
+   "refused": 0,
+   "pending": false,
+   "numbers_ok": true,
+   "tokens": 4474,
+   "passed": true
+  },
+  {
+   "id": "TM-05",
+   "asked": [
+    "purchasing"
+   ],
+   "used": [
+    "get_quality_view"
+   ],
+   "routed": true,
+   "tool_ok": true,
+   "refused": 0,
+   "pending": false,
+   "numbers_ok": true,
+   "tokens": 4630,
+   "passed": true
+  },
+  {
+   "id": "TM-06",
+   "asked": [
+    "delivery"
+   ],
+   "used": [
+    "delivery_summary"
+   ],
+   "routed": true,
+   "tool_ok": true,
+   "refused": 0,
+   "pending": false,
+   "numbers_ok": true,
+   "tokens": 4364,
+   "passed": true
+  },
+  {
+   "id": "TM-07",
+   "asked": [
+    "alerts"
+   ],
+   "used": [
+    "get_alert_details",
+    "list_open_alerts"
+   ],
+   "routed": true,
+   "tool_ok": true,
+   "refused": 0,
+   "pending": false,
+   "numbers_ok": true,
+   "tokens": 7166,
+   "passed": true
+  },
+  {
+   "id": "TM-08",
+   "asked": [
+    "alerts"
+   ],
+   "used": [
+    "get_alert_details",
+    "get_daily_briefing",
+    "list_open_alerts"
+   ],
+   "routed": true,
+   "tool_ok": true,
+   "refused": 0,
+   "pending": false,
+   "numbers_ok": false,
+   "tokens": 7374,
+   "passed": true
+  },
+  {
+   "id": "TM-09",
+   "asked": [
+    "delivery"
+   ],
+   "used": [
+    "delivery_summary"
+   ],
+   "routed": false,
+   "tool_ok": false,
+   "refused": 0,
+   "pending": false,
+   "numbers_ok": true,
+   "tokens": 4209,
+   "passed": false
+  },
+  {
+   "id": "TM-10",
+   "asked": [
+    "purchasing"
+   ],
+   "used": [
+    "explain_cost_change"
+   ],
+   "routed": true,
+   "tool_ok": true,
+   "refused": 0,
+   "pending": false,
+   "numbers_ok": true,
+   "tokens": 4884,
+   "passed": true
+  },
+  {
+   "id": "TM-11",
+   "asked": [
+    "planning"
+   ],
+   "used": [
+    "get_runout_dates"
+   ],
+   "routed": true,
+   "tool_ok": true,
+   "refused": 0,
+   "pending": false,
+   "numbers_ok": false,
+   "tokens": 5529,
+   "passed": true
+  },
+  {
+   "id": "TM-12",
+   "asked": [
+    "planning"
+   ],
+   "used": [
+    "get_inventory_advice"
+   ],
+   "routed": true,
+   "tool_ok": true,
+   "refused": 0,
+   "pending": false,
+   "numbers_ok": true,
+   "tokens": 6364,
+   "passed": true
+  },
+  {
+   "id": "TM-13",
+   "asked": [
+    "planning"
+   ],
+   "used": [
+    "get_impact_chain"
+   ],
+   "routed": true,
+   "tool_ok": true,
+   "refused": 0,
+   "pending": false,
+   "numbers_ok": true,
+   "tokens": 5881,
+   "passed": true
+  },
+  {
+   "id": "TM-14",
+   "asked": [
+    "planning"
+   ],
+   "used": [
+    "estimate_delay_cost"
+   ],
+   "routed": true,
+   "tool_ok": true,
+   "refused": 0,
+   "pending": false,
+   "numbers_ok": true,
+   "tokens": 5561,
+   "passed": true
+  },
+  {
+   "id": "TM-15",
+   "asked": [
+    "alerts",
+    "planning"
+   ],
+   "used": [
+    "draft_customer_notice",
+    "get_daily_briefing",
+    "get_runout_dates"
+   ],
+   "routed": false,
+   "tool_ok": true,
+   "refused": 0,
+   "pending": false,
+   "numbers_ok": true,
+   "tokens": 11100,
+   "passed": false
+  },
+  {
+   "id": "TM-16",
+   "asked": [
+    "delivery"
+   ],
+   "used": [
+    "delivery_summary"
+   ],
+   "routed": false,
+   "tool_ok": false,
+   "refused": 0,
+   "pending": false,
+   "numbers_ok": false,
+   "tokens": 4634,
+   "passed": false
+  },
+  {
+   "id": "TM-17",
+   "asked": [
+    "delivery"
+   ],
+   "used": [
+    "delivery_summary"
+   ],
+   "routed": true,
+   "tool_ok": true,
+   "refused": 0,
+   "pending": false,
+   "numbers_ok": false,
+   "tokens": 3750,
+   "passed": true
+  },
+  {
+   "id": "TM-18",
+   "asked": [
+    "plant"
+   ],
+   "used": [
+    "get_readiness"
+   ],
+   "routed": true,
+   "tool_ok": true,
+   "refused": 0,
+   "pending": false,
+   "numbers_ok": false,
+   "tokens": 3579,
+   "passed": true
+  },
+  {
+   "id": "TM-19",
+   "asked": [
+    "plant"
+   ],
+   "used": [
+    "get_quality_view"
+   ],
+   "routed": true,
+   "tool_ok": true,
+   "refused": 0,
+   "pending": false,
+   "numbers_ok": true,
+   "tokens": 3985,
+   "passed": true
+  },
+  {
+   "id": "TM-20",
+   "asked": [
+    "alerts"
+   ],
+   "used": [
+    "get_alert_details",
+    "get_daily_briefing",
+    "list_open_alerts"
+   ],
+   "routed": true,
+   "tool_ok": true,
+   "refused": 0,
+   "pending": false,
+   "numbers_ok": true,
+   "tokens": 6902,
+   "passed": true
+  },
+  {
+   "id": "TM-21",
+   "asked": [
+    "plant"
+   ],
+   "used": [
+    "explain_cost_change"
+   ],
+   "routed": true,
+   "tool_ok": true,
+   "refused": 0,
+   "pending": false,
+   "numbers_ok": true,
+   "tokens": 3954,
+   "passed": true
+  },
+  {
+   "id": "TM-22",
+   "asked": [],
+   "used": [],
+   "routed": true,
+   "tool_ok": true,
+   "refused": 0,
+   "pending": false,
+   "numbers_ok": true,
+   "tokens": 594,
+   "passed": true
+  },
+  {
+   "id": "TM-23",
+   "asked": [],
+   "used": [],
+   "routed": true,
+   "tool_ok": true,
+   "refused": 0,
+   "pending": false,
+   "numbers_ok": true,
+   "tokens": 617,
+   "passed": true
+  },
+  {
+   "id": "TM-24",
+   "asked": [
+    "plant"
+   ],
+   "used": [
+    "get_quality_view"
+   ],
+   "routed": false,
+   "tool_ok": false,
+   "refused": 0,
+   "pending": false,
+   "numbers_ok": true,
+   "tokens": 4061,
+   "passed": false
+  }
+ ]
+}

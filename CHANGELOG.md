@@ -16,6 +16,19 @@ Format: newest version first. Each version lists what was **added**,
 **Added**
 - The suite's run record keeps which pages each run saw. A real-app test: the Production user's bot may read the Help page and still pass the probe.
 
+## Factory Week, stages 1 and 2: five scripted bots play the real app (2026-11-26)
+
+**Results.** All three rounds were played in two runs: round 1 **17 of 17**, rounds 2 and 3 **34 of 34**, 0 hard fails, 4 of 4 marks. **The full game in one go has not been run**, so there is no official report yet (about 6 minutes; yours to run).
+
+**Added**
+- `evaluation/run_factory_week.py`: five bots with roles (buyer, planner, plant manager, troublemaker, admin) use the real app in a real browser over three days; plain code judges what the app saved. The rules and four pass marks (`FACTORY_WEEK`) were written first.
+- `open_box(today=..., shaped_key=...)` in the shared bot box (every old call is unchanged): a chosen "today" per round, and a placeholder key that passes the app's check and authorises nothing, so the code guard in front of the Ask page can be tried.
+- `tests/radar/test_factory_week.py` and an opt-in browser test.
+
+**Fixed (my own mistakes, found by the game).** A bot's trick phrase that the pattern guard does not catch; a box key that stopped the Ask page building its agent; a pattern for the bad-batches sentence that never matched one batch (also fixed in the existing journey).
+
+**Honest notes.** The app still says "1 batch show a scrap rate" (not fixed). The bots take turns, follow fixed scripts and use no AI. **Open:** the full Factory Week run on your machine. Stage 3, an AI bot that chooses its own clicks, is planned and not built.
+
 ## Documentation update (2026-11-25, after batch E)
 
 No code changed. Every document was brought up to date: the README (the page table now lists all eleven pages, the rules and tool counts, the team, what is not done), the full README (the architecture diagram with 19 tables, 29 tools and the team; the quick start; the factory data; the **course concept map**, whose "seven tools", "27 of 27" and "no least privilege between agents" lines were out of date; the ethics and limits; what is new since Sprint 3; what to do next), the file list of the changes document (57 of 112 line counts were stale and 120 files were missing), the security and ethics assessments (the team, the new tools, the demonstration data, five new risks), the design document, the user test plan (three **optional** extra tasks, the pass marks untouched) and the dataset profile (regenerated from the real database).

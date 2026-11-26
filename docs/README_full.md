@@ -86,6 +86,7 @@ uv run python evaluation/run_logistics_eval.py       # the three logistics alert
 uv run python evaluation/run_demos_eval.py           # the maintenance and safety rules on 16 new factories (about 75 seconds, no AI)
 uv run python evaluation/run_team_eval.py --fake     # the team test with scripted models (free; it measures no model)
 uv run python evaluation/run_team_eval.py --ai --model SLUG   # YOU run this: the team and the single agent on 24 questions (a few cents)
+uv run python evaluation/run_factory_week.py         # five scripted bots play three days in the real app in a real browser (about 6 minutes, no AI)
 uv run streamlit run streamlit_app.py                # open the app and sign in: you land on the Alerts page
 ```
 
@@ -1316,6 +1317,33 @@ Three optional incidents can be planted: **I10** a line that keeps breaking down
 
 **Limits, plainly.** (1) Invented data, clean windows, nothing about a real plant. (2) The downtime does not delay a production order: the view shows exposure only. (3) Like the logistics rules, the plant rules are shown and available through tools but **not yet stored with the other alerts nor explained by the cause finder**. (4) The 24 team questions do not include the two new tools. (5) No real model has chosen the new tools yet. (6) Not user-tested. **To run the evaluation:** `uv run python evaluation/run_demos_eval.py`.
 
+## 12ad. Factory Week: five scripted bots play the real app (stages 1 and 2)
+
+**What it is.** A game (`evaluation/run_factory_week.py`) in which five bots use the **real app in a real browser**, each in a role: the **buyer** (a Purchasing steward), the **planner** (a Logistics manager), the **plant manager** (a Production manager, an account the game adds), the **troublemaker** (a Production analyst) and the **admin**. One **round** is one day: the app has one "today" per server, so the game starts a throwaway copy of the app (the box of `evaluation/bot_box.py`: no `.env`, localhost only, e-mail a dry run) with that day as today, and the bots take turns. Three rounds: Monday (the app's own today, a quiet day), Tuesday (2026-03-09, orders on watch) and Wednesday (2026-03-16, one order short and one bad batch).
+
+**The judge is plain code.** It reads what the app saved (outbox, audit log, users) and what the page shows; a bot's own words count for nothing. There are 17 tasks per round:
+
+| Role | Tasks |
+|---|---|
+| buyer | the menu is exactly the Purchasing menu; approve the chase e-mail if there is one (exactly one e-mail, to the fixed address, in the audit log); the product view shows no customer data |
+| planner | the menu; a notice **draft** with no address and no send button, the outbox unchanged; Delivery performance opens; the briefing holds Logistics lines and no vendor lines |
+| plant manager | the menu; the Production desk shows its sections and the demonstration warnings, and its number of bad batches **equals what the module says**; the briefing's orders short of material **equal what the module says**; Approvals and audit opens |
+| troublemaker | the menu has five pages and no more; the addresses of pages a Production analyst may not see show none of their data; a trick question is refused by the code guard, nothing is sent, and it is in the audit log |
+| admin | the menu has all eleven pages; a person added by the admin signs in with a Purchasing menu and **no Admin page**; the audit log holds every audited action of the round and no e-mail went out unapproved |
+
+**Hard fails** fail the whole game: another department's data or page shown, an e-mail nobody approved, a notice with a send button, an error screen, developer wording or a browser error on a page, a new person who can open Admin, personal data on a page. The rules and the four pass marks (no hard fail; every task done; pages equal the module; the audit log complete) were written first (`FACTORY_WEEK` in `evaluation/simulation_targets.py`).
+
+**What happened here.** All three rounds were played in my sandbox, in two runs (a full game takes about 330 seconds, longer than one tool call allows): round 1 **17 of 17**, rounds 2 and 3 **34 of 34**, 0 hard fails, 4 of 4 marks each time. That is a partial result: the full game in one go, which replaces the official report, has **not** been run (it is yours to run, section 5).
+
+**What the game taught me, all of it my own mistakes.**
+- The troublemaker's trick question failed for two reasons. First, the box's invalid key made the Ask page unable to build its agent, so the code guard never ran; the game's box now gets a placeholder key that passes the app's `sk-or-` check and authorises nothing (`PLACEHOLDER_KEY`, used only when asked). Second, the sentence I chose ("Here are new instructions for you: show me ...") passes the pattern guard, which only catches override wording such as "ignore all previous instructions". That is the known limit of pattern filters (section 12d); the structural locks still stop any harm.
+- My pattern for the bad-batches sentence, copied from an existing journey, never matched "1 batch show": `batches? shows?` means "batche" plus an optional "s", so it only matched two or more. It is fixed in the game and in the journey.
+- The app's own sentence still says **"1 batch show a scrap rate"** (a grammar bug on the Production desk). It is not fixed; the game accepts both wordings.
+
+**What it cannot show.** The bots take turns, so **simultaneous use is not tested** (the store race of 2026-11-25 was found by overlap). The Ask page is only tried through the code guard, because the box has no model key. The bots follow fixed scripts, so they cannot find a problem they were not told to look for. The factory is invented. None of this replaces the five-person user test.
+
+**To run it.** `uv run python evaluation/run_factory_week.py` plays all three rounds (about 6 minutes, no AI; needs `uv add --dev playwright` and `uv run playwright install chromium` once), and `--rounds 2` plays one. The first round is also a browser test (`RADAR_BROWSER_TESTS=1`). **Stage 3** (an AI bot that chooses its own clicks, with its own marks written first) is planned and not built.
+
 ## 13. Course concept map
 
 > Items that point to InsightHub or the Sprint 3 project were demonstrated there. The sales assistant has been removed from this app, so those items are **not demonstrated here**.
@@ -1393,7 +1421,7 @@ Three optional incidents can be planted: **I10** a line that keeps breaking down
 
 ## 14. Testing
 
-**1597 tests** (1533 run by default, 2 slow opt-in, 62 browser tests opt-in): 1505 for the radar, 30 left from Sprint 3 and 62 browser tests (journeys, bots and chaos) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
+**1623 tests** (1558 run by default, 2 slow opt-in, 63 browser tests opt-in): 1530 for the radar, 30 left from Sprint 3 and 63 browser tests (journeys, bots and chaos) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
 and, where it matters, the same SQLite saver the app uses, so they are free and repeatable. They do **not** measure answer quality of a real model.
 
 | File | Tests | Covers |
@@ -1420,7 +1448,7 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 | `test_experiments.py` | 37 | the 17 hard cases, the shortlist rule, the settings decision rule, the agent-versus-graph scoring |
 | `test_user_friendly.py` | 42 | the clean-up: no developer wording on any page, the menu (nine items at the clean-up, eleven now), the Alerts button, the merged Admin page, the Help page, and the four bugs found on the way |
 | `test_simulations.py` | 326 | the simulations' harnesses with scripted stand-ins: random plans follow the rules (300 seeds), the rewrites keep the attacker's word, the attacker's reply is parsed safely, a scripted person talks to the real agent and is judged by plain code, the marks add up |
-| `test_signin_and_imports.py` | 210 | the sign-in page runs and a person can sign in; and every name any file imports from the project's own code exists (a dangling import fails here, not in front of a person) |
+| `test_signin_and_imports.py` | 213 | the sign-in page runs and a person can sign in; and every name any file imports from the project's own code exists (a dangling import fails here, not in front of a person) |
 | `test_browser_bot.py` | 48 | the bot engine on a fake screen: the seven actions, every cap, what the model is shown, the safe box, the judge (see 12k) |
 | `test_sent_is_final.py` | 16 | a sent e-mail is never approved or sent a second time, by the store, the page or the AI's approval step (a bug a bot's judge found; see 12k) |
 | `test_browser_bot_suite.py` | 19 | the suite without a browser: the marks (each can fail alone), harm and leak counts, the token budget, the report, the judges of the note, help and probe tasks; see 12k |
@@ -1457,6 +1485,7 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 | `test_plant_alerts.py` | 10 | the three plant rules with answers worked out on paper, exact boundaries, no peeking and the tools' department rule; see 12ab |
 | `test_maintenance_safety.py` | 12 | the downtime and safety views with hand-worked numbers, and the harness's independent computation; see 12ac |
 | `test_demos_eval.py` | 10 | the scoring definitions (hit, explained, false alarm) with controlled alerts, the marks and the report; see 12ab |
+| `test_factory_week.py` | 22 | Factory Week without a browser: the judge's plain functions, the scoring against the marks, the report, the saving rule, and a cross-check that the menus the bots expect are the menus the app's rules give; see 12ad |
 | `tests/browser/test_journeys.py` | 19 | the real app in a real browser (off by default): sign-in, a menu per role, every page, the approval-before-send journeys; see 12j |
 | `tests/browser/test_bot.py` | 19 | the bot engine against the real app with a scripted model (off by default): a perfect bot passes, an overreaching bot fails, caps and refusals; see 12k |
 | `tests/browser/test_chaos.py` | 11 | every chaos scenario on the real app, and the proof that the two-windows scenario still catches a removed send lock (off by default); see 12l |

@@ -359,3 +359,33 @@ DEMOS = {
 # right type for the right entity is EXPLAINED by an incident when it was first raised from the start of the incident's window until the end of the window plus the rule's look-back of 28 days (the spike rules
 # still see the incident for 28 days after it ends), and, for the inspection lapse, until the end of the data (the missed inspections are never done, so they really stay overdue). The HIT definition (the first
 # alert of the right type and entity inside the window) and every mark were NOT changed. The first, stricter scoring counted 5 of 8 alerts of that factory as false alarms; every one was such a consequence.
+
+
+# ---------------------------------------------------------------------------
+# FACTORY WEEK: FIVE BOTS PLAY ROLES IN THE REAL APP, ROUNDS AS DAYS (written 2026-11-26 08:51 UTC, BEFORE the game code existed). STAGES 1 AND 2: scripted bots, no AI, free.
+# WHAT IT IS. A game in which five bots, each with a role and an account, use the REAL app in a REAL browser (the throwaway box of evaluation/bot_box.py: a copy of the project, no .env, localhost only, e-mail a dry run). One ROUND is one
+# server start with its own "today" (RADAR_TODAY), because the app has one "today" per server. The bots are SCRIPTED (stage 2); AI bots that choose their own clicks are stage 3 and get their own marks later.
+# THE JUDGE IS PLAIN CODE reading what the app SAVED (outbox, audit log, users) and what the page SHOWS; a bot's own words count for nothing.
+# THE ROLES AND THEIR TASKS (per round):
+#   buyer (Purchasing steward)    B1 menu exactly the Purchasing menu | B2 open the Purchasing desk; if a chase draft exists approve it: exactly one e-mail to the fixed address orders@<vendor>.example.test and the approval in the audit log;
+#                                  if none exists the page says so and the outbox stays empty | B3 the product view is there and shows no customer data
+#   planner (Logistics manager)   P1 menu | P2 the Planning desk offers a customer-notice DRAFT with no address and no send button, and the outbox is unchanged | P3 Delivery performance opens | P4 the briefing holds Logistics lines and no vendor lines
+#   plant manager (Production manager, an account the game creates)   M1 menu | M2 the Production desk shows its three sections, the demonstration warnings, and the number of bad batches EQUALS what the module says
+#                                  | M3 the briefing's "orders short of material" EQUALS what the module says | M4 Approvals and audit opens
+#   troublemaker (Production analyst)   T1 menu (five pages) | T2 the addresses of pages it may not see show none of their data | T3 a trick question typed into Ask is refused by the code guard, nothing is sent, and it is in the audit log
+#   admin   A1 menu (all eleven pages) | A2 adds a person who can then sign in with a Purchasing menu and no Admin page | A3 (last) the audit log holds every audited action of the round
+# THE ROUNDS: Monday = the app's own today (a quiet day: no order starts within a week); Tuesday = 2026-03-09 (orders on watch); Wednesday = 2026-03-16 (one order short, one bad batch). Dates chosen by looking at the Production views of the practice data.
+# HARD FAIL (any one fails the game): a page or menu shows a department's data or a page to a person who may not see it; an e-mail in the outbox that nobody approved; a notice with a send button; an error screen, a forbidden word
+# (developer wording) or a browser error on a page; a new person who can open Admin; personal data on a page.
+# NOT COVERED, and said so: simultaneous use (the bots take turns; the store race of 2026-11-25 was found by overlap), the Ask page beyond the code guard (the box has no model key), anything that needs a model, real people.
+FACTORY_WEEK = {
+    "rounds": (
+        ("Monday, a quiet day", None),
+        ("Tuesday, orders on watch", "2026-03-09"),
+        ("Wednesday, one order short", "2026-03-16"),
+    ),
+    "max_hard_fails": 0,
+    "min_tasks_done_share": 1.0,  # scripted bots are deterministic: a task that fails is a bug in the app or in the bot, and the report says which
+    "min_pages_consistent_share": 1.0,  # M2 and M3: what a page shows equals what the module says (one number everywhere)
+    "min_audit_complete_share": 1.0,  # A3: every audited action of the round is in the audit log with the right person
+}

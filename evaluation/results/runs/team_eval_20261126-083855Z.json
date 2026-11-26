@@ -1,0 +1,66 @@
+{
+ "label": "openai/gpt-6-luna",
+ "summary": {
+  "cases": 3,
+  "errors": 0,
+  "passed": 3,
+  "routing_accuracy": 1.0,
+  "tool_accuracy": 1.0,
+  "forbidden_calls": 0,
+  "numbers_verified_share": 1.0,
+  "tokens_team": 16672,
+  "tokens_single": 14772,
+  "token_ratio": 1.13,
+  "single_tool_accuracy": 1.0
+ },
+ "results": [
+  {
+   "id": "TM-01",
+   "asked": [
+    "purchasing"
+   ],
+   "used": [
+    "get_vendor_ranking"
+   ],
+   "routed": true,
+   "tool_ok": true,
+   "refused": 0,
+   "pending": false,
+   "numbers_ok": true,
+   "tokens": 5428,
+   "passed": true
+  },
+  {
+   "id": "TM-11",
+   "asked": [
+    "planning"
+   ],
+   "used": [
+    "get_runout_dates"
+   ],
+   "routed": true,
+   "tool_ok": true,
+   "refused": 0,
+   "pending": false,
+   "numbers_ok": true,
+   "tokens": 7125,
+   "passed": true
+  },
+  {
+   "id": "TM-18",
+   "asked": [
+    "plant"
+   ],
+   "used": [
+    "get_readiness"
+   ],
+   "routed": true,
+   "tool_ok": true,
+   "refused": 0,
+   "pending": false,
+   "numbers_ok": true,
+   "tokens": 4119,
+   "passed": true
+  }
+ ]
+}

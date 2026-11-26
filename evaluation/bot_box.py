@@ -48,6 +48,7 @@ NEVER_COPY = (
     "*.bak",
     "node_modules",
 )
+PLACEHOLDER_KEY = "sk-or-dummy-never-used"  # passes the app's "starts with sk-or-" check, matches no real key shape, authorises nothing
 REMOVE_FROM_ENVIRONMENT = (
     "RADAR_SMTP",
     "LANGSMITH",
@@ -140,11 +141,20 @@ def without_send_lock(source: str) -> str:
 
 
 @contextmanager
-def open_box(slow_mail_seconds: float = 0.0, break_send_lock: bool = False):
+def open_box(
+    slow_mail_seconds: float = 0.0,
+    break_send_lock: bool = False,
+    today: str | None = None,
+    shaped_key: bool = False,
+):
     """Copy the project, create the accounts and the alerts, start the real app, and hand back where it lives. Cleans up afterwards.
 
     `slow_mail_seconds` makes sending an e-mail take that long IN THE THROWAWAY COPY ONLY (a real mail server takes seconds), so that two
-    approvals arriving together overlap, as they would in real life. The app you run yourself is never changed."""
+    approvals arriving together overlap, as they would in real life. The app you run yourself is never changed.
+
+    `today` (YYYY-MM-DD) starts the server with that \"today\" (RADAR_TODAY): the app has one today per server, so the game of evaluation/run_factory_week.py starts one box per round.
+
+    `shaped_key=True` gives the server a placeholder key that passes the app's \"starts with sk-or-\" check (PLACEHOLDER_KEY) and authorises nothing, so that the Ask page can build its agent and the CODE guard in front of the model can be tried. Every other box keeps the plainly invalid key."""
     workdir = Path(tempfile.mkdtemp(prefix="radar-box-"))
     folder = workdir / "project"
     server = log = None
@@ -174,13 +184,17 @@ def open_box(slow_mail_seconds: float = 0.0, break_send_lock: bool = False):
             )
         done = run_in_copy(folder, SETUP, json.dumps(USERS))
         assert done.returncode == 0, done.stderr[-800:]
+        server_extra = {
+            **({"RADAR_TODAY": today} if today else {}),
+            **({"OPENROUTER_API_KEY": PLACEHOLDER_KEY} if shaped_key else {}),
+        }
         with socket.socket() as probe:
             probe.bind(("127.0.0.1", 0))
             port = probe.getsockname()[1]
         log = open(folder / "server.log", "w", encoding="utf-8")  # noqa: SIM115  (closed in the finally block)
         server = subprocess.Popen(
             [sys.executable, "-m", "streamlit", "run", "streamlit_app.py", "--server.port", str(port), "--server.address", "127.0.0.1", "--server.headless", "true", "--browser.gatherUsageStats", "false"],
-            cwd=folder, env=clean_environment(), stdout=log, stderr=subprocess.STDOUT,
+            cwd=folder, env=clean_environment(server_extra), stdout=log, stderr=subprocess.STDOUT,
         )  # fmt: skip
         url = f"http://127.0.0.1:{port}"
         for _ in range(120):

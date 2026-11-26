@@ -1,6 +1,6 @@
 # Simulation and testing log
 
-**Risk Radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-11-25 at 19:47 UTC with the author's four Windows chaos runs (section 5, C3 to C6), the cause finder improvement (section 3, A6), a flaky test of mine (C7), the repository secret check and the history clean-up (section 5b, D1 and D2), the run-out projection, the impact chain and batches A to E (section 3, A7 to A21), the saving of every run (D3), four figures and the exact times of every package.**
+**Risk Radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-11-26 at 09:17 UTC with the author's four Windows chaos runs (section 5, C3 to C6), the cause finder improvement (section 3, A6), a flaky test of mine (C7), the repository secret check and the history clean-up (section 5b, D1 and D2), the run-out projection, the impact chain and batches A to E and Factory Week (section 3, A7 to A22), the saving of every run (D3), four figures and the exact times of every package.**
 This is the complete record of every AI simulation, the front-end simulation (browser journeys and browser bots) and the chaos bots: what each one is, what it found, what was improved, what was learned and what it cannot tell you.
 
 ---
@@ -53,6 +53,7 @@ So every finding below carries a **window**: "after package X, fixed in package 
 | A19 | The team test | scripted judge, real mode ready | 2026-11-25, after 17:55 | 24 questions, 44 tool cases | scripted 24 of 24 (measures no model) | built; run it with your key |
 | A20 | Maintenance and safety: data and rules | AI-free, tune then confirm | 2026-11-25, after 18:38 | 16 new factories (6 tuning, 10 never scored) | 7 of 7 marks (after a scoring definition made precise) | built; invented data |
 | A21 | Maintenance and safety: views, tools, page, team | tests and browser journey | 2026-11-25, after 18:38 | 2 tools, 3 page sections | all tests pass | built; demonstration data |
+| A22 | Factory Week: five scripted bots | real browser, scripted bots | 2026-11-26, after 08:30 | 3 rounds, 17 tasks each | 51 of 51 tasks, 0 hard fails, 4 of 4 marks (two partial runs) | built; the full run is yours |
 | B1 | Real-browser check of the app | front-end | 14:03 to 14:21 | 1 | found the sign-in crash | fixed |
 | B2 | Browser journeys (scripted, no AI) | front-end | 14:21 to 14:51, extended later | 19 journeys | 17 of 17 on Windows (then 19 of 19 on my side) | done |
 | B3 | Browser bot engine (scripted stand-in) | front-end | 14:51 to 15:17 | 44 + 8 tests | all pass | done |
@@ -67,7 +68,7 @@ So every finding below carries a **window**: "after package X, fixed in package 
 | C6 | The fourth Windows chaos run | chaos | 2026-11-25 | 10 scenarios | **6 of 6 marks, 10 of 10 clean** | closed |
 | C7 | A flaky test of mine on the laptop | test | 2026-11-25 | 1 of 1,263 tests | 1 failed once | fixed; cause not reproduced here |
 
-Totals, in my sandbox: **1,597 tests** (1,533 run by default, 2 slow opt-in, 62 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
+Totals, in my sandbox: **1,623 tests** (1,558 run by default, 2 slow opt-in, 63 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
 
 ---
 
@@ -130,6 +131,7 @@ The times are read from the files themselves. Figure 1 draws the same table.
 | 2026-11-25 | 18:38:03 | `radar_batch_d` | Batch D: the supervisor and specialist agents (with a switch on the Ask page), the team test with 24 role questions, tool-selection cases for all 27 tools and a fix of a store race: module, page, harness, marks, tests and the documents (the time is when this row was written; the zip was built a few minutes later) |
 | 2026-11-25 | 19:05:35 | `radar_batch_e` | Batch E: maintenance and safety as two demonstrations on invented data (three tables in the generator, three rules, two views, two tools, three Production desk sections, the plant specialist of the team) and the tool-selection cases for all 29 tools (the time is when this row was written; the zip was built a few minutes later); applied and committed on the author's Windows laptop (commit `28d001d`): 1,538 passed, 65 skipped in 6 min 19 s, and no answer key changed |
 | 2026-11-25 | 19:47:00 | `radar_docs_update` | Documents brought up to date after batch E (docs only, no code): the READMEs and the course concept map, the file list of the changes document, the security and ethics assessments, the design document, the user test plan and the dataset profile |
+| 2026-11-26 | 09:17:34 | `radar_factory_week` | Factory Week (stages 1 and 2): five scripted bots play three days in the real app, with the rules and marks written first, a plain-code judge, and a few fixes of my own bot's mistakes (the time is when this row was written; the zip was built a few minutes later) |
 
 ### 2.3 Your commits, to fill in the exact times
 
@@ -540,6 +542,25 @@ Commits you made today, in order (the hash and message are from your terminal; a
 - **Learned:** a rule that classifies every tool turns "I forgot to add it to the team" into a failing test.
 - **Limits:** demonstration data, exposure not delay, not user-tested.
 
+### A22. Factory Week: five scripted bots play the real app (stages 1 and 2) (2026-11-26)
+
+- **Window:** in my sandbox on 2026-11-26, after the `radar_docs_update` package and before the `radar_factory_week` package (about 09:17:34 UTC). Nothing was run on your laptop yet. Real browsers, no AI, free.
+- **What:** a game in which five bots, each with a role, use the real app in a real browser over three days (rounds), judged by plain code that reads what the app saved. **The rules and four marks (`FACTORY_WEEK`) were written first.** Full account: section 12ad.
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| A22-1 | **Five roles, three rounds, 17 tasks a round, a plain-code judge** that reads the outbox, the audit log and the pages; hard fails (a leak, an unapproved e-mail, an error screen, a way to send a notice, a new person who can open Admin) fail the whole game. | design | implemented |
+| A22-2 | **All three rounds were played here, in two runs: round 1 17 of 17, rounds 2 and 3 34 of 34, 0 hard fails, 4 of 4 marks each time** (51 of 51 tasks; the page equalled the module 6 of 6 times; the audit log was complete 3 of 3 times). | result | confirmed |
+| A22-3 | **The troublemaker's trick question failed twice, for two reasons of mine:** the box's invalid key meant the Ask page could not build its agent (the code guard never ran), and then the sentence I chose passes the pattern guard (a known limit of pattern filters). The game's box now has a placeholder key that authorises nothing, and the bot uses a phrase the guard is documented to block. | my mistake | fixed |
+| A22-4 | **My pattern for the bad-batches sentence, copied from an existing journey, never matched "1 batch show"** (`batches? shows?` is "batche" plus an optional "s"). It only worked for two or more. Fixed in the game and in the journey. | my mistake | fixed |
+| A22-5 | The app's own sentence still says "1 batch show a scrap rate" (a grammar bug on the Production desk, seen earlier). Not fixed; the game accepts both wordings. | limitation | recorded |
+| A22-6 | **Not covered:** simultaneous use (the bots take turns), the Ask page beyond the code guard (the box has no model key), anything that needs a model, and any problem the fixed scripts do not look for. | limitation | recorded |
+| A22-7 | **The full game in one go has not been run,** so there is no official `factory_week` report yet: it takes about 330 seconds, longer than one tool call allows here. | limitation | **open**: your run |
+
+- **Improved:** the project now has a repeatable game that checks roles, days, approvals and the audit log together in the real app.
+- **Learned:** when a bot fails, find out whether the bot or the app is at fault before touching either: all three failures here were the bot's or the box's.
+- **Limits:** scripted, turn-taking, invented factory, not a user test.
+
 ---
 
 ## 4. Part B: the front-end simulation
@@ -837,9 +858,9 @@ Commits you made today, in order (the hash and message are from your terminal; a
 
 ## 6. What was improved today
 
-![Figure 4. All 155 findings in the tables of this log by kind, and what became of them: all 11 app bugs fixed, 9 items still open.](images/findings_by_kind.png)
+![Figure 4. All 162 findings in the tables of this log by kind, and what became of them: all 11 app bugs fixed, 10 items still open.](images/findings_by_kind.png)
 
-*Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The nine open items are the `$0.000` cost display, the draft code shown to the buyer, the Google fonts, the picture-only tables (partly fixed) the missing real-model evaluation of the two newest tools (run-out and impact chain), the runners that do not yet save their runs, the Planning desk that recomputes everything on every click, and the logistics and plant rules that are not yet stored with the other alerts, and the real-model run of the team.*
+*Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The ten open items are the `$0.000` cost display, the draft code shown to the buyer, the Google fonts, the picture-only tables (partly fixed) the missing real-model evaluation of the two newest tools (run-out and impact chain), the runners that do not yet save their runs, the Planning desk that recomputes everything on every click, and the logistics and plant rules that are not yet stored with the other alerts, the real-model run of the team, and the full Factory Week run.*
 
 **The app**
 - **The cause finder tells a vendor slowdown from a master data error** (A6): 41% to 98% on factories never looked at.
@@ -854,7 +875,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 - Four clean-up bugs were fixed: the answer-style setting, sign-out clearing the radar's session keys, the bridge text always saying OTIF, and the radar not writing its cost to the usage log.
 
 **The tests and tools**
-- About 1,597 tests, up from 932 after the first simulations.
+- About 1,623 tests, up from 932 after the first simulations.
 - A shared **safe box** for anything that drives the real app.
 - A judge that reads saved state, and marks written before every run.
 - Reports that say why (a refusal, an estimated token count, a subset run).
