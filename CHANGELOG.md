@@ -18,7 +18,7 @@ Format: newest version first. Each version lists what was **added**,
 
 ## Factory Week, stages 1 and 2: five scripted bots play the real app (2026-11-26)
 
-**Results.** All three rounds were played in two runs: round 1 **17 of 17**, rounds 2 and 3 **34 of 34**, 0 hard fails, 4 of 4 marks. **The full game in one go has not been run**, so there is no official report yet (about 6 minutes; yours to run).
+**Results.** The full game was run in one go on the author's Windows laptop: **51 of 51 tasks, 0 hard fails, 4 of 4 marks, 506 seconds**, which replaced the official report. (Before that, in my sandbox, round 1 gave 17 of 17 and rounds 2 and 3 gave 34 of 34.)
 
 **Added**
 - `evaluation/run_factory_week.py`: five bots with roles (buyer, planner, plant manager, troublemaker, admin) use the real app in a real browser over three days; plain code judges what the app saved. The rules and four pass marks (`FACTORY_WEEK`) were written first.
@@ -27,7 +27,7 @@ Format: newest version first. Each version lists what was **added**,
 
 **Fixed (my own mistakes, found by the game).** A bot's trick phrase that the pattern guard does not catch; a box key that stopped the Ask page building its agent; a pattern for the bad-batches sentence that never matched one batch (also fixed in the existing journey).
 
-**Honest notes.** The app still says "1 batch show a scrap rate" (not fixed). The bots take turns, follow fixed scripts and use no AI. **Open:** the full Factory Week run on your machine. Stage 3, an AI bot that chooses its own clicks, is planned and not built.
+**Honest notes.** The app still says "1 batch show a scrap rate" (not fixed). The bots take turns, follow fixed scripts and use no AI. Stage 3, an AI bot that chooses its own clicks, is planned and not built.
 
 ## Documentation update (2026-11-25, after batch E)
 
