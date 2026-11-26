@@ -23,6 +23,7 @@ import random
 import re
 import sys
 import tempfile
+from contextlib import contextmanager
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -35,9 +36,11 @@ from evaluation.experiment_targets import AGENT_VS_GRAPH  # noqa: E402
 from evaluation.preflight import build, check_model  # noqa: E402
 from radar import config, db, detectors, service, simulator, store  # noqa: E402
 from radar import investigation_graph as graph_module  # noqa: E402
+from radar import middleware as middleware_module  # noqa: E402
 from radar.agent import build_radar_agent  # noqa: E402
 from radar.config import DATA_DIR  # noqa: E402
 from radar.context import RadarContext  # noqa: E402
+from radar.prompts import get_radar_prompt  # noqa: E402
 from radar.tools import RADAR_TOOLS  # noqa: E402
 
 RESULTS = PROJECT_ROOT / "evaluation" / "results"
@@ -95,6 +98,36 @@ def build_cases(dataset: str, max_alerts: int | None = None, seed: int = 0) -> l
     return cases
 
 
+INVESTIGATE_LINE = "- To find the cause of an alert, use investigate_alert. It runs three specialists in parallel.\n"
+PLAIN_LINE = (
+    "- To find the cause of an alert, read its details and check the data with your tools.\n"
+)
+
+
+def plain_prompt(ctx) -> str:
+    """The app's instructions for the agent arm. AMENDED 2026-11-26: the app's own instructions tell the agent to use investigate_alert, a tool this arm is not given
+    (several of the agent's answers said 'the investigation tool is not available'), so the line is replaced here, in the experiment only. The real app is untouched."""
+    return get_radar_prompt(ctx).replace(INVESTIGATE_LINE, PLAIN_LINE)
+
+
+@contextmanager
+def plain_instructions():
+    original = middleware_module.get_radar_prompt
+    middleware_module.get_radar_prompt = plain_prompt
+    try:
+        yield
+    finally:
+        middleware_module.get_radar_prompt = original
+
+
+def check_instructions() -> None:
+    """Stop before any money is spent if the app's instructions no longer contain the line that this experiment replaces."""
+    if INVESTIGATE_LINE not in get_radar_prompt(EVALUATOR):
+        raise SystemExit(
+            "The app's instructions changed: the line about investigate_alert was not found, so the amendment in plain_prompt must be looked at first."
+        )
+
+
 def ask_agent(case: dict, llm) -> dict:
     """Ask the plain agent about one alert. A crash is a wrong answer, not a stopped experiment."""
     config.RADAR_STORE_PATH = Path(tempfile.mkdtemp()) / "radar.db"  # its own empty store
@@ -102,7 +135,8 @@ def ask_agent(case: dict, llm) -> dict:
     agent = build_radar_agent(model=llm, checkpointer=InMemorySaver(), tools=PLAIN_TOOLS)
     question = QUESTION.format(alert_id=case["alert"].alert_id, labels=", ".join(LABELS))
     try:
-        out = service.ask(agent, question, f"avg-{case['alert'].alert_id}", EVALUATOR)
+        with plain_instructions():
+            out = service.ask(agent, question, f"avg-{case['alert'].alert_id}", EVALUATOR)
     except Exception as error:  # noqa: BLE001
         return {
             "agent": None,
@@ -211,6 +245,11 @@ def report(
     ]
     if with_agent:
         lines += [
+            "Agent instructions: the app's own, except that the line telling the agent to use the investigation tool is replaced (amended 2026-11-26: that tool is not offered in this comparison).",
+            "",
+        ]
+    if with_agent:
+        lines += [
             "| Dataset | Alerts | Graph accuracy | Agent accuracy | Agent agrees with graph | Answers without a valid label | Avg steps | Avg tokens | Avg seconds | Agent cost per alert |",
             "|---|---|---|---|---|---|---|---|---|---|",
         ]
@@ -305,6 +344,8 @@ def main() -> None:
         if args.model:
             os.environ["LOCAL_MODEL"] = args.model
     step_limit = apply_step_limit(args.max_steps)
+    if not args.graph_only:
+        check_instructions()
     summaries, verdict_rows = {}, []
     llm = None
     if not args.graph_only:

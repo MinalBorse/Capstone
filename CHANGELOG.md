@@ -24,7 +24,9 @@ Format: newest version first. Each version lists what was **added**,
 
 **Then the registered comparison, run once by the author with the OLD report** (the new script was not applied yet; `openai/gpt-6-luna`, 12 alerts per dataset, the app's own step limit): **dev: graph 100%, agent 33%, 33% of answers without a valid label; heldout: graph 100%, agent 8%, 83% without a valid label.** H1 (within 10 points) failed on both, H2 (cost) passed at about $0.001 per alert, H3 (at most 10% without a label) failed on both. The verdict stays on record.
 
-**Open: why.** The old report did not show what the agent answered, and the average steps (8.4 and 9.7) are below the limit of 12. A re-run with the new alert-by-alert report, and the second condition `--max-steps 30`, are yours to run. The graph's rules also encode knowledge that the agent is not given.
+**Two more runs, with the new report.** (2) The same 12 alerts per dataset with the app's 12-step limit: dev agent 42%, heldout agent 42%, 42% without a label in both; the graph 100%. **All 10 answers without a label were step-limit cut-offs**, so H3 measured the step budget, not the format. The failures sit in the stock-cover alerts (of 17: 4 right, 4 wrong, 9 cut off; every wrong answer named a vendor slowdown); the other 7 alerts: 6 right, 1 cut off. (3) `--max-steps 30`, dev, 6 alerts: agent 50%, 0% without a label, none cut off; H1 still failed, H3 passed. One run is noisy: the same heldout alerts gave 8% and then 42%.
+
+**A flaw in my comparison, found in the agent's own answers.** The app's instructions tell the agent to use `investigate_alert`, a tool this arm is not given, and several answers said it was not available. Fixed in the experiment only (the real app is untouched): the line is replaced for the agent arm, a run stops first if the app's instructions changed, the report says which instructions were used, 2 new tests. The three runs above stay on record; **a run under the amended instructions is yours to make.**
 
 ## Browser bots on the newer pages (2026-11-26)
 

@@ -714,3 +714,62 @@ def test_a_second_step_limit_is_applied_only_when_asked_and_the_apps_own_stays_o
     monkeypatch.setattr(service, "MAX_AGENT_STEPS", 12)
     assert avg.apply_step_limit(0) == 12 and service.MAX_AGENT_STEPS == 12
     assert avg.apply_step_limit(30) == 30 and service.MAX_AGENT_STEPS == 30
+
+
+# ---------------------------------------------------------------- the amendment: the agent is not told to use a tool it was not given (2026-11-26)
+def test_the_agent_arm_is_not_told_to_use_the_investigation_tool_and_the_real_prompt_is_restored():
+    from langchain_core.messages import SystemMessage
+
+    from radar import middleware
+    from radar.context import RadarContext
+
+    seen = []
+
+    class Recorder(ScriptedModel):
+        def _generate(self, messages, stop=None, run_manager=None, **kwargs):
+            seen.append(" ".join(str(m.content) for m in messages if isinstance(m, SystemMessage)))
+            return super()._generate(messages, stop=stop, run_manager=run_manager, **kwargs)
+
+    original = middleware.get_radar_prompt
+    out = avg.ask_agent(
+        CASE, Recorder(replies=[AIMessage(content="Price.\nCAUSE: price_increase")])
+    )
+    assert out["agent_correct"] is True and seen
+    assert "investigate_alert" not in seen[0] and "read its details and check the data" in seen[0]
+    assert middleware.get_radar_prompt is original  # the app's own instructions are back
+    assert "investigate_alert" in original(
+        RadarContext("x", "X", "admin", "All")
+    )  # and they still name the tool for the real app
+
+
+def test_the_replaced_line_is_checked_before_a_run_and_the_report_says_which_instructions_were_used(
+    monkeypatch,
+):
+    avg.check_instructions()  # passes now: the app's instructions contain the line
+    monkeypatch.setattr(avg, "get_radar_prompt", lambda ctx: "some other instructions")
+    with pytest.raises(SystemExit):
+        avg.check_instructions()
+    rows = [
+        {
+            **CASE,
+            "dataset": "dev",
+            "graph": "price_increase",
+            "graph_correct": True,
+            "agent": "price_increase",
+            "agent_correct": True,
+            "label_missing": False,
+            "steps": 5,
+            "tokens": 20000,
+            "seconds": 10.0,
+            "cost": 0.001,
+            "answer": "CAUSE: price_increase",
+            "stopped_by_limit": False,
+        }
+    ]
+    summaries = {"dev": avg.summarise(rows, True)}
+    assert "the line telling the agent to use the investigation tool is replaced" in avg.report(
+        summaries, avg.judge(summaries), True, "m", rows, 12
+    )
+    assert "Agent instructions" not in avg.report(
+        {"dev": avg.summarise(rows, False)}, {}, False
+    )  # the free graph-only report does not claim it
