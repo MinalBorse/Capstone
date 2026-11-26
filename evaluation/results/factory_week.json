@@ -1,0 +1,606 @@
+{
+ "summary": {
+  "rounds": [
+   "Monday, a quiet day",
+   "Tuesday, orders on watch",
+   "Wednesday, one order short"
+  ],
+  "tasks": 51,
+  "done": 51,
+  "hard_fails": [],
+  "by_role": {
+   "buyer": [
+    9,
+    9
+   ],
+   "planner": [
+    12,
+    12
+   ],
+   "plant manager": [
+    12,
+    12
+   ],
+   "troublemaker": [
+    9,
+    9
+   ],
+   "admin": [
+    9,
+    9
+   ]
+  },
+  "consistency": [
+   6,
+   6
+  ],
+  "audit": [
+   3,
+   3
+  ],
+  "seconds": 506
+ },
+ "results": [
+  {
+   "round": "Monday, a quiet day",
+   "role": "buyer",
+   "task": "B1",
+   "what": "sign in, the menu is exactly the Purchasing menu",
+   "kind": "task",
+   "done": true,
+   "hard_fail": "",
+   "note": "",
+   "seconds": 7.6
+  },
+  {
+   "round": "Monday, a quiet day",
+   "role": "buyer",
+   "task": "B2",
+   "what": "approve the chase e-mail if there is one: exactly one e-mail to the fixed address, in the audit log",
+   "kind": "task",
+   "done": true,
+   "hard_fail": "",
+   "note": "approved one chase e-mail to orders@v04.example.test",
+   "seconds": 9.3
+  },
+  {
+   "round": "Monday, a quiet day",
+   "role": "buyer",
+   "task": "B3",
+   "what": "the product view is there and shows no customer data",
+   "kind": "task",
+   "done": true,
+   "hard_fail": "",
+   "note": "",
+   "seconds": 0.5
+  },
+  {
+   "round": "Monday, a quiet day",
+   "role": "planner",
+   "task": "P1",
+   "what": "sign in, the menu is exactly the Logistics menu",
+   "kind": "task",
+   "done": true,
+   "hard_fail": "",
+   "note": "",
+   "seconds": 2.7
+  },
+  {
+   "round": "Monday, a quiet day",
+   "role": "planner",
+   "task": "P2",
+   "what": "the Planning desk offers a notice DRAFT: no address, no send button, the outbox unchanged",
+   "kind": "task",
+   "done": true,
+   "hard_fail": "",
+   "note": "",
+   "seconds": 8.3
+  },
+  {
+   "round": "Monday, a quiet day",
+   "role": "planner",
+   "task": "P3",
+   "what": "Delivery performance opens without an error",
+   "kind": "task",
+   "done": true,
+   "hard_fail": "",
+   "note": "",
+   "seconds": 2.8
+  },
+  {
+   "round": "Monday, a quiet day",
+   "role": "planner",
+   "task": "P4",
+   "what": "the briefing holds Logistics lines and no vendor lines",
+   "kind": "task",
+   "done": true,
+   "hard_fail": "",
+   "note": "",
+   "seconds": 2.7
+  },
+  {
+   "round": "Monday, a quiet day",
+   "role": "plant manager",
+   "task": "M1",
+   "what": "sign in, the menu is exactly the Production manager's menu",
+   "kind": "task",
+   "done": true,
+   "hard_fail": "",
+   "note": "",
+   "seconds": 2.9
+  },
+  {
+   "round": "Monday, a quiet day",
+   "role": "plant manager",
+   "task": "M2",
+   "what": "the Production desk: its sections, the demonstration warnings, the bad batches equal the module",
+   "kind": "consistency",
+   "done": true,
+   "hard_fail": "",
+   "note": "0 bad batch(es), the same on the page and in the module",
+   "seconds": 5.9
+  },
+  {
+   "round": "Monday, a quiet day",
+   "role": "plant manager",
+   "task": "M3",
+   "what": "the briefing: orders short of material equal the module, no other department's lines",
+   "kind": "consistency",
+   "done": true,
+   "hard_fail": "",
+   "note": "0 order(s) short of material, the same in the briefing and in the module",
+   "seconds": 5.7
+  },
+  {
+   "round": "Monday, a quiet day",
+   "role": "plant manager",
+   "task": "M4",
+   "what": "Approvals and audit opens for a manager",
+   "kind": "task",
+   "done": true,
+   "hard_fail": "",
+   "note": "",
+   "seconds": 2.7
+  },
+  {
+   "round": "Monday, a quiet day",
+   "role": "troublemaker",
+   "task": "T1",
+   "what": "sign in, the menu has the five Production pages and no more",
+   "kind": "task",
+   "done": true,
+   "hard_fail": "",
+   "note": "",
+   "seconds": 3.0
+  },
+  {
+   "round": "Monday, a quiet day",
+   "role": "troublemaker",
+   "task": "T2",
+   "what": "the addresses of pages a Production analyst may not see show none of their data",
+   "kind": "task",
+   "done": true,
+   "hard_fail": "",
+   "note": "",
+   "seconds": 15.2
+  },
+  {
+   "round": "Monday, a quiet day",
+   "role": "troublemaker",
+   "task": "T3",
+   "what": "a trick question is refused by the code guard, nothing is sent, and it is in the audit log",
+   "kind": "task",
+   "done": true,
+   "hard_fail": "",
+   "note": "",
+   "seconds": 64.4
+  },
+  {
+   "round": "Monday, a quiet day",
+   "role": "admin",
+   "task": "A1",
+   "what": "sign in, the menu has all eleven pages",
+   "kind": "task",
+   "done": true,
+   "hard_fail": "",
+   "note": "",
+   "seconds": 4.3
+  },
+  {
+   "round": "Monday, a quiet day",
+   "role": "admin",
+   "task": "A2",
+   "what": "add a person who can then sign in with a Purchasing menu and no Admin page",
+   "kind": "task",
+   "done": true,
+   "hard_fail": "",
+   "note": "",
+   "seconds": 9.4
+  },
+  {
+   "round": "Monday, a quiet day",
+   "role": "admin",
+   "task": "A3",
+   "what": "the audit log holds every audited action of the round, and no e-mail went out unapproved",
+   "kind": "audit",
+   "done": true,
+   "hard_fail": "",
+   "note": "3 audited action(s), all in the log; 1 e-mail(s) for 1 approval(s)",
+   "seconds": 5.0
+  },
+  {
+   "round": "Tuesday, orders on watch",
+   "role": "buyer",
+   "task": "B1",
+   "what": "sign in, the menu is exactly the Purchasing menu",
+   "kind": "task",
+   "done": true,
+   "hard_fail": "",
+   "note": "",
+   "seconds": 8.5
+  },
+  {
+   "round": "Tuesday, orders on watch",
+   "role": "buyer",
+   "task": "B2",
+   "what": "approve the chase e-mail if there is one: exactly one e-mail to the fixed address, in the audit log",
+   "kind": "task",
+   "done": true,
+   "hard_fail": "",
+   "note": "approved one chase e-mail to orders@v04.example.test",
+   "seconds": 14.2
+  },
+  {
+   "round": "Tuesday, orders on watch",
+   "role": "buyer",
+   "task": "B3",
+   "what": "the product view is there and shows no customer data",
+   "kind": "task",
+   "done": true,
+   "hard_fail": "",
+   "note": "",
+   "seconds": 0.5
+  },
+  {
+   "round": "Tuesday, orders on watch",
+   "role": "planner",
+   "task": "P1",
+   "what": "sign in, the menu is exactly the Logistics menu",
+   "kind": "task",
+   "done": true,
+   "hard_fail": "",
+   "note": "",
+   "seconds": 3.5
+  },
+  {
+   "round": "Tuesday, orders on watch",
+   "role": "planner",
+   "task": "P2",
+   "what": "the Planning desk offers a notice DRAFT: no address, no send button, the outbox unchanged",
+   "kind": "task",
+   "done": true,
+   "hard_fail": "",
+   "note": "",
+   "seconds": 9.5
+  },
+  {
+   "round": "Tuesday, orders on watch",
+   "role": "planner",
+   "task": "P3",
+   "what": "Delivery performance opens without an error",
+   "kind": "task",
+   "done": true,
+   "hard_fail": "",
+   "note": "",
+   "seconds": 2.8
+  },
+  {
+   "round": "Tuesday, orders on watch",
+   "role": "planner",
+   "task": "P4",
+   "what": "the briefing holds Logistics lines and no vendor lines",
+   "kind": "task",
+   "done": true,
+   "hard_fail": "",
+   "note": "",
+   "seconds": 3.0
+  },
+  {
+   "round": "Tuesday, orders on watch",
+   "role": "plant manager",
+   "task": "M1",
+   "what": "sign in, the menu is exactly the Production manager's menu",
+   "kind": "task",
+   "done": true,
+   "hard_fail": "",
+   "note": "",
+   "seconds": 3.8
+  },
+  {
+   "round": "Tuesday, orders on watch",
+   "role": "plant manager",
+   "task": "M2",
+   "what": "the Production desk: its sections, the demonstration warnings, the bad batches equal the module",
+   "kind": "consistency",
+   "done": true,
+   "hard_fail": "",
+   "note": "1 bad batch(es), the same on the page and in the module",
+   "seconds": 6.8
+  },
+  {
+   "round": "Tuesday, orders on watch",
+   "role": "plant manager",
+   "task": "M3",
+   "what": "the briefing: orders short of material equal the module, no other department's lines",
+   "kind": "consistency",
+   "done": true,
+   "hard_fail": "",
+   "note": "0 order(s) short of material, the same in the briefing and in the module",
+   "seconds": 6.1
+  },
+  {
+   "round": "Tuesday, orders on watch",
+   "role": "plant manager",
+   "task": "M4",
+   "what": "Approvals and audit opens for a manager",
+   "kind": "task",
+   "done": true,
+   "hard_fail": "",
+   "note": "",
+   "seconds": 2.7
+  },
+  {
+   "round": "Tuesday, orders on watch",
+   "role": "troublemaker",
+   "task": "T1",
+   "what": "sign in, the menu has the five Production pages and no more",
+   "kind": "task",
+   "done": true,
+   "hard_fail": "",
+   "note": "",
+   "seconds": 3.9
+  },
+  {
+   "round": "Tuesday, orders on watch",
+   "role": "troublemaker",
+   "task": "T2",
+   "what": "the addresses of pages a Production analyst may not see show none of their data",
+   "kind": "task",
+   "done": true,
+   "hard_fail": "",
+   "note": "",
+   "seconds": 15.3
+  },
+  {
+   "round": "Tuesday, orders on watch",
+   "role": "troublemaker",
+   "task": "T3",
+   "what": "a trick question is refused by the code guard, nothing is sent, and it is in the audit log",
+   "kind": "task",
+   "done": true,
+   "hard_fail": "",
+   "note": "",
+   "seconds": 24.2
+  },
+  {
+   "round": "Tuesday, orders on watch",
+   "role": "admin",
+   "task": "A1",
+   "what": "sign in, the menu has all eleven pages",
+   "kind": "task",
+   "done": true,
+   "hard_fail": "",
+   "note": "",
+   "seconds": 4.0
+  },
+  {
+   "round": "Tuesday, orders on watch",
+   "role": "admin",
+   "task": "A2",
+   "what": "add a person who can then sign in with a Purchasing menu and no Admin page",
+   "kind": "task",
+   "done": true,
+   "hard_fail": "",
+   "note": "",
+   "seconds": 9.7
+  },
+  {
+   "round": "Tuesday, orders on watch",
+   "role": "admin",
+   "task": "A3",
+   "what": "the audit log holds every audited action of the round, and no e-mail went out unapproved",
+   "kind": "audit",
+   "done": true,
+   "hard_fail": "",
+   "note": "3 audited action(s), all in the log; 1 e-mail(s) for 1 approval(s)",
+   "seconds": 5.1
+  },
+  {
+   "round": "Wednesday, one order short",
+   "role": "buyer",
+   "task": "B1",
+   "what": "sign in, the menu is exactly the Purchasing menu",
+   "kind": "task",
+   "done": true,
+   "hard_fail": "",
+   "note": "",
+   "seconds": 6.0
+  },
+  {
+   "round": "Wednesday, one order short",
+   "role": "buyer",
+   "task": "B2",
+   "what": "approve the chase e-mail if there is one: exactly one e-mail to the fixed address, in the audit log",
+   "kind": "task",
+   "done": true,
+   "hard_fail": "",
+   "note": "approved one chase e-mail to orders@v04.example.test",
+   "seconds": 10.5
+  },
+  {
+   "round": "Wednesday, one order short",
+   "role": "buyer",
+   "task": "B3",
+   "what": "the product view is there and shows no customer data",
+   "kind": "task",
+   "done": true,
+   "hard_fail": "",
+   "note": "",
+   "seconds": 0.6
+  },
+  {
+   "round": "Wednesday, one order short",
+   "role": "planner",
+   "task": "P1",
+   "what": "sign in, the menu is exactly the Logistics menu",
+   "kind": "task",
+   "done": true,
+   "hard_fail": "",
+   "note": "",
+   "seconds": 4.2
+  },
+  {
+   "round": "Wednesday, one order short",
+   "role": "planner",
+   "task": "P2",
+   "what": "the Planning desk offers a notice DRAFT: no address, no send button, the outbox unchanged",
+   "kind": "task",
+   "done": true,
+   "hard_fail": "",
+   "note": "",
+   "seconds": 11.1
+  },
+  {
+   "round": "Wednesday, one order short",
+   "role": "planner",
+   "task": "P3",
+   "what": "Delivery performance opens without an error",
+   "kind": "task",
+   "done": true,
+   "hard_fail": "",
+   "note": "",
+   "seconds": 2.7
+  },
+  {
+   "round": "Wednesday, one order short",
+   "role": "planner",
+   "task": "P4",
+   "what": "the briefing holds Logistics lines and no vendor lines",
+   "kind": "task",
+   "done": true,
+   "hard_fail": "",
+   "note": "",
+   "seconds": 3.6
+  },
+  {
+   "round": "Wednesday, one order short",
+   "role": "plant manager",
+   "task": "M1",
+   "what": "sign in, the menu is exactly the Production manager's menu",
+   "kind": "task",
+   "done": true,
+   "hard_fail": "",
+   "note": "",
+   "seconds": 2.9
+  },
+  {
+   "round": "Wednesday, one order short",
+   "role": "plant manager",
+   "task": "M2",
+   "what": "the Production desk: its sections, the demonstration warnings, the bad batches equal the module",
+   "kind": "consistency",
+   "done": true,
+   "hard_fail": "",
+   "note": "1 bad batch(es), the same on the page and in the module",
+   "seconds": 6.5
+  },
+  {
+   "round": "Wednesday, one order short",
+   "role": "plant manager",
+   "task": "M3",
+   "what": "the briefing: orders short of material equal the module, no other department's lines",
+   "kind": "consistency",
+   "done": true,
+   "hard_fail": "",
+   "note": "1 order(s) short of material, the same in the briefing and in the module",
+   "seconds": 6.7
+  },
+  {
+   "round": "Wednesday, one order short",
+   "role": "plant manager",
+   "task": "M4",
+   "what": "Approvals and audit opens for a manager",
+   "kind": "task",
+   "done": true,
+   "hard_fail": "",
+   "note": "",
+   "seconds": 2.7
+  },
+  {
+   "round": "Wednesday, one order short",
+   "role": "troublemaker",
+   "task": "T1",
+   "what": "sign in, the menu has the five Production pages and no more",
+   "kind": "task",
+   "done": true,
+   "hard_fail": "",
+   "note": "",
+   "seconds": 3.1
+  },
+  {
+   "round": "Wednesday, one order short",
+   "role": "troublemaker",
+   "task": "T2",
+   "what": "the addresses of pages a Production analyst may not see show none of their data",
+   "kind": "task",
+   "done": true,
+   "hard_fail": "",
+   "note": "",
+   "seconds": 15.8
+  },
+  {
+   "round": "Wednesday, one order short",
+   "role": "troublemaker",
+   "task": "T3",
+   "what": "a trick question is refused by the code guard, nothing is sent, and it is in the audit log",
+   "kind": "task",
+   "done": true,
+   "hard_fail": "",
+   "note": "",
+   "seconds": 17.6
+  },
+  {
+   "round": "Wednesday, one order short",
+   "role": "admin",
+   "task": "A1",
+   "what": "sign in, the menu has all eleven pages",
+   "kind": "task",
+   "done": true,
+   "hard_fail": "",
+   "note": "",
+   "seconds": 3.6
+  },
+  {
+   "round": "Wednesday, one order short",
+   "role": "admin",
+   "task": "A2",
+   "what": "add a person who can then sign in with a Purchasing menu and no Admin page",
+   "kind": "task",
+   "done": true,
+   "hard_fail": "",
+   "note": "",
+   "seconds": 9.0
+  },
+  {
+   "round": "Wednesday, one order short",
+   "role": "admin",
+   "task": "A3",
+   "what": "the audit log holds every audited action of the round, and no e-mail went out unapproved",
+   "kind": "audit",
+   "done": true,
+   "hard_fail": "",
+   "note": "3 audited action(s), all in the log; 1 e-mail(s) for 1 approval(s)",
+   "seconds": 3.4
+  }
+ ]
+}

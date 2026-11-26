@@ -1,0 +1,18 @@
+{
+ "time_utc": "2026-11-26 09:40:28",
+ "script": "factory_week",
+ "mode": "full",
+ "model": "none",
+ "commit": "76d07e9",
+ "verdict": "4 of 4 marks passed",
+ "official": true,
+ "reason": "",
+ "files": [
+  "factory_week_20261126-094028Z.md",
+  "factory_week_20261126-094028Z.json"
+ ],
+ "official_files": [
+  "factory_week.md",
+  "factory_week.json"
+ ]
+}
