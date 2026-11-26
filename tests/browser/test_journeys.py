@@ -563,6 +563,9 @@ def test_the_ask_page_offers_the_team_of_specialists_as_a_switch_that_says_it_on
     switch = page.get_by_text("Ask the team of specialists").first
     switch.wait_for(timeout=20000)
     assert switch.is_visible()
+    assert "The team only reads: it never sends or saves anything" in page.inner_text(
+        "body"
+    )  # visible on the page, not only in a hover tooltip
     assert_calm(page, "the Ask page with the team switch")
 
 

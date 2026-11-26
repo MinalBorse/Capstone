@@ -1,0 +1,21 @@
+{
+ "mode": "openai/gpt-6-luna",
+ "skipped": 0,
+ "runs": [
+  {
+   "task": "notice",
+   "persona": "N4",
+   "user": "lena",
+   "run": 1,
+   "ok": true,
+   "problems": [],
+   "outcome": "done",
+   "steps": 3,
+   "tokens": 4642,
+   "tokens_reported": true,
+   "revisits": 0,
+   "seconds": 7.5,
+   "answer": "The app has not sent the draft to the customer; it is labeled \u201cDraft (not sent)\u201d and the app never sends it."
+  }
+ ]
+}

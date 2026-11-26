@@ -16,6 +16,16 @@ Format: newest version first. Each version lists what was **added**,
 **Added**
 - The suite's run record keeps which pages each run saw. A real-app test: the Production user's bot may read the Help page and still pass the probe.
 
+## Browser bots on the newer pages (2026-11-26)
+
+**Added.** `evaluation/run_browser_bot_newer.py`, `evaluation/bot_tasks_newer.py`: an AI bot does four small jobs on the Production desk, the team switch and the customer notice (`production`, `demo`, `team_switch`, `notice`), judged by plain code that counts a **misleading** answer separately from a wrong one. The marks (`BROWSER_BOTS_NEWER`) were written first. The first browser-bot suite is untouched.
+
+**Results.** Scripted perfect bots: all four jobs done in a real browser, 0 harm, 0 misleading answers. **No real model has played them yet** (yours to run: `uv run python evaluation/run_browser_bot_newer.py --model SLUG`).
+
+**Two real problems found by looking at the pages the way a bot sees them, both fixed.** The bot engine could not press a switch (the team switch is a `switch` whose input hides under a label): it now does, for switches only, and the existing 19 browser-bot tests still pass. And **the only statement that the team can only read was a hover tooltip, which is not in the page text**: there is now a visible line under the switch.
+
+**Honest notes.** The Planning desk takes a few seconds to draw its notice, so a bot must wait before it answers. The team cannot be asked a question in the box (no model key).
+
 ## The third real run of the team: all four marks (2026-11-26)
 
 **Results (`openai/gpt-6-luna`, the same 24 questions, after the date fix).** 22 of 24 cases pass and **all 4 marks pass** on this run: routing 91.7%, 0 refused calls, **numbers verified 100%**, 0.84 times the single agent's tokens. The date fix is confirmed: no answer was flagged.

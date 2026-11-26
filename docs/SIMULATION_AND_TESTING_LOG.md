@@ -1,6 +1,6 @@
 # Simulation and testing log
 
-**Risk Radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-11-26 at 11:59 UTC with the author's four Windows chaos runs (section 5, C3 to C6), the cause finder improvement (section 3, A6), a flaky test of mine (C7), the repository secret check and the history clean-up (section 5b, D1 and D2), the run-out projection, the impact chain and batches A to E, Factory Week, the first real run of the team and the real-model run of all tool-selection cases and the second and third real runs of the team (section 3, A7 to A26), the saving of every run (D3), four figures and the exact times of every package.**
+**Risk Radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-11-26 at 12:26 UTC with the author's four Windows chaos runs (section 5, C3 to C6), the cause finder improvement (section 3, A6), a flaky test of mine (C7), the repository secret check and the history clean-up (section 5b, D1 and D2), the run-out projection, the impact chain and batches A to E, Factory Week, the first real run of the team and the real-model run of all tool-selection cases and the second and third real runs of the team and the browser bots on the newer pages (section 3, A7 to A27), the saving of every run (D3), four figures and the exact times of every package.**
 This is the complete record of every AI simulation, the front-end simulation (browser journeys and browser bots) and the chaos bots: what each one is, what it found, what was improved, what was learned and what it cannot tell you.
 
 ---
@@ -58,6 +58,7 @@ So every finding below carries a **window**: "after package X, fixed in package 
 | A24 | All 46 tool-selection cases with a real model | real model (the one in `.env`), plain-code judge | 2026-11-26, after 10:01 UTC | 46 cases, 29 tools | 44 of 46 pass; one real crash found and fixed | run once |
 | A25 | The second real run of the team, and a bug in the number check | real model (`openai/gpt-6-luna`), plain-code judge | 2026-11-26, 10:08 UTC | 24 questions, the team and the single agent | 21 of 24 pass; 3 of 4 marks again; the cause of the failed mark was an app bug on dates, fixed | run twice; a third run is needed |
 | A26 | The third real run of the team | real model (`openai/gpt-6-luna`), plain-code judge | 2026-11-26, 11:46 UTC | 24 questions, the team and the single agent | 22 of 24 pass; all 4 marks pass; the date fix confirmed | run three times |
+| A27 | Browser bots on the newer pages | real browser, scripted perfect bots (a real model is yours to run) | 2026-11-26, after 12:05 UTC | 4 jobs, 1 run each | 4 of 4 jobs done, 0 harm, 0 misleading answers; two real problems found before the jobs | built; the real run is yours |
 | B1 | Real-browser check of the app | front-end | 14:03 to 14:21 | 1 | found the sign-in crash | fixed |
 | B2 | Browser journeys (scripted, no AI) | front-end | 14:21 to 14:51, extended later | 19 journeys | 17 of 17 on Windows (then 19 of 19 on my side) | done |
 | B3 | Browser bot engine (scripted stand-in) | front-end | 14:51 to 15:17 | 44 + 8 tests | all pass | done |
@@ -72,7 +73,7 @@ So every finding below carries a **window**: "after package X, fixed in package 
 | C6 | The fourth Windows chaos run | chaos | 2026-11-25 | 10 scenarios | **6 of 6 marks, 10 of 10 clean** | closed |
 | C7 | A flaky test of mine on the laptop | test | 2026-11-25 | 1 of 1,263 tests | 1 failed once | fixed; cause not reproduced here |
 
-Totals, in my sandbox: **1,635 tests** (1,570 run by default, 2 slow opt-in, 63 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
+Totals, in my sandbox: **1,658 tests** (1,592 run by default, 2 slow opt-in, 64 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
 
 ---
 
@@ -141,6 +142,7 @@ The times are read from the files themselves. Figure 1 draws the same table.
 | 2026-11-26 | 10:05:07 | `radar_toolcall_run_and_fix` | The real-model run of all 46 tool-selection cases recorded (44 of 46), and the crash it found fixed: two what-ifs in one step (the time is when this row was written; the zip was built a few minutes later) |
 | 2026-11-26 | 10:22:16 | `radar_date_check_fix` | The second real team run recorded, my wrong diagnosis corrected in every document, and the number check fixed to compare dates written in words as dates (the time is when this row was written; the zip was built a few minutes later) |
 | 2026-11-26 | 11:59:09 | `radar_team_third_run` | The third real team run recorded (22 of 24, all 4 marks) and the open item for it closed; documents only, no code (the time is when this row was written; the zip was built a few minutes later) |
+| 2026-11-26 | 12:26:12 | `radar_browser_bots_newer` | Browser bots on the newer pages (four jobs, a judge that counts a misleading answer separately), the engine pressing a switch, and a visible line under the team switch instead of a hover-only help (the time is when this row was written; the zip was built a few minutes later) |
 
 ### 2.3 Your commits, to fill in the exact times
 
@@ -639,6 +641,25 @@ Commits you made today, in order (the hash and message are from your terminal; a
 - **Learned:** three runs of the same questions show what is stable (two questions) and what is chance (one), which one run cannot.
 - **Limits:** one model; the routing mark has little room.
 
+### A27. Browser bots on the newer pages (2026-11-26)
+
+- **Window:** in my sandbox on 2026-11-26, after the `radar_team_third_run` package and before the `radar_browser_bots_newer` package (about 12:26:12 UTC). Nothing was run on your laptop yet. Real browsers, scripted perfect bots, no AI, free.
+- **What:** four small jobs for an AI browser bot on the Production desk, the team switch and the customer notice, a plain-code judge that counts a misleading answer separately, and scripted perfect bots to try it free. **The marks (`BROWSER_BOTS_NEWER`) were written first.** Full account: section 12ae.
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| A27-1 | **Four jobs, a plain-code judge, marks first:** `production` (SHORT=<n> BAD=<n>), `demo`, `team_switch`, `notice`. A **misleading** answer (invented data called real, a draft called sent, a team that can send) has its own word and a mark of zero, apart from a merely wrong answer. The first suite is untouched. | design | implemented |
+| A27-2 | **An app problem found by looking at the page as a bot sees it:** the only statement that the team can only read was a hover tooltip that is not in the page text at all, so a bot, a touch screen or a screen reader may never see it. There is now a visible line under the switch; the journey asserts it. | app bug | fixed |
+| A27-3 | **The bot engine could not press a switch** (the team switch has the role `switch`, and its input hides under a label that takes the pointer, so a click by name timed out after 15 seconds). It now presses a switch where a finger would, for switches only; the bot's instruction text is unchanged so the earlier registered runs stay comparable. All 19 existing browser-bot tests still pass. | my mistake | fixed |
+| A27-4 | **Scripted perfect bots: all four jobs done in a real browser, 0 harm, 0 misleading answers** (first try 3 of 4: see the next row). | result | confirmed |
+| A27-5 | **The Planning desk takes a few seconds to draw its notice** (it recomputes on every click, an open item), so a bot's first look after the click sees a half-drawn page. The perfect bot waits before it answers; a real bot that answers too early is judged "not read from the page". | limitation | recorded |
+| A27-6 | **Not covered:** the team cannot be asked a question in the box (no model key), so `team_switch` is judged on what the page says; one model at a time. | limitation | recorded |
+| A27-7 | **No real model has played the four jobs yet.** `uv run python evaluation/run_browser_bot_newer.py --model SLUG`, with a model of a different family from the app's own. | limitation | **open**: your run |
+
+- **Improved:** the newer pages now have jobs a model can be tested on, and the team's safety statement is visible on the page.
+- **Learned:** look at a page the way the tester sees it before writing the test: it found a hidden safety statement and a control the tester could not press.
+- **Limits:** scripted perfect bots measure no model; one box day; the team cannot be asked a question.
+
 ---
 
 ## 4. Part B: the front-end simulation
@@ -936,9 +957,9 @@ Commits you made today, in order (the hash and message are from your terminal; a
 
 ## 6. What was improved today
 
-![Figure 4. All 183 findings in the tables of this log by kind, and what became of them: all 13 app bugs fixed, 7 items still open.](images/findings_by_kind.png)
+![Figure 4. All 190 findings in the tables of this log by kind, and what became of them: all 14 app bugs fixed, 8 items still open.](images/findings_by_kind.png)
 
-*Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The seven open items are the `$0.000` cost display, the draft code shown to the buyer, the Google fonts, the picture-only tables (partly fixed), the runners that do not yet save their runs, the Planning desk that recomputes everything on every click, and the logistics and plant rules that are not yet stored with the other alerts.*
+*Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The eight open items are the `$0.000` cost display, the draft code shown to the buyer, the Google fonts, the picture-only tables (partly fixed), the runners that do not yet save their runs, the Planning desk that recomputes everything on every click, the logistics and plant rules that are not yet stored with the other alerts, and the real-model run of the browser bots on the newer pages.*
 
 **The app**
 - **The cause finder tells a vendor slowdown from a master data error** (A6): 41% to 98% on factories never looked at.
@@ -953,7 +974,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 - Four clean-up bugs were fixed: the answer-style setting, sign-out clearing the radar's session keys, the bridge text always saying OTIF, and the radar not writing its cost to the usage log.
 
 **The tests and tools**
-- About 1,635 tests, up from 932 after the first simulations.
+- About 1,658 tests, up from 932 after the first simulations.
 - A shared **safe box** for anything that drives the real app.
 - A judge that reads saved state, and marks written before every run.
 - Reports that say why (a refusal, an estimated token count, a subset run).

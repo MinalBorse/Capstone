@@ -26,7 +26,7 @@ The theme change touches **every page** of the app (also the Sprint 3 pages). To
 The page `views/radar_delivery.py` (group **Performance**) is **not on the design canvas**. Its look follows the same Radian rules (tiles, violet series, status as a word plus a colour). It has not been mocked up or user-tested.
 
 ## Added after the canvas: the desks, the briefing and the demonstration warnings
-The Production desk (`views/radar_production.py`), the Daily briefing (`views/radar_briefing.py`), the new sections of the Planning desk and the switch "Ask the team of specialists" on the Ask page are **not on the design canvas**. They follow the same rules. Anything built on invented demonstration data (machine downtime, safety) sits under a visible warning box that says "Demonstration data". The team switch sits above the chat box with a one-line help text that says the team can only read. The menu has **eleven pages** now.
+The Production desk (`views/radar_production.py`), the Daily briefing (`views/radar_briefing.py`), the new sections of the Planning desk and the switch "Ask the team of specialists" on the Ask page are **not on the design canvas**. They follow the same rules. Anything built on invented demonstration data (machine downtime, safety) sits under a visible warning box that says "Demonstration data". The team switch sits above the chat box with a visible line under it (not only a hover help, which a bot, a touch screen or a screen reader may never see) that says the team can only read. The menu has **eleven pages** now.
 
 ## What is NOT applied yet
 - **The design's right-hand panels** (the alert detail beside the table, the scenario list beside the what-if). Streamlit shows them below, in the page flow.

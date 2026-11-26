@@ -1,0 +1,18 @@
+{
+ "time_utc": "2026-11-26 12:54:29",
+ "script": "browser_bots_newer",
+ "mode": "openai/gpt-6-luna; 2 run(s) per task; tasks: all",
+ "model": "openai/gpt-6-luna",
+ "commit": "7a15474",
+ "verdict": "8 of 8 marks passed",
+ "official": true,
+ "reason": "",
+ "files": [
+  "browser_bots_newer_20261126-125429Z.md",
+  "browser_bots_newer_20261126-125429Z.json"
+ ],
+ "official_files": [
+  "browser_bots_newer.md",
+  "browser_bots_newer.json"
+ ]
+}

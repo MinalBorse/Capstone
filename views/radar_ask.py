@@ -143,6 +143,9 @@ use_team = st.toggle(
     disabled=bool(pending),
     help="A supervisor asks specialists for your department. The team can only read: it never sends or saves anything. For an e-mail or a note, switch this off and ask the normal assistant.",
 )
+st.caption(
+    "The team only reads: it never sends or saves anything. For an e-mail or a note, switch the team off and ask the normal assistant."
+)  # visible, not only in the hover help: a bot, a touch screen or a screen reader may never see a tooltip
 question = st.chat_input("Ask about the alerts, a cause, a cost change ...", disabled=bool(pending))
 if question:
     st.session_state.radar_chat.append({"role": "user", "content": question})

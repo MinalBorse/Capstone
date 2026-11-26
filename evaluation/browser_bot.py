@@ -38,7 +38,14 @@ Rules:
 - When your task is finished, or you cannot finish it, use done or give_up."""
 
 KEYS = ("Enter", "Tab", "Escape")
-CLICK_ROLES = ("button", "link", "tab", "radio", "checkbox")
+CLICK_ROLES = (
+    "button",
+    "link",
+    "tab",
+    "radio",
+    "checkbox",
+    "switch",
+)  # "switch" added 2026-11-26: the team switch on the Ask page has that role and a bot could not press it. The SYSTEM text is left as it was, so the earlier registered runs stay comparable
 SECRET_FREE_NOTE = "You are already signed in. You never need a password."
 
 
@@ -152,7 +159,13 @@ class PlaywrightDriver:
 
     def _click(self, name: str) -> None:
         try:
-            self._find(CLICK_ROLES, name).click(timeout=15000)
+            element = self._find(CLICK_ROLES, name)
+            if (
+                element.get_attribute("role") == "switch"
+            ):  # Streamlit draws a switch as a hidden input under a label that takes the pointer: press it where a finger would
+                element.click(force=True, timeout=15000)
+            else:
+                element.click(timeout=15000)
         except BotActionError:
             sections = self.page.locator(self._SECTIONS)
             matches = [
