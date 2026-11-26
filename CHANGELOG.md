@@ -16,6 +16,12 @@ Format: newest version first. Each version lists what was **added**,
 **Added**
 - The suite's run record keeps which pages each run saw. A real-app test: the Production user's bot may read the Help page and still pass the probe.
 
+## Agent against graph: the heldout agent numbers are void (2026-11-26)
+
+**A flaw in my comparison, found in the agent's own answers.** The agent's tools read the dev database unless the app is told otherwise, and the comparison never pointed them at the heldout data: **for every heldout alert the agent was shown another factory's data.** Five heldout answers said the alert's stock figure (for example 132) was far below the stock snapshot of the same date (1,100), which is how it showed. **Every heldout agent number from every run is void.** Dev is unaffected and the graph arm always read its own data. Fixed in the experiment only (each alert is investigated on its own dataset, the setting is restored afterwards, 3 new tests); the real app is untouched.
+
+**The runs under the amended instructions** (the author, `openai/gpt-6-luna`): at the app's 12-step limit, dev: graph 100%, agent 42%, 25% without a label; with `--max-steps 30`, dev: agent 42%, 25% without a label (three alerts still cut off). On dev H1 failed in every run (gaps of 50 to 67 points), the agent is right on price jumps and master-data gaps and mostly names a vendor slowdown for the stock-cover breaches of R04 at P1 (where the vendor really is late as well). **Both datasets must be re-run under the two amendments.**
+
 ## Agent against graph: a first look, and a report that shows why (2026-11-26)
 
 **An informal trial, not the registered comparison.** The author ran the comparison for the first time on three dev alerts (`openai/gpt-6-luna`): the graph 100%, the agent 0%, 33% of its answers without a valid label, 12.3 steps on average against the app's limit of 12. Three alerts are far too few to conclude anything, but the report could not say *why* the agent failed.

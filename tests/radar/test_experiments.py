@@ -773,3 +773,71 @@ def test_the_replaced_line_is_checked_before_a_run_and_the_report_says_which_ins
     assert "Agent instructions" not in avg.report(
         {"dev": avg.summarise(rows, False)}, {}, False
     )  # the free graph-only report does not claim it
+
+
+# ---------------------------------------------------------------- the second amendment: the agent reads the database of the alert's own dataset (2026-11-26)
+def test_each_alert_is_investigated_on_its_own_datasets_database_and_the_app_setting_is_restored():
+    from radar import config
+
+    seen = []
+
+    class Recorder(ScriptedModel):
+        def _generate(self, messages, stop=None, run_manager=None, **kwargs):
+            seen.append(config.EBIKE_DB_PATH.name)
+            return super()._generate(messages, stop=stop, run_manager=run_manager, **kwargs)
+
+    before = config.EBIKE_DB_PATH
+    for dataset in ("heldout", "dev"):
+        avg.ask_agent(
+            {**CASE, "dataset": dataset},
+            Recorder(replies=[AIMessage(content="Price.\nCAUSE: price_increase")]),
+        )
+    assert seen == ["ebike_heldout.duckdb", "ebike_dev.duckdb"]
+    assert before == config.EBIKE_DB_PATH  # the setting is back after each alert
+    seen.clear()
+    without_dataset = {key: value for key, value in CASE.items() if key != "dataset"}
+    avg.ask_agent(
+        without_dataset, Recorder(replies=[AIMessage(content="Price.\nCAUSE: price_increase")])
+    )  # no dataset: the app's own setting stays
+    assert seen == [before.name]
+
+
+def test_the_database_setting_is_restored_even_when_the_agent_crashes():
+    from radar import config
+
+    class Broken(ScriptedModel):
+        def _generate(self, messages, stop=None, run_manager=None, **kwargs):
+            raise RuntimeError("the network is down")
+
+    before = config.EBIKE_DB_PATH
+    out = avg.ask_agent({**CASE, "dataset": "heldout"}, Broken(replies=[]))
+    assert out["error"] and before == config.EBIKE_DB_PATH
+    with avg.dataset_database("validation"):
+        assert config.EBIKE_DB_PATH.name == "ebike_validation.duckdb"
+    assert before == config.EBIKE_DB_PATH
+
+
+def test_the_report_says_that_each_alert_is_investigated_on_its_own_dataset():
+    rows = [
+        {
+            **CASE,
+            "dataset": "dev",
+            "graph": "price_increase",
+            "graph_correct": True,
+            "agent": "price_increase",
+            "agent_correct": True,
+            "label_missing": False,
+            "steps": 5,
+            "tokens": 20000,
+            "seconds": 10.0,
+            "cost": 0.001,
+            "answer": "CAUSE: price_increase",
+            "stopped_by_limit": False,
+        }
+    ]
+    summaries = {"dev": avg.summarise(rows, True)}
+    text = avg.report(summaries, avg.judge(summaries), True, "m", rows, 12)
+    assert (
+        "every alert is investigated on the database of its own dataset" in text
+        and "heldout agent numbers from before the amendment are void" in text
+    )

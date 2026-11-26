@@ -120,6 +120,20 @@ def plain_instructions():
         middleware_module.get_radar_prompt = original
 
 
+@contextmanager
+def dataset_database(dataset: str | None):
+    """The agent's tools read config.EBIKE_DB_PATH (the dev data unless the app is told otherwise). AMENDED 2026-11-26: the comparison built the heldout alerts from
+    ebike_heldout.duckdb but never pointed the agent at it, so for every heldout alert the agent was shown ANOTHER factory's data (found when its answers said the alert's stock
+    was far below the stock snapshot of the same date). Every alert is now investigated on the database of its own dataset; the real app is untouched."""
+    original = config.EBIKE_DB_PATH
+    if dataset:
+        config.EBIKE_DB_PATH = DATA_DIR / f"ebike_{dataset}.duckdb"
+    try:
+        yield
+    finally:
+        config.EBIKE_DB_PATH = original
+
+
 def check_instructions() -> None:
     """Stop before any money is spent if the app's instructions no longer contain the line that this experiment replaces."""
     if INVESTIGATE_LINE not in get_radar_prompt(EVALUATOR):
@@ -135,7 +149,7 @@ def ask_agent(case: dict, llm) -> dict:
     agent = build_radar_agent(model=llm, checkpointer=InMemorySaver(), tools=PLAIN_TOOLS)
     question = QUESTION.format(alert_id=case["alert"].alert_id, labels=", ".join(LABELS))
     try:
-        with plain_instructions():
+        with dataset_database(case.get("dataset")), plain_instructions():
             out = service.ask(agent, question, f"avg-{case['alert'].alert_id}", EVALUATOR)
     except Exception as error:  # noqa: BLE001
         return {
@@ -245,7 +259,7 @@ def report(
     ]
     if with_agent:
         lines += [
-            "Agent instructions: the app's own, except that the line telling the agent to use the investigation tool is replaced (amended 2026-11-26: that tool is not offered in this comparison).",
+            "Agent instructions: the app's own, except that the line telling the agent to use the investigation tool is replaced (amended 2026-11-26: that tool is not offered in this comparison). Data: every alert is investigated on the database of its own dataset (amended 2026-11-26: before that the agent arm read the dev database for every dataset, so heldout agent numbers from before the amendment are void).",
             "",
         ]
     if with_agent:
