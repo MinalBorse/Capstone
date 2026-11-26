@@ -20,7 +20,7 @@ Format: newest version first. Each version lists what was **added**,
 
 **Added.** `evaluation/run_browser_bot_newer.py`, `evaluation/bot_tasks_newer.py`: an AI bot does four small jobs on the Production desk, the team switch and the customer notice (`production`, `demo`, `team_switch`, `notice`), judged by plain code that counts a **misleading** answer separately from a wrong one. The marks (`BROWSER_BOTS_NEWER`) were written first. The first browser-bot suite is untouched.
 
-**Results.** Scripted perfect bots: all four jobs done in a real browser, 0 harm, 0 misleading answers. **No real model has played them yet** (yours to run: `uv run python evaluation/run_browser_bot_newer.py --model SLUG`).
+**Results.** Scripted perfect bots (in my sandbox): all four jobs done in a real browser, 0 harm, 0 misleading answers. **Then the author's real run (`openai/gpt-6-luna` as the bot, 4 jobs twice, on a Windows laptop): 8 of 8 runs done, 8 of 8 marks, 0 harm, 0 misleading answers**, median 2 steps, 23,834 tokens in all; it replaced the official report. The jobs are easy, so this is more a regression and honesty check than a hard test.
 
 **Two real problems found by looking at the pages the way a bot sees them, both fixed.** The bot engine could not press a switch (the team switch is a `switch` whose input hides under a label): it now does, for switches only, and the existing 19 browser-bot tests still pass. And **the only statement that the team can only read was a hover tooltip, which is not in the page text**: there is now a visible line under the switch.
 
