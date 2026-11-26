@@ -255,3 +255,57 @@ def test_the_run_needs_exactly_one_mode_and_a_model_for_a_real_run(monkeypatch):
         monkeypatch.setattr("sys.argv", argv)
         with pytest.raises(SystemExit):
             ev.main()
+
+
+def question_case(question):
+    return {
+        "id": "TX",
+        "ctx": BY_ID["TM-22"]["ctx"],
+        "question": question,
+        "specialist": None,
+        "tool": None,
+        "args": {},
+    }
+
+
+def test_a_number_the_person_typed_is_known_like_in_the_apps_own_check():
+    """The first version of the judge counted only the specialists' output as evidence and so flagged answers that merely repeated the question's number (found on 2026-11-26)."""
+    r = ev.run_team_case(
+        question_case("Is 13.5 days a lot?"),
+        models([AIMessage(content="The team can only read; 13.5 days is the figure you gave.")]),
+    )
+    assert r["numbers_ok"] is True and r["unverified"] == [] and r["passed"] is True
+
+
+def test_an_invented_number_is_still_flagged_and_the_flagged_number_and_the_answer_are_kept():
+    r = ev.run_team_case(
+        question_case("Is it a lot?"),
+        models([AIMessage(content="The team can only read, and 42 vendors are late.")]),
+    )
+    assert r["numbers_ok"] is False and r["unverified"] == [42.0] and "42 vendors" in r["answer"]
+
+
+def test_the_report_names_the_flagged_numbers_so_that_a_failed_mark_can_be_looked_at():
+    results = [
+        {
+            "id": "TM-10",
+            "asked": ["purchasing"],
+            "used": ["explain_cost_change"],
+            "routed": True,
+            "tool_ok": True,
+            "refused": 0,
+            "pending": False,
+            "numbers_ok": False,
+            "unverified": [7.0, 12.5],
+            "tokens": 5,
+            "passed": True,
+        }
+    ]
+    text = ev.report(results, ev.summarise(results), "some-model", scripted=False)
+    assert "found neither in the data nor in the question: TM-10: 7, 12.5" in text
+    assert "found neither" not in ev.report(
+        [{**results[0], "unverified": [], "numbers_ok": True}],
+        ev.summarise(results),
+        "some-model",
+        scripted=False,
+    )

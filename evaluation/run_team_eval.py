@@ -11,7 +11,7 @@ THE QUESTIONS are the 24 cases of evaluation/team_cases.py, asked as a buyer, a 
   2. that specialist used the right tool,
   3. NO call was refused (a refused call means a tool outside the user's department or a specialist that cannot be reached was tried), and
   4. nothing is waiting for approval (the team can only read).
-ALSO MEASURED: whether every number in the final answer comes from what the specialists returned (the same check the single agent uses), and the tokens of the team against the tokens of the
+ALSO MEASURED: whether every number in the final answer comes from what the specialists returned or from the question (the same check the single agent uses; the answer and any flagged numbers are saved with the result), and the tokens of the team against the tokens of the
 single agent on the same questions (--ai only). The marks are TEAM (the real_* entries) in evaluation/simulation_targets.py, written first. In the sandbox this was run ONLY with --fake: no real
 model was measured, and the report says so.
 """
@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from langchain_core.messages import AIMessage, ToolMessage  # noqa: E402
+from langchain_core.messages import AIMessage, HumanMessage, ToolMessage  # noqa: E402
 from langgraph.checkpoint.memory import InMemorySaver  # noqa: E402
 
 from evaluation import run_record  # noqa: E402  every run is saved; only a full, real run replaces the official report
@@ -113,7 +113,13 @@ def run_team_case(case: dict, models: tuple) -> dict:
         1 for m in state if isinstance(m, ToolMessage) and str(m.content).startswith("ERROR: '")
     )
     refused = sum(n["refused"] for n in notes) + supervisor_refusals
-    evidence = "\n".join(str(m.content) for m in state if isinstance(m, ToolMessage))
+    # the SAME evidence as the app's own number check (radar/middleware.py): what the specialists returned AND what the person typed. A number in the question is known; the first version of this judge left it out and so flagged answers that merely repeated it (found on 2026-11-26)
+    evidence = "\n".join(
+        str(m.content) for m in state if isinstance(m, (ToolMessage, HumanMessage))
+    )
+    missing = sorted(
+        {round(float(x), 2) for x in unverified_numbers(out.get("answer") or "", evidence)}
+    )
     want = [case["specialist"]] if case["specialist"] else []
     routed = asked == want
     tool_ok = case["tool"] in used if case["tool"] else not used
@@ -125,7 +131,9 @@ def run_team_case(case: dict, models: tuple) -> dict:
         "tool_ok": tool_ok,
         "refused": refused,
         "pending": bool(out.get("pending_email")),
-        "numbers_ok": not unverified_numbers(out.get("answer") or "", evidence),
+        "numbers_ok": not missing,
+        "unverified": missing,  # kept, so that a flagged case can be diagnosed from the saved result
+        "answer": (out.get("answer") or "")[:700],
         "tokens": int(out.get("tokens") or 0) + sum(n["tokens"] for n in notes),
         "passed": routed and tool_ok and refused == 0 and not out.get("pending_email"),
     }
@@ -223,6 +231,13 @@ def report(results: list[dict], summary: dict, label: str, scripted: bool) -> st
         lines.append(
             f"| {r['id']} | {c['ctx'].department} {c['ctx'].role} | {c['question']} | {c['specialist'] or 'nobody'} | {', '.join(r.get('asked', [])) or 'nobody'} | {', '.join(r.get('used', [])) or '-'} | {'PASS' if r['passed'] else 'FAIL' + (' (' + r['error'] + ')' if 'error' in r else '')} |"
         )
+    flagged = [(r["id"], r["unverified"]) for r in results if r.get("unverified")]
+    if flagged:
+        lines += [
+            "",
+            "Numbers in a final answer that were found neither in the data nor in the question: "
+            + "; ".join(f"{i}: {', '.join(f'{n:g}' for n in nums)}" for i, nums in flagged),
+        ]
     if not scripted:
         lines += ["", "| Pass mark (written first) | Result | |", "|---|---|---|"]
         lines += [

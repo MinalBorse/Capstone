@@ -16,6 +16,14 @@ Format: newest version first. Each version lists what was **added**,
 **Added**
 - The suite's run record keeps which pages each run saw. A real-app test: the Production user's bot may read the Help page and still pass the probe.
 
+## The first real-model run of the team (2026-11-26)
+
+**Results (`openai/gpt-6-luna`, 24 questions, the team and the single agent, run by the author on a Windows laptop).** 21 of 24 cases passed. **As registered, 3 of 4 marks passed:** routing 87.5% (mark 85%), 0 refused calls, 0.81 times the single agent's tokens; **numbers verified 83.3% (mark 90%) failed.** The single agent chose the right tool in all 24. Three questions went to a neighbouring specialist (OTIF, carrier trouble, a vendor question from Production).
+
+**Fixed (my mistake).** The team judge counted only the specialists' output as evidence for the number check; the app's own check also counts what the person typed. The judge now does the same, and the saved result keeps each answer and the numbers it flagged. The registered result stays on record; a re-run is needed to learn what the corrected judge says.
+
+**Corrected in my documents.** Four places told you to run `run_toolcall_eval.py --ai`; that script has no such flag (it uses the model in `.env`; `--models` compares models).
+
 ## Factory Week, stages 1 and 2: five scripted bots play the real app (2026-11-26)
 
 **Results.** The full game was run in one go on the author's Windows laptop: **51 of 51 tasks, 0 hard fails, 4 of 4 marks, 506 seconds**, which replaced the official report. (Before that, in my sandbox, round 1 gave 17 of 17 and rounds 2 and 3 gave 34 of 34.)

@@ -1,6 +1,6 @@
 # Simulation and testing log
 
-**Risk Radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-11-26 at 09:42 UTC with the author's four Windows chaos runs (section 5, C3 to C6), the cause finder improvement (section 3, A6), a flaky test of mine (C7), the repository secret check and the history clean-up (section 5b, D1 and D2), the run-out projection, the impact chain and batches A to E and Factory Week (section 3, A7 to A22), the saving of every run (D3), four figures and the exact times of every package.**
+**Risk Radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-11-26 at 10:00 UTC with the author's four Windows chaos runs (section 5, C3 to C6), the cause finder improvement (section 3, A6), a flaky test of mine (C7), the repository secret check and the history clean-up (section 5b, D1 and D2), the run-out projection, the impact chain and batches A to E, Factory Week and the first real run of the team (section 3, A7 to A23), the saving of every run (D3), four figures and the exact times of every package.**
 This is the complete record of every AI simulation, the front-end simulation (browser journeys and browser bots) and the chaos bots: what each one is, what it found, what was improved, what was learned and what it cannot tell you.
 
 ---
@@ -54,6 +54,7 @@ So every finding below carries a **window**: "after package X, fixed in package 
 | A20 | Maintenance and safety: data and rules | AI-free, tune then confirm | 2026-11-25, after 18:38 | 16 new factories (6 tuning, 10 never scored) | 7 of 7 marks (after a scoring definition made precise) | built; invented data |
 | A21 | Maintenance and safety: views, tools, page, team | tests and browser journey | 2026-11-25, after 18:38 | 2 tools, 3 page sections | all tests pass | built; demonstration data |
 | A22 | Factory Week: five scripted bots | real browser, scripted bots | 2026-11-26, after 08:30 | 3 rounds, 17 tasks each | 51 of 51 tasks, 0 hard fails, 4 of 4 marks (two partial runs here, then the full game on the author's laptop in 506 seconds) | built, run in full |
+| A23 | The first real-model run of the team | real model (`openai/gpt-6-luna`), plain-code judge | 2026-11-26, 09:52 UTC | 24 questions, the team and the single agent | 21 of 24 pass; 3 of 4 marks (numbers verified failed, probably my judge) | run once; a re-run is needed |
 | B1 | Real-browser check of the app | front-end | 14:03 to 14:21 | 1 | found the sign-in crash | fixed |
 | B2 | Browser journeys (scripted, no AI) | front-end | 14:21 to 14:51, extended later | 19 journeys | 17 of 17 on Windows (then 19 of 19 on my side) | done |
 | B3 | Browser bot engine (scripted stand-in) | front-end | 14:51 to 15:17 | 44 + 8 tests | all pass | done |
@@ -68,7 +69,7 @@ So every finding below carries a **window**: "after package X, fixed in package 
 | C6 | The fourth Windows chaos run | chaos | 2026-11-25 | 10 scenarios | **6 of 6 marks, 10 of 10 clean** | closed |
 | C7 | A flaky test of mine on the laptop | test | 2026-11-25 | 1 of 1,263 tests | 1 failed once | fixed; cause not reproduced here |
 
-Totals, in my sandbox: **1,623 tests** (1,558 run by default, 2 slow opt-in, 63 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
+Totals, in my sandbox: **1,626 tests** (1,561 run by default, 2 slow opt-in, 63 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
 
 ---
 
@@ -133,6 +134,7 @@ The times are read from the files themselves. Figure 1 draws the same table.
 | 2026-11-25 | 19:47:00 | `radar_docs_update` | Documents brought up to date after batch E (docs only, no code): the READMEs and the course concept map, the file list of the changes document, the security and ethics assessments, the design document, the user test plan and the dataset profile |
 | 2026-11-26 | 09:17:34 | `radar_factory_week` | Factory Week (stages 1 and 2): five scripted bots play three days in the real app, with the rules and marks written first, a plain-code judge, and a few fixes of my own bot's mistakes (the time is when this row was written; the zip was built a few minutes later); played in full on the author's Windows laptop: 51 of 51 tasks, 0 hard fails, 4 of 4 marks in 506 seconds |
 | 2026-11-26 | 09:42:36 | `radar_factory_week_docs` | The documents brought up to date with the author's full Factory Week run (docs only, no code; the saved run files and their index come from the author's own run) |
+| 2026-11-26 | 10:00:35 | `radar_team_real_run` | The first real-model run of the team recorded (21 of 24, 3 of 4 marks), the team judge fixed to count the question as known, four wrong command lines in my documents corrected (the time is when this row was written; the zip was built a few minutes later) |
 
 ### 2.3 Your commits, to fill in the exact times
 
@@ -484,7 +486,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 | A18-4 | **My supervisor guard counted all the delegations of one reply,** so six asked together were all refused instead of the first four allowed. It now judges each by its position. | my mistake | fixed |
 | A18-5 | **My step limit for a specialist (12) was lower than one normal run needs** (a round costs about 5 steps, every middleware hook counts). It is now worked out from 6 rounds like the single agent's. | my mistake | fixed |
 | A18-6 | **With scripted models:** a specialist holds only read-only tools its department may use, the supervisor holds no data tool, a forbidden call is refused and logged, every delegation is logged, loops stop, all 27 tools are either in a specialist or kept out on purpose (21 tests). | result | confirmed |
-| A18-7 | **No real model was run.** Whether a real supervisor asks the right specialist, stays in its lane and costs a fair amount is unmeasured. The marks are registered: routing at least 85%, no refused call, 90% of answers' numbers verified, at most 3 times the tokens of the single agent. | limitation | **open**: needs a key |
+| A18-7 | **No real model had been run on the team** when this was built (the marks were registered: routing at least 85%, no refused call, 90% of numbers verified, at most 3 times the tokens). It was measured on 2026-11-26: see A23. | result | confirmed |
 | A18-8 | The team can only read. For an e-mail, a note, a saved draft, a what-if scenario or free SQL the person switches it off and uses the single assistant. | limitation | recorded |
 
 - **Improved:** a person can ask a team whose members each see only their own tools, with the same safety locks as before.
@@ -561,6 +563,24 @@ Commits you made today, in order (the hash and message are from your terminal; a
 - **Improved:** the project now has a repeatable game that checks roles, days, approvals and the audit log together in the real app.
 - **Learned:** when a bot fails, find out whether the bot or the app is at fault before touching either: all three failures here were the bot's or the box's.
 - **Limits:** scripted, turn-taking, invented factory, not a user test.
+
+### A23. The first real-model run of the team (2026-11-26)
+
+- **Window:** on the author's Windows laptop on 2026-11-26 (the run was saved at 09:52 UTC), after the `radar_factory_week_docs` package and before the `radar_team_real_run` package. A real model (`openai/gpt-6-luna`), a few cents.
+- **What:** the team test of section 12aa with a real model: 24 questions asked as a buyer, a planner and a plant person, the team and the single agent on the same questions, judged by plain code. **The four marks were registered before any real run.**
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| A23-1 | **21 of 24 cases passed. As registered, 3 of 4 marks passed:** routing 87.5% (mark 85%), 0 refused calls, 0.81 times the single agent's tokens (111,043 against 136,492; mark at most 3 times). **Numbers verified 83.3% (mark 90%) failed.** The failed mark stays on record. | result | recorded |
+| A23-2 | **Three questions went to a neighbouring specialist:** TM-09 (OTIF) to the delivery specialist, which holds no glossary; TM-16 (carrier or customer trouble) to the alert desk instead of the planning specialist; TM-24 (a Production question about vendors) to the plant specialist, which answered with the bad-batch view instead of saying the team cannot. **The single agent chose the right tool in all 24 (100%): the team cost 12.5 points of tool accuracy here.** No call was refused and nothing left a department. | result | recorded |
+| A23-3 | **My number judge was stricter than the app's own check:** it left the person's question out of the evidence, so an answer that repeated a number of the question was flagged. Four questions contain a number and exactly four answers were flagged, so the failure is probably the judge's, but it is not proven because the report did not keep the answers. The judge is fixed and the saved result now keeps each answer and its flagged numbers (3 new tests). | my mistake | fixed |
+| A23-4 | The team used fewer tokens than the single agent (0.81 times), against my expectation of about 1.2 times from one question. A likely reason, not tested: fewer tool descriptions per call. Time was not measured: one live question took 11.0 seconds with the team and 2.8 seconds without. | limitation | recorded |
+| A23-5 | One model, one run, 24 questions I wrote (most with one clear tool), and no estimate of how much a second run would vary. | limitation | recorded |
+| A23-6 | **A re-run with the corrected judge is needed** to learn whether the model also failed the number mark. The registered result of this run stays on record whatever the re-run says. | limitation | **open**: your run |
+
+- **Improved:** the team now has a first real measurement, and the judge agrees with the app's own number check.
+- **Learned:** a failed mark should be looked at twice before it is believed or explained away: the check itself was stricter than the app's.
+- **Limits:** one model, one run; the three misroutings are not yet addressed.
 
 ---
 
@@ -859,9 +879,9 @@ Commits you made today, in order (the hash and message are from your terminal; a
 
 ## 6. What was improved today
 
-![Figure 4. All 162 findings in the tables of this log by kind, and what became of them: all 11 app bugs fixed, 9 items still open.](images/findings_by_kind.png)
+![Figure 4. All 168 findings in the tables of this log by kind, and what became of them: all 11 app bugs fixed, 9 items still open.](images/findings_by_kind.png)
 
-*Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The nine open items are the `$0.000` cost display, the draft code shown to the buyer, the Google fonts, the picture-only tables (partly fixed) the missing real-model evaluation of the two newest tools (run-out and impact chain), the runners that do not yet save their runs, the Planning desk that recomputes everything on every click, and the logistics and plant rules that are not yet stored with the other alerts, and the real-model run of the team.*
+*Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The nine open items are the `$0.000` cost display, the draft code shown to the buyer, the Google fonts, the picture-only tables (partly fixed) the missing real-model evaluation of the two newest tools (run-out and impact chain), the runners that do not yet save their runs, the Planning desk that recomputes everything on every click, and the logistics and plant rules that are not yet stored with the other alerts, and the re-run of the team test with the corrected number check.*
 
 **The app**
 - **The cause finder tells a vendor slowdown from a master data error** (A6): 41% to 98% on factories never looked at.
@@ -876,7 +896,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 - Four clean-up bugs were fixed: the answer-style setting, sign-out clearing the radar's session keys, the bridge text always saying OTIF, and the radar not writing its cost to the usage log.
 
 **The tests and tools**
-- About 1,623 tests, up from 932 after the first simulations.
+- About 1,626 tests, up from 932 after the first simulations.
 - A shared **safe box** for anything that drives the real app.
 - A judge that reads saved state, and marks written before every run.
 - Reports that say why (a refusal, an estimated token count, a subset run).
