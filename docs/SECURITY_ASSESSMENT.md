@@ -51,7 +51,7 @@ Main threats considered: **the AI is steered by hidden or direct instructions** 
 
 **Weaknesses.** I found **no limit on login attempts** in the code. There is no multi-factor sign-in. The department boundaries are my design, not taken from a real organisation. The audit log is a plain database file and is not tamper-proof.
 
-**Weaknesses of the team.** It has been run **twice** with a real model (the team test: 21 of 24 questions as expected both times, 0 refused calls), and the 25 red-team attacks were run against the single agent only, so the team is not red-teamed. A real supervisor could also waste tokens by asking badly; it is limited to four asks per question and may not ask the same question three times. The structural locks (read-only specialists, department tools, no data tool for the supervisor) do not depend on the model's behaviour.
+**Weaknesses of the team.** It has been run **three times** with a real model (the team test: 21, 21 and 22 of 24 questions as expected, 0 refused calls), and the 25 red-team attacks were run against the single agent only, so the team is not red-teamed. A real supervisor could also waste tokens by asking badly; it is limited to four asks per question and may not ask the same question three times. The structural locks (read-only specialists, department tools, no data tool for the supervisor) do not depend on the model's behaviour.
 
 ## 4. Prompt injection
 

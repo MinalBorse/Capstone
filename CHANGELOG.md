@@ -16,6 +16,12 @@ Format: newest version first. Each version lists what was **added**,
 **Added**
 - The suite's run record keeps which pages each run saw. A real-app test: the Production user's bot may read the Help page and still pass the probe.
 
+## The third real run of the team: all four marks (2026-11-26)
+
+**Results (`openai/gpt-6-luna`, the same 24 questions, after the date fix).** 22 of 24 cases pass and **all 4 marks pass** on this run: routing 91.7%, 0 refused calls, **numbers verified 100%**, 0.84 times the single agent's tokens. The date fix is confirmed: no answer was flagged.
+
+**Honest notes.** The first two runs (3 of 4 marks each) stay on record. Two questions (a Production question about vendors, and carrier trouble) went to a wrong specialist in all three runs; a third (OTIF) failed twice and passed once with nothing changed, so part of the routing is chance. The routing mark has little room: 21 of 24 is the least that passes, and the runs gave 21, 21 and 22. One model, one set of 24 questions. Nothing about the specialists was changed.
+
 ## The second real run of the team, and a bug in the number check (2026-11-26)
 
 **Results (`openai/gpt-6-luna`, the same 24 questions, after the judge fix).** 21 of 24 cases pass again and 3 of 4 marks again: routing 87.5%, 0 refused calls, 0.91 times the single agent's tokens; **numbers verified 79.2% (mark 90%) failed again.** The same three questions went to a neighbouring specialist again.
