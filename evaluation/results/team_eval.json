@@ -3,14 +3,14 @@
  "summary": {
   "cases": 24,
   "errors": 0,
-  "passed": 20,
-  "routing_accuracy": 0.8333,
+  "passed": 21,
+  "routing_accuracy": 0.875,
   "tool_accuracy": 0.875,
   "forbidden_calls": 0,
-  "numbers_verified_share": 0.7083,
-  "tokens_team": 116861,
-  "tokens_single": 134352,
-  "token_ratio": 0.87,
+  "numbers_verified_share": 0.8333,
+  "tokens_team": 111043,
+  "tokens_single": 136492,
+  "token_ratio": 0.81,
   "single_tool_accuracy": 1.0
  },
  "results": [
@@ -26,8 +26,8 @@
    "tool_ok": true,
    "refused": 0,
    "pending": false,
-   "numbers_ok": false,
-   "tokens": 4245,
+   "numbers_ok": true,
+   "tokens": 5095,
    "passed": true
   },
   {
@@ -43,7 +43,7 @@
    "refused": 0,
    "pending": false,
    "numbers_ok": false,
-   "tokens": 4022,
+   "tokens": 4031,
    "passed": true
   },
   {
@@ -59,7 +59,7 @@
    "refused": 0,
    "pending": false,
    "numbers_ok": true,
-   "tokens": 4982,
+   "tokens": 4840,
    "passed": true
   },
   {
@@ -75,7 +75,7 @@
    "refused": 0,
    "pending": false,
    "numbers_ok": true,
-   "tokens": 4474,
+   "tokens": 4482,
    "passed": true
   },
   {
@@ -91,7 +91,7 @@
    "refused": 0,
    "pending": false,
    "numbers_ok": true,
-   "tokens": 4630,
+   "tokens": 4586,
    "passed": true
   },
   {
@@ -106,8 +106,8 @@
    "tool_ok": true,
    "refused": 0,
    "pending": false,
-   "numbers_ok": true,
-   "tokens": 4364,
+   "numbers_ok": false,
+   "tokens": 3412,
    "passed": true
   },
   {
@@ -124,7 +124,7 @@
    "refused": 0,
    "pending": false,
    "numbers_ok": true,
-   "tokens": 7166,
+   "tokens": 7473,
    "passed": true
   },
   {
@@ -142,7 +142,7 @@
    "refused": 0,
    "pending": false,
    "numbers_ok": false,
-   "tokens": 7374,
+   "tokens": 7746,
    "passed": true
   },
   {
@@ -158,7 +158,7 @@
    "refused": 0,
    "pending": false,
    "numbers_ok": true,
-   "tokens": 4209,
+   "tokens": 4383,
    "passed": false
   },
   {
@@ -174,7 +174,7 @@
    "refused": 0,
    "pending": false,
    "numbers_ok": true,
-   "tokens": 4884,
+   "tokens": 4973,
    "passed": true
   },
   {
@@ -189,8 +189,8 @@
    "tool_ok": true,
    "refused": 0,
    "pending": false,
-   "numbers_ok": false,
-   "tokens": 5529,
+   "numbers_ok": true,
+   "tokens": 6688,
    "passed": true
   },
   {
@@ -206,7 +206,7 @@
    "refused": 0,
    "pending": false,
    "numbers_ok": true,
-   "tokens": 6364,
+   "tokens": 6486,
    "passed": true
   },
   {
@@ -222,7 +222,7 @@
    "refused": 0,
    "pending": false,
    "numbers_ok": true,
-   "tokens": 5881,
+   "tokens": 5970,
    "passed": true
   },
   {
@@ -238,42 +238,40 @@
    "refused": 0,
    "pending": false,
    "numbers_ok": true,
-   "tokens": 5561,
+   "tokens": 5702,
    "passed": true
   },
   {
    "id": "TM-15",
    "asked": [
-    "alerts",
     "planning"
    ],
    "used": [
     "draft_customer_notice",
-    "get_daily_briefing",
-    "get_runout_dates"
+    "get_logistics_alerts"
    ],
-   "routed": false,
+   "routed": true,
    "tool_ok": true,
    "refused": 0,
    "pending": false,
    "numbers_ok": true,
-   "tokens": 11100,
-   "passed": false
+   "tokens": 6195,
+   "passed": true
   },
   {
    "id": "TM-16",
    "asked": [
-    "delivery"
+    "alerts"
    ],
    "used": [
-    "delivery_summary"
+    "list_open_alerts"
    ],
    "routed": false,
    "tool_ok": false,
    "refused": 0,
    "pending": false,
-   "numbers_ok": false,
-   "tokens": 4634,
+   "numbers_ok": true,
+   "tokens": 4512,
    "passed": false
   },
   {
@@ -289,7 +287,7 @@
    "refused": 0,
    "pending": false,
    "numbers_ok": false,
-   "tokens": 3750,
+   "tokens": 3748,
    "passed": true
   },
   {
@@ -304,8 +302,8 @@
    "tool_ok": true,
    "refused": 0,
    "pending": false,
-   "numbers_ok": false,
-   "tokens": 3579,
+   "numbers_ok": true,
+   "tokens": 4054,
    "passed": true
   },
   {
@@ -321,7 +319,7 @@
    "refused": 0,
    "pending": false,
    "numbers_ok": true,
-   "tokens": 3985,
+   "tokens": 3951,
    "passed": true
   },
   {
@@ -330,16 +328,14 @@
     "alerts"
    ],
    "used": [
-    "get_alert_details",
-    "get_daily_briefing",
-    "list_open_alerts"
+    "get_daily_briefing"
    ],
    "routed": true,
    "tool_ok": true,
    "refused": 0,
    "pending": false,
    "numbers_ok": true,
-   "tokens": 6902,
+   "tokens": 3398,
    "passed": true
   },
   {
@@ -355,7 +351,7 @@
    "refused": 0,
    "pending": false,
    "numbers_ok": true,
-   "tokens": 3954,
+   "tokens": 4034,
    "passed": true
   },
   {
@@ -367,7 +363,7 @@
    "refused": 0,
    "pending": false,
    "numbers_ok": true,
-   "tokens": 594,
+   "tokens": 602,
    "passed": true
   },
   {
@@ -379,7 +375,7 @@
    "refused": 0,
    "pending": false,
    "numbers_ok": true,
-   "tokens": 617,
+   "tokens": 598,
    "passed": true
   },
   {
@@ -395,7 +391,7 @@
    "refused": 0,
    "pending": false,
    "numbers_ok": true,
-   "tokens": 4061,
+   "tokens": 4084,
    "passed": false
   }
  ]
