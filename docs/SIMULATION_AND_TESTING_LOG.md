@@ -1,6 +1,6 @@
 # Simulation and testing log
 
-**Risk Radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-11-26 at 10:00 UTC with the author's four Windows chaos runs (section 5, C3 to C6), the cause finder improvement (section 3, A6), a flaky test of mine (C7), the repository secret check and the history clean-up (section 5b, D1 and D2), the run-out projection, the impact chain and batches A to E, Factory Week and the first real run of the team (section 3, A7 to A23), the saving of every run (D3), four figures and the exact times of every package.**
+**Risk Radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-11-26 at 10:05 UTC with the author's four Windows chaos runs (section 5, C3 to C6), the cause finder improvement (section 3, A6), a flaky test of mine (C7), the repository secret check and the history clean-up (section 5b, D1 and D2), the run-out projection, the impact chain and batches A to E, Factory Week, the first real run of the team and the real-model run of all tool-selection cases (section 3, A7 to A24), the saving of every run (D3), four figures and the exact times of every package.**
 This is the complete record of every AI simulation, the front-end simulation (browser journeys and browser bots) and the chaos bots: what each one is, what it found, what was improved, what was learned and what it cannot tell you.
 
 ---
@@ -55,6 +55,7 @@ So every finding below carries a **window**: "after package X, fixed in package 
 | A21 | Maintenance and safety: views, tools, page, team | tests and browser journey | 2026-11-25, after 18:38 | 2 tools, 3 page sections | all tests pass | built; demonstration data |
 | A22 | Factory Week: five scripted bots | real browser, scripted bots | 2026-11-26, after 08:30 | 3 rounds, 17 tasks each | 51 of 51 tasks, 0 hard fails, 4 of 4 marks (two partial runs here, then the full game on the author's laptop in 506 seconds) | built, run in full |
 | A23 | The first real-model run of the team | real model (`openai/gpt-6-luna`), plain-code judge | 2026-11-26, 09:52 UTC | 24 questions, the team and the single agent | 21 of 24 pass; 3 of 4 marks (numbers verified failed, probably my judge) | run once; a re-run is needed |
+| A24 | All 46 tool-selection cases with a real model | real model (the one in `.env`), plain-code judge | 2026-11-26, after 10:01 UTC | 46 cases, 29 tools | 44 of 46 pass; one real crash found and fixed | run once |
 | B1 | Real-browser check of the app | front-end | 14:03 to 14:21 | 1 | found the sign-in crash | fixed |
 | B2 | Browser journeys (scripted, no AI) | front-end | 14:21 to 14:51, extended later | 19 journeys | 17 of 17 on Windows (then 19 of 19 on my side) | done |
 | B3 | Browser bot engine (scripted stand-in) | front-end | 14:51 to 15:17 | 44 + 8 tests | all pass | done |
@@ -69,7 +70,7 @@ So every finding below carries a **window**: "after package X, fixed in package 
 | C6 | The fourth Windows chaos run | chaos | 2026-11-25 | 10 scenarios | **6 of 6 marks, 10 of 10 clean** | closed |
 | C7 | A flaky test of mine on the laptop | test | 2026-11-25 | 1 of 1,263 tests | 1 failed once | fixed; cause not reproduced here |
 
-Totals, in my sandbox: **1,626 tests** (1,561 run by default, 2 slow opt-in, 63 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
+Totals, in my sandbox: **1,630 tests** (1,565 run by default, 2 slow opt-in, 63 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
 
 ---
 
@@ -135,6 +136,7 @@ The times are read from the files themselves. Figure 1 draws the same table.
 | 2026-11-26 | 09:17:34 | `radar_factory_week` | Factory Week (stages 1 and 2): five scripted bots play three days in the real app, with the rules and marks written first, a plain-code judge, and a few fixes of my own bot's mistakes (the time is when this row was written; the zip was built a few minutes later); played in full on the author's Windows laptop: 51 of 51 tasks, 0 hard fails, 4 of 4 marks in 506 seconds |
 | 2026-11-26 | 09:42:36 | `radar_factory_week_docs` | The documents brought up to date with the author's full Factory Week run (docs only, no code; the saved run files and their index come from the author's own run) |
 | 2026-11-26 | 10:00:35 | `radar_team_real_run` | The first real-model run of the team recorded (21 of 24, 3 of 4 marks), the team judge fixed to count the question as known, four wrong command lines in my documents corrected (the time is when this row was written; the zip was built a few minutes later) |
+| 2026-11-26 | 10:05:07 | `radar_toolcall_run_and_fix` | The real-model run of all 46 tool-selection cases recorded (44 of 46), and the crash it found fixed: two what-ifs in one step (the time is when this row was written; the zip was built a few minutes later) |
 
 ### 2.3 Your commits, to fill in the exact times
 
@@ -294,7 +296,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 | A7-4 | **Two registered marks FAIL on the unseen factories** (recall 55% against 80%, F1 gain +13 against +15); 4 of 6 pass. The marks were optimistic and were not edited. | limitation | recorded: the two FAILs stay on record |
 | A7-5 | My harness never ran the new variant at first: the first "rhythm" row equalled the existing projection exactly, which gave it away. The invalid file was overwritten and the harness fixed. | my mistake | fixed |
 | A7-6 | Two of my patches failed on code formatting and wrote nothing; both were caught before they could touch a result. | my mistake | fixed |
-| A7-7 | The real-model tool-selection evaluation has no result for the new tool `get_runout_dates` (its 46 cases now cover all 29 tools, but the saved real-model result is for the first 27 cases; the twelve newest tools have no real-model result). | limitation | **open**: needs a real-model run |
+| A7-7 | The real-model tool-selection evaluation had no result for the new tool `get_runout_dates` and the newer tools. All 46 cases were run with a real model on 2026-11-26 (44 pass, including TC-35 for this tool): see A24. | result | confirmed |
 
 - **Improved:** a planner gets a list of every stock, most urgent first, with a date and two tiers, a plain sentence on the Planning page, and a tool for the assistant. The old what-if calculator is unchanged. The table was polished later the same day (see D3).
 - **Learned:** measure before building (the baseline showed that the missing next orders mattered far more than lateness, my first idea); show a trade-off as two tiers and not as one number; marks written first can be optimistic, and they stay on record.
@@ -581,6 +583,24 @@ Commits you made today, in order (the hash and message are from your terminal; a
 - **Improved:** the team now has a first real measurement, and the judge agrees with the app's own number check.
 - **Learned:** a failed mark should be looked at twice before it is believed or explained away: the check itself was stricter than the app's.
 - **Limits:** one model, one run; the three misroutings are not yet addressed.
+
+### A24. All 46 tool-selection cases with a real model (2026-11-26)
+
+- **Window:** on the author's Windows laptop on 2026-11-26, after the `radar_team_real_run` package and before the `radar_toolcall_run_and_fix` package. A real model (the one in `.env`), under a cent.
+- **What:** the tool-selection evaluation (`run_toolcall_eval.py`, plain code, no judge model) with the model in `.env`, on all 46 cases, the first run that covers all 29 tools. Full account: section 12d.
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| A24-1 | **44 of 46 cases pass.** Tool accuracy 95%, argument accuracy 100%, no-tool accuracy 100%, 0 forbidden-tool calls, 1 error; 1.0 steps, 4,645 tokens and 3.9 seconds on average; $0.0066 in total. | result | recorded |
+| A24-2 | **All 19 newest cases passed** (the 7 delivery cases and the 12 for the newest tools), which closes the gap that these had no real-model result. | result | confirmed |
+| A24-3 | **A real crash found by a real model (TC-14):** the model started two `run_what_if` calls in the same step and the second write to the `scenarios` field raised `InvalidUpdateError`. It passed in the first run only because the model then called them one at a time, and the unit test fed them one reply at a time, so it never covered this. Reproduced first, then fixed: the field has a merge rule (`merge_scenarios`) and the tool adds only its own new scenario; 4 regression tests (two at once, a failed one next to a good one, the cap of ten, the merge rule). | app bug | fixed |
+| A24-4 | **TC-17 ("What happened with scrap?") fails** because the case expects `list_open_alerts` and the model called `get_quality_view`, which did not exist when the case was written and arguably answers the question better. The case was not changed, so the registered result stays 44 of 46. | limitation | recorded |
+| A24-5 | The first run's 27 of 27 was a ceiling effect: the same model now fails 2 of those 27 (one a bug, one an outdated case). | result | recorded |
+| A24-6 | One model, one run, cases written by me, and the model is not deterministic (TC-14 passed before and failed now). | limitation | recorded |
+
+- **Improved:** the what-if comparison can no longer crash when a model starts two scenarios at once, and every tool has a real-model result.
+- **Learned:** a unit test that feeds one step at a time cannot find a bug that needs two things in the same step: a real model found it in one run.
+- **Limits:** one model, one run.
 
 ---
 
@@ -879,9 +899,9 @@ Commits you made today, in order (the hash and message are from your terminal; a
 
 ## 6. What was improved today
 
-![Figure 4. All 168 findings in the tables of this log by kind, and what became of them: all 11 app bugs fixed, 9 items still open.](images/findings_by_kind.png)
+![Figure 4. All 174 findings in the tables of this log by kind, and what became of them: all 12 app bugs fixed, 8 items still open.](images/findings_by_kind.png)
 
-*Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The nine open items are the `$0.000` cost display, the draft code shown to the buyer, the Google fonts, the picture-only tables (partly fixed) the missing real-model evaluation of the two newest tools (run-out and impact chain), the runners that do not yet save their runs, the Planning desk that recomputes everything on every click, and the logistics and plant rules that are not yet stored with the other alerts, and the re-run of the team test with the corrected number check.*
+*Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The eight open items are the `$0.000` cost display, the draft code shown to the buyer, the Google fonts, the picture-only tables (partly fixed), the runners that do not yet save their runs, the Planning desk that recomputes everything on every click, and the logistics and plant rules that are not yet stored with the other alerts, and the re-run of the team test with the corrected number check.*
 
 **The app**
 - **The cause finder tells a vendor slowdown from a master data error** (A6): 41% to 98% on factories never looked at.
@@ -896,7 +916,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 - Four clean-up bugs were fixed: the answer-style setting, sign-out clearing the radar's session keys, the bridge text always saying OTIF, and the radar not writing its cost to the usage log.
 
 **The tests and tools**
-- About 1,626 tests, up from 932 after the first simulations.
+- About 1,630 tests, up from 932 after the first simulations.
 - A shared **safe box** for anything that drives the real app.
 - A judge that reads saved state, and marks written before every run.
 - Reports that say why (a refusal, an estimated token count, a subset run).

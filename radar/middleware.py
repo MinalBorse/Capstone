@@ -22,7 +22,7 @@ WHAT EACH ONE FIXES FROM YOUR SPRINT 3 REVIEW NOTES
 
 import logging  # the terminal log
 import re  # to find numbers in text
-from typing import NotRequired
+from typing import Annotated, NotRequired
 
 from langchain.agents.middleware import (  # the hooks
     AgentMiddleware,
@@ -39,7 +39,7 @@ from langchain_core.messages import AIMessage, HumanMessage, ToolMessage  # mess
 
 from app.security import find_unsafe_sql  # the trick rules from Sprint 3
 from radar import privacy, store
-from radar.config import DOOM_LOOP_REPEATS, MAX_QUESTION_CHARS
+from radar.config import DOOM_LOOP_REPEATS, MAX_QUESTION_CHARS, MAX_SCENARIOS
 from radar.context import RadarContext
 from radar.departments import ROLES_THAT_CAN_REQUEST_EMAIL, allowed_tools, check_sql_access
 from radar.guards import radar_misuse
@@ -199,10 +199,16 @@ def answer_number_check(state: AgentState, runtime) -> dict | None:
 # ---------------------------------------------------------------------------
 # Human-in-the-loop (Sprint 3 Part 2 built-in; Part 4: "pause so a human can approve, edit or reject")
 # ---------------------------------------------------------------------------
+def merge_scenarios(old: list | None, new: list | None) -> list:
+    """The merge rule of the scenarios field. A model may call run_what_if twice IN THE SAME STEP, and each call adds its own scenario: the additions are joined
+    in the order of the calls and only the last MAX_SCENARIOS are kept. Without a rule the framework refuses two writes to one field (InvalidUpdateError, found by a real model on 2026-11-26)."""
+    return [*(old or []), *(new or [])][-MAX_SCENARIOS:]
+
+
 class ScenarioState(AgentState):
     """The agent's STATE gets one extra field: the what-if scenarios of this conversation (Sprint 3 Part 2: custom state)."""
 
-    scenarios: NotRequired[list]
+    scenarios: NotRequired[Annotated[list, merge_scenarios]]
 
 
 class ScenarioMiddleware(AgentMiddleware[ScenarioState]):

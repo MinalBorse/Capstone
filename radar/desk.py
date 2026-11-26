@@ -55,7 +55,9 @@ from radar.guards import note_misuse
 
 MAX_NOTE_CHARS = 300  # a note is a short fact, not an essay
 MAX_NOTES_PER_VENDOR = 20  # memory must not grow without limit
-MAX_SCENARIOS = 10  # the agent's state keeps the last 10 scenarios
+MAX_SCENARIOS = (
+    config.MAX_SCENARIOS
+)  # the agent's state keeps the last 10 scenarios (defined in radar/config.py)
 
 
 @lru_cache  # the cleaned tables are built once per database file
@@ -474,7 +476,9 @@ def run_what_if(vendor_id: str, delay_days: int, runtime: ToolRuntime, as_of: st
     text, record = run_what_if_core(runtime.context, vendor_id, delay_days, as_of)
     update = {"messages": [ToolMessage(content=text, tool_call_id=runtime.tool_call_id)]}
     if record is not None:  # WRITE the scenario into the agent's state (Sprint 3 Part 2: Command)
-        update["scenarios"] = [*runtime.state.get("scenarios", []), record][-MAX_SCENARIOS:]
+        update["scenarios"] = [
+            record
+        ]  # only the NEW scenario: the state's merge rule (radar/middleware.py) joins what several calls of one step add. Two run_what_if calls at once used to crash (found 2026-11-26)
     return Command(update=update)
 
 

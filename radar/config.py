@@ -69,6 +69,7 @@ ALERT_COOLDOWN_DAYS = 30
 # ---------------------------------------------------------------------------
 MAX_AGENT_STEPS = 12  # the agent may take at most this many steps per question
 DOOM_LOOP_REPEATS = 3  # 3 identical tool calls in a row = a loop: stop it
+MAX_SCENARIOS = 10  # the state keeps the last 10 what-if scenarios
 MAX_SQL_ROWS = 50  # a query returns at most this many rows
 MAX_QUESTION_CHARS = 500  # longer questions are refused
 

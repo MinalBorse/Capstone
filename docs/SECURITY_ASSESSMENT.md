@@ -82,7 +82,7 @@ Three doors where hostile instructions can enter: **the user's question**, **an 
 - **Secrets:** `.env` is git-ignored. Check before publishing: `git ls-files | Select-String "\.env$|memory\.db|threads\.db|radar\.db"` must print nothing.
 - **Runaway cost and loops:** a step limit that ends cleanly (12 steps), a stop on the third identical call, a limit on question length, cost shown per answer.
 - **Concurrency:** several tool calls of one reply run at the same time (the team's supervisor asks several specialists together). A race in the store's first-time migration (two threads adding the same column) was found by the team's tests and fixed, with a regression test (`test_store_concurrency.py`).
-- **Quality:** 1,597 automated tests (1,533 run by default) (`uv run pytest`), lint (`uv run ruff check .`), a scored backtest, a 46-case tool-calling evaluation (only the first 27 cases were run with a real model), and tests that use a real SQLite checkpointer. Regression tests exist for every bug found.
+- **Quality:** 1,630 automated tests (1,565 run by default) (`uv run pytest`), lint (`uv run ruff check .`), a scored backtest, a 46-case tool-calling evaluation (all 46 were run with a real model on 2026-11-26: 44 pass), and tests that use a real SQLite checkpointer. Regression tests exist for every bug found, among them the crash a real model caused by starting two what-ifs at once (2026-11-26).
 - **Not done:** an outside penetration test, a dependency audit, rate limiting, HTTPS and hardening for a real deployment, encryption of the SQLite files, login attempt limits.
 
 ## 6. If it were deployed

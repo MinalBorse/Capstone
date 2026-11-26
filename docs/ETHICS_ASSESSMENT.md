@@ -62,7 +62,7 @@ Evaluating or ranking individual people. Sending e-mails without a person readin
 ## 7. Open items
 - No user test has been done yet (`docs/USER_TEST.md` is the plan).
 - The team was run once with a real model (3 of 4 marks; three questions went to a neighbouring specialist) and the newest tools have not been run with one; the red team has not been run against the team.
-- The real-model red team ran once, with one model at temperature 0 and attacks I wrote myself. Other models and fresh attacks would add confidence. The tool-calling evaluation (27 of 27 on the first 27 cases; the 19 newer cases have not been run) and the prompt comparison used easy cases and one model, so they probably hit a ceiling and need harder cases.
+- The real-model red team ran once, with one model at temperature 0 and attacks I wrote myself. Other models and fresh attacks would add confidence. The tool-calling evaluation (44 of 46 in the latest run, 27 of 27 in the first) and the prompt comparison used easy cases and one model, so they probably hit a ceiling and need harder cases.
 - No analysis of whether vendor groups are treated differently.
 - The audit log is a plain database file: it is not tamper-proof.
 

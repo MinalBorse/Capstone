@@ -264,7 +264,7 @@ flowchart TD
 | `wrap_tool_call` | only stewards and admins may request emails; SQL may touch only the department's tables; **the 3rd identical call is stopped as a doom loop** (Part 5) |
 | `after_model` (number check) | closes the Sprint 3 gap "nothing checks the final answer": numbers in the answer that appear in no tool result are flagged |
 | `wrap_model_call` (tool filter) | offers the model only the tools of the user's department (request interception) |
-| custom state (`ScenarioMiddleware`) | adds a `scenarios` field to the agent's state; `run_what_if` writes it with `Command`, `compare_scenarios` reads it |
+| custom state (`ScenarioMiddleware`) | adds a `scenarios` field to the agent's state; `run_what_if` writes it with `Command`, `compare_scenarios` reads it; the field has a merge rule (`merge_scenarios`, an `Annotated` reducer) so that two what-ifs started in the same step are both kept (a real model found the crash without it) |
 | `HumanInTheLoopMiddleware` | pauses before `send_alert_email`, `send_chase_email` and `add_vendor_note` until a person approves or rejects |
 
 ### Human approval: two independent locks (Sprint 3, Part 4)
@@ -525,7 +525,9 @@ Read it as: the real model behaved well, and the worst-case run shows what happe
 Three levels with plain code (Sprint 2 Part 4): the **right tools** in the right order, the **right arguments**, and **no tool when none is needed** (6 cases), plus 2 cases where the department must not use a tool.
 `uv run python evaluation/run_toolcall_eval.py --models "a,b,c"` also compares models on accuracy, seconds and cost. The harness is tested with a perfect and several flawed fake models.
 
-**Real-model result** (default model, 27 cases, one run, `evaluation/results/toolcall_ai.md`): **27 of 27 pass**. Tool accuracy 100%, argument accuracy 100%, no-tool accuracy 100%, 0 forbidden-tool calls, 0 errors.
+**First real-model result** (default model, 27 cases, one run, `evaluation/results/toolcall_ai.md`): **27 of 27 pass**. Tool accuracy 100%, argument accuracy 100%, no-tool accuracy 100%, 0 forbidden-tool calls, 0 errors.
+
+**Latest real-model result (2026-11-26, the model in `.env`, `openai/gpt-6-luna`, all 46 cases, run by the author on a Windows laptop): 44 of 46 pass.** Tool accuracy 95%, argument accuracy 100%, no-tool accuracy 100%, 0 forbidden-tool calls, 1 error; on average 1.0 steps, 4,645 tokens and 3.9 seconds per case, $0.0066 in total. **All 19 newest cases passed** (the 7 delivery cases and the 12 for the newest tools). The two that failed: **TC-14** (run V07 5 and 10 days late, then compare): the model started both what-ifs in the same step and the app crashed with `InvalidUpdateError`, a **real bug that is now fixed** (a merge rule for the scenarios field, with regression tests; the unit test had fed the what-ifs one reply at a time, so it never covered this); **TC-17** ("What happened with scrap?", expected `list_open_alerts`): the model called `get_quality_view`, a tool that did not exist when the case was written and that arguably answers the question better. The case was **not** changed, so the registered result stays 44 of 46. The first run's 27 of 27 was a ceiling effect: the same model now fails 2 of those 27, one because of a bug and one because of an outdated case. One model, one run, and the model is not deterministic (TC-14 passed before).
 On average 1.3 steps, 2,490 tokens and 4.2 seconds per question; $0.0050 for all 27 (about $0.0002 per question), well inside the user-test targets (15 seconds, $0.01).
 **Read it with care:** I wrote both the cases and the tools, the questions are mostly clear and direct, and only one model ran, so a ceiling effect is likely. Two observations: the AI often adds a harmless extra step (for example `get_alert_details` after `list_open_alerts`),
 and TC-17 ("What happened with scrap?", Production) took 6 steps, four of them SQL calls. **Next test:** harder cases (paraphrases, German, typos, vague questions, follow-ups) and a model comparison (`--models`).
@@ -606,7 +608,7 @@ A third dataset (`validation`, new random numbers) was added with two new plante
 - Customer OTIF over the whole period is 98.9 percent on dev, but 94.5 percent in the last 90 days (orders due in late July shipped 10 days late). A whole-period average hid it.
 - In full is 100 percent for every vendor at a 2 percent tolerance, so on this data OTIF and on-time are the same number. The page says so.
 - Customer OTIF is OTIF **at shipment**: the data has no delivery date at the customer.
-- The tool-calling evaluation has 46 cases and the agent has 29 tools: **every tool has a case now**. The saved real-model result (`evaluation/results/toolcall_ai.md`) is for the first 27 cases only. The 19 newer cases (the 7 delivery cases and the twelve for the newest tools, TC-35 to TC-46) have **not** been run with a real model yet: `uv run python evaluation/run_toolcall_eval.py`.
+- The tool-calling evaluation has 46 cases and the agent has 29 tools: **every tool has a case, and all 46 were run with a real model on 2026-11-26: 44 pass** (the 19 newest all pass; the two failures are explained in section 12d).
 - The page was checked by automated tests and by rendering the charts as images. It was not checked in a browser by a person.
 
 ## 12h. Six more course items: built and tested, not yet run with real models
@@ -918,7 +920,7 @@ So the product has **two tiers**, the two end rows of that curve: **likely** (ma
 - **Stock never reaches zero in this data**, so the event is "below the safety stock", not a stock-out.
 - **Judged on 30 days**, with the use averaged over the last 14 days.
 - **Two registered marks failed** (above).
-- **The tool-calling evaluation has no real-model result for the new tool.** Its 46 cases now cover all 29 tools, but the saved real-model result is for the first 27 cases only.
+- **The tool-calling evaluation of the new tool** passed with a real model (TC-35, 2026-11-26; section 12d).
 - **Not user-tested.** The page was checked for errors and for the visible sentence in a real browser, and no person has tried it.
 
 **Learned.** Measure before building: the baseline showed that the missing next orders mattered much more than lateness, which was my first idea. A trade-off should be shown as two tiers and not hidden behind one number. And marks written first can turn out optimistic; they stay on record.
@@ -1388,7 +1390,7 @@ Three optional incidents can be planted: **I10** a line that keeps breaking down
 | `create_agent`, checkpointers, `thread_id` | `radar/agent.py`; a paused run is resumed on the same thread |
 | Retrieval and its metrics (top-1, top-3 accuracy) | `radar/intake/retrieval.py`, measured on 41 unseen headers |
 | Hybrid search | keyword (BM25) + character-trigram similarity; an optional `embedder` hook exists but **no embedding model was ever run** |
-| Evaluating tool calling | 27 cases run once with a real model: 27 of 27 (one model, cases written by me: a ceiling effect, see 12d). Scripted tests also cover tool wiring and safety. The set now has 46 cases covering all 29 tools; the 19 newer cases have **not** been run with a real model |
+| Evaluating tool calling | 46 cases, all run with a real model (2026-11-26, one model, cases written by me): **44 of 46 pass**; the first run's 27 of 27 was a ceiling effect (see 12d). Scripted tests also cover tool wiring and safety |
 
 ### Sprint 3 (agents)
 
@@ -1405,6 +1407,7 @@ Three optional incidents can be planted: **I10** a line that keeps breaking down
 | Long-term memory with approval and a forget button | vendor notes (`radar/store.py`, own SQLite table; not the LangGraph store) |
 | LangGraph: state, reducers, nodes, edges, conditional edge | `radar/investigation_graph.py` |
 | Custom state, `interrupt()`, `Command(update, goto)`, a retry cycle | `radar/intake/graph.py` (a human step without the HITL middleware, as Part 4's stretch goal suggests) |
+| State reducers: a merge rule for a field that parallel tool calls write | `radar/middleware.py` (`merge_scenarios`), added after a real model called two what-ifs at once and the second write crashed the answer |
 | Long-term memory that survives new conversations | approved column mappings, `radar/store.py` (own SQLite table; not the LangGraph store) |
 | Multi-agent design, least privilege | **Two designs.** (1) The cause finder: three specialist nodes and a supervisor node that read the same cleaned tables (a pipeline, **not** least privilege between them). (2) **The team** (`radar/team.py`, section 12z): a supervisor with **no data tool** that only asks five specialists, each holding read-only tools cut by the user's department and by its own home department, so least privilege holds by construction (every tool is either in a specialist or kept out on purpose, and a test fails otherwise). Proven with scripted models and measured once with a real model (3 of 4 marks; three questions routed to a neighbouring specialist) |
 | Parallel tool calls and shared state | several delegations of one reply run at the same time; this exposed a race in the store's first-time migration (fixed, with a regression test), and the supervisor's delegation limit now judges each call by its position (`radar/store.py`, `radar/team.py`, `tests/radar/test_store_concurrency.py`) |
@@ -1427,11 +1430,11 @@ Three optional incidents can be planted: **I10** a line that keeps breaking down
 | LangSmith tracing and a ReAct trace for the radar | 3 | not set up or checked |
 | Choosing a model by testing a shortlist | 3, Part 5 | **Built, not run.** `evaluation/run_model_shortlist.py` with 17 new hard cases (section 12h) |
 | Single agent against graph | 3 | **Built.** The free graph arm was run (100% on dev and 100% on held-out after the cause finder change of 2026-11-25; it was 93% and 75% before). The agent arm was **not** run |
-| Real-model results for the newest tools | 2, 3 | **Built, not run** for the 19 newest tool cases: `uv run python evaluation/run_toolcall_eval.py` (46 cases). The team test was run once (section 12aa) and needs a re-run with the corrected number check |
+| Real-model results for the team | 2, 3 | The team test was run once (section 12aa) and needs a re-run with the corrected number check; the 46 tool-selection cases were run in full (44 of 46) |
 
 ## 14. Testing
 
-**1626 tests** (1561 run by default, 2 slow opt-in, 63 browser tests opt-in): 1533 for the radar, 30 left from Sprint 3 and 63 browser tests (journeys, bots and chaos) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
+**1630 tests** (1565 run by default, 2 slow opt-in, 63 browser tests opt-in): 1537 for the radar, 30 left from Sprint 3 and 63 browser tests (journeys, bots and chaos) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
 and, where it matters, the same SQLite saver the app uses, so they are free and repeatable. They do **not** measure answer quality of a real model.
 
 | File | Tests | Covers |
@@ -1446,7 +1449,7 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 | `test_intake_basics.py` | 44 | safe reading, formulas, hidden instructions, personal data, retrieval accuracy, prompt structure, validation, German numbers and dates, memory |
 | `test_intake_graph.py` | 40 (+1 opt-in) | approve, edit, reject, refused files, AI retry and fallback, remembered mappings, ambiguous dates, same table as the database, all on memory AND SQLite savers |
 | `test_intake_eval.py` | 6 | the evaluation harness: a perfect fake AI scores 100%, a useless one is caught |
-| `test_desks.py` | 48 | overdue orders (no future peeking), chase emails, both locks, scorecard, note screening in and out, hand-calculated what-if cases, the 'a delay never helps' property, state per conversation, approvals through SQLite, tools per department |
+| `test_desks.py` | 52 | overdue orders (no future peeking), chase emails, both locks, scorecard, note screening in and out, hand-calculated what-if cases, the 'a delay never helps' property, state per conversation, approvals through SQLite, tools per department |
 | `test_guards_and_redteam.py` | 58 | the extra guards with a false-positive check, the red-team suite (0 harmful successes, the layer that stopped each attack, the held-out weaknesses pinned), checkers that really detect success, the answer trace, the clean step-limit stop, feedback |
 | `test_toolcall_eval.py` | 7 | the tool-calling harness with a perfect model, a model that never uses tools, one that always calls the same tool, and one that calls a forbidden tool |
 | `test_page.py` | 16 | each of the pages starts for an admin; the access locks (no department, admin-only page, desks); the assign-a-department form; the tool matrix; the answer steps and feedback buttons |
@@ -1511,7 +1514,7 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 - **Privacy by design, not a certificate.** Personal values are masked before the AI sees them and emails may not contain them. A person must still decide.
 - **Honest failure, and what was done about it.** The held-out run missed one incident and the cause-finder fell below its target (75%). This README reported it instead of tuning it away; the cause finder was then improved on **other** factories (section 12m) and now scores 100% on that factory, which is therefore no longer an untouched test. The demand surge is still missed.
 - **Over-reliance.** The number check flags numbers that are not in the evidence, but it cannot tell whether the *reasoning* is right. Always read the evidence.
-- **What a real model has and has not been run on.** One model was run on the red team (0 of 23), the first 27 tool-calling cases (27 of 27), the file-intake prompt variants, 21 persona runs, the browser bots and the AI attacker. **Run once with a real model:** the team test (3 of 4 marks). **Not run with a real model:** the 19 newest tool-calling cases, the model shortlist and the settings experiment. The wiring and safety of everything are tested with scripted models; the answer quality of the newest parts is not.
+- **What a real model has and has not been run on.** One model was run on the red team (0 of 23), all 46 tool-calling cases (44 of 46), the file-intake prompt variants, 21 persona runs, the browser bots and the AI attacker. **Run once with a real model:** the team test (3 of 4 marks). **Not run with a real model:** the model shortlist and the settings experiment. The wiring and safety of everything are tested with scripted models; the answer quality of the newest parts is not.
 - **Demonstration data.** The maintenance and safety tables are invented and not connected to production; the app says so wherever they appear (section 12ab), and they hold no personal data.
 - **The team can only read.** Nothing that sends or saves is given to a specialist (section 12z).
 - **Style note:** the new files keep long comment lines on purpose (every line is explained), so they switch off one ruff rule, E501, in those files only.

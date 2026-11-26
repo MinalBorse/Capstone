@@ -600,3 +600,61 @@ def test_the_tool_filter_hides_tools_from_the_model():
         request, lambda r: [t.name for t in r.tools]
     )
     assert offered == ["list_open_alerts", "run_what_if"]
+
+
+def what_if(days, call_id, vendor="V07"):
+    return tool_call(
+        "run_what_if", {"vendor_id": vendor, "delay_days": days, "as_of": "2026-05-01"}, call_id
+    ).tool_calls[0]
+
+
+def test_two_what_ifs_called_in_the_same_step_are_both_kept_in_the_order_of_the_calls():
+    """The bug a real model found on 2026-11-26: it started both what-ifs at once and the second write to 'scenarios' crashed the answer (InvalidUpdateError)."""
+    agent = sqlite_agent(
+        [
+            AIMessage(content="", tool_calls=[what_if(5, "c1"), what_if(10, "c2")]),
+            tool_call("compare_scenarios", {}, "c3"),
+            AIMessage(content="done"),
+        ]
+    )
+    result = run(agent, "run V07 5 days late and 10 days late, then compare", "w4", PLANNER)
+    assert [(s["vendor_id"], s["delay_days"]) for s in result["scenarios"]] == [
+        ("V07", 5),
+        ("V07", 10),
+    ]
+    comparison = [m.content for m in result["messages"] if m.type == "tool"][-1]
+    assert "#1 vendor V07 +5 days" in comparison and "#2 vendor V07 +10 days" in comparison
+
+
+def test_a_failed_what_if_next_to_a_good_one_in_the_same_step_saves_only_the_good_one():
+    bad = tool_call("run_what_if", {"vendor_id": "V99", "delay_days": 5}, "c2").tool_calls[0]
+    agent = sqlite_agent(
+        [AIMessage(content="", tool_calls=[what_if(5, "c1"), bad]), AIMessage(content="done")]
+    )
+    result = run(agent, "two what-ifs, one of them wrong", "w5", PLANNER)
+    assert [(s["vendor_id"], s["delay_days"]) for s in result["scenarios"]] == [("V07", 5)]
+
+
+def test_the_state_keeps_only_the_last_ten_scenarios_whether_they_come_one_by_one_or_two_at_a_time():
+    steps = [
+        AIMessage(content="", tool_calls=[what_if(2 * n + 1, f"a{n}"), what_if(2 * n + 2, f"b{n}")])
+        for n in range(6)
+    ]  # 12 scenarios, two per step
+    agent = sqlite_agent([*steps, AIMessage(content="done")])
+    result = run(agent, "twelve what-ifs", "w6", PLANNER)
+    assert [s["delay_days"] for s in result["scenarios"]] == list(
+        range(3, 13)
+    )  # the first two were dropped, the order is the order of the calls
+
+
+def test_the_merge_rule_joins_additions_in_order_and_caps_the_list():
+    from radar.config import MAX_SCENARIOS
+    from radar.middleware import merge_scenarios
+
+    assert (
+        merge_scenarios(None, [1]) == [1]
+        and merge_scenarios([1, 2], [3]) == [1, 2, 3]
+        and merge_scenarios([1], None) == [1]
+        and merge_scenarios(None, None) == []
+    )
+    assert MAX_SCENARIOS == 10 and merge_scenarios(list(range(10)), [10, 11]) == list(range(2, 12))

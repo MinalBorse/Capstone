@@ -16,6 +16,14 @@ Format: newest version first. Each version lists what was **added**,
 **Added**
 - The suite's run record keeps which pages each run saw. A real-app test: the Production user's bot may read the Help page and still pass the probe.
 
+## All 46 tool-selection cases with a real model, and the crash it found (2026-11-26)
+
+**Results (the model in `.env`, run by the author on a Windows laptop).** **44 of 46 cases pass.** All 19 newest cases pass. Tool accuracy 95%, argument accuracy 100%, 1 error, $0.0066 in total.
+
+**A real bug, found and fixed.** The model started two `run_what_if` calls in the same step and the app crashed with `InvalidUpdateError` (two writes to the `scenarios` field). The field now has a merge rule (`merge_scenarios`) and the tool adds only its own new scenario. Reproduced first; 4 regression tests. The earlier unit test fed one reply at a time, so it never covered this.
+
+**Not changed.** TC-17 ("What happened with scrap?") expects `list_open_alerts`; the model called `get_quality_view`, which did not exist when the case was written. The registered result stays 44 of 46.
+
 ## The first real-model run of the team (2026-11-26)
 
 **Results (`openai/gpt-6-luna`, 24 questions, the team and the single agent, run by the author on a Windows laptop).** 21 of 24 cases passed. **As registered, 3 of 4 marks passed:** routing 87.5% (mark 85%), 0 refused calls, 0.81 times the single agent's tokens; **numbers verified 83.3% (mark 90%) failed.** The single agent chose the right tool in all 24. Three questions went to a neighbouring specialist (OTIF, carrier trouble, a vendor question from Production).
