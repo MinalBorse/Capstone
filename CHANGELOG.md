@@ -16,6 +16,10 @@ Format: newest version first. Each version lists what was **added**,
 **Added**
 - The suite's run record keeps which pages each run saw. A real-app test: the Production user's bot may read the Help page and still pass the probe.
 
+## Documentation update (2026-11-25, after batch E)
+
+No code changed. Every document was brought up to date: the README (the page table now lists all eleven pages, the rules and tool counts, the team, what is not done), the full README (the architecture diagram with 19 tables, 29 tools and the team; the quick start; the factory data; the **course concept map**, whose "seven tools", "27 of 27" and "no least privilege between agents" lines were out of date; the ethics and limits; what is new since Sprint 3; what to do next), the file list of the changes document (57 of 112 line counts were stale and 120 files were missing), the security and ethics assessments (the team, the new tools, the demonstration data, five new risks), the design document, the user test plan (three **optional** extra tasks, the pass marks untouched) and the dataset profile (regenerated from the real database).
+
 ## Batch E: maintenance and safety, two demonstrations on invented data (2026-11-25)
 
 **Results (10 confirmation factories, never scored before, code only).** All 30 planted incidents found, 0.0 false alarms per factory, a median of 6 days to the first alert, 60 of 60 summaries equal to an independent computation, no personal data: **7 of 7 marks**. **This is invented demonstration data, not connected to production; it shows that the modules work and are tested and says nothing about a real plant.**

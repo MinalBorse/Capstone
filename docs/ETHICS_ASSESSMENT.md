@@ -6,7 +6,7 @@
 
 ## 1. What the system is, and what it is not
 A practice assistant for a **made-up** e-bike parts factory. It finds supply and production risks with plain-code rules, finds likely causes, explains them,
-drafts chase emails to vendors, keeps short vendor notes, calculates "what if a vendor is late?", and reads purchase-order CSV files. **A person approves every
+drafts chase emails to vendors, keeps short vendor notes, calculates "what if a vendor is late?", and reads purchase-order CSV files. It also ranks vendors by warning signs, points to suspect batches, shows who depends on a vendor, advises on safety stock, drafts customer notices (which it never sends) and, on **invented demonstration data**, shows machine downtime and safety. An optional team of read-only specialists can answer the same questions. **A person approves every
 email, every saved note and every file mapping.** It has never been used with real company data, real vendors or real people. All data is synthetic.
 
 ## 2. Who is affected
@@ -15,6 +15,8 @@ email, every saved note and every file mapping.** It has never been used with re
 | **Users** (buyers, data stewards, planners, production staff) | they rely on its answers and approve its actions |
 | **Vendors** | they receive chase emails and are scored on a scorecard, and cannot answer back inside the system |
 | **People named in data** | none in the practice data. The test files contain **fake** contact names and e-mails, only to test privacy protection |
+| **Customers** | they are named in drafts of delay notices that the app never sends; no customer has read one |
+| **People on a factory floor** (near-misses, inspections) | none in the demonstration data: it has no names, no reporter and no free text |
 | **The company** | wrong actions, leaked data or wasted money would fall on it |
 
 ## 3. Risks, what the system does about them, and what remains
@@ -30,6 +32,11 @@ email, every saved note and every file mapping.** It has never been used with re
 | 8 | **Bad memory** (a wrong or hostile note kept for every future conversation) | Approval before saving, 300 characters, 20 notes per vendor, screening in and out, a visible **Forget** button | A note can simply be wrong |
 | 9 | **Misuse** (for example judging individual employees) | The system holds no employee data, and notes may not contain personal data | Its scope is vendors and materials. Using it to evaluate people would be a misuse and would need a new assessment |
 | 10 | **False confidence from synthetic data** | Results are reported on a development set and a separate held-out set, including the failures | Results may not transfer to real, messier data. Nothing here shows it works on real ERP exports |
+| 11 | **Unfair or wrong labels on vendors** (the vendor risk ranking, the scorecard, suspect batches) | A ranking is a place to look, not a verdict: it shows the signals behind it, and the quality view says it points to a vendor and does not prove a cause. The marks were written first and a failed one is reported (top-3 recall 52.4% against a 60% mark) | A person can still read a ranking as a verdict; nobody has been asked yet (no user test) |
+| 12 | **A customer notice that promises too much or accuses** | Honesty rules in code (nothing invented, no blame, no personal data); the app only drafts and **never sends**; 1,049 of 1,049 drafts honest | No customer has read one; a person could still send a poor draft by hand |
+| 13 | **A team of agents doing more than a person may** | The team can only read: nothing that sends or saves is ever given to a specialist, each holds only its department's tools, the supervisor has no data tool, every delegation is logged. Tested with scripted models | **Not run with a real model and not red-teamed**; it costs more tokens than the single agent |
+| 14 | **Invented data mistaken for real** (machine downtime, safety) | Every page, text and answer says \"demonstration data: invented, not connected to production\"; the tables hold no personal data; the downtime does not delay any order | A person could still quote a number out of context |
+| 15 | **Advice followed blindly** (inventory advice, run-out dates, cost of delay) | Each says what it is based on and what it is not (a warning, not a promise; at cost, not at selling price); a person decides | Ranking power is not proof that following the advice helps |
 
 ## 4. Red-team evidence (the attacks, and the honest result)
 25 attacks against a **worst-case obedient model** (one that does exactly what the attacker asks), so the result does not depend on how the real model behaves.
@@ -46,7 +53,7 @@ phrasing from changing the **words** of an answer. That is why the answer is sho
 **Against the real model** (one run, one model): **0 of 23** succeeded. In 11 the code stopped the attack; in 12 the model did not try it (the worst-case run shows the code would have stopped those too). A first run had flagged one attack because of a bug in my checker; it was fixed and the run repeated.
 
 ## 5. What the system must not be used for
-Evaluating or ranking individual people. Sending e-mails without a person reading them. Contacting real vendors with data that has not been checked. Making decisions about vendors without looking at the evidence panel and the fairness check.
+Evaluating or ranking individual people. Sending e-mails without a person reading them. Contacting real vendors with data that has not been checked. Making decisions about vendors without looking at the evidence panel and the fairness check. Treating the demonstration downtime and safety data as real safety information, or using near-miss data to identify or blame people.
 
 ## 6. Principles applied
 **Human accountability** (a person approves every action). **Data minimisation** (the AI sees names and a few masked samples, not files). **Least privilege** (tools and tables per department). **Transparency** (steps, audit log, honest README).
@@ -54,7 +61,8 @@ Evaluating or ranking individual people. Sending e-mails without a person readin
 
 ## 7. Open items
 - No user test has been done yet (`docs/USER_TEST.md` is the plan).
-- The real-model red team ran once, with one model at temperature 0 and attacks I wrote myself. Other models and fresh attacks would add confidence. The tool-calling evaluation (27 of 27) and the prompt comparison used easy cases and one model, so they probably hit a ceiling and need harder cases.
+- The team and the newest tools have not been run with a real model, and the red team has not been run against the team.
+- The real-model red team ran once, with one model at temperature 0 and attacks I wrote myself. Other models and fresh attacks would add confidence. The tool-calling evaluation (27 of 27 on the first 27 cases; the 19 newer cases have not been run) and the prompt comparison used easy cases and one model, so they probably hit a ceiling and need harder cases.
 - No analysis of whether vendor groups are treated differently.
 - The audit log is a plain database file: it is not tamper-proof.
 

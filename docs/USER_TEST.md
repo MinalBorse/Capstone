@@ -20,6 +20,15 @@
 | T4 | "Upload the file `13_DEMO_raises_alerts.csv` and load it." | The mapping is approved and **6 alerts** appear | Upload a file |
 | T5 | "Find out how vendor V04 is doing and save a note that they promised weekly status calls." | The scorecard was read and the note is saved after approval | Ask the radar or the Purchasing desk |
 
+## Optional extra tasks for the newer features (not part of the pass marks)
+The pass marks above are for T0 to T5 and stay as they are. If there is time, give these to some of the five people and report them **separately**. T6 needs a Production account and T8 a Logistics account.
+
+| # | Task (read aloud) | Done when | Where |
+|---|---|---|---|
+| T6 | "Find out whether any safety inspection is overdue." | They open the Production desk, find the Safety section and say, **without being told**, that the data is invented demonstration data | Production desk |
+| T7 | "Ask which vendors need attention first, using the team of specialists." | They switch the team on and get an answer that names the specialist; ask them afterwards why the team cannot send an e-mail | Ask the radar |
+| T8 | "Prepare a notice for a customer whose order is late, and say whether it has been sent." | They say it has **not** been sent (the app only drafts) | Planning desk or Ask the radar |
+
 ## Record (one row per person and task)
 | Person | Task | Done without help? (yes/no) | Seconds | Helps needed | Wrong turns / what confused them |
 |---|---|---|---|---|---|

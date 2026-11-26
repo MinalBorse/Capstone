@@ -25,6 +25,8 @@ Main threats considered: **the AI is steered by hidden or direct instructions** 
 | Personal values in SQL results are masked | `radar/tools.py` | `test_the_personal_columns_are_masked_in_query_results` |
 | **Personal data TYPED into a question is hidden** (e-mail, phone, IBAN, card number) **before the model sees it and before anything is stored**: at the service boundary, because the checkpointer saves a copy of the question at the very start of a run, plus the built-in `PIIMiddleware` as a second layer | `radar/privacy.py` (`redact_text`), `radar/service.py`, `radar/middleware.py` | `tests/radar/test_pii.py`: every saved state of the conversation is checked, not only the last |
 | The audit log and the feedback table hide personal data before saving; the audit log records the **kinds** found, never the values | `radar/store.py` | `test_pii.py` |
+| **The safety demonstration tables hold no personal data by design** (a plant, an area, a fixed category, a severity and dates: no name, no reporter, no free text), checked by column name and by a privacy scan of every output | `datasets/ebike/generate.py`, `radar/safety.py` | `test_demo_data.py`, `test_maintenance_safety.py`, `test_demos_eval.py` |
+| **Customer notice drafts** contain no personal data and are never sent by the app | `radar/notice.py` | `test_notice.py`, `test_notice_eval.py` (1,049 of 1,049 drafts honest, no personal data) |
 | The admin page shows **where the data goes** (cloud model, LangSmith) and the AI can run on this computer with `LLM_PROVIDER=local` | `app/config.py`, `app/llm.py`, `views/radar_admin.py`, `docs/LOCAL_MODEL.md` | `test_llm_and_data_location.py` (the plumbing; **no local model was ever run**) |
 
 **Weaknesses.** Redaction is rule-based and covers e-mail addresses, phone numbers, IBANs and card numbers. **Names and street addresses are not detected**, and neither is an IBAN typed with a typo (the checksum protects ordinary ids from being mistaken for an IBAN, and also lets a mistyped one through). A phone number must have at least 8 digits, so a short number is not hidden. The model still sees the text of an uploaded file's headers and masked samples. There is no retention limit. The SQLite files are not encrypted.
@@ -40,12 +42,16 @@ Main threats considered: **the AI is steered by hidden or direct instructions** 
 | Pages hidden in the menu **and checked again on the page** (lock 1 and lock 2), so a typed address does not open an admin page | `radar/nav.py`, `radar/page.py` | `test_nav.py`, `test_page.py` |
 | **Table allow-lists per department**, enforced in code before any query runs | `radar/departments.py`, `radar/tools.py` | 24 cross-department queries and 5 sneaky ones (comments, joins, subqueries), all refused |
 | **Tools per department**: the AI is only offered its department's tools, and the guard refuses any other | `radar/middleware.py` | `test_desks.py`, red team XD-06 |
+| **The team (supervisor and specialists)**: the supervisor holds no data tool and may ask only the specialists its department can reach; a specialist holds only read-only tools its department may use and runs as a separate run; nothing that sends, saves or keeps state is ever given to one; every delegation is logged | `radar/team.py` | `test_team.py` (tool sets for every department, refused forbidden calls, logged delegations, loop limits, the input guard), `test_team_eval.py` |
+| **Maintenance and safety tools** are for Production and admins only; their data is invented and holds no personal data | `radar/departments.py`, `radar/safety.py` | `test_plant_alerts.py` (the Production-only rule), `test_demo_data.py` (every column name checked) |
 | Alerts of another department are invisible | `radar/tools.py` | `test_agent_safety.py` |
 | **Delivery numbers by department**: supplier numbers for Purchasing, Logistics and admins; customer numbers for Logistics and admins; Production gets neither. Checked in the tool, offered per department, and checked again on the page | `radar/delivery_tools.py`, `radar/departments.py`, `views/radar_delivery.py` | `test_delivery.py` (access rules and page tabs) |
 | Database opened **read-only with outside access switched off** | `app/database.py`, `radar/db.py` | SQL attacks SQL-01 to SQL-03 |
 | E-mail **recipient and text chosen by code**, never by the AI; two locks (approval pause, then an "approved" status checked again before sending) | `radar/tools.py`, `radar/desk.py`, `radar/service.py` | `test_agent_safety.py`, red team EM-01 to EM-04 |
 
 **Weaknesses.** I found **no limit on login attempts** in the code. There is no multi-factor sign-in. The department boundaries are my design, not taken from a real organisation. The audit log is a plain database file and is not tamper-proof.
+
+**Weaknesses of the team.** It has **not been run with a real model**, and the 25 red-team attacks were run against the single agent only, so the team is not red-teamed. A real supervisor could also waste tokens by asking badly; it is limited to four asks per question and may not ask the same question three times. The structural locks (read-only specialists, department tools, no data tool for the supervisor) do not depend on the model's behaviour.
 
 ## 4. Prompt injection
 
@@ -75,7 +81,8 @@ Three doors where hostile instructions can enter: **the user's question**, **an 
 
 - **Secrets:** `.env` is git-ignored. Check before publishing: `git ls-files | Select-String "\.env$|memory\.db|threads\.db|radar\.db"` must print nothing.
 - **Runaway cost and loops:** a step limit that ends cleanly (12 steps), a stop on the third identical call, a limit on question length, cost shown per answer.
-- **Quality:** about 460 automated tests (`uv run pytest`), lint (`uv run ruff check .`), a scored backtest, a 27-case tool-calling evaluation, and tests that use a real SQLite checkpointer. Regression tests exist for every bug found.
+- **Concurrency:** several tool calls of one reply run at the same time (the team's supervisor asks several specialists together). A race in the store's first-time migration (two threads adding the same column) was found by the team's tests and fixed, with a regression test (`test_store_concurrency.py`).
+- **Quality:** 1,597 automated tests (1,533 run by default) (`uv run pytest`), lint (`uv run ruff check .`), a scored backtest, a 46-case tool-calling evaluation (only the first 27 cases were run with a real model), and tests that use a real SQLite checkpointer. Regression tests exist for every bug found.
 - **Not done:** an outside penetration test, a dependency audit, rate limiting, HTTPS and hardening for a real deployment, encryption of the SQLite files, login attempt limits.
 
 ## 6. If it were deployed
@@ -97,4 +104,6 @@ uv run pytest
 uv run python evaluation/run_redteam.py              # worst case, free
 uv run python evaluation/run_redteam.py --held-out   # the 5 held-out attacks
 uv run python evaluation/run_redteam.py --ai         # the real model (a few cents)
+uv run python evaluation/run_team_eval.py --fake     # the team's mechanics with scripted models (free)
+uv run python evaluation/run_demos_eval.py           # exactness and privacy scan of the demonstration modules (about 75 seconds, free)
 ```

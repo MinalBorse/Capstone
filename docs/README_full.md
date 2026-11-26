@@ -46,28 +46,35 @@ run **once** with frozen rules. Section 11 explains the two weaknesses it showed
 
 ```mermaid
 flowchart LR
-    G["Data generator<br/>datasets/ebike/generate.py"] --> DB[("e-bike database<br/>16 tables, read-only")]
+    G["Data generator<br/>datasets/ebike/generate.py"] --> DB[("e-bike database<br/>19 tables, read-only")]
     G --> K["Answer key<br/>what was planted"]
     DB --> R["5 risk rules<br/>plain code, no AI"]
     R --> A[("Alerts<br/>radar.db")]
     A --> P["Risk Radar page<br/>Streamlit"]
     A --> IG["Investigation graph<br/>3 specialists in parallel"]
     DB --> IG
-    P --> AG["Radar agent<br/>7 tools + guards"]
+    DB --> DK["Desks and views<br/>run-out, impact, vendor risk, quality,<br/>readiness, inventory, briefing,<br/>logistics and plant rules"]
+    P --> AG["Radar agent<br/>29 tools + guards"]
     AG --> IG
+    AG --> DK
     AG --> CB["Cost bridge"]
     AG --> GL["Glossary search<br/>BM25, per department"]
     AG --> H{{"Human approval"}}
     H -->|"approved"| E[("Outbox<br/>fixed recipient")]
+    P -.->|"switch"| TM["Team<br/>supervisor + 5 specialists<br/>read-only"]
+    TM --> DK
+    TM --> IG
     K -.->|"scores"| BT["Backtest<br/>recall, precision, days to detect"]
     R -.-> BT
 ```
+
+*The 19 tables are the 16 original ones plus three invented demonstration tables (machine downtime, safety inspections, near-misses; section 12ab). The desks and views are plain code and the agent's tools call the same functions, so a number is the same everywhere. The team is a second way to ask: its specialists can only read.*
 
 ## 5. Quick start (Windows PowerShell, in the project folder)
 
 ```powershell
 uv sync                                              # install the libraries
-uv run python datasets/ebike/generate.py             # create the two practice datasets (a few seconds)
+uv run python datasets/ebike/generate.py             # create the three practice datasets: dev, held-out, validation (a few seconds)
 uv run python evaluation/run_radar_backtest.py       # measure the rules (about 1 minute, no AI cost)
 uv run pytest                                        # all tests (no AI cost: a scripted fake AI is used)
 uv run python evaluation/run_intake_eval.py          # the file-upload test files, no AI (the free baseline)
@@ -75,6 +82,10 @@ uv run python evaluation/run_redteam.py              # 25 attacks against a wors
 uv run python evaluation/run_redteam.py --ai         # YOU run this: the same attacks against the real model (a few cents)
 uv run python evaluation/run_toolcall_eval.py        # YOU run this: does the real AI pick the right tools? add --models "a,b" to compare models
 uv run python evaluation/run_intake_eval.py --ai --variants ABCDE   # YOU run this: the real AI, 5 prompt variants (costs a few cents)
+uv run python evaluation/run_logistics_eval.py       # the three logistics alerts on 20 new factories (no AI)
+uv run python evaluation/run_demos_eval.py           # the maintenance and safety rules on 16 new factories (about 75 seconds, no AI)
+uv run python evaluation/run_team_eval.py --fake     # the team test with scripted models (free; it measures no model)
+uv run python evaluation/run_team_eval.py --ai --model SLUG   # YOU run this: the team and the single agent on 24 questions (a few cents)
 uv run streamlit run streamlit_app.py                # open the app and sign in: you land on the Alerts page
 ```
 
@@ -118,6 +129,8 @@ flowchart TD
 **Size:** 6 finished products, 8 sub-assemblies, 18 raw materials, 10 vendors, 3 plants, about 1,900 production orders and
 1,050 purchase orders per dataset. **Messiness added on purpose:** duplicate purchase rows, goods receipts booked days late,
 rare short deliveries, weekends and holidays, a seasonal wave.
+
+**Added later, without changing a value of the original tables** (proved by regenerating the datasets): the deliveries gained a `carrier` and a `delivery_date` (logistics, section 12x), and three **invented demonstration tables** were added (`machine_downtime`, `safety_inspections`, `near_misses`; section 12ab). Optional incidents for extra test factories: I6 short deliveries and I7 a held customer (delivery), I8 a slower carrier and I9 a dearer carrier (logistics), I10 a line that keeps breaking down, I11 inspections that are not done and I12 a cluster of near-misses (demonstration).
 
 ### The planted problems (the answer key)
 
@@ -964,7 +977,7 @@ So the product has **two tiers**, the two end rows of that curve: **likely** (ma
 
 **A finding about the factories.** The vendor with the most exposure stands behind **100%** of the open customer orders in every factory, because material R16 is in the bill of materials of every product.
 
-**What was built.** The module; the tool `get_impact_chain` (19 tools now, offered to Purchasing, Logistics and admins); a section "Who depends on a vendor?" on the Planning desk and "Which products depend on this vendor?" on the Purchasing desk; the harness `evaluation/run_impact_eval.py`; 14 tests with hand-calculated answers, 8 harness tests and 2 browser journeys (one checks that the Purchasing page shows no customer data). The tests also caught a real gap: the admin page lists tools by group and did not list the new one.
+**What was built.** The module; the tool `get_impact_chain` (19 tools at that time, offered to Purchasing, Logistics and admins); a section "Who depends on a vendor?" on the Planning desk and "Which products depend on this vendor?" on the Purchasing desk; the harness `evaluation/run_impact_eval.py`; 14 tests with hand-calculated answers, 8 harness tests and 2 browser journeys (one checks that the Purchasing page shows no customer data). The tests also caught a real gap: the admin page lists tools by group and did not list the new one.
 
 **Limits, plainly.** (1) No ground truth for lateness exists in this data; the chain shows exposure only. (2) Each material has one vendor in this data, so there is no alternative-source view. (3) "Due on or after the shortage date" ignores production lead time. (4) The plant of a product is the plant that makes most of it. (5) Purchasing cannot see how many orders depend on a vendor, by design; that rule could be changed. (6) Not user-tested. (7) The real-model tool-selection evaluation covers 17 of the 19 tools; `get_runout_dates` and `get_impact_chain` have no case yet.
 
@@ -1161,7 +1174,7 @@ The first version used the stock *now*, but stock keeps falling until the order 
 
 **3 of 3 marks passed.**
 
-**What was built.** `radar/briefing.py`; the page `views/radar_briefing.py`; the tool `get_daily_briefing` (26 tools now); `evaluation/run_briefing_eval.py`; 10 tests and one browser journey; the menu has 11 pages and its tests were updated on purpose.
+**What was built.** `radar/briefing.py`; the page `views/radar_briefing.py`; the tool `get_daily_briefing` (26 tools at that time); `evaluation/run_briefing_eval.py`; 10 tests and one browser journey; the menu has 11 pages and its tests were updated on purpose.
 
 **Limits, plainly.** (1) The check proves the briefing repeats its modules correctly, not that it is what a person needs this morning: nobody has used it. (2) The modules behind it have their own evaluations, with the results above. (3) **The Planning desk now recomputes everything on every click, about 2 seconds, because nothing is cached yet.**
 
@@ -1219,7 +1232,7 @@ Seven regression tests pin it: the number of deliveries, the freight total and t
 
 **5 of 5 marks passed.**
 
-**What was built.** `radar/logistics_alerts.py`; the three alert types added to the alert model, the department map and the labels; the tool `get_logistics_alerts` (Logistics and admins; 27 tools now); a section "Are carriers or customers causing trouble?" on the Planning desk; `evaluation/run_logistics_eval.py`; 9 tests of the rules with answers worked out on paper (including the exact lines of 1.0 day, 14 days and one half, and no peeking), 5 harness tests and one browser journey.
+**What was built.** `radar/logistics_alerts.py`; the three alert types added to the alert model, the department map and the labels; the tool `get_logistics_alerts` (Logistics and admins; 27 tools at that time); a section "Are carriers or customers causing trouble?" on the Planning desk; `evaluation/run_logistics_eval.py`; 9 tests of the rules with answers worked out on paper (including the exact lines of 1.0 day, 14 days and one half, and no peeking), 5 harness tests and one browser journey.
 
 **Limits, plainly.** (1) The factories are simulated and the windows clean; real carriers and customers are messier, and a perfect score on planted incidents says little about false alarms in a real year. (2) The rules say where to look, not why. (3) **Not yet stored with the other alerts or explained by the cause finder.** (4) The customer's delivery performance (OTIF) is not a fourth alert: it is already on the Delivery performance page. (5) Not user-tested.
 
@@ -1307,13 +1320,17 @@ Three optional incidents can be planted: **I10** a line that keeps breaking down
 
 > Items that point to InsightHub or the Sprint 3 project were demonstrated there. The sales assistant has been removed from this app, so those items are **not demonstrated here**.
 
+*Updated 2026-11-25, after batch E: the tool counts, the multi-agent row and the real-model status are current. Where the same idea is used in several places, the main one is named.*
+
 ### Sprint 1 (prompts, API, evaluation)
 
 | Concept | Where |
 |---|---|
 | Build an evaluation dataset with easy, hard and negative cases | planted incidents, the clean window, held-out set |
-| Set targets before measuring; change one thing at a time | `evaluation/radar_targets.py`, the threshold tuning note in `radar/config.py` |
+| Set targets before measuring; change one thing at a time | `evaluation/radar_targets.py`, the threshold tuning note in `radar/config.py`; `evaluation/simulation_targets.py` holds the pass marks of every later module, written before its code, with every clarification and amendment recorded |
 | Precision, recall, false positives | `radar/simulator.py` (`score`), privacy labeller test |
+| Tune on some data, judge once on data never used; keep failed marks on record | every module since the run-out projection (tuning factories, then confirmation factories judged once); for example the vendor ranking missed its recall mark (52.4% against 60%) and the readiness flag missed two of five marks, and both stay on record (section 12n onwards) |
+| Check a number against an independent computation | impact chain (750 of 750 cases), cost of delay (750 of 750), customer notice (100 of 100), downtime and safety summaries (60 of 60) (the `run_*_eval.py` files) |
 | Schema validation with Pydantic | the `Alert` model and the tools' typed arguments |
 | Structured output | the file intake asks the AI for a `MappingProposal` (`with_structured_output`). Tested with a fake AI, and run with a real model (see 12b) |
 | Few-shot prompting, delimiters, "give the model an out" | `radar/intake/mapper.py` (examples with German headers, `<file_columns>` tags, `target_field` may be null) |
@@ -1327,13 +1344,13 @@ Three optional incidents can be planted: **I10** a line that keeps breaking down
 
 | Concept | Where |
 |---|---|
-| Tools and function calling, focused tools | `radar/tools.py` (seven tools) |
+| Tools and function calling, focused tools | `radar/tools.py` and `radar/desk.py`: 29 tools, two layers each (a plain function, and the tool the AI sees) |
 | RAG: chunk, retrieve; BM25 keyword search | `radar/glossary.py`, `data/ebike_glossary.md` |
 | One knowledge base per audience | glossary entries carry a `Departments:` line; the search filters before ranking |
 | `create_agent`, checkpointers, `thread_id` | `radar/agent.py`; a paused run is resumed on the same thread |
 | Retrieval and its metrics (top-1, top-3 accuracy) | `radar/intake/retrieval.py`, measured on 41 unseen headers |
 | Hybrid search | keyword (BM25) + character-trigram similarity; an optional `embedder` hook exists but **no embedding model was ever run** |
-| Evaluating tool calling | 27 cases run once with a real model: 27 of 27 (one model, cases written by me: a ceiling effect, see 12d). Scripted tests also cover tool wiring and safety |
+| Evaluating tool calling | 27 cases run once with a real model: 27 of 27 (one model, cases written by me: a ceiling effect, see 12d). Scripted tests also cover tool wiring and safety. The set now has 46 cases covering all 29 tools; the 19 newer cases have **not** been run with a real model |
 
 ### Sprint 3 (agents)
 
@@ -1345,15 +1362,16 @@ Three optional incidents can be planted: **I10** a line that keeps breaking down
 | Middleware hooks | `before_agent`, dynamic prompt, `wrap_tool_call`, `after_model` |
 | Human-in-the-loop | `HumanInTheLoopMiddleware`, `radar/service.py` approve and reject (alert emails, chase emails, vendor notes) |
 | Custom agent state; a tool that writes state with `Command` | `ScenarioMiddleware` and `run_what_if` / `compare_scenarios` in `radar/desk.py` (the scenarios live per conversation) |
-| `wrap_model_call`: dynamic tool selection | `radar_tool_filter` offers each department its own tools |
+| `wrap_model_call`: dynamic tool selection | `radar_tool_filter` offers each department its own tools; the team's filter offers the supervisor only the specialists its department can reach |
 | ReAct chains | list overdue orders, draft, approve, send: each step depends on the last result |
 | Long-term memory with approval and a forget button | vendor notes (`radar/store.py`, own SQLite table; not the LangGraph store) |
 | LangGraph: state, reducers, nodes, edges, conditional edge | `radar/investigation_graph.py` |
 | Custom state, `interrupt()`, `Command(update, goto)`, a retry cycle | `radar/intake/graph.py` (a human step without the HITL middleware, as Part 4's stretch goal suggests) |
 | Long-term memory that survives new conversations | approved column mappings, `radar/store.py` (own SQLite table; not the LangGraph store) |
-| Multi-agent design, least privilege | three specialist nodes and a supervisor with separate jobs. **Not** least privilege between them: all read the same cleaned tables. Least privilege is enforced for the AI's SQL (department tables) and for emails (code picks the recipient) |
+| Multi-agent design, least privilege | **Two designs.** (1) The cause finder: three specialist nodes and a supervisor node that read the same cleaned tables (a pipeline, **not** least privilege between them). (2) **The team** (`radar/team.py`, section 12z): a supervisor with **no data tool** that only asks five specialists, each holding read-only tools cut by the user's department and by its own home department, so least privilege holds by construction (every tool is either in a specialist or kept out on purpose, and a test fails otherwise). Proven with scripted models; **not run with a real model** |
+| Parallel tool calls and shared state | several delegations of one reply run at the same time; this exposed a race in the store's first-time migration (fixed, with a regression test), and the supervisor's delegation limit now judges each call by its position (`radar/store.py`, `radar/team.py`, `tests/radar/test_store_concurrency.py`) |
 | Harness: iteration limit, doom loops, safety in code not in the prompt | `MAX_AGENT_STEPS`, `DOOM_LOOP_REPEATS`, locked read-only database |
-| Observability and evaluation | an audit log, a scored backtest, and the **answer trace** (steps, seconds, tokens, cost). **Not done:** LangSmith tracing for the radar and an LLM-as-a-judge, RAGAs or DeepEval report |
+| Observability and evaluation | an audit log (every delegation of the team too), a scored backtest, and the **answer trace** (steps, seconds, tokens, cost). **Not done:** LangSmith tracing for the radar and an LLM-as-a-judge, RAGAs or DeepEval report |
 | Feedback loop | Helpful / Not helpful buttons saved to a table and summarised for managers |
 
 ### Course concepts I did NOT fully implement (so nothing is overclaimed)
@@ -1371,6 +1389,7 @@ Three optional incidents can be planted: **I10** a line that keeps breaking down
 | LangSmith tracing and a ReAct trace for the radar | 3 | not set up or checked |
 | Choosing a model by testing a shortlist | 3, Part 5 | **Built, not run.** `evaluation/run_model_shortlist.py` with 17 new hard cases (section 12h) |
 | Single agent against graph | 3 | **Built.** The free graph arm was run (100% on dev and 100% on held-out after the cause finder change of 2026-11-25; it was 93% and 75% before). The agent arm was **not** run |
+| Real-model results for the team and the newest tools | 2, 3 | **Built, not run.** `evaluation/run_team_eval.py --ai` and `run_toolcall_eval.py --ai` (46 cases); the marks were written first (sections 12z and 12aa) |
 
 ## 14. Testing
 
@@ -1399,7 +1418,7 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 | `test_llm_and_data_location.py` | 10 | cloud and local model, temperature, reasoning effort, the data-location panel |
 | `test_step_budget_and_summary.py` | 7 | the step budget counted from the real graph (the regression), the optional summarisation and what it does to the number check |
 | `test_experiments.py` | 37 | the 17 hard cases, the shortlist rule, the settings decision rule, the agent-versus-graph scoring |
-| `test_user_friendly.py` | 42 | the clean-up: no developer wording on any page, the nine-item menu, the Alerts button, the merged Admin page, the Help page, and the four bugs found on the way |
+| `test_user_friendly.py` | 42 | the clean-up: no developer wording on any page, the menu (nine items at the clean-up, eleven now), the Alerts button, the merged Admin page, the Help page, and the four bugs found on the way |
 | `test_simulations.py` | 326 | the simulations' harnesses with scripted stand-ins: random plans follow the rules (300 seeds), the rewrites keep the attacker's word, the attacker's reply is parsed safely, a scripted person talks to the real agent and is judged by plain code, the marks add up |
 | `test_signin_and_imports.py` | 210 | the sign-in page runs and a person can sign in; and every name any file imports from the project's own code exists (a dangling import fails here, not in front of a person) |
 | `test_browser_bot.py` | 48 | the bot engine on a fake screen: the seven actions, every cap, what the model is shown, the safe box, the judge (see 12k) |
@@ -1444,7 +1463,7 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 
 ## 15. Ethics, privacy and limits
 
-**The security assessment (data privacy, access control, prompt injection) is in [docs/SECURITY_ASSESSMENT.md](SECURITY_ASSESSMENT.md). The ethics assessment is in [docs/ETHICS_ASSESSMENT.md](ETHICS_ASSESSMENT.md)** (stakeholders, 10 risks with mitigation and residual risk, the red-team evidence, what the system must not be used for). The user-test plan is in [docs/USER_TEST.md](USER_TEST.md).
+**The security assessment (data privacy, access control, prompt injection) is in [docs/SECURITY_ASSESSMENT.md](SECURITY_ASSESSMENT.md). The ethics assessment is in [docs/ETHICS_ASSESSMENT.md](ETHICS_ASSESSMENT.md)** (stakeholders, 15 risks with mitigation and residual risk, the red-team evidence, what the system must not be used for). The user-test plan is in [docs/USER_TEST.md](USER_TEST.md).
 
 - **Synthetic data only.** The factory is invented. Results may not carry over to real, messier data. Nothing connects to SAP or any live system, and the
   column names are SAP-style ideas, not SAP content.
@@ -1453,7 +1472,9 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 - **Privacy by design, not a certificate.** Personal values are masked before the AI sees them and emails may not contain them. A person must still decide.
 - **Honest failure, and what was done about it.** The held-out run missed one incident and the cause-finder fell below its target (75%). This README reported it instead of tuning it away; the cause finder was then improved on **other** factories (section 12m) and now scores 100% on that factory, which is therefore no longer an untouched test. The demand surge is still missed.
 - **Over-reliance.** The number check flags numbers that are not in the evidence, but it cannot tell whether the *reasoning* is right. Always read the evidence.
-- **Not tested here:** a real AI model (no key was available when building this). The agent's wiring and safety are tested; its answer quality is not.
+- **What a real model has and has not been run on.** One model was run on the red team (0 of 23), the first 27 tool-calling cases (27 of 27), the file-intake prompt variants, 21 persona runs, the browser bots and the AI attacker. **Not run with a real model:** the team and its test, the 19 newest tool-calling cases, the model shortlist and the settings experiment. The wiring and safety of everything are tested with scripted models; the answer quality of the newest parts is not.
+- **Demonstration data.** The maintenance and safety tables are invented and not connected to production; the app says so wherever they appear (section 12ab), and they hold no personal data.
+- **The team can only read.** Nothing that sends or saves is given to a specialist (section 12z).
 - **Style note:** the new files keep long comment lines on purpose (every line is explained), so they switch off one ruff rule, E501, in those files only.
 
 ## 16. What is new compared with Sprint 3
@@ -1466,13 +1487,16 @@ the model setup (`app/llm.py`, `app/config.py`), the user context and the shared
 its sample database and about 45 of its tests). The Sprint 3 project is still complete in its own repository. The two admin pages are now one (`views/radar_admin.py`, five tabs), and a short Help page replaced "How it works".
 Course items that only the sales assistant demonstrated (the AI judge, streaming progress, personal preferences, the thumbs-down-to-rules loop) are therefore **not demonstrated in this app**: see the concept map above, where they point to the Sprint 3 project.
 
+**Since the clean-up** (2026-11-24 and 25) the radar also gained: the run-out projection (12n), saved runs (12o), the impact chain (12p), the vendor risk ranking (12q), the quality view (12r), the customer notice (12s), the cost of delay (12t), production readiness (12u), inventory advice (12v), the daily briefing (12w), the logistics data and alerts (12x, 12y), the team of agents and its test (12z, 12aa) and the maintenance and safety demonstrations (12ab, 12ac). That is **eleven menu pages, 29 tools and three practice datasets** now. The exact file lists are in [CHANGES_FROM_SPRINT3.md](CHANGES_FROM_SPRINT3.md) and the dated entries in the [CHANGELOG](../CHANGELOG.md).
+
 ## 17. What I would do next
 
-0. **Re-run the real-model red team** with the fixed checker, add **harder** tool-calling and file-upload cases (the first runs hit a ceiling), compare two or three models with `--models`, and **run the user test**.
-0. Build the two ideas left out: the 8D quality assistant (embeddings, ChromaDB) and the freight audit.
-1. Fix the two held-out weaknesses, then validate on a fresh third dataset.
-2. Add an "overdue open orders" rule for earlier vendor-delay detection.
-3. Add embeddings (ChromaDB) next to BM25 so glossary search finds meaning, not only words.
-4. Try a local model for sensitive data and compare quality, cost and speed (Capstone Case 7 style experiment).
-5. Run a 5-person user test and report task success and trust.
-6. Connect a real read-only source only after IT sign-off and a privacy review.
+Done since this list was first written: the two held-out weaknesses were fixed and the result checked on a third dataset and on many random factories (12m, 12i), and the file-intake, delivery and desk ideas were built.
+
+1. **Run the real-model checks that are built but not run:** the team test (`run_team_eval.py --ai`), the 46 tool-calling cases (`run_toolcall_eval.py --ai`), the model shortlist and the settings experiment. The marks are registered; the results do not exist yet.
+2. **Run the user test** ([USER_TEST.md](USER_TEST.md)), including its optional tasks for the newer features, and report failures plainly.
+3. **Store the logistics and plant rules with the other alerts** and let the cause finder explain them; cache the Planning desk (it recomputes everything on every click, about 2 seconds).
+4. **Re-run the real-model red team** with the team included and with fresh attacks.
+5. Add embeddings (ChromaDB) next to BM25 so glossary search finds meaning, not only words, and build the 8D quality assistant that this needs.
+6. Try a local model for sensitive data and compare quality, cost and speed (Capstone Case 7 style experiment).
+7. Connect a real read-only source only after IT sign-off and a privacy review.

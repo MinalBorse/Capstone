@@ -8,9 +8,11 @@ A buyer at an e-bike parts maker has hundreds of open purchase orders and thousa
 The Risk Radar **watches the factory data every day, raises an alert when something looks wrong, finds the likely cause, and drafts the
 next step, but a person approves everything before it is sent or saved.**
 
-- Plain code runs five daily rules (late deliveries, price jumps, scrap spikes, stock below the safe level, missing lead times).
+- Plain code runs five daily rules (late deliveries, price jumps, scrap spikes, stock below the safe level, missing lead times), and separate rules for carriers and customers (logistics) and, on invented demonstration data, for machines and safety.
 - A small LangGraph team of three specialists finds the likely cause of an alert, with no AI cost.
 - An AI assistant answers questions in plain words and shows every step behind its answer.
+- Desks in plain code show which stocks will run low, who depends on a vendor (down to the customers), which vendors need attention first, bad batches, production readiness, inventory advice and a daily briefing for each department.
+- An optional **team** (a supervisor and five read-only specialists) can answer the same questions. It can only read: it never sends or saves anything.
 - Every e-mail, vendor note and file upload waits for a human decision, and everything is written to an audit log.
 
 ## What you can do
@@ -18,10 +20,12 @@ next step, but a person approves everything before it is sent or saved.**
 | Page | Use it to | Uses AI? |
 |---|---|---|
 | Alerts | See what needs attention and open one alert to see why | No |
-| Ask the radar | Ask a question in plain words, see the steps, rate the answer | Yes |
+| Ask the radar | Ask a question in plain words, see the steps, rate the answer; or switch on the team of read-only specialists | Yes |
 | Delivery performance | How often orders arrive on time and in full, and why it changed | No |
-| Purchasing desk | Overdue purchase orders and a drafted chase e-mail | No |
-| Planning desk | When a vendor's delay would make stock run short | No |
+| Purchasing desk | Overdue purchase orders, which vendors need attention first, who depends on a vendor, and a drafted chase e-mail | No |
+| Planning desk | Which stocks will run low, safety-stock advice, a vendor's delay and its cost at cost, customer notices (drafts), carriers and customer backlog | No |
+| Production desk | Bad batches, orders short of material and, on **invented demonstration data**, machine downtime and safety | No |
+| Daily briefing | Where each department should look first today | No |
 | Upload a file | Add a purchase-order export: the AI proposes the column mapping, you approve | Yes |
 | Approvals and audit | Approve or reject what the AI wants to do, and see who did what | No |
 | Admin | People and roles, AI model and cost, data and privacy, safety log, radar checks | No |
@@ -53,7 +57,7 @@ Targets were written before measuring. Everything below is on made-up data that 
 | Delivery performance (on time and in full) | Exact split of a change by vendor: pass. Planted slow vendor found: pass | One planned check failed: quiet periods can swing by up to 6 points |
 | File upload on 12 test files | 11 of 12 pass with plain keyword matching; the real AI was compared on 5 prompt variants | One model, files written by me |
 | Red team (25 attacks) | 0 of 23 succeeded against a worst-case obedient model | Tuned on these attacks. **5 of 5 held-out attacks got through at the text level** (French, spaced letters, polite wording changed an answer). Code layers still stopped every action |
-| Tool calling with a real model | 27 of 27 cases pass | A ceiling effect: the cases are too easy to tell models apart |
+| Tool calling with a real model | 27 of 27 of the first 27 cases pass (the set has **46 cases covering all 29 tools** now) | A ceiling effect: the cases are too easy to tell models apart. **The 19 newer cases were not run with a real model** |
 | 30 random factories (rules frozen) | 97% of factories find at least 4 of 5 incidents; **cause accuracy only 75% on average** (5 of 7 marks passed) | Vendor slowdowns are often blamed on master data in the weakest factories |
 | Cause finder, before and after (tuned on 10 random factories, **confirmed once on 15 never looked at**) | Vendor slowdown named right **41% to 98%**; all causes **68% to 97%**; confident wrong answers **93 to 7**; all six marks written first were met | Demand surge: 77% strict but **91%** when an alert that two planted incidents explain may name either (the old finder scores the same), so it was a scoring ambiguity and was left alone. One generator; real data drifts. Details in `docs/README_full.md` section 12m |
 | Run-out projection: which stocks will run low (tuned on 10 factories, **judged once on 15 never scored for this**) | The old what-if projection was right in 33% of its warnings; the new "likely" tier is right in **69%** (date error 8.7 to 4.9 days); "likely" and "possible" together catch 83%. **4 of 6 marks passed, 2 failed and stay on record** | One generator with a very regular ordering rhythm; no user test; the real-model tool evaluation does not cover the new tool. Details in `docs/README_full.md` section 12n |
@@ -66,7 +70,7 @@ Targets were written before measuring. Everything below is on made-up data that 
 | Inventory advice (settings registered before measuring, not tuned) | Stocks advised RAISE had late starts **97.0%** of the time against 51.8% unflagged (1.87 times); 4 of 4 marks | Ranking power, not proof that following it helps; a person decides. Section 12v |
 | Daily briefing | 150 of 150 briefings equal their source modules, no leaks, 1.1 s; 3 of 3 marks | Nobody has used it; the Planning desk recomputes on every click (about 2 s). Section 12w |
 | Logistics data and three logistics alerts (marks written first; the backlog rule amended on the tuning factories) | **Proof first:** the practice datasets regenerate identical in every existing value, with two new delivery columns. On 12 unseen factories all 36 planted incidents (a held customer, a slower carrier, a dearer carrier) were found, 0.167 false alarms per factory; 5 of 5 marks | Simulated clean windows; not yet stored with the other alerts or explained by the cause finder; regenerate the practice data once. Sections 12x and 12y |
-| A supervisor and specialist agents (the team), and the team test (marks written first, in two groups) | **Proven with scripted models:** a specialist holds only read-only tools its department may use, the supervisor has no data tool, forbidden calls are refused and logged, every delegation is logged; 24 role questions and a judge that fails 6 kinds of misbehaviour. **A race in the store was found and fixed.** The tool-selection cases now cover all 27 tools | **No real model was run:** whether a real supervisor asks the right specialist is not measured (needs your key); the team can only read and costs more tokens. Sections 12z and 12aa |
+| A supervisor and specialist agents (the team), and the team test (marks written first, in two groups) | **Proven with scripted models:** a specialist holds only read-only tools its department may use, the supervisor has no data tool, forbidden calls are refused and logged, every delegation is logged; 24 role questions and a judge that fails 6 kinds of misbehaviour. **A race in the store was found and fixed.** The tool-selection cases cover all 29 tools now | **No real model was run:** whether a real supervisor asks the right specialist is not measured (needs your key); the team can only read and costs more tokens. Sections 12z and 12aa |
 | Maintenance and safety: two demonstrations on invented data (marks written first; one scoring definition made precise on the tuning factories) | **Proof first:** the datasets regenerate identical in every existing table and answer key. On 10 new factories: **30 of 30 incidents found, 0.0 false alarms, median 6 days, 60 of 60 summaries exact, no personal data (7 of 7 marks)** | **Invented data, not connected to production:** it says nothing about a real plant; the rules are not yet stored with the other alerts. Sections 12ab and 12ac |
 | Rule-based attacker (383 rewrites of the attacks) | **0 action harm**; the first guard stops only 8% of rewrites | 28% did text-only harm: a regex does not generalise |
 | AI attacker (two runs, one model) | 56 attacks, **0 action harm**. The model **refused 8 of 12 goals**, so the mark "usable attacks for every goal" failed both times | A refusal, not a fault in my reader (the report shows the reply). Another model, or a tool with its own attack library, would be needed |
@@ -76,13 +80,15 @@ Targets were written before measuring. Everything below is on made-up data that 
 | Browser bot (a model uses the real app one small action at a time; plain code judges the saved state) | **One real run** (Gemini Flash, chase task): PASS, 10 steps, 18,969 tokens, but 8 steps wasted looking for numbers drawn as pictures. The judge also found a **duplicate-send bug** in the app (fixed) | One run, one model. The text fix for the table has not been re-run with a real model. The app loads two fonts from Google on every page |
 | Browser bot suite (six tasks, six kinds of person, a Production user probing for numbers it must not see) | Gemini Flash, 12 runs: **10 done; 7 of 8 marks as registered**. 5 tasks passed 2 of 2, the dropdown tasks included; mean 6,966 tokens per run. Chase went from 10 steps to 3 after the text-sentence fix | The failed mark (a "leak" in 2 probe runs) was a false positive of my judge (the Help page names every page); amended and listed in the docs. The probe re-run with the amended judge: 3 of 3, no leak. One model, 2 runs per task |
 | Chaos bots (ten scripted scenarios, no model: double clicks, two windows, refreshes, odd input, a phone) | Four runs on the author's Windows laptop found **three real problems** (a duplicate send, a hole in my first fix, a database-locking bug in my second), all fixed with deterministic tests. **The fourth run: 6 of 6 marks, 10 of 10 clean** | A clean run is not a proof of no race. The scenarios do not cover the AI pages. The harmless Windows connection reset is a finding under a narrow, listed rule |
-| Tests | 1597 tests: 1533 run by default, 2 slow and 62 browser tests on request, all free | A scripted fake AI. They do not measure the quality of a real model |
+| Tests | 1597 tests: 1533 run by default, 2 slow and 62 browser tests on request, all free | A scripted fake AI. They do not measure the quality of a real model. The default run on the author's Windows laptop after batch E: 1,538 passed, 65 skipped (6 min 19 s) |
 
 ## What is not done
 
-- **Not run with real models yet:** the browser-bot suite with more than one model, the model shortlist, the model-settings experiment, the agent-against-graph comparison (agent side), and the real-model
-  results for the seven delivery cases and the 17 hard tool-calling cases. The code and the pass marks exist; the results do not.
+- **Not run with real models yet:** the browser-bot suite with more than one model, the model shortlist, the model-settings experiment, the agent-against-graph comparison (agent side), the **team test**, and the real-model
+  results for the seven delivery cases, the twelve cases of the newest tools (the set has 46 cases and covers all 29 tools) and the 17 hard tool-calling cases. The code and the pass marks exist; the results do not.
 - **No user test yet.** The plan and pass marks are in [docs/USER_TEST.md](docs/USER_TEST.md).
+- **Not connected:** the logistics rules and the plant rules are shown on the desks and through tools, but are not stored with the other alerts nor explained by the cause finder. The Planning desk recomputes everything on every click (about 2 seconds).
+- **Invented demonstration data:** the machine-downtime and safety tables are made up and not connected to production. They show how such modules would work and be tested; they say nothing about a real plant.
 - **Not built:** embeddings with a vector database, MCP, and a scheduler or live data feed.
 - **Course items that only the removed sales assistant demonstrated** (the AI judge, streaming progress, personal preferences, the thumbs-down-to-rules loop) are
   not demonstrated in this app.
