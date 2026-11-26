@@ -16,6 +16,14 @@ Format: newest version first. Each version lists what was **added**,
 **Added**
 - The suite's run record keeps which pages each run saw. A real-app test: the Production user's bot may read the Help page and still pass the probe.
 
+## The second real run of the team, and a bug in the number check (2026-11-26)
+
+**Results (`openai/gpt-6-luna`, the same 24 questions, after the judge fix).** 21 of 24 cases pass again and 3 of 4 marks again: routing 87.5%, 0 refused calls, 0.91 times the single agent's tokens; **numbers verified 79.2% (mark 90%) failed again.** The same three questions went to a neighbouring specialist again.
+
+**My earlier explanation was wrong.** I said the failed mark was probably my judge's fault. The saved answers show the real cause: the app's number check flagged **dates written in words** ("September 30, 2026" against `2026-09-30` in the data) and appended a false "(Check: these numbers were not found ...: 30)" note to the answer a person reads, in the team's answers and the single agent's alike.
+
+**Fixed.** A date written in words is compared as a date; an invented date is still flagged. 5 tests built from the real answers, including the end-to-end agent. A third run of the team test is needed to see the number mark again. The registered results of both runs stay on record.
+
 ## All 46 tool-selection cases with a real model, and the crash it found (2026-11-26)
 
 **Results (the model in `.env`, run by the author on a Windows laptop).** **44 of 46 cases pass.** All 19 newest cases pass. Tool accuracy 95%, argument accuracy 100%, 1 error, $0.0066 in total.

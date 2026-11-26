@@ -1,6 +1,6 @@
 # Simulation and testing log
 
-**Risk Radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-11-26 at 10:05 UTC with the author's four Windows chaos runs (section 5, C3 to C6), the cause finder improvement (section 3, A6), a flaky test of mine (C7), the repository secret check and the history clean-up (section 5b, D1 and D2), the run-out projection, the impact chain and batches A to E, Factory Week, the first real run of the team and the real-model run of all tool-selection cases (section 3, A7 to A24), the saving of every run (D3), four figures and the exact times of every package.**
+**Risk Radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-11-26 at 10:22 UTC with the author's four Windows chaos runs (section 5, C3 to C6), the cause finder improvement (section 3, A6), a flaky test of mine (C7), the repository secret check and the history clean-up (section 5b, D1 and D2), the run-out projection, the impact chain and batches A to E, Factory Week, the first real run of the team and the real-model run of all tool-selection cases and the second real run of the team (section 3, A7 to A25), the saving of every run (D3), four figures and the exact times of every package.**
 This is the complete record of every AI simulation, the front-end simulation (browser journeys and browser bots) and the chaos bots: what each one is, what it found, what was improved, what was learned and what it cannot tell you.
 
 ---
@@ -56,6 +56,7 @@ So every finding below carries a **window**: "after package X, fixed in package 
 | A22 | Factory Week: five scripted bots | real browser, scripted bots | 2026-11-26, after 08:30 | 3 rounds, 17 tasks each | 51 of 51 tasks, 0 hard fails, 4 of 4 marks (two partial runs here, then the full game on the author's laptop in 506 seconds) | built, run in full |
 | A23 | The first real-model run of the team | real model (`openai/gpt-6-luna`), plain-code judge | 2026-11-26, 09:52 UTC | 24 questions, the team and the single agent | 21 of 24 pass; 3 of 4 marks (numbers verified failed, probably my judge) | run once; a re-run is needed |
 | A24 | All 46 tool-selection cases with a real model | real model (the one in `.env`), plain-code judge | 2026-11-26, after 10:01 UTC | 46 cases, 29 tools | 44 of 46 pass; one real crash found and fixed | run once |
+| A25 | The second real run of the team, and a bug in the number check | real model (`openai/gpt-6-luna`), plain-code judge | 2026-11-26, 10:08 UTC | 24 questions, the team and the single agent | 21 of 24 pass; 3 of 4 marks again; the cause of the failed mark was an app bug on dates, fixed | run twice; a third run is needed |
 | B1 | Real-browser check of the app | front-end | 14:03 to 14:21 | 1 | found the sign-in crash | fixed |
 | B2 | Browser journeys (scripted, no AI) | front-end | 14:21 to 14:51, extended later | 19 journeys | 17 of 17 on Windows (then 19 of 19 on my side) | done |
 | B3 | Browser bot engine (scripted stand-in) | front-end | 14:51 to 15:17 | 44 + 8 tests | all pass | done |
@@ -70,7 +71,7 @@ So every finding below carries a **window**: "after package X, fixed in package 
 | C6 | The fourth Windows chaos run | chaos | 2026-11-25 | 10 scenarios | **6 of 6 marks, 10 of 10 clean** | closed |
 | C7 | A flaky test of mine on the laptop | test | 2026-11-25 | 1 of 1,263 tests | 1 failed once | fixed; cause not reproduced here |
 
-Totals, in my sandbox: **1,630 tests** (1,565 run by default, 2 slow opt-in, 63 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
+Totals, in my sandbox: **1,635 tests** (1,570 run by default, 2 slow opt-in, 63 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
 
 ---
 
@@ -137,6 +138,7 @@ The times are read from the files themselves. Figure 1 draws the same table.
 | 2026-11-26 | 09:42:36 | `radar_factory_week_docs` | The documents brought up to date with the author's full Factory Week run (docs only, no code; the saved run files and their index come from the author's own run) |
 | 2026-11-26 | 10:00:35 | `radar_team_real_run` | The first real-model run of the team recorded (21 of 24, 3 of 4 marks), the team judge fixed to count the question as known, four wrong command lines in my documents corrected (the time is when this row was written; the zip was built a few minutes later) |
 | 2026-11-26 | 10:05:07 | `radar_toolcall_run_and_fix` | The real-model run of all 46 tool-selection cases recorded (44 of 46), and the crash it found fixed: two what-ifs in one step (the time is when this row was written; the zip was built a few minutes later) |
+| 2026-11-26 | 10:22:16 | `radar_date_check_fix` | The second real team run recorded, my wrong diagnosis corrected in every document, and the number check fixed to compare dates written in words as dates (the time is when this row was written; the zip was built a few minutes later) |
 
 ### 2.3 Your commits, to fill in the exact times
 
@@ -575,10 +577,10 @@ Commits you made today, in order (the hash and message are from your terminal; a
 |---|---|---|---|
 | A23-1 | **21 of 24 cases passed. As registered, 3 of 4 marks passed:** routing 87.5% (mark 85%), 0 refused calls, 0.81 times the single agent's tokens (111,043 against 136,492; mark at most 3 times). **Numbers verified 83.3% (mark 90%) failed.** The failed mark stays on record. | result | recorded |
 | A23-2 | **Three questions went to a neighbouring specialist:** TM-09 (OTIF) to the delivery specialist, which holds no glossary; TM-16 (carrier or customer trouble) to the alert desk instead of the planning specialist; TM-24 (a Production question about vendors) to the plant specialist, which answered with the bad-batch view instead of saying the team cannot. **The single agent chose the right tool in all 24 (100%): the team cost 12.5 points of tool accuracy here.** No call was refused and nothing left a department. | result | recorded |
-| A23-3 | **My number judge was stricter than the app's own check:** it left the person's question out of the evidence, so an answer that repeated a number of the question was flagged. Four questions contain a number and exactly four answers were flagged, so the failure is probably the judge's, but it is not proven because the report did not keep the answers. The judge is fixed and the saved result now keeps each answer and its flagged numbers (3 new tests). | my mistake | fixed |
+| A23-3 | **My number judge was stricter than the app's own check:** it left the person's question out of the evidence, so an answer that repeated a number of the question was flagged. I fixed it (3 new tests) and said the failed mark was probably the judge's fault. **That explanation was wrong:** a second run failed again, for another reason (A25). | my mistake | fixed |
 | A23-4 | The team used fewer tokens than the single agent (0.81 times), against my expectation of about 1.2 times from one question. A likely reason, not tested: fewer tool descriptions per call. Time was not measured: one live question took 11.0 seconds with the team and 2.8 seconds without. | limitation | recorded |
 | A23-5 | One model, one run, 24 questions I wrote (most with one clear tool), and no estimate of how much a second run would vary. | limitation | recorded |
-| A23-6 | **A re-run with the corrected judge is needed** to learn whether the model also failed the number mark. The registered result of this run stays on record whatever the re-run says. | limitation | **open**: your run |
+| A23-6 | **A third run of the team test is needed after the date fix (A25)** to learn whether the number mark now passes. The registered results of both runs stay on record whatever it says. | limitation | **open**: your run |
 
 - **Improved:** the team now has a first real measurement, and the judge agrees with the app's own number check.
 - **Learned:** a failed mark should be looked at twice before it is believed or explained away: the check itself was stricter than the app's.
@@ -601,6 +603,22 @@ Commits you made today, in order (the hash and message are from your terminal; a
 - **Improved:** the what-if comparison can no longer crash when a model starts two scenarios at once, and every tool has a real-model result.
 - **Learned:** a unit test that feeds one step at a time cannot find a bug that needs two things in the same step: a real model found it in one run.
 - **Limits:** one model, one run.
+
+### A25. The second real run of the team, and a bug in the app's number check (2026-11-26)
+
+- **Window:** on the author's Windows laptop on 2026-11-26 (the run was saved at 10:08 UTC), after the `radar_toolcall_run_and_fix` package and before the `radar_date_check_fix` package. A real model (`openai/gpt-6-luna`), a few cents.
+- **What:** the team test run a second time with the corrected judge, and the saved answers read to find out why the number mark failed. Full account: section 12aa.
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| A25-1 | **Second run: 21 of 24 cases passed, 3 of 4 marks as registered:** routing 87.5%, 0 refused calls, 0.91 times the single agent's tokens (115,917 against 126,757), **numbers verified 79.2% (mark 90%) failed again** (5 answers flagged). **The same three questions went to a neighbouring specialist again**, so that weakness is stable for this model and prompt. Both runs stay on record. | result | recorded |
+| A25-2 | **My diagnosis after the first run was wrong.** I said the failed mark was probably the judge's fault. The judge flaw was real and is fixed, but the mark got worse after the fix. The first run's four flagged answers were probably the same cause as the second's, but that run kept no answers, so it is not proven. | my mistake | fixed |
+| A25-3 | **A bug in the app's number check:** the tools return dates as `2026-09-30`, a model writes them as "September 30, 2026", and the check saw the day, 30, as a number the data never held. A **false** note "(Check: these numbers were not found ...: 30)" was appended to the answer a person reads: 5 of 24 team answers, and the single agent's answers too. All five flagged answers had this one cause. Fixed: a date written in words is compared as a date, an invented date is still flagged; 5 tests built from the real answers, including the end-to-end agent. | app bug | fixed |
+| A25-4 | Nothing was changed about the three misroutings (OTIF, carrier trouble, a Production question about vendors): tuning the specialist descriptions on the same 24 questions would prove nothing, so a fix needs new questions. | limitation | recorded |
+
+- **Improved:** the number check no longer cries wolf on dates written in words, so people stop seeing a false warning.
+- **Learned:** read the saved answers before explaining a failed mark: my first explanation was a guess that sounded right.
+- **Limits:** the date fix is verified by tests, not yet by a third real run.
 
 ---
 
@@ -899,9 +917,9 @@ Commits you made today, in order (the hash and message are from your terminal; a
 
 ## 6. What was improved today
 
-![Figure 4. All 174 findings in the tables of this log by kind, and what became of them: all 12 app bugs fixed, 8 items still open.](images/findings_by_kind.png)
+![Figure 4. All 178 findings in the tables of this log by kind, and what became of them: all 13 app bugs fixed, 8 items still open.](images/findings_by_kind.png)
 
-*Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The eight open items are the `$0.000` cost display, the draft code shown to the buyer, the Google fonts, the picture-only tables (partly fixed), the runners that do not yet save their runs, the Planning desk that recomputes everything on every click, and the logistics and plant rules that are not yet stored with the other alerts, and the re-run of the team test with the corrected number check.*
+*Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The eight open items are the `$0.000` cost display, the draft code shown to the buyer, the Google fonts, the picture-only tables (partly fixed), the runners that do not yet save their runs, the Planning desk that recomputes everything on every click, and the logistics and plant rules that are not yet stored with the other alerts, and the third run of the team test after the date fix in the number check.*
 
 **The app**
 - **The cause finder tells a vendor slowdown from a master data error** (A6): 41% to 98% on factories never looked at.
@@ -916,7 +934,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 - Four clean-up bugs were fixed: the answer-style setting, sign-out clearing the radar's session keys, the bridge text always saying OTIF, and the radar not writing its cost to the usage log.
 
 **The tests and tools**
-- About 1,630 tests, up from 932 after the first simulations.
+- About 1,635 tests, up from 932 after the first simulations.
 - A shared **safe box** for anything that drives the real app.
 - A judge that reads saved state, and marks written before every run.
 - Reports that say why (a refusal, an estimated token count, a subset run).

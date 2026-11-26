@@ -154,10 +154,70 @@ def _numbers(text: str, only_checkable: bool) -> list[float]:
     return found
 
 
+_MONTH = r"(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)"
+_MONTH_NUMBER = {
+    "jan": 1,
+    "feb": 2,
+    "mar": 3,
+    "apr": 4,
+    "may": 5,
+    "jun": 6,
+    "jul": 7,
+    "aug": 8,
+    "sep": 9,
+    "oct": 10,
+    "nov": 11,
+    "dec": 12,
+}
+_MONTH_FIRST = re.compile(
+    rf"\b{_MONTH}\.?\s+(\d{{1,2}})(?:st|nd|rd|th)?\b(?:,?\s+(\d{{4}}))?", re.IGNORECASE
+)  # September 30, 2026 / Sept. 30 / July 3rd
+_DAY_FIRST = re.compile(
+    rf"\b(\d{{1,2}})(?:st|nd|rd|th)?\s+(?:of\s+)?{_MONTH}\b\.?(?:,?\s+(\d{{4}}))?", re.IGNORECASE
+)  # 30 September 2026
+
+
+def _dates_in_words(text: str) -> tuple[str, list[tuple[int, int, int | None]]]:
+    """Dates written in words ('September 30, 2026', '30 Sept'). Returns the text WITHOUT them and the dates as (month, day, year or None).
+    The tools write dates as 2026-09-30 and a model rewrites them for the reader; without this the day number looked like a loose number the data never held
+    (found on 2026-11-26: a false 'these numbers were not found: 30' note on 5 of 24 answers). A lower-case 'may' is a verb, not a month."""
+    found: list[tuple[int, int, int | None]] = []
+
+    def take(month: str, day: str, year: str | None, whole: str) -> str:
+        if month.lower() != "may" or month == "May":
+            number = _MONTH_NUMBER[month.lower()[:3]]
+            if 1 <= int(day) <= 31:
+                found.append((number, int(day), int(year) if year else None))
+                return " "
+        return whole
+
+    text = _MONTH_FIRST.sub(lambda m: take(m.group(1), m.group(2), m.group(3), m.group(0)), text)
+    text = _DAY_FIRST.sub(lambda m: take(m.group(2), m.group(1), m.group(3), m.group(0)), text)
+    return text, found
+
+
+def _known_dates(evidence: str) -> list[tuple[int, int, int | None]]:
+    """Every date the evidence holds, in ISO form (2026-09-30) or in words."""
+    iso = [
+        (int(m), int(d), int(y)) for y, m, d in re.findall(r"\b(\d{4})-(\d{2})-(\d{2})\b", evidence)
+    ]
+    return [*[(m, d, y) for m, d, y in iso], *_dates_in_words(evidence)[1]]
+
+
 def unverified_numbers(answer: str, evidence: str) -> list[float]:
     """Numbers in the answer that appear nowhere in the evidence (allowing rounding and percent forms)."""
     known = _numbers(evidence, only_checkable=False)  # every number the tools returned
     missing = []
+    answer, written_dates = _dates_in_words(
+        answer
+    )  # a date in words is compared as a DATE, not as a loose number
+    holds = _known_dates(evidence)
+    for month, day, year in written_dates:
+        if not any(
+            m == month and d == day and (year is None or y is None or y == year)
+            for m, d, y in holds
+        ):
+            missing.append(float(day))  # an invented date is still flagged (by its day number)
     for number in _numbers(answer, only_checkable=True):
         ok = False
         for k in known:

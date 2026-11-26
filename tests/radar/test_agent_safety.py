@@ -1,3 +1,4 @@
+# ruff: noqa: E501  (long lines are kept on purpose: every line is explained in plain words)
 """
 The safety rules of the Risk Radar, tested with a SCRIPTED fake AI (free, repeatable).
 
@@ -345,3 +346,94 @@ def test_context_for_uses_the_profile_and_gives_admins_everything():
     store.set_profile("zed", "Production", "manager")
     assert context_for(UserContext("zed", "Zed", "manager", "balanced")).department == "Production"
     assert context_for(UserContext("root", "Root", "admin", "balanced")).department == "All"
+
+
+# ---------------------------------------------------------------- dates written in words (a real model found this on 2026-11-26)
+DATES = "On 2026-09-30 two orders are overdue. Period 2026-07-03 to 2026-09-30."
+
+
+def test_a_date_written_in_words_is_the_same_date_as_the_iso_date_in_the_data():
+    for answer in (
+        "As of September 30, 2026, two orders are overdue.",
+        "As of 30 September 2026 two orders are overdue.",
+        "As of Sept. 30 two orders are overdue.",
+        "From July 3 to September 30, 2026.",
+        "As of the 30th of September two orders are overdue.",
+        "Sep 30th, 2026: two orders are overdue.",
+    ):
+        assert unverified_numbers(answer, DATES) == [], answer
+
+
+def test_an_invented_date_is_still_flagged_by_its_day_number():
+    assert unverified_numbers("As of March 3, 2026 two orders are overdue.", DATES) == [3.0]
+    assert unverified_numbers("As of 15 October 2026 two orders are overdue.", DATES) == [15.0]
+    assert unverified_numbers("As of September 30, 2025 two orders are overdue.", DATES) == [
+        30.0
+    ]  # right day and month, wrong year
+    assert unverified_numbers(
+        "As of September 30 two orders are overdue.", "nothing about dates here"
+    ) == [30.0]
+
+
+def test_a_lower_case_may_is_a_verb_and_a_capital_may_is_the_month():
+    assert unverified_numbers("It may 14 times.", "") == [14.0]
+    assert (
+        unverified_numbers(
+            "On May 14 two orders are overdue.", "On 2026-05-14 two orders are overdue."
+        )
+        == []
+    )
+
+
+def test_the_five_answers_a_real_model_gave_on_2026_11_26_are_no_longer_flagged():
+    """Each of these got a false '(Check: these numbers were not found in the data I retrieved: 30)' note: the model wrote the date in words, the data held it as 2026-09-30."""
+    cases = [
+        (
+            "As of **September 30, 2026**, two purchase orders are overdue and not yet received: **V04**, material **R06**, **7 days late**; **V02**, material **R04**, **4 days late**.",
+            "Overdue on 2026-09-30: V04 R06 7 days; V02 R04 4 days.",
+        ),
+        (
+            "**Vendor V04 scorecard** as of September 30, 2026 (last 180 days): on-time delivery 0% (20 receipts); lead time 34.0 days in the last 90 days, versus 34.2 days in the prior 90 days; defect rate 0.7% (20 lots).",
+            "Scorecard V04 on 2026-09-30 (180 days): on time 0% (20 receipts); lead time 34.0 days (last 90 days) vs 34.2 days (prior 90 days); defects 0.7% (20 lots).",
+        ),
+        (
+            "Supplier on-time delivery was **70.7%** from **July 3 to September 30, 2026**, across **215 delivery lines**. The target was **95%**. There were **60 late lines**, averaging **5.2 days late**. **Vendor 04 Cells** had **0% on-time delivery across 10 lines**.",
+            "Supplier OTIF 2026-07-03 to 2026-09-30: 70.7% of 215 lines (target 95%); 60 late lines, 5.2 days late; V04 Cells 0% of 10 lines.",
+        ),
+        (
+            "For the latest reported period, **July 3 to September 30, 2026**, customer on-time delivery was **94.5%** across **1,536 lines**, slightly below the **95% target**.",
+            "Customer on time 2026-07-03 to 2026-09-30: 94.5% across 1536 lines, target 95%.",
+        ),
+        (
+            "The plant specialist found no production orders scheduled to start in the next 7 days, as of September 30, 2026.",
+            "On 2026-09-30 no production order is planned to start in the next 7 days.",
+        ),
+    ]
+    for answer, evidence in cases:
+        assert unverified_numbers(answer, evidence) == [], answer[:60]
+
+
+def test_the_agent_shows_no_check_note_for_a_date_in_words_but_still_does_for_an_invented_number():
+    from langgraph.checkpoint.memory import InMemorySaver
+
+    from radar import agent as agent_module
+    from radar import service
+    from radar.context import RadarContext
+    from tests.fake_model import ScriptedModel, tool_call
+
+    producer = RadarContext("paul", "Paul Wolf", "analyst", "Production")
+
+    def answer(text):
+        replies = [
+            tool_call("get_readiness", {"as_of": "2026-09-30"}, "c1"),
+            AIMessage(content=text),
+        ]
+        agent = agent_module.build_radar_agent(
+            model=ScriptedModel(replies=replies), checkpointer=InMemorySaver()
+        )
+        return service.ask(agent, "Is the material ready?", "t", producer)["answer"]
+
+    assert "(Check:" not in answer(
+        "As of September 30, 2026 no production order is planned to start in the next 7 days."
+    )
+    assert "(Check:" in answer("As of September 30, 2026 there are 4242 production orders waiting.")
