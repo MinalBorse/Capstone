@@ -1,6 +1,6 @@
 # Simulation and testing log
 
-**AI ERP Manager, a risk radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-11-27 at 13:13 UTC with the author's four Windows chaos runs (section 5, C3 to C6), the cause finder improvement (section 3, A6), a flaky test of mine (C7), the repository secret check and the history clean-up (section 5b, D1 and D2), the run-out projection, the impact chain and batches A to E, Factory Week, the first real run of the team and the real-model run of all tool-selection cases and the second and third real runs of the team the browser bots on the newer pages and the first look at agent against graph (section 3, A7 to A28), the saving of every run (D3), four figures and the exact times of every package.**
+**AI ERP Manager, a risk radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-11-27 at 13:51 UTC with the author's four Windows chaos runs (section 5, C3 to C6), the cause finder improvement (section 3, A6), a flaky test of mine (C7), the repository secret check and the history clean-up (section 5b, D1 and D2), the run-out projection, the impact chain and batches A to E, Factory Week, the first real run of the team and the real-model run of all tool-selection cases and the second and third real runs of the team the browser bots on the newer pages and the first look at agent against graph (section 3, A7 to A28), the saving of every run (D3), four figures and the exact times of every package.**
 This is the complete record of every AI simulation, the front-end simulation (browser journeys and browser bots) and the chaos bots: what each one is, what it found, what was improved, what was learned and what it cannot tell you.
 
 ---
@@ -69,8 +69,10 @@ So every finding below carries a **window**: "after package X, fixed in package 
 | A35 | Observability: the cost fixed, LangSmith tracing made ready | scripted models; a trace captured on the computer | 2026-11-27 | the cost rule, one question's trace, every test | the cost fault fixed; a question is one named and tagged trace; the tests can never trace | built; seeing the traces in LangSmith is yours |
 | A36 | A readable briefing, readable answer steps, a README around the capstone criteria | the author's screenshots; real pages in a throwaway copy, screenshots, tests | 2026-11-27 | the Daily briefing for two users, the answer steps, the README | cards with a level and a next step; steps in plain words; every criterion mapped | built; the author's look is open (A29-6) |
 | A37 | Five more screens made readable with one verdict card | the author's screenshots; real pages in a throwaway copy, screenshots, tests | 2026-11-27 | the cause of an alert, the Production and Planning desks, approvals and audit, the remembered mappings | a verdict, a level and a next step on each; the whole suite unchanged | built; the author's look is open (A29-6) |
-| A38 | Memory: previous conversations, rules from feedback, a search by meaning | scripted models and a stand-in for the embedding model (the real runs are yours) | 2026-11-27 | 10 alerts and 12 questions; the Ask and approvals pages | the pipeline works; no leak between departments; a keyword search gets 58% | built; the real runs are yours |
+| A38 | Memory: previous conversations, rules from feedback, a search by meaning | scripted models; then the real embedding model on the author's laptop | 2026-11-27 | 10 alerts and 12 questions; the Ask and approvals pages | the search by meaning: 2 of 4 marks, 67% against 58% for a keyword search; no leak between departments | built; the search did not beat keywords clearly; two runs are still yours |
 | A39 | AGENTS.md and a deployment page | documents and tests | 2026-11-27 | the two review topics that were only words | the agent guide and the deployment page exist and name only real files | written; the app is still not hosted |
+| A40 | A picture behind the sign-in page | the real page in a throwaway copy, screenshots, tests | 2026-11-27 | the sign-in page at two widths, and the first page after it | an original drawing behind the sign-in page only; the form stays readable | done |
+| A41 | A lost answer is found again, and a rating can carry a comment | the author's screenshots; scripted models and page tests | 2026-11-27 | the Ask page | an interrupted question gets its saved answer back; Not helpful asks what was wrong | fixed; not reproduced with a real model |
 | B1 | Real-browser check of the app | front-end | 14:03 to 14:21 | 1 | found the sign-in crash | fixed |
 | B2 | Browser journeys (scripted, no AI) | front-end | 14:21 to 14:51, extended later | 19 journeys | 17 of 17 on Windows (then 19 of 19 on my side) | done |
 | B3 | Browser bot engine (scripted stand-in) | front-end | 14:51 to 15:17 | 44 + 8 tests | all pass | done |
@@ -85,7 +87,7 @@ So every finding below carries a **window**: "after package X, fixed in package 
 | C6 | The fourth Windows chaos run | chaos | 2026-11-25 | 10 scenarios | **6 of 6 marks, 10 of 10 clean** | closed |
 | C7 | A flaky test of mine on the laptop | test | 2026-11-25 | 1 of 1,263 tests | 1 failed once | fixed; cause not reproduced here |
 
-Totals, in my sandbox: **1,842 tests** (1,775 run by default, 2 slow opt-in, 65 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
+Totals, in my sandbox: **1,854 tests** (1,787 run by default, 2 slow opt-in, 65 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
 
 ---
 
@@ -171,6 +173,9 @@ The times are read from the files themselves. Figure 1 draws the same table.
 | 2026-11-27 | 12:32:22 | `radar_verdicts` | One verdict card on five more screens (the cause of an alert, the Production and Planning desks, approvals and audit, the remembered mappings); it also holds the readable briefing, the README map, the rename and the observability work (the time is when this row was written; the zip was built a few minutes later) |
 | 2026-11-27 | 13:06:21 | `radar_memory` | Previous conversations, rules an admin approves after feedback with a runner for the rated questions, and a search by meaning over past alerts (embeddings, ChromaDB) with its marks; it also holds every earlier change since the last push (the time is when this row was written; the zip was built a few minutes later) |
 | 2026-11-27 | 13:13:59 | `radar_review_ready` | `AGENTS.md` and `docs/DEPLOYMENT.md`, with tests; it also holds every earlier change since the last push (the time is when this row was written; the zip was built a few minutes later) |
+| 2026-11-27 | 13:25:50 | `radar_search_result` | The first official result of the search by meaning recorded (2 of 4 marks: it beat a keyword search by 8 points, not 20); it also holds every earlier change since the last push (the time is when this row was written; the zip was built a few minutes later) |
+| 2026-11-27 | 13:44:07 | `radar_login_picture` | An original picture behind the sign-in page, with tests; it also holds every earlier change since the last push (the time is when this row was written; the zip was built a few minutes later) |
+| 2026-11-27 | 13:51:56 | `radar_ask_fixes` | A question whose answer never reached the screen gets it back; a rating can carry a comment; it also holds every earlier change since the last push (the time is when this row was written; the zip was built a few minutes later) |
 
 ### 2.3 Your commits, to fill in the exact times
 
@@ -897,7 +902,10 @@ Commits you made today, in order (the hash and message are from your terminal; a
 | A38-5 | **Found while reading the instructions:** the closing offers that the AI judge marked down in both runs come from the app's own instruction "Answer in at most 4 short sentences, then offer details". The app did what it was told. The instruction was not changed here; an approved rule can now do it, and the rules are written to win over the style line. | result | recorded |
 | A38-6 | **My mistake, caught by an existing test:** I put developer commands ("uv run ...", "uv add ...") on two screens. The test that no page shows developer wording failed; the commands are gone from the screens. | my mistake | fixed |
 | A38-7 | **Changed on purpose:** the assistant has 30 tools (29 before) and its instructions name the new one; the tool-selection set has 47 cases (TC-47 for the new tool). The real-model results on record are from before these changes. | limitation | recorded |
-| A38-8 | **Not run with a real model:** the search by meaning with the real embedding model, TC-47, and the rated-questions runner (it needs kept questions first). | limitation | **open**: your runs |
+| A38-8 | **The first official run of the search by meaning** (the author, the embedding model that ships with ChromaDB, 10 alerts, 12 questions): **2 of 4 marks.** By meaning the first result was right for 8 of 12 questions (67%; mark 80%, failed); the keyword search for 7 of 12 (58%), a gain of 8 points (mark 20, failed). No result from another department (passed); 4 of 4 repeats found (passed). It replaced the official report. | result | recorded |
+| A38-9 | **What the result means:** the gap is one question in twelve, which is noise. On this data the embeddings are not clearly better than a plain keyword search, so a vector database is not worth its weight here: the mark was written for exactly this question. Likely reasons (a reading of the wrong answers, not tested): alert texts that are mostly codes and numbers, two kinds that are close in meaning, ten alerts, a small general embedding model. | limitation | recorded |
+| A38-10 | **Not done on purpose:** the alert texts and the search were not adjusted until the twelve questions pass. The author of the app wrote them; a fair second attempt needs new questions first, one change and one run on the new questions only. The feature stays in the app as a feature, not as a claim. | limitation | recorded |
+| A38-11 | **Not run with a real model:** the tool-selection case for the new tool (TC-47) and the rated-questions runner (it needs kept questions first). | limitation | **open**: your runs |
 
 - **Improved:** the app now has a vector database with a use that fits it, a rating can change the assistant through a person, and a past conversation can be opened.
 - **Learned:** measure a vector database against the plain alternative before trusting it; and read the instructions before blaming the model.
@@ -917,6 +925,36 @@ Commits you made today, in order (the hash and message are from your terminal; a
 - **Improved:** every one of the six review topics now has something to point at.
 - **Learned:** writing the rules down showed that most of them already had a test.
 - **Limits:** a page about deployment is not a deployment.
+
+### A40. A picture behind the sign-in page (2026-11-27)
+
+- **Window:** the author's request with a picture on 2026-11-27, then my sandbox (about 13:44:07 UTC), after the `radar_search_result` package. The real page in a throwaway copy, screenshots, no AI, free.
+- **What:** a background for the sign-in page in the style of a shared picture.
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| A40-1 | **A picture behind the sign-in page, in the style the author asked for:** an original drawing of orange isometric crates on platforms linked by routes, on dark navy. The shared picture itself was not used. It has no text, fetches nothing, and belongs to the sign-in page only. | design | implemented |
+| A40-2 | **A fault seen on my own screenshot:** in the first drawing a small crate peeked out from behind the corner of the sign-in card. The drawing was made again with its middle third left empty; a test checks that no crate stands there. | my mistake | fixed |
+| A40-3 | **Looked at in a real browser** at 1440 and 600 pixels wide, and after signing in: the form and the note are readable, and the other pages keep their light background. The whole suite passed. | result | confirmed |
+
+- **Improved:** the first screen a person sees now shows what the app is about.
+- **Learned:** a background must leave the place of the content empty, at every window size.
+- **Limits:** one browser.
+
+### A41. A lost answer is found again, and a rating can carry a comment (2026-11-27)
+
+- **Window:** the author's two screenshots on 2026-11-27, then my sandbox (about 13:51:56 UTC), after the `radar_login_picture` package. Scripted models: no AI, free.
+- **What:** a question on the Ask page had no answer under it, and there was nowhere to write a comment with a rating.
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| A41-1 | **A question could stay on the Ask page with no answer under it** (the author's screenshot). The page shows the question first and then waits; pressing a switch or a button in that time starts the page again, and the answer never reaches the screen, although the assistant finishes and saves it. Fixed: the page looks for the saved answer and shows it, says so when a question was interrupted, and warns while the assistant is working. | app bug | fixed |
+| A41-2 | **A rating could not carry a comment** (the author asked where to write one). "Not helpful" now asks what was wrong before it saves; the comment is optional, has personal data hidden, is read by an admin next to the rating and is never given to the assistant. | design | implemented |
+| A41-3 | The cause of the missing answer is the only path in the code that leaves a question without one (apart from a pending approval). It was reproduced in a test that removes the answer from the screen, **not on the author's screen with a real model**. | limitation | recorded |
+
+- **Improved:** an interruption no longer loses an answer silently, and an admin learns why an answer was not helpful.
+- **Learned:** a page that waits must expect to be interrupted; what was saved elsewhere should be the source of what is shown.
+- **Limits:** not reproduced with a real model in a real browser.
 
 ---
 
@@ -1215,9 +1253,9 @@ Commits you made today, in order (the hash and message are from your terminal; a
 
 ## 6. What was improved today
 
-![Figure 4. All 276 findings in the tables of this log by kind, and what became of them: all 19 app bugs fixed, 9 items still open.](images/findings_by_kind.png)
+![Figure 4. All 285 findings in the tables of this log by kind, and what became of them: all 20 app bugs fixed, 9 items still open.](images/findings_by_kind.png)
 
-*Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The nine open items are your check that the traces arrive in LangSmith, the draft code shown to the buyer, the Google fonts, the picture-only tables (partly fixed), the runners that do not yet save their runs, the Planning desk that recomputes everything on every click, the logistics and plant rules that are not yet stored with the other alerts, your look at the factory look on your own laptop, and the real runs of the search by meaning and the rated questions.*
+*Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The nine open items are your check that the traces arrive in LangSmith, the draft code shown to the buyer, the Google fonts, the picture-only tables (partly fixed), the runners that do not yet save their runs, the Planning desk that recomputes everything on every click, the logistics and plant rules that are not yet stored with the other alerts, your look at the factory look on your own laptop, and the real runs of the new tool-selection case and of the rated questions.*
 
 **The app**
 - **The cause finder tells a vendor slowdown from a master data error** (A6): 41% to 98% on factories never looked at.
@@ -1232,7 +1270,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 - Four clean-up bugs were fixed: the answer-style setting, sign-out clearing the radar's session keys, the bridge text always saying OTIF, and the radar not writing its cost to the usage log.
 
 **The tests and tools**
-- About 1,842 tests, up from 932 after the first simulations.
+- About 1,854 tests, up from 932 after the first simulations.
 - A shared **safe box** for anything that drives the real app.
 - A judge that reads saved state, and marks written before every run.
 - Reports that say why (a refusal, an estimated token count, a subset run).

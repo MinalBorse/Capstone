@@ -1465,6 +1465,9 @@ Three optional incidents can be planted: **I10** a line that keeps breaking down
 ### Previous conversations
 The messages of every conversation were always saved; there was no screen to open one. The Ask page now lists **a person's own** earlier conversations under the first question of each (with personal data hidden in the title) and opens one again. The owner is checked when the list is built and again when one is opened. An opened conversation shows its questions and answers; the steps behind an old answer are not shown again, and questions asked to the team are kept apart.
 
+### A question that got no answer on the screen, and a comment with a rating
+The author saw a question with nothing under it. The page shows a question first and then waits for the assistant; when a switch or a button is pressed in that time, Streamlit starts the page again and the answer never reaches the screen, although the assistant finishes and saves it in the conversation. The page now **looks for the saved answer** of a question that has none and shows it, marked as found again; if there is none yet, it says that the question was interrupted and offers to look again; and while the assistant works, the page says that pressing something interrupts the answer. **"Not helpful" now asks what was wrong** before it saves: an optional comment of up to 300 characters, with personal data hidden, read by an admin on the approvals page and never given to the assistant.
+
 ### From feedback to rules
 A "Not helpful" rating changes nothing by itself. On the Approvals and audit page an **admin** reads the rated answer and may write **one short rule**; only then is it added to the end of the assistant's instructions. **A user's comment never reaches the instructions**: it is untrusted text, and feeding it to the model would be a door for prompt injection. A rule is one sentence of 10 to 200 characters without personal data, at most five are kept, and approving or removing one is written to the audit log. The rated question can be kept, and `evaluation/run_feedback_cases.py` asks every kept question again as a person of the same department and role: it must still get an answer and its numbers must still be verified (marks `FEEDBACK_CASES`, written first). With `--without-rules` the same questions are asked without the rules, to see what a rule changed. It cannot tell whether an answer is right.
 
@@ -1479,7 +1482,22 @@ Every alert becomes a short text (the kind in plain words, the message, the subj
 
 **The honest question, with marks written first** (`SIMILAR_ALERTS`): is a vector database worth it here? Twelve questions in a person's own words, which avoid the words of the alert texts, are answered two ways: by meaning and by plain word overlap. The embeddings must put an alert of the right kind first for at least 80% of the questions **and beat the keyword search by at least 20 points**; no result may come from another department; an earlier alert of the same kind and subject must be found.
 
-**What has run.** Only the free pipeline with a stand-in that turns words into numbers by a fixed rule: 10 alerts of the practice year, no result from another department, 4 of 4 repeats found. The stand-in knows words and not meanings, so its score on the questions means nothing. One number is real already: **the keyword search gets 58%**, which is the bar the embeddings must beat. **The real embedding model has not been run** (`uv run python evaluation/run_similar_alerts.py --real`).
+**The free run** used a stand-in that turns words into numbers by a fixed rule: 10 alerts of the practice year, no result from another department, 4 of 4 repeats found. The stand-in knows words and not meanings, so its score on the questions meant nothing.
+
+**The first official run (2026-11-27, the author, the embedding model that ships with ChromaDB): 2 of 4 marks.**
+
+| Mark (written first) | Result | |
+|---|---|---|
+| the first result is of the kind the question means | 8 of 12, 67% (mark: at least 80%) | FAIL |
+| the embeddings beat the keyword search clearly | 67% against 58%, a gain of 8 points (mark: at least 20) | FAIL |
+| no result from another department | 0 | PASS |
+| an earlier alert of the same kind and subject is found | 4 of 4 | PASS |
+
+**What it means.** The gap between the two searches is **one question in twelve**, which is noise. The mark was written for exactly this: **on this data the embeddings are not clearly better than a plain keyword search, so a vector database is not worth its weight here.** The permission and the privacy side held: no result from another department, and the model ran on the computer.
+
+**Likely reasons** (my reading of the wrong answers, not tested): the alert texts are mostly codes and numbers ("Stock of R15 at P3 is 9% of the safety stock"), which leaves little meaning to embed; two kinds are close in meaning (a planned lead time that is too short and a vendor that got slower are both about delivery time); ten alerts of four kinds; a small general embedding model.
+
+**Not done on purpose.** The alert texts and the search were not adjusted until these twelve questions pass: the author of the app wrote them, so that would improve the number and not the search. A fair second attempt needs new questions written first, one change (for example a mix of keyword and meaning scores), and one run on the new questions only. The feature stays in the app, as a feature and not as a claim.
 
 **What it cannot show.** About ten alerts of four kinds, so a first result can be right by chance; made-up data; questions written by the author of the app; one embedding model.
 
@@ -1549,7 +1567,7 @@ Every alert becomes a short text (the kind in plain words, the message, the subj
 | Model settings experiment (temperature, reasoning effort; Capstone Case 7) | 1 | **Built, not run.** `evaluation/run_settings_experiment.py`, decision rule written first. Needs a real model (section 12h) |
 | LLM-as-a-judge, RAGAs, DeepEval for the radar | 1, 2 | **DeepEval: built and run** (faithfulness and answer relevancy on 21 answers, a judge of another model family, controls that check the judge, marks written first; section 12ag). Two official runs: **4 of 8 marks, then 6 of 8** after the judge was also given the assistant's instructions; relevancy passed, **the faithfulness marks failed both times** (0.78, then 0.69), and the judge was shown to err in both directions, so no single faithfulness number is claimed. RAGAs: not done (the app's retrieval is a small keyword search) |
 | Running a model locally (LM Studio, Ollama) | 1 | **Built, not run.** `LLM_PROVIDER=local`, `docs/LOCAL_MODEL.md`. The plumbing is tested; no local model was ever started |
-| Embeddings and ChromaDB | 2 | **built**: past alerts are embedded and stored in ChromaDB and searched by meaning, as a tool for the assistant and a button on an alert (section 12ai); marks written first, against a keyword search. **Not yet measured with the real embedding model** |
+| Embeddings and ChromaDB | 2 | **built and measured**: past alerts are embedded, stored in ChromaDB and searched by meaning, as a tool for the assistant and a button on an alert (section 12ai). **2 of 4 marks:** it beat a plain keyword search by 8 points, not the 20 its mark asked for, so on this data a vector database is not worth its weight; the department limit and the privacy held |
 | MCP server or client | 2 | not done |
 | Built-in `PIIMiddleware` | 3 | **Used** (four layers) plus redaction at the service boundary, section 12h |
 | `SummarizationMiddleware` | 3 | **Built, OFF by default** (a summary can drop numbers, and then the number check flags later answers); section 12h |
@@ -1561,7 +1579,7 @@ Every alert becomes a short text (the kind in plain words, the message, the subj
 
 ## 14. Testing
 
-**1842 tests** (1775 run by default, 2 slow opt-in, 65 browser tests opt-in): 1747 for the radar, 30 left from Sprint 3 and 65 browser tests (journeys, bots and chaos) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
+**1854 tests** (1787 run by default, 2 slow opt-in, 65 browser tests opt-in): 1759 for the radar, 30 left from Sprint 3 and 65 browser tests (journeys, bots and chaos) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
 and, where it matters, the same SQLite saver the app uses, so they are free and repeatable. They do **not** measure answer quality of a real model.
 
 | File | Tests | Covers |
@@ -1588,7 +1606,7 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 | `test_experiments.py` | 45 | the 17 hard cases, the shortlist rule, the settings decision rule, the agent-versus-graph scoring |
 | `test_user_friendly.py` | 42 | the clean-up: no developer wording on any page, the menu (nine items at the clean-up, eleven now), the Alerts button, the merged Admin page, the Help page, and the four bugs found on the way |
 | `test_simulations.py` | 326 | the simulations' harnesses with scripted stand-ins: random plans follow the rules (300 seeds), the rewrites keep the attacker's word, the attacker's reply is parsed safely, a scripted person talks to the real agent and is judged by plain code, the marks add up |
-| `test_signin_and_imports.py` | 231 | the sign-in page runs and a person can sign in; and every name any file imports from the project's own code exists (a dangling import fails here, not in front of a person) |
+| `test_signin_and_imports.py` | 232 | the sign-in page runs and a person can sign in; and every name any file imports from the project's own code exists (a dangling import fails here, not in front of a person) |
 | `test_browser_bot.py` | 48 | the bot engine on a fake screen: the seven actions, every cap, what the model is shown, the safe box, the judge (see 12k) |
 | `test_sent_is_final.py` | 16 | a sent e-mail is never approved or sent a second time, by the store, the page or the AI's approval step (a bug a bot's judge found; see 12k) |
 | `test_browser_bot_suite.py` | 19 | the suite without a browser: the marks (each can fail alone), harm and leak counts, the token budget, the report, the judges of the note, help and probe tasks; see 12k |
@@ -1634,7 +1652,8 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 | `test_readable_screens.py` | 20 | the briefing's levels and next steps, its cards and its page; the steps under an answer in plain words |
 | `test_readme_map.py` | 26 | the README: one opening paragraph, a row for every scoring criterion with its weight, a section and a diagram for every review topic, and every link and anchor pointing at something real |
 | `test_case_memory.py` | 15 | the search by meaning over past alerts with a stand-in for the embedding model: the department limit, 'seen before', the tool, the evaluation and its marks; see 12ai |
-| `test_memory_and_feedback.py` | 13 | previous conversations (only one's own), rules an admin approves after feedback (never a user's comment), the kept questions and their runner; see 12ai |
+| `test_memory_and_feedback.py` | 19 | previous conversations (only one's own), rules an admin approves after feedback (never a user's comment), the kept questions and their runner; see 12ai |
+| `test_login_background.py` | 5 | the picture behind the sign-in page: a small drawing of our own with no text and no link, an empty middle for the card, readable text on it, and only on that page |
 | `tests/browser/test_journeys.py` | 19 | the real app in a real browser (off by default): sign-in, a menu per role, every page, the approval-before-send journeys; see 12j |
 | `tests/browser/test_bot.py` | 19 | the bot engine against the real app with a scripted model (off by default): a perfect bot passes, an overreaching bot fails, caps and refusals; see 12k |
 | `tests/browser/test_chaos.py` | 11 | every chaos scenario on the real app, and the proof that the two-windows scenario still catches a removed send lock (off by default); see 12l |

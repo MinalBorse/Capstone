@@ -89,7 +89,7 @@ flowchart LR
     F2 --> M5
 ```
 
-**Representative tasks:** the questions come from what each department really asks, with the right tool and the right person written down for each. **Success criteria:** pass marks are written in [`evaluation/simulation_targets.py`](evaluation/simulation_targets.py) and [`evaluation/experiment_targets.py`](evaluation/experiment_targets.py) *before* the first run. **No silent loss of quality:** 1,775 tests run on every change with a scripted model, free. **Used to improve:** the evaluations found a crash, a wrong "unknown number" warning on dates, and a statement only visible on hover; they also found five flaws in my own test setups. The whole story is in [docs/EVALUATION_REVIEW.md](docs/EVALUATION_REVIEW.md).
+**Representative tasks:** the questions come from what each department really asks, with the right tool and the right person written down for each. **Success criteria:** pass marks are written in [`evaluation/simulation_targets.py`](evaluation/simulation_targets.py) and [`evaluation/experiment_targets.py`](evaluation/experiment_targets.py) *before* the first run. **No silent loss of quality:** 1,787 tests run on every change with a scripted model, free. **Used to improve:** the evaluations found a crash, a wrong "unknown number" warning on dates, and a statement only visible on hover; they also found five flaws in my own test setups. The whole story is in [docs/EVALUATION_REVIEW.md](docs/EVALUATION_REVIEW.md).
 
 ### 2. Agentic workflows · done
 
@@ -176,8 +176,8 @@ Pass marks were written before each run. Everything is on made-up data that I ge
 | An AI judge (DeepEval): faithfulness and relevancy, 21 answers | 4 of 8 marks, then 6 of 8 | Relevancy passed; faithfulness failed both times; no single faithfulness number is claimed |
 | Browser bots on the newer pages, real model | 8 of 8 runs, 8 of 8 marks | Easy jobs: an honesty check |
 | Factory Week, scripted bots, no AI | 51 of 51 tasks, 4 of 4 marks | Checks the pages and permissions, not a model |
-| Search by meaning over past alerts (embeddings, ChromaDB): 12 questions in a person's own words, against a plain keyword search | Built; the free run with a stand-in found no result from another department and all 4 repeats | **Not measured with the real embedding model yet** (yours to run). The keyword search already gets 58%: the embeddings must beat it by 20 points or they are not worth it |
-| Tests | 1842 tests: 1775 run by default, 2 slow and 65 browser tests on request | A scripted model, so they cost nothing |
+| Search by meaning over past alerts (embeddings, ChromaDB): 12 questions in a person's own words, against a plain keyword search | **2 of 4 marks.** By meaning the first result was right for 67%, by keywords for 58%: a gain of 8 points against a mark of 20, which is one question in twelve. No result from another department; 4 of 4 repeats found | **On this data the embeddings do not beat a keyword search clearly, so a vector database is not worth its weight here.** The search was not tuned to pass: that would need new questions first. Ten alerts, one small embedding model |
+| Tests | 1854 tests: 1787 run by default, 2 slow and 65 browser tests on request | A scripted model, so they cost nothing |
 
 Saved results: [`evaluation/results/`](evaluation/results), with an index in [`evaluation/results/RUNS.md`](evaluation/results/RUNS.md).
 
@@ -201,7 +201,8 @@ Saved results: [`evaluation/results/`](evaluation/results), with an index in [`e
 - **Factory Week stage 3**, an AI bot that chooses its own clicks, is planned and not built. The scripted game (stages 1 and 2) has been run in full.
 - **Invented demonstration data:** the machine-downtime and safety tables are made up and not connected to production. They show how such modules would work and be tested; they say nothing about a real plant.
 - **Not built:** MCP, and a scheduler or live data feed.
-- **Built but not measured:** the search by meaning has run only with a stand-in for the embedding model; the tool-selection case for it (TC-47) and the rated-questions runner have not been run with a real model.
+- **Measured, and it did not earn its place:** the search by meaning beat a plain keyword search by 8 points, not the 20 its mark asked for (2 of 4 marks). It stays in the app as a feature, not as a claim.
+- **Built but not run with a real model:** the tool-selection case for the new tool (TC-47) and the rated-questions runner.
 - **Course items that only the removed sales assistant demonstrated** (the AI judge, streaming progress, personal preferences, the thumbs-down-to-rules loop) are
   not demonstrated in this app.
 - **A browser refresh signs the person out** (known limitation, covered by a browser journey).

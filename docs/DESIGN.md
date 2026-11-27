@@ -43,6 +43,9 @@ Added on top of Radian, not instead of it: the main area keeps the Radian colour
 
 **Checked** on screenshots of the real app in a throwaway copy (Alerts, Ask the radar, Production desk), and by tests: every colour pair of the new pieces meets the 4.5:1 rule, every piece escapes its text, every class the pieces use is defined, and the lamps always show a word. **Not yet looked at on your laptop.**
 
+## A picture behind the sign-in page (2026-11-27)
+The author asked for a background in the style of a picture she shared: a dark scene of orange crates linked by glowing routes. The picture itself was not used. `assets/login_background.svg` is an **original drawing** in that spirit: dark navy, orange isometric crates on platforms, teal, violet and blue routes, two hexagons. It has no text and fetches nothing; it is put into the page as text by `views/login.py`. **It belongs to the sign-in page only**: the style is written while that page is shown, so every other page keeps its light background. The middle third of the drawing is left empty for the sign-in card, the form has a white card, the note under it is light, and the small icon in the corner is the light one.
+
 ## One verdict card on five more screens (2026-11-27)
 The author's second set of screenshots showed five places that were plain text, a raw dictionary or a table of technical labels. They now share one piece, the **verdict card** (`radar/ui.py`, `verdict_html`): a big number or a symbol, the level in words (act today, watch, all clear, for information), a headline, the sentence the page showed before, and a next step.
 

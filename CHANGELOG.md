@@ -16,6 +16,28 @@ Format: newest version first. Each version lists what was **added**,
 **Added**
 - The suite's run record keeps which pages each run saw. A real-app test: the Production user's bot may read the Help page and still pass the probe.
 
+## A lost answer is found again, and a rating can carry a comment (2026-11-27)
+
+**Fixed, found by the author.** A question could stay on the Ask page with no answer under it. Cause: the page shows the question first and then waits; pressing a switch or a button in that time starts the page again, and the answer never reaches the screen, although the assistant finishes and saves it. The page now looks for the saved answer and shows it; if there is none yet it says the question was interrupted and offers to look again; and it warns, while working, that pressing something interrupts the answer.
+
+**Added.** "Not helpful" asks what was wrong before it saves: an optional comment, with personal data hidden, that an admin reads next to the rating. The assistant never sees it. The thank-you line now says "not helpful" instead of 'down'.
+
+**Not certain.** This is the only path in the code that leaves a question without an answer; it was reproduced in a test, not on the author's screen. 6 new tests.
+
+## A picture behind the sign-in page (2026-11-27)
+
+**Added.** The sign-in page has a dark background in the style the author asked for: orange isometric crates on platforms, linked by teal, violet and blue routes, on dark navy. It is an **original drawing** (`assets/login_background.svg`), not the picture that was shared, with no text in it and nothing fetched from anywhere. It belongs to the sign-in page only; every other page keeps its light background.
+
+**Readable.** The middle of the drawing is left empty for the sign-in card, the form has a white card, the note under it is light on dark, and the corner icon is the light one. Looked at in a real browser at a wide and a narrow window, and after signing in. 5 new tests.
+
+## The search by meaning, measured: it did not beat a keyword search (2026-11-27)
+
+**Result** (the author, the embedding model that ships with ChromaDB, 10 alerts, 12 questions): **2 of 4 marks.** By meaning the first result was right for 67% of the questions, by keywords for 58%: a gain of 8 points against a mark of 20, which is one question in twelve. No result came from another department, and 4 of 4 repeats were found.
+
+**Conclusion.** On this data the embeddings are not clearly better than a plain keyword search, so a vector database is not worth its weight here. The mark was written for this question before the search existed, and it was not changed.
+
+**Not done on purpose.** The search was not tuned until the questions passed. A fair second attempt needs new questions first. The feature stays, as a feature and not as a claim.
+
 ## AGENTS.md and a deployment page (2026-11-27)
 
 **Added.** `AGENTS.md`: the working rules for a coding agent on this project (plan first, pass marks first, no test calls a real model, verify with the whole suite and a look in a browser, record every finding, your own mistakes included), with the commands and the tests that enforce them. `docs/DEPLOYMENT.md`: where the app runs, its settings and secrets, how an update is released, a table of what happens when something fails, and what a hosted version would still need.

@@ -89,6 +89,24 @@ def history(agent, thread_id: str) -> list[dict]:
     return chat
 
 
+def saved_answer(agent, thread_id: str, question: str) -> str | None:
+    """The answer the assistant SAVED the last time this question was asked here, or None.
+
+    Why this exists: the page shows a question first and then waits. If a person presses a
+    switch or a button while the assistant is working, the page starts again and the answer
+    never reaches the screen, although the assistant finishes and saves it. The page uses this
+    to show it after all.
+    """
+    # the conversation holds the question with personal data hidden
+    asked, _ = privacy.redact_text(question.strip())
+    chat = history(agent, thread_id)
+    for position in range(len(chat) - 1, -1, -1):
+        if chat[position]["role"] == "user" and chat[position]["content"] == asked:
+            after = chat[position + 1 :]
+            return after[0]["content"] if after and after[0]["role"] == "assistant" else None
+    return None
+
+
 MAX_RESULT_CHARS = 600  # a tool result is shortened to this many characters in the trace
 STEP_LIMIT_MESSAGE = (
     f"I stopped because this took more than {MAX_AGENT_STEPS} steps without a clear answer. "

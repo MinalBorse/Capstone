@@ -104,9 +104,13 @@ The same rule applied: marks first, failed marks kept, amendments written down.
 
 The app was given one name, AI ERP Manager, on 27 November 2026, after these evaluations. The assistant's instructions changed in the name only (three short phrases); nothing else in them changed. The evaluations were not re-run for the rename.
 
-### Added on 27 November, not yet measured with a real model
+### Added on 27 November: a search by meaning, measured against the plain alternative
 
-A search by meaning over past alerts (embeddings in ChromaDB) with its marks written first: it must beat a plain keyword search, which already gets 58%, by 20 points. A runner that asks again the questions people rated. A 47th tool-selection case for the new tool. All three have run only with stand-ins.
+Past alerts were embedded and stored in ChromaDB, and the mark was written first: the search by meaning had to put an alert of the right kind first for 80% of twelve questions in a person's own words, **and beat a plain keyword search by 20 points**. Result with the real embedding model: **67% against 58%, a gain of 8 points, 2 of 4 marks.** One question in twelve is noise, so the honest conclusion is that on this data a vector database is not worth its weight. No result came from another department and every repeat was found. I did not tune the search until the questions passed: I wrote those questions, so a fair second attempt needs new ones first.
+
+**A question a reviewer may ask: why keep a feature that failed its mark?** It works and it is safe; what failed is the claim that meaning beats keywords here. I would rather show the comparison than hide the feature or the result.
+
+Still run only with stand-ins: the runner that asks again the questions people rated, and the 47th tool-selection case for the new tool.
 
 ### Not done
 

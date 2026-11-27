@@ -298,3 +298,130 @@ def test_the_run_stops_when_no_question_has_been_kept(monkeypatch):
     with pytest.raises(SystemExit) as stop:
         rf.main()
     assert "No question has been kept yet" in str(stop.value)
+
+
+# ================================================================ a question that got no answer on the screen, and a comment with a rating (2026-11-27)
+def test_the_saved_answer_of_a_question_is_found_again_even_with_personal_data_in_the_question():
+    """The author saw a question with nothing under it: a switch was pressed while the assistant worked, the page started again and the answer never reached the screen."""
+    model = ScriptedModel(
+        replies=[AIMessage(content="V02 first."), AIMessage(content="V04 is late.")]
+    )
+    agent = agent_module.build_radar_agent(model=model, checkpointer=InMemorySaver())
+    service.ask(agent, "which vendors need attention?", "t-lost", BUYER)
+    service.ask(agent, "and why? write to anna.meier@example.com", "t-lost", BUYER)
+    assert service.saved_answer(agent, "t-lost", "which vendors need attention?") == "V02 first."
+    assert (
+        service.saved_answer(agent, "t-lost", "and why? write to anna.meier@example.com")
+        == "V04 is late."
+    )  # the conversation holds the question with the address hidden
+    assert service.saved_answer(agent, "t-lost", "a question nobody asked") is None
+    assert service.saved_answer(agent, "another-thread", "which vendors need attention?") is None
+
+
+def ask_page(monkeypatch, chat, agent=None, thread="t-page"):
+    memory.create_user("root", "Root", "secret12345", "admin")
+    if agent is not None:
+        monkeypatch.setattr(agent_module, "build_radar_agent", lambda *a, **k: agent)
+    at = AppTest.from_file(str(ROOT / "views" / "radar_ask.py"), default_timeout=30)
+    at.session_state["user_id"] = "root"
+    at.session_state["radar_thread"] = thread
+    at.session_state["radar_chat"] = chat
+    at.run()
+    assert not at.exception, at.exception
+    return at
+
+
+def test_a_question_whose_answer_never_reached_the_screen_gets_its_saved_answer_back(monkeypatch):
+    agent = agent_module.build_radar_agent(
+        model=ScriptedModel(replies=[AIMessage(content="V02 needs attention first.")]),
+        checkpointer=InMemorySaver(),
+    )
+    service.ask(
+        agent,
+        "which vendors need attention?",
+        "t-page",
+        RadarContext("root", "Root", "admin", "All"),
+    )  # the assistant finished and saved it
+    at = ask_page(
+        monkeypatch,
+        [{"role": "user", "content": "which vendors need attention?", "thread": "t-page"}],
+        agent,
+    )  # ... but the screen only has the question
+    chat = at.session_state["radar_chat"]
+    assert (
+        [m["role"] for m in chat] == ["user", "assistant"]
+        and chat[1]["content"] == "V02 needs attention first."
+        and chat[1]["recovered"]
+    )
+    assert any("found again after the page was interrupted" in c.value for c in at.caption)
+    assert not at.warning  # nothing is missing any more
+
+
+def test_a_question_with_no_saved_answer_says_so_and_offers_to_look_again(monkeypatch):
+    agent = agent_module.build_radar_agent(
+        model=ScriptedModel(replies=[AIMessage(content="unused")]), checkpointer=InMemorySaver()
+    )
+    at = ask_page(
+        monkeypatch,
+        [{"role": "user", "content": "a question that was interrupted", "thread": "t-page"}],
+        agent,
+    )
+    assert len(at.session_state["radar_chat"]) == 1  # no answer is invented
+    assert any(
+        "This question has no answer yet" in w.value and "ask again" in w.value for w in at.warning
+    )
+    assert any(b.label == "Look for the answer" for b in at.button)
+
+
+def test_a_person_is_warned_not_to_press_anything_while_the_assistant_works():
+    page = (ROOT / "views" / "radar_ask.py").read_text(encoding="utf-8")
+    assert "pressing a switch or a button now interrupts the answer" in page
+    assert (
+        '"thread": thread' in page
+    )  # the question remembers its conversation, so its answer can be found again
+
+
+def test_not_helpful_asks_what_was_wrong_and_the_comment_is_saved_with_the_rating(monkeypatch):
+    chat = [
+        {"role": "user", "content": "which are vendor"},
+        {"role": "assistant", "content": "V02, V10 and V08.", "steps": []},
+    ]
+    at = ask_page(monkeypatch, chat)
+    at.button(key="feedback_down_1").click().run()
+    assert not at.exception, at.exception
+    assert store.feedback_summary() == {
+        "up": 0,
+        "down": 0,
+    }  # nothing is saved before the person has had the chance to say why
+    at.text_input(key="feedback_comment_1").set_value(
+        "It did not say why. Call me on +49 541 123456"
+    ).run()
+    at.button(key="feedback_send_1").click().run()
+    assert not at.exception, at.exception
+    saved = store.list_feedback()[0]
+    assert (
+        saved["rating"] == "down"
+        and "It did not say why" in saved["comment"]
+        and "123456" not in saved["comment"]
+    )  # personal data in a comment is hidden
+    assert any(
+        "you rated this answer not helpful" in c.value and "It did not say why" in c.value
+        for c in at.caption
+    )
+
+
+def test_helpful_is_saved_at_once_and_a_not_helpful_rating_can_be_cancelled(monkeypatch):
+    chat = [
+        {"role": "user", "content": "q"},
+        {"role": "assistant", "content": "an answer", "steps": []},
+    ]
+    at = ask_page(monkeypatch, chat)
+    at.button(key="feedback_down_1").click().run()
+    at.button(key="feedback_cancel_1").click().run()
+    assert store.feedback_summary() == {"up": 0, "down": 0} and not [
+        t for t in at.text_input if t.key == "feedback_comment_1"
+    ]
+    at.button(key="feedback_up_1").click().run()
+    assert store.feedback_summary() == {"up": 1, "down": 0} and any(
+        "you rated this answer helpful" in c.value for c in at.caption
+    )

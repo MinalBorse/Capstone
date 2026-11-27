@@ -87,7 +87,9 @@ def show_trace_and_feedback(index: int, message: dict) -> None:
                     st.caption("What came back")
                     st.markdown(radar_ui.step_result(step["result"]))
     if message.get("rated"):
-        st.caption(f"Thank you: you rated this answer '{message['rated']}'.")
+        word = "helpful" if message["rated"] == "up" else "not helpful"
+        said = f" Your comment: {message['comment']}" if message.get("comment") else ""
+        st.caption(f"Thank you: you rated this answer {word}.{said}")
         return
     question = next(
         (
@@ -103,16 +105,68 @@ def show_trace_and_feedback(index: int, message: dict) -> None:
         (not_helpful, "down", "Not helpful", ":material/thumb_down:"),
     ):
         if column.button(label, key=f"feedback_{rating}_{index}", icon=icon):
+            if (
+                rating == "down"
+            ):  # ask what was wrong before saving: the comment is what an admin can act on
+                st.session_state.radar_commenting = index
+            else:
+                store.save_feedback(
+                    user.user_id,
+                    st.session_state.radar_thread,
+                    question,
+                    message["content"],
+                    rating,
+                )
+                message["rated"] = rating
+            st.rerun()
+    if st.session_state.get("radar_commenting") == index:
+        comment = st.text_input(
+            "What was wrong with this answer? (optional)",
+            key=f"feedback_comment_{index}",
+            placeholder="For example: too long, a wrong vendor, it did not answer my question",
+            max_chars=300,
+        )
+        send, cancel, _ = st.columns([1, 1, 6])
+        if send.button(
+            "Send rating", key=f"feedback_send_{index}", type="primary", icon=":material/send:"
+        ):
             store.save_feedback(
                 user.user_id,
                 st.session_state.radar_thread,
                 question,
                 message["content"],
-                rating,
+                "down",
+                comment.strip(),
             )
-            message["rated"] = rating
+            message["rated"], message["comment"] = "down", privacy.redact_text(comment.strip())[0]
+            st.session_state.radar_commenting = None
             st.rerun()
+        if cancel.button("Cancel", key=f"feedback_cancel_{index}"):
+            st.session_state.radar_commenting = None
+            st.rerun()
+        st.caption(
+            "Your comment is read by an admin. It is never given to the assistant, and personal data in it is hidden."
+        )
 
+
+# A QUESTION WITHOUT AN ANSWER. Pressing a switch or a button while the assistant is working starts the page again, and the answer
+# never reaches the screen (seen by the author on 2026-11-27). The assistant still finishes and saves it, so the page looks for it.
+_chat = st.session_state.radar_chat
+if _chat and _chat[-1]["role"] == "user" and not st.session_state.radar_pending:
+    _lost = _chat[-1]
+    try:
+        _on_team = str(_lost.get("thread", "")).endswith("-team")
+        _found = service.saved_answer(
+            build_team_agent() if _on_team else build_radar_agent(),
+            _lost.get("thread") or st.session_state.radar_thread,
+            _lost["content"],
+        )
+    except Exception:  # noqa: BLE001  looking for a lost answer must never break the page
+        _found = None
+    if _found:
+        _chat.append({"role": "assistant", "content": _found, "recovered": True, "steps": []})
+    else:
+        _lost["unanswered"] = True
 
 for index, message in enumerate(st.session_state.radar_chat):  # draw the conversation so far
     with st.chat_message(message["role"]):
@@ -121,6 +175,18 @@ for index, message in enumerate(st.session_state.radar_chat):  # draw the conver
             st.caption(
                 f"Personal data in your question ({', '.join(message['redacted'])}) was hidden before it reached the AI."
             )
+        if message.get("recovered"):
+            st.caption(
+                "This answer was found again after the page was interrupted. The steps behind it are not shown."
+            )
+        if message.get("unanswered") and index == len(st.session_state.radar_chat) - 1:
+            st.warning(
+                "This question has no answer yet: the page was interrupted while the assistant was working, for example by pressing a switch or a button. "
+                "If the assistant is still working, the answer appears when you press 'Look for the answer'. Otherwise ask again.",
+                icon=":material/warning:",
+            )
+            if st.button("Look for the answer", key="radar_look_again", icon=":material/refresh:"):
+                st.rerun()
         if message["role"] == "assistant":
             show_trace_and_feedback(index, message)
 
@@ -191,13 +257,17 @@ st.caption(
 )  # visible, not only in the hover help: a bot, a touch screen or a screen reader may never see a tooltip
 question = st.chat_input("Ask about the alerts, a cause, a cost change ...", disabled=bool(pending))
 if question:
-    st.session_state.radar_chat.append({"role": "user", "content": question})
+    thread = st.session_state.radar_thread + (
+        "-team" if use_team else ""
+    )  # the team has its own conversation: its saved steps look different
+    st.session_state.radar_chat.append(
+        {"role": "user", "content": question, "thread": thread}
+    )  # the thread is kept so a lost answer can be found again
     try:
-        with st.spinner("The radar is working..."):
+        with st.spinner(
+            "The radar is working. Please wait: pressing a switch or a button now interrupts the answer."
+        ):
             agent = build_team_agent() if use_team else build_radar_agent()
-            thread = st.session_state.radar_thread + (
-                "-team" if use_team else ""
-            )  # the team has its own conversation: its saved steps look different
             if not use_team:  # remember the conversation under its first question, with personal data hidden, so its owner can open it again
                 memory.save_conversation(
                     user.user_id, st.session_state.radar_thread, privacy.redact_text(question)[0]

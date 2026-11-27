@@ -475,6 +475,14 @@ SIMILAR_ALERTS = {
     "max_department_leaks": 0,  # a person never gets an alert of another department
     "min_repeats_found": 0.90,  # for an alert with an earlier alert of the same kind and the same subject: that earlier one is in the top 3
 }
+# FIRST OFFICIAL RUN, 2026-11-27 (the author, the embedding model that ships with ChromaDB, 10 alerts, 12 questions): 2 OF 4 MARKS. NO MARK WAS CHANGED.
+# By meaning the first result was right for 8 of 12 questions (67%; mark 80%, FAILED). The keyword search was right for 7 of 12 (58%), so the gain was 8 points
+# (mark 20, FAILED): ONE question in twelve, which is noise. No result came from another department (passed) and 4 of 4 repeats were found (passed).
+# THE CONCLUSION THE MARK WAS WRITTEN FOR: on this data the embeddings are NOT clearly better than a plain keyword search, so a vector database is not worth
+# its weight here. Likely reasons (my reading of the wrong answers, not tested): the alert texts are mostly codes and numbers; two kinds are close in meaning
+# (a wrong planned lead time and a vendor that got slower are both about delivery time); ten alerts of four kinds; a small general embedding model.
+# NOT DONE ON PURPOSE: the alert texts and the search were not adjusted until these twelve questions pass. The author of the app wrote them; a fair second
+# attempt needs NEW questions written first, one change, and one run on the new questions only.
 
 
 # ---------------------------------------------------------------------------
