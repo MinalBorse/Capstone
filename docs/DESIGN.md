@@ -43,6 +43,22 @@ Added on top of Radian, not instead of it: the main area keeps the Radian colour
 
 **Checked** on screenshots of the real app in a throwaway copy (Alerts, Ask the radar, Production desk), and by tests: every colour pair of the new pieces meets the 4.5:1 rule, every piece escapes its text, every class the pieces use is defined, and the lamps always show a word. **Not yet looked at on your laptop.**
 
+## One verdict card on five more screens (2026-11-27)
+The author's second set of screenshots showed five places that were plain text, a raw dictionary or a table of technical labels. They now share one piece, the **verdict card** (`radar/ui.py`, `verdict_html`): a big number or a symbol, the level in words (act today, watch, all clear, for information), a headline, the sentence the page showed before, and a next step.
+
+| Screen | Before | Now |
+|---|---|---|
+| **Alerts: the likely cause** | "price_increase (confidence 1.00)" and a table of labels | a card with the confidence, the cause in plain words ("The price went up"), what the data shows and a next step; every possible cause with a confidence bar (`CAUSES`, `cause_card`, `cause_frame`) |
+| **Production desk** | two plain sentences | a verdict for the batches and one for the material: red with a number and a next step, or green "No batch looks bad" |
+| **Planning desk: customers** | a sentence and two tables | a verdict that names the customer to start with, and an **Urgency** column in words, the most pressing first (`due_label`, `with_urgency`: within a week is urgent, within two weeks is soon) |
+| **Approvals and audit** | three raw tables | tiles; each e-mail readable on its own, a dry run called a dry run; the share of helpful answers with a bar; the audit log with a **Kind** column (blocked, to check, done, hand-off) that shows only what needs a look unless asked for everything |
+| **Upload a file: remembered mappings** | a raw dictionary | a table: the column in your file, and what the app reads it as |
+
+Colour is never the only signal: every level is also a word, and the sentence each page showed before is still on the page inside its card.
+
+## The Daily briefing and the steps under an answer (2026-11-27)
+The author's screenshots showed two screens that were hard to read. **The Daily briefing** was a block of text and a table. It is now: a heading with the department and the day; three tiles (act today, watch this week, nothing to do); one sentence that says whether a decision is needed today; and **one card per line**, the most pressing first, with the number large, the level in words, the detail, the **next step** and a link to the page where that step is done. The levels are fixed rules in `radar/briefing.py` (`ADVICE`): "act" when something has already gone wrong or a person is waiting, "watch" when it is a forecast or a ranking. The plain text and the table are still there, folded away. **The steps under an answer** showed a tool's technical name, a raw dictionary and the result as code with its asterisks. Each step now has a title in plain words ("Asked the purchasing specialist"), its inputs as readable lines, and what came back as formatted text (`radar/ui.py`: `step_title`, `step_inputs`, `step_result`).
+
 ## The "What changed?" section of Delivery performance (2026-11-26)
 The author's feedback: the chart's names were cut off and the explanation was a wall of text. The section now reads from top to bottom: **three tiles** (before, after, and the change with an arrow, green for better and red for worse); **a warning** when some changes could be chance, or an all-clear; **one bar per vendor or customer** with its number and its full name, the worst at the top (red = worse, green = better, pale grey = could be chance, soft violet = new or gone); **a table** with a trend symbol and word, the change split into its own part and its share part, before and after, the lines, and a marker for chance; **a download button**; and two folded parts, "How to read this" and "The same in words" (the exact text the assistant also uses). Files: `radar/charts.py` (`bridge_chart`), `radar/ui.py` (`change_table`), `views/radar_delivery.py`. In the default period all ten changes could be chance, so every bar is pale: that is the data's verdict, not a display fault.
 

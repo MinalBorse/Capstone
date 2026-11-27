@@ -20,6 +20,7 @@ from radar import (
     whatif,
 )
 from radar import page as radar_page
+from radar import ui as radar_ui
 from radar.departments import ROLES_THAT_CAN_SEE_COSTS
 
 user, ctx = radar_page.start(
@@ -71,7 +72,11 @@ st.write(impact.impact_as_text(chain, "customer", 5).split("\n")[0])
 if chain["products"]:
     st.dataframe(impact.product_frame(chain), hide_index=True, width="stretch")
     st.caption("The customers with the most open units behind this vendor")
-    st.dataframe(impact.customer_frame(chain, 10), hide_index=True, width="stretch")
+    st.dataframe(
+        radar_ui.with_urgency(impact.customer_frame(chain, 10), as_of),
+        hide_index=True,
+        width="stretch",
+    )
 st.subheader("Which customers should hear from us?")
 st.caption(
     "Customers whose open orders are due on or after a LIKELY shortage of a material they depend on. The app never sends anything: it prepares an honest draft, "
@@ -87,9 +92,21 @@ def watched_orders(_tables, day: str):
 
 watch = watched_orders(tables, f"{as_of:%Y-%m-%d}")
 inform = notice.customers_to_inform(tables, watch)
-st.write(notice.customers_as_text(inform, as_of, 4))
+notice_sentence = notice.customers_as_text(inform, as_of, 4)
 if inform:
-    st.dataframe(notice.customers_frame(inform), hide_index=True, width="stretch")
+    notice_table = radar_ui.with_urgency(notice.customers_frame(inform), as_of)
+    first = notice_table.iloc[0]
+    radar_ui.verdict(
+        "act",
+        "Customer should hear from us" if len(inform) == 1 else "Customers should hear from us",
+        notice_sentence,
+        f"Start with {first['Customer']} ({first['Urgency'].lower()}): choose the customer below, read the draft and send it yourself. The app sends nothing.",
+        number=len(inform),
+    )
+    st.dataframe(notice_table, hide_index=True, width="stretch")
+else:
+    radar_ui.verdict("fine", "No customer needs to hear from us today", notice_sentence)
+if inform:
     notice_customer = st.selectbox(
         "Customer to write to", [c["customer_id"] for c in inform], key="desk_notice_customer"
     )

@@ -199,10 +199,14 @@ else:
             st.caption(
                 "Nothing remembered yet. An approved mapping is remembered per set of column headers."
             )
-        for item in remembered:
-            st.write(
-                f"`{item['signature']}`: {item['mapping']} (approved by {item['approved_by']}, used {item['uses']} times)"
+        for number, item in enumerate(remembered, start=1):
+            st.markdown(
+                f"**Mapping {number}** · approved by {item['approved_by']} · used {item['uses']} time{'' if item['uses'] == 1 else 's'}"
             )
-            if st.button("Forget", key=f"forget_{item['signature']}"):
+            st.dataframe(radar_ui.mapping_frame(item["mapping"]), hide_index=True, width="stretch")
+            st.caption(f"Recognised by the column headers of the file (id `{item['signature']}`).")
+            if st.button(
+                "Forget this mapping", key=f"forget_{item['signature']}", icon=":material/delete:"
+            ):
                 store.forget_mapping(item["signature"])
                 st.rerun()

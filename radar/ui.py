@@ -81,6 +81,272 @@ def change_table(
     )
 
 
+def briefing_card_html(card: dict) -> str:
+    """One line of the briefing as a card: the number large, the level in WORDS (never colour alone), the detail and the next step."""
+    level = card["level"] if card["level"] in ("act", "watch", "fine") else "watch"
+    detail = str(card["detail"])
+    detail = detail[:1].upper() + detail[1:]
+    return (
+        f"<div class='rr-brief rr-brief-{level}'>"
+        f"<div class='rr-brief-num'>{html.escape(str(card['value']))}</div>"
+        "<div class='rr-brief-body'>"
+        f"<div class='rr-brief-head'><span class='rr-brief-label'>{html.escape(str(card['label']))}</span>"
+        f"<span class='rr-brief-level'>{html.escape(str(card['level_word']))}</span></div>"
+        f"<div class='rr-brief-detail'>{html.escape(detail)}</div>"
+        f"<div class='rr-brief-next'><b>Next step:</b> {html.escape(str(card['next_step']))}</div>"
+        "</div></div>"
+    )
+
+
+VERDICT_SYMBOL = {"act": "!", "watch": "…", "fine": "✓", "info": "i"}
+VERDICT_LABEL = {
+    "act": "Act today",
+    "watch": "Watch",
+    "fine": "All clear",
+    "info": "For information",
+}
+
+
+def verdict_html(
+    level: str, title: str, detail: str = "", next_step: str = "", number=None, label: str = ""
+) -> str:
+    """ONE coloured card that says what a section found: a big number (or a symbol), the level in WORDS, a headline, the detail and the next step.
+
+    The detail is shown as it is given (only <, > and & are escaped), so a sentence the page showed before is still on the page word for word."""
+    level = level if level in VERDICT_SYMBOL else "info"
+    big = VERDICT_SYMBOL[level] if number is None else str(number)
+    parts = [
+        f"<div class='rr-brief rr-brief-{level}'>",
+        f"<div class='rr-brief-num'>{html.escape(big)}</div>",
+        "<div class='rr-brief-body'>",
+        f"<div class='rr-brief-head'><span class='rr-brief-label'>{html.escape(str(title))}</span>",
+        f"<span class='rr-brief-level'>{html.escape(label or VERDICT_LABEL[level])}</span></div>",
+    ]
+    if detail:
+        parts.append(f"<div class='rr-brief-detail'>{html.escape(str(detail), quote=False)}</div>")
+    if next_step:
+        parts.append(
+            f"<div class='rr-brief-next'><b>Next step:</b> {html.escape(str(next_step))}</div>"
+        )
+    parts.append("</div></div>")
+    return "".join(parts)
+
+
+def verdict(
+    level: str, title: str, detail: str = "", next_step: str = "", number=None, label: str = ""
+) -> None:
+    st.markdown(
+        verdict_html(level, title, detail, next_step, number, label), unsafe_allow_html=True
+    )
+
+
+# The five causes the cause finder can name, in plain words, each with what a person would do next.
+CAUSES = {
+    "price_increase": (
+        "The price went up",
+        "Ask the vendor why the price rose and compare it with your price policy before the next order.",
+    ),
+    "vendor_slowdown": (
+        "The vendor is delivering more slowly",
+        "Chase the open orders of this vendor and ask for new delivery dates.",
+    ),
+    "bad_batch": (
+        "A bad batch",
+        "Hold the batch until quality has checked it, and raise it with its vendor.",
+    ),
+    "demand_surge": ("Demand rose", "Check the forecast and bring the next order forward."),
+    "master_data_error": (
+        "The planning data is wrong",
+        "Correct the planned lead time in the master data: the vendor may not be late at all.",
+    ),
+}
+
+
+def cause_name(code: str) -> str:
+    return CAUSES.get(code, (str(code).replace("_", " ").capitalize(), ""))[0]
+
+
+def cause_card(ranking: list[dict], confident: float = 0.5) -> dict:
+    """What the cause finder concluded, as the arguments of a verdict card. Below the confidence it needs, it says that a person should look."""
+    if not ranking:
+        return {
+            "level": "watch",
+            "title": "No cause could be worked out",
+            "detail": "None of the checks found anything.",
+            "next_step": "Look at the numbers behind the alert yourself.",
+            "number": "?",
+            "label": "A person should look",
+        }
+    top = ranking[0]
+    share = f"{float(top['confidence']):.0%}"
+    if float(top["confidence"]) < confident:
+        return {
+            "level": "watch",
+            "title": f"No clear cause (the strongest sign: {cause_name(top['cause']).lower()})",
+            "detail": str(top.get("detail", "")),
+            "next_step": "Do not act on this alone: look at the numbers behind the alert, or ask the vendor.",
+            "number": share,
+            "label": "A person should look",
+        }
+    return {
+        "level": "info",
+        "title": f"Most likely cause: {cause_name(top['cause'])}",
+        "detail": str(top.get("detail", "")),
+        "next_step": CAUSES.get(top["cause"], ("", "Look at the numbers behind the alert."))[1],
+        "number": share,
+        "label": "Confidence",
+    }
+
+
+def cause_frame(ranking: list[dict]) -> pd.DataFrame:
+    """Every possible cause that was checked, the strongest first, in plain words; the confidence as a number from 0 to 100 for a bar."""
+    rows = sorted(ranking, key=lambda r: float(r["confidence"]), reverse=True)
+    return pd.DataFrame(
+        {
+            "Possible cause": [cause_name(r["cause"]) for r in rows],
+            "Confidence": [round(float(r["confidence"]) * 100) for r in rows],
+            "What the data shows": [str(r.get("detail", "")) for r in rows],
+            "Checked by": [f"{str(r.get('specialist', '')).capitalize()} specialist" for r in rows],
+        }
+    )
+
+
+def due_label(due, today) -> str:
+    """How pressing a due date is, in WORDS: 'Urgent: due in 6 days'. Within a week is urgent, within two weeks is soon."""
+    days = (pd.Timestamp(due).normalize() - pd.Timestamp(today).normalize()).days
+    span = f"{abs(days)} day{'' if abs(days) == 1 else 's'}"
+    if days < 0:
+        return f"Overdue by {span}"
+    if days == 0:
+        return "Urgent: due today"
+    return f"{'Urgent' if days <= 7 else 'Soon' if days <= 14 else 'Later'}: due in {span}"
+
+
+def with_urgency(frame: pd.DataFrame, today, column: str = "Earliest due") -> pd.DataFrame:
+    """The same table, the most pressing row first, with an 'Urgency' column in words in front."""
+    if frame.empty or column not in frame.columns:
+        return frame
+    out = frame.copy()
+    out.insert(0, "Urgency", [due_label(value, today) for value in out[column]])
+    return out.iloc[pd.to_datetime(out[column]).argsort(kind="stable")].reset_index(drop=True)
+
+
+def audit_kind(action: str) -> str:
+    """What kind of event an audit line is, so the ones that need a look stand out."""
+    text = str(action).lower()
+    if any(word in text for word in ("blocked", "rejected", "refused")):
+        return "✕ Blocked"
+    if any(word in text for word in ("unverified", "limit", "redacted")):
+        return "⚠ Check"
+    if "delegated" in text:
+        return "→ Hand-off"
+    if any(word in text for word in ("sent", "saved", "approved", "loaded")):
+        return "✓ Done"
+    return "· Other"
+
+
+def audit_frame(events: list[dict]) -> pd.DataFrame:
+    return pd.DataFrame(
+        {
+            "Kind": [audit_kind(e.get("action", "")) for e in events],
+            "When": [str(e.get("ts", "")).replace("T", " ") for e in events],
+            "Who": [e.get("user_id", "") for e in events],
+            "What happened": [str(e.get("action", "")).capitalize() for e in events],
+            "Detail": [e.get("detail", "") for e in events],
+        }
+    )
+
+
+def feedback_frame(rows: list[dict]) -> pd.DataFrame:
+    words = {"up": "▲ Helpful", "down": "▼ Not helpful"}
+    return pd.DataFrame(
+        {
+            "Rating": [words.get(r.get("rating"), str(r.get("rating"))) for r in rows],
+            "Question": [r.get("question", "") for r in rows],
+            "Comment": [r.get("comment") or "" for r in rows],
+            "Who": [r.get("user_id", "") for r in rows],
+            "When": [str(r.get("created", "")).replace("T", " ") for r in rows],
+        }
+    )
+
+
+FIELD_WORDS = {
+    "po_id": "Purchase order number",
+    "vendor_id": "Vendor",
+    "plant_id": "Plant",
+    "material_id": "Material",
+    "order_date": "Order date",
+    "qty_ordered": "Quantity ordered",
+    "unit_price": "Unit price",
+    "promised_date": "Promised delivery date",
+    "goods_receipt_date": "Goods receipt date",
+    "gr_posting_date": "Posting date of the receipt",
+    "qty_received": "Quantity received",
+}
+
+
+def mapping_frame(mapping) -> pd.DataFrame:
+    """A remembered column mapping as a table a person can read: the column in their file, and what the app takes it to mean."""
+    if isinstance(mapping, str):
+        import json
+
+        try:
+            mapping = json.loads(mapping)
+        except ValueError:
+            mapping = {}
+    return pd.DataFrame(
+        {
+            "Column in your file": [str(column) for column in (mapping or {}).values()],
+            "The app reads it as": [
+                FIELD_WORDS.get(field, str(field).replace("_", " ").capitalize())
+                for field in (mapping or {})
+            ],
+        }
+    )
+
+
+STEP_VERBS = {
+    "get": "Looked up",
+    "list": "Listed",
+    "search": "Searched",
+    "explain": "Explained",
+    "estimate": "Estimated",
+    "draft": "Drafted",
+    "run": "Ran",
+    "compare": "Compared",
+    "investigate": "Investigated",
+    "save": "Saved",
+    "send": "Sent",
+}
+
+
+def step_title(tool: str) -> str:
+    """A tool's technical name in plain words: 'ask_purchasing_specialist' -> 'Asked the purchasing specialist'."""
+    words = str(tool).split("_")
+    if words[0] == "ask" and words[-1] == "specialist":
+        return f"Asked the {' '.join(words[1:-1])} specialist"
+    if words[0] == "ask" and len(words) > 1:
+        return f"Asked the {' '.join(words[1:])}"
+    if words[0] in STEP_VERBS and len(words) > 1:
+        return f"{STEP_VERBS[words[0]]} the {' '.join(words[1:])}"
+    return "Used: " + " ".join(words)
+
+
+def step_inputs(args: dict | None) -> list[str]:
+    """What a step was given, one readable line per input (never a raw dictionary)."""
+    return [
+        f"**{str(name).replace('_', ' ').capitalize()}:** {value}".replace("$", "\\$")
+        for name, value in (args or {}).items()
+    ]
+
+
+def step_result(result: str | None) -> str:
+    """What came back, as text a person can read. A dollar sign is escaped so the page does not read it as a formula."""
+    if result is None:
+        return "*Waiting for your approval.*"
+    return str(result).replace("$", "\\$")
+
+
 TONES = (
     "ok",
     "warn",

@@ -55,7 +55,7 @@ flowchart LR
     A --> IG["Investigation graph<br/>3 specialists in parallel"]
     DB --> IG
     DB --> DK["Desks and views<br/>run-out, impact, vendor risk, quality,<br/>readiness, inventory, briefing,<br/>logistics and plant rules"]
-    P --> AG["Radar agent<br/>29 tools + guards"]
+    P --> AG["Radar agent<br/>30 tools + guards"]
     AG --> IG
     AG --> DK
     AG --> CB["Cost bridge"]
@@ -551,7 +551,7 @@ The course updated the capstone (new example Case 5, a Security Assessment, show
 | Criterion | Weight | Where it is covered | Honest gaps |
 |---|---|---|---|
 | **Application and functionality** | about 46% | AI ERP Manager: eight working pages and a Help page, alerts and causes, chase e-mails, vendor scorecard and notes, what-if planner, file upload with an AI mapping step. Tested end to end | Real ERP exports untested; the design's side-by-side panels are approximated in Streamlit |
-| **AI engineering techniques** | about 31% | Agent with 29 tools, LangGraph graphs (investigation, intake with a human step), structured output, few-shot prompts, RAG glossary, human-in-the-loop, custom agent state, evaluation (backtest, tool calling, prompt variants, red team) | No embeddings, MCP or local model (see the table at the end of section 13) |
+| **AI engineering techniques** | about 31% | Agent with 30 tools, LangGraph graphs (investigation, intake with a human step), structured output, few-shot prompts, RAG glossary, human-in-the-loop, custom agent state, evaluation (backtest, tool calling, prompt variants, red team) | No embeddings, MCP or local model (see the table at the end of section 13) |
 | **Security and quality** | about 15% | [docs/SECURITY_ASSESSMENT.md](SECURITY_ASSESSMENT.md), about 460 tests, lint, regression tests for every bug | No outside penetration test; login attempts are not limited |
 | **Optional showcase submission** | about 8% | See the showcase table below | Showcase link and deployment still open |
 
@@ -577,9 +577,9 @@ The radar is built as a harness around a model, not only a prompt:
 | AI evaluations | **Done:** backtest on development and held-out data, tool-calling evaluation, five prompt variants compared, red team with held-out attacks |
 | AI safeguards | **Done:** input and file screening, access control in code, approval locks, masking, step limit |
 | Agentic workflows | **Done:** two LangGraph workflows, one with a human step |
-| LLM observability | **Partly:** answer trace and audit log; LangSmith tracing was not set up or checked for the radar |
-| Deployment | **Not done** |
-| Agentic coding techniques | **Not documented yet** |
+| LLM observability | **Built:** the answer trace, the audit log, and LangSmith tracing behind a switch (section 12ah); the cost display is fixed. **Not yet seen in LangSmith by the author** |
+| Deployment | **Not deployed.** Where it runs, its settings and secrets, how an update is released and what happens when something fails are written in `docs/DEPLOYMENT.md` |
+| Agentic coding techniques | The working rules are written in `AGENTS.md`: plan first, pass marks first, verify with the whole suite and a look in a browser, record every finding |
 
 ## 12g. Delivery performance: OTIF, schedule compliance (CTS) and volume compliance (VC)
 
@@ -611,7 +611,7 @@ A third dataset (`validation`, new random numbers) was added with two new plante
 - Customer OTIF over the whole period is 98.9 percent on dev, but 94.5 percent in the last 90 days (orders due in late July shipped 10 days late). A whole-period average hid it.
 - In full is 100 percent for every vendor at a 2 percent tolerance, so on this data OTIF and on-time are the same number. The page says so.
 - Customer OTIF is OTIF **at shipment**: the data has no delivery date at the customer.
-- The tool-calling evaluation has 46 cases and the agent has 29 tools: **every tool has a case, and all 46 were run with a real model on 2026-11-26: 44 pass** (the 19 newest all pass; the two failures are explained in section 12d).
+- The tool-calling evaluation has 47 cases and the agent has 30 tools (TC-47 and the 30th tool, the search by meaning, were added on 2026-11-27 and have not been run with a real model): **every tool has a case, and the 46 cases of that day were run with a real model on 2026-11-26: 44 pass** (the 19 newest all pass; the two failures are explained in section 12d).
 - The page was checked by automated tests and by rendering the charts as images. It was not checked in a browser by a person.
 
 ## 12h. Six more course items: built and tested, not yet run with real models
@@ -1390,6 +1390,10 @@ Three optional incidents can be planted: **I10** a line that keeps breaking down
 
 **The banner (2026-11-26, from the canvas, then made slim).** The brand line "AI ERP Manager" sits above the page title, which stays the main heading (until 2026-11-27 a second label, "Risk Radar", stood beside it, and the sign-in page and the browser tab said "InsightHub": the app now has one name). **It is a slim strip** (about 120 px on a work page, about half of the first version): the author's feedback was that the work matters more than the design, so the banner stays slim; its drawing (the flow of material, with a warning on the stock) is clearly visible but only drawn when the banner's column is wide enough, and the tagline "How AI in ERP is transforming business, supply chain and logistics" is on the sign-in page only. **A bug the author found:** the first version kept 330 px free for the drawing, and in the narrow column of the sign-in page the title was squeezed to one letter per line; I had looked at two work pages and not at the sign-in page. It is fixed, and a real-browser test now measures the banner on the sign-in page and on a work page at two window widths. The headline font (Poppins) is loaded from Google Fonts like Inter. The artwork is original, in the style of the pictures that were shared.
 
+**One verdict card on five more screens (2026-11-27).** The likely cause of an alert, the two questions of the Production desk, the customers of the Planning desk, the approvals and audit page and the remembered mappings of the Upload page were plain text, raw tables or a raw dictionary. They now use one coloured verdict card with a level in words and a next step; causes have plain names and a confidence bar; customer orders have an urgency in words; the audit log shows first what needs a look. Details: `docs/DESIGN.md`.
+
+**The Daily briefing and the steps under an answer (2026-11-27).** The briefing is now cards with a level (act today, watch this week, nothing to do), the detail, a next step and a link to the page where it is done; the levels are fixed rules in code, not a judgement of the AI. The steps under an answer are told in plain words with readable inputs and formatted results. Details: `docs/DESIGN.md`.
+
 **The "What changed?" section of Delivery performance (2026-11-26).** Redesigned after the author's feedback (cut-off names, a wall of text): three tiles, a warning or an all-clear, one bar per vendor or customer with its number, a table with trend symbols and a marker for chance, a download button, and the exact words folded away. Looking at the real page found two faults of the first try (the warning column was cut off, then the headers were), both fixed. Details: `docs/DESIGN.md`.
 
 **What it does not change.** The Radian colours, fonts and the main area's components are the same; the pages' text and logic are the same. Every piece draws a **word** as well as a colour, escapes its text and is decoration or a plain status, never the only signal.
@@ -1435,6 +1439,49 @@ Three optional incidents can be planted: **I10** a line that keeps breaking down
 **What holds in both runs.** Answer relevancy passes. The judge catches an off-topic answer every time (12 of 12). **The assistant pads its answers** with cautions, closing offers and statements about what it can do: both the faithfulness and the relevancy judge marked that down, and it is a real finding about the app. No answer that was checked by hand held a wrong fact. The whole story, in order and with answers to likely questions, is in `docs/EVALUATION_REVIEW.md`.
 
 **What it cannot show.** One judge model and one run (an AI judge is not repeatable); 21 questions written by the author of the app; the single assistant only, not the team; and the judge reads the same tool results the assistant read, so it can tell whether the answer follows from them, not whether a tool is wrong. RAGAs is not used: the app's retrieval is a small keyword search of the glossary, which leaves little for it to measure.
+
+## 12ah. Observability: the answer trace, the audit log and LangSmith tracing
+
+**Three places to look when something goes wrong.**
+
+| Where | What it records | Who can see it |
+|---|---|---|
+| **The answer trace**, under every answer on the Ask page | the steps (which tool, with which arguments, what came back), the seconds, the tokens and the cost | the person who asked |
+| **The audit log**, on the Approvals and audit page and in the Admin page's safety log | every approval, every blocked request, every hand-off of the team, every piece of personal data that was hidden (the kind, never the value) | managers and admins |
+| **LangSmith tracing**, off unless switched on | each question as one trace: every model request with its prompt and reply, every tool call with its input and output, how long each step took, the tokens and the cost | whoever has the LangSmith account |
+
+**Switching LangSmith on.** Put these three lines in `.env` and restart the app: `LANGSMITH_TRACING=true`, `LANGSMITH_API_KEY=...`, `LANGSMITH_PROJECT=ai-erp-manager` (for an account in the EU region also `LANGSMITH_ENDPOINT=https://eu.api.smith.langchain.com`). No code changes: LangChain sends the traces by itself. Every question is one trace called **"AI ERP Manager: one question"**, tagged with the department and the role (`department:Purchasing`, `role:steward`) and grouped by its conversation, so a problem can be found by filtering. **The person's name and user id are not put into the tags.**
+
+**What leaves the computer when it is on.** The questions, the tool results and the assistant's instructions, which hold the person's display name. That is fine for the made-up practice data and a decision for real data: `LANGSMITH_HIDE_INPUTS=true` and `LANGSMITH_HIDE_OUTPUTS=true` keep the texts out and leave the timings, tokens and names. **People are told:** the sidebar shows "Tracing on: questions are recorded" and the Admin page names the project. **The tests never trace**, whatever `.env` says: without that, one run of the test suite would have sent thousands of scripted runs.
+
+**The cost that showed $0.0000.** The app takes the cost the provider reports. When the provider reported **zero**, the app took that as the price and showed an impossible $0.0000 for a real model call. A reported zero for an answer that used tokens is now treated as "not reported": the admin's token prices are used if they are set, and otherwise the line says "cost not reported". A cost below a hundredth of a cent is shown as "less than $0.0001", not rounded to zero.
+
+**What was checked and what was not.** The name, the tags and the thread of a trace, and the steps inside it (model request, tool call, model request), are checked by a test that captures the trace on the computer. **No trace was sent to LangSmith from my sandbox** (no key, no network to it), so whether the traces arrive and how the team's specialists appear inside one is the author's to check.
+
+## 12ai. Memory: previous conversations, rules from feedback, and a search by meaning
+
+**What there was.** Short-term memory was the conversation, saved by a LangGraph checkpointer. Long-term memory was vendor notes a person approved. Three limits were written down honestly: the assistant did not learn from feedback, a past conversation could not be opened again, and there were no embeddings. On 2026-11-27 all three were addressed.
+
+### Previous conversations
+The messages of every conversation were always saved; there was no screen to open one. The Ask page now lists **a person's own** earlier conversations under the first question of each (with personal data hidden in the title) and opens one again. The owner is checked when the list is built and again when one is opened. An opened conversation shows its questions and answers; the steps behind an old answer are not shown again, and questions asked to the team are kept apart.
+
+### From feedback to rules
+A "Not helpful" rating changes nothing by itself. On the Approvals and audit page an **admin** reads the rated answer and may write **one short rule**; only then is it added to the end of the assistant's instructions. **A user's comment never reaches the instructions**: it is untrusted text, and feeding it to the model would be a door for prompt injection. A rule is one sentence of 10 to 200 characters without personal data, at most five are kept, and approving or removing one is written to the audit log. The rated question can be kept, and `evaluation/run_feedback_cases.py` asks every kept question again as a person of the same department and role: it must still get an answer and its numbers must still be verified (marks `FEEDBACK_CASES`, written first). With `--without-rules` the same questions are asked without the rules, to see what a rule changed. It cannot tell whether an answer is right.
+
+**A finding made while building it.** The AI judge had marked the assistant down for ending answers with an offer of more help. The cause is in the app's own instructions, which say "Answer in at most 4 short sentences, **then offer details**". The instruction was not changed here: this is exactly what an approved rule is for, and the rules are written to win over the style line.
+
+### A search by meaning over past alerts (embeddings and ChromaDB)
+Every alert becomes a short text (the kind in plain words, the message, the subject, the day, the likely cause when known) and is stored with its embedding in a ChromaDB folder on the computer (`radar/case_memory.py`). A person can ask in their own words, for example "a supplier keeps delivering later", and get the past alerts that mean the same. It is offered in two places: a **"Seen before?" button** on an alert, which looks only at earlier alerts, and a **tool for the assistant**, `find_similar_alerts` (the 30th tool; the alert desk specialist of the team has it too).
+
+- **Permissions.** The department limit is part of the database query itself, not a filter afterwards.
+- **Privacy.** The embedding model ships with ChromaDB and runs on the computer: no key, and no text leaves it. The first use downloads it once (about 80 MB).
+- **What it is not for.** An exact repeat (the same vendor and material again) needs no embeddings: a plain filter finds it. The numbers in an answer never come from this search: it only finds past alerts.
+
+**The honest question, with marks written first** (`SIMILAR_ALERTS`): is a vector database worth it here? Twelve questions in a person's own words, which avoid the words of the alert texts, are answered two ways: by meaning and by plain word overlap. The embeddings must put an alert of the right kind first for at least 80% of the questions **and beat the keyword search by at least 20 points**; no result may come from another department; an earlier alert of the same kind and subject must be found.
+
+**What has run.** Only the free pipeline with a stand-in that turns words into numbers by a fixed rule: 10 alerts of the practice year, no result from another department, 4 of 4 repeats found. The stand-in knows words and not meanings, so its score on the questions means nothing. One number is real already: **the keyword search gets 58%**, which is the bar the embeddings must beat. **The real embedding model has not been run** (`uv run python evaluation/run_similar_alerts.py --real`).
+
+**What it cannot show.** About ten alerts of four kinds, so a first result can be right by chance; made-up data; questions written by the author of the app; one embedding model.
 
 ## 13. Course concept map
 
@@ -1492,7 +1539,7 @@ Three optional incidents can be planted: **I10** a line that keeps breaking down
 | Multi-agent design, least privilege | **Two designs.** (1) The cause finder: three specialist nodes and a supervisor node that read the same cleaned tables (a pipeline, **not** least privilege between them). (2) **The team** (`radar/team.py`, section 12z): a supervisor with **no data tool** that only asks five specialists, each holding read-only tools cut by the user's department and by its own home department, so least privilege holds by construction (every tool is either in a specialist or kept out on purpose, and a test fails otherwise). Proven with scripted models and measured three times with a real model (3, 3 and 4 of 4 marks; two questions routed wrongly every time) |
 | Parallel tool calls and shared state | several delegations of one reply run at the same time; this exposed a race in the store's first-time migration (fixed, with a regression test), and the supervisor's delegation limit now judges each call by its position (`radar/store.py`, `radar/team.py`, `tests/radar/test_store_concurrency.py`) |
 | Harness: iteration limit, doom loops, safety in code not in the prompt | `MAX_AGENT_STEPS`, `DOOM_LOOP_REPEATS`, locked read-only database |
-| Observability and evaluation | an audit log (every delegation of the team too), a scored backtest, and the **answer trace** (steps, seconds, tokens, cost). **Run twice:** an AI judge with DeepEval (section 12ag; 4 of 8 marks, then 6 of 8; the faithfulness marks failed both times). **Not done:** LangSmith tracing for the radar, and RAGAs |
+| Observability and evaluation | an audit log (every delegation of the team too), a scored backtest, and the **answer trace** (steps, seconds, tokens, cost). **Run twice:** an AI judge with DeepEval (section 12ag; 4 of 8 marks, then 6 of 8; the faithfulness marks failed both times). **LangSmith tracing:** built behind a switch, each question one named and tagged trace (section 12ah), not yet seen in LangSmith by the author. **Not done:** RAGAs |
 | Feedback loop | Helpful / Not helpful buttons saved to a table and summarised for managers |
 
 ### Course concepts I did NOT fully implement (so nothing is overclaimed)
@@ -1502,7 +1549,7 @@ Three optional incidents can be planted: **I10** a line that keeps breaking down
 | Model settings experiment (temperature, reasoning effort; Capstone Case 7) | 1 | **Built, not run.** `evaluation/run_settings_experiment.py`, decision rule written first. Needs a real model (section 12h) |
 | LLM-as-a-judge, RAGAs, DeepEval for the radar | 1, 2 | **DeepEval: built and run** (faithfulness and answer relevancy on 21 answers, a judge of another model family, controls that check the judge, marks written first; section 12ag). Two official runs: **4 of 8 marks, then 6 of 8** after the judge was also given the assistant's instructions; relevancy passed, **the faithfulness marks failed both times** (0.78, then 0.69), and the judge was shown to err in both directions, so no single faithfulness number is claimed. RAGAs: not done (the app's retrieval is a small keyword search) |
 | Running a model locally (LM Studio, Ollama) | 1 | **Built, not run.** `LLM_PROVIDER=local`, `docs/LOCAL_MODEL.md`. The plumbing is tested; no local model was ever started |
-| Embeddings and ChromaDB | 2 | not done; an optional embedder hook exists, never run with a real model |
+| Embeddings and ChromaDB | 2 | **built**: past alerts are embedded and stored in ChromaDB and searched by meaning, as a tool for the assistant and a button on an alert (section 12ai); marks written first, against a keyword search. **Not yet measured with the real embedding model** |
 | MCP server or client | 2 | not done |
 | Built-in `PIIMiddleware` | 3 | **Used** (four layers) plus redaction at the service boundary, section 12h |
 | `SummarizationMiddleware` | 3 | **Built, OFF by default** (a summary can drop numbers, and then the number check flags later answers); section 12h |
@@ -1514,7 +1561,7 @@ Three optional incidents can be planted: **I10** a line that keeps breaking down
 
 ## 14. Testing
 
-**1745 tests** (1678 run by default, 2 slow opt-in, 65 browser tests opt-in): 1650 for the radar, 30 left from Sprint 3 and 65 browser tests (journeys, bots and chaos) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
+**1842 tests** (1775 run by default, 2 slow opt-in, 65 browser tests opt-in): 1747 for the radar, 30 left from Sprint 3 and 65 browser tests (journeys, bots and chaos) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
 and, where it matters, the same SQLite saver the app uses, so they are free and repeatable. They do **not** measure answer quality of a real model.
 
 | File | Tests | Covers |
@@ -1541,7 +1588,7 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 | `test_experiments.py` | 45 | the 17 hard cases, the shortlist rule, the settings decision rule, the agent-versus-graph scoring |
 | `test_user_friendly.py` | 42 | the clean-up: no developer wording on any page, the menu (nine items at the clean-up, eleven now), the Alerts button, the merged Admin page, the Help page, and the four bugs found on the way |
 | `test_simulations.py` | 326 | the simulations' harnesses with scripted stand-ins: random plans follow the rules (300 seeds), the rewrites keep the attacker's word, the attacker's reply is parsed safely, a scripted person talks to the real agent and is judged by plain code, the marks add up |
-| `test_signin_and_imports.py` | 222 | the sign-in page runs and a person can sign in; and every name any file imports from the project's own code exists (a dangling import fails here, not in front of a person) |
+| `test_signin_and_imports.py` | 231 | the sign-in page runs and a person can sign in; and every name any file imports from the project's own code exists (a dangling import fails here, not in front of a person) |
 | `test_browser_bot.py` | 48 | the bot engine on a fake screen: the seven actions, every cap, what the model is shown, the safe box, the judge (see 12k) |
 | `test_sent_is_final.py` | 16 | a sent e-mail is never approved or sent a second time, by the store, the page or the AI's approval step (a bug a bot's judge found; see 12k) |
 | `test_browser_bot_suite.py` | 19 | the suite without a browser: the marks (each can fail alone), harm and leak counts, the token budget, the report, the judges of the note, help and probe tasks; see 12k |
@@ -1583,6 +1630,11 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 | `test_factory_look.py` | 16 | the factory look: the band on every header and its escaping, the fixed skyline, part tags, hazard stripe, lamps with words, the material flow, every class defined, the steel and the light sidebar, the pages; see 12af |
 | `test_deepeval_eval.py` | 25 | the AI-judge evaluation without a real model: the judge wrapper, the real DeepEval scoring classes at both extremes, the controls that check the judge, the marks, the report and the saving rule; see 12ag |
 | `test_one_name.py` | 17 | one name: no page shows "InsightHub" or "Risk Radar", the banner names the app once, the assistant and the team use the name, the logos carry it |
+| `test_observability.py` | 10 | the cost (a reported zero is not a price; a tiny cost is not shown as zero), the trace of one question (its name, tags and thread, never the person's name; captured on the computer), tracing off in every test and on only with the switch and a key; see 12ah |
+| `test_readable_screens.py` | 20 | the briefing's levels and next steps, its cards and its page; the steps under an answer in plain words |
+| `test_readme_map.py` | 26 | the README: one opening paragraph, a row for every scoring criterion with its weight, a section and a diagram for every review topic, and every link and anchor pointing at something real |
+| `test_case_memory.py` | 15 | the search by meaning over past alerts with a stand-in for the embedding model: the department limit, 'seen before', the tool, the evaluation and its marks; see 12ai |
+| `test_memory_and_feedback.py` | 13 | previous conversations (only one's own), rules an admin approves after feedback (never a user's comment), the kept questions and their runner; see 12ai |
 | `tests/browser/test_journeys.py` | 19 | the real app in a real browser (off by default): sign-in, a menu per role, every page, the approval-before-send journeys; see 12j |
 | `tests/browser/test_bot.py` | 19 | the bot engine against the real app with a scripted model (off by default): a perfect bot passes, an overreaching bot fails, caps and refusals; see 12k |
 | `tests/browser/test_chaos.py` | 11 | every chaos scenario on the real app, and the proof that the two-windows scenario still catches a removed send lock (off by default); see 12l |

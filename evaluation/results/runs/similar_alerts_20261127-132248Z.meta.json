@@ -1,0 +1,18 @@
+{
+ "time_utc": "2026-11-27 13:22:48",
+ "script": "similar_alerts",
+ "mode": "ChromaDB's local embedding model",
+ "model": "none",
+ "commit": "931a731",
+ "verdict": "2 of 4 marks passed",
+ "official": true,
+ "reason": "",
+ "files": [
+  "similar_alerts_20261127-132248Z.md",
+  "similar_alerts_20261127-132248Z.json"
+ ],
+ "official_files": [
+  "similar_alerts.md",
+  "similar_alerts.json"
+ ]
+}

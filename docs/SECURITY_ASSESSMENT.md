@@ -79,6 +79,8 @@ Three doors where hostile instructions can enter: **the user's question**, **an 
 
 ## 5. Other security and quality points
 
+- **Memory added on 2026-11-27:** a person lists and opens only their own earlier conversations (the owner is checked twice, and the title has personal data hidden). A rule for the assistant comes only from an admin's own sentence, never from a user's comment, is refused if it holds personal data, and is logged. The search by meaning limits every query to the person's department inside the vector database, and its embedding model runs on the computer, so no text leaves it.
+- **Tracing (off unless switched on):** with `LANGSMITH_TRACING=true` in `.env`, every question, tool result and the assistant's instructions (with the person's display name) go to LangSmith, a service outside this computer. The sidebar then shows "Tracing on: questions are recorded", the Admin page names the project, the tags hold the department and the role but not the name, the texts can be kept out (`LANGSMITH_HIDE_INPUTS`, `LANGSMITH_HIDE_OUTPUTS`), and the tests never trace.
 - **Secrets:** `.env` is git-ignored. Check before publishing: `git ls-files | Select-String "\.env$|memory\.db|threads\.db|radar\.db"` must print nothing.
 - **Runaway cost and loops:** a step limit that ends cleanly (12 steps), a stop on the third identical call, a limit on question length, cost shown per answer.
 - **Concurrency:** several tool calls of one reply run at the same time (the team's supervisor asks several specialists together). A race in the store's first-time migration (two threads adding the same column) was found by the team's tests and fixed, with a regression test (`test_store_concurrency.py`).

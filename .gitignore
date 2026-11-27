@@ -10,6 +10,8 @@ __pycache__/
 data/*.duckdb
 # Saved conversations, preferences and logs (personal, never commit)
 data/*.db
+# The vector database of the search by meaning (rebuilt from the alerts, never commit)
+data/alert_cases/
 
 # Backup copies of files (never commit)
 *.bak

@@ -6,8 +6,10 @@ views/radar_ask.py - Ask the radar: the AGENT. Every answer shows its steps; eve
 import streamlit as st  # the front-end library
 
 from app import memory  # the list of users (for admins), and the checkpointer
-from radar import config, desk, purchasing, service, store
+from app.costs import format_cost
+from radar import config, desk, privacy, purchasing, service, store
 from radar import page as radar_page
+from radar import ui as radar_ui
 from radar.agent import build_radar_agent
 from radar.team import build_team_agent
 
@@ -20,6 +22,40 @@ st.session_state.setdefault("radar_thread", memory.new_thread_id())  # one threa
 st.session_state.setdefault("radar_chat", [])  # the messages shown on screen
 st.session_state.setdefault("radar_pending", None)  # an email waiting for a decision
 
+# PREVIOUS CONVERSATIONS: a person can open one of THEIR OWN earlier conversations again (the messages are saved by the checkpointer).
+earlier = memory.list_conversations(user.user_id)
+with st.expander(f"Previous conversations ({len(earlier)})", icon=":material/history:"):
+    if not earlier:
+        st.caption(
+            "None yet. A conversation is kept from its first question, and only you can open yours."
+        )
+    else:
+        chosen = st.selectbox(
+            "Open one of your earlier conversations",
+            [c.thread_id for c in earlier],
+            format_func=lambda thread: next(
+                f"{c.updated_at[:10]} · {c.title}" for c in earlier if c.thread_id == thread
+            ),
+            key="radar_open_choice",
+        )
+        open_it, new_one, _ = st.columns([1, 1, 4])
+        pressed = open_it.button("Open", key="radar_open", icon=":material/folder_open:")
+        if pressed and memory.owns_conversation(
+            user.user_id, chosen
+        ):  # the ownership is checked again here: a person only ever opens their own
+            st.session_state.radar_thread = chosen
+            st.session_state.radar_chat = service.history(build_radar_agent(), chosen)
+            st.session_state.radar_pending = None
+            st.rerun()
+        if new_one.button("Start a new one", key="radar_new", icon=":material/add:"):
+            st.session_state.radar_thread = memory.new_thread_id()
+            st.session_state.radar_chat = []
+            st.session_state.radar_pending = None
+            st.rerun()
+        st.caption(
+            "An opened conversation shows the questions and answers; the steps behind an old answer are not shown again. Questions asked to the team are kept apart and are not listed here."
+        )
+
 
 def show_trace_and_feedback(index: int, message: dict) -> None:
     """Under an answer: seconds, tokens and cost, the steps behind it, and the Helpful / Not helpful buttons."""
@@ -29,7 +65,11 @@ def show_trace_and_feedback(index: int, message: dict) -> None:
     if message.get("tokens"):
         facts.append(f"{message['tokens']:,} tokens")
     if message.get("cost_usd") is not None:
-        facts.append(f"${message['cost_usd']:.4f}")
+        facts.append(format_cost(message["cost_usd"]))
+    elif message.get("tokens"):
+        facts.append(
+            format_cost(None)
+        )  # tokens were used but no cost is known: say so, do not show a zero
     if facts:
         st.caption(" · ".join(facts))
     steps = message.get("steps") or []
@@ -38,11 +78,14 @@ def show_trace_and_feedback(index: int, message: dict) -> None:
             f"How I got this answer ({len(steps)} step{'s' if len(steps) != 1 else ''})"
         ):
             for number, step in enumerate(steps, start=1):
-                st.markdown(f"**{number}. `{step['tool']}`** {step['args'] or ''}")
-                st.code(
-                    step["result"] if step["result"] is not None else "(waiting for approval)",
-                    language="text",
-                )
+                with st.container(border=True):
+                    st.markdown(
+                        f"**{number}. {radar_ui.step_title(step['tool'])}** &nbsp; `{step['tool']}`"
+                    )
+                    for line in radar_ui.step_inputs(step["args"]):
+                        st.markdown(line)
+                    st.caption("What came back")
+                    st.markdown(radar_ui.step_result(step["result"]))
     if message.get("rated"):
         st.caption(f"Thank you: you rated this answer '{message['rated']}'.")
         return
@@ -155,6 +198,10 @@ if question:
             thread = st.session_state.radar_thread + (
                 "-team" if use_team else ""
             )  # the team has its own conversation: its saved steps look different
+            if not use_team:  # remember the conversation under its first question, with personal data hidden, so its owner can open it again
+                memory.save_conversation(
+                    user.user_id, st.session_state.radar_thread, privacy.redact_text(question)[0]
+                )
             outcome = service.ask(agent, question, thread, ctx)
     except Exception as error:  # noqa: BLE001  a page must never crash on a model or network problem  # no API key, no internet ...
         outcome = {"answer": f"The AI service is not available: {error}", "pending_email": None}

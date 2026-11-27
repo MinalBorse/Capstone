@@ -87,7 +87,9 @@ def test_the_security_assessment_states_the_limits_of_the_redaction_and_the_trac
 # ---- the clean-up: a short README, an archive, and no document that points at code that is gone
 def test_the_readme_is_short_and_points_to_the_full_documentation():
     text = (ROOT / "README.md").read_text(encoding="utf-8")
-    assert len(text.splitlines()) <= 150, "the README should be a page, not a book"
+    # 150 lines until 2026-11-27. The author then asked for a README that maps every capstone criterion to where it is met, with a diagram
+    # for each review topic; the long results table moved to docs/RESULTS.md to keep it readable. It must still be a few pages, not a book.
+    assert len(text.splitlines()) <= 260, "the README should be a few pages, not a book"
     assert "docs/README_full.md" in text and "docs/SECURITY_ASSESSMENT.md" in text
     assert "Only two of the eleven pages use a language model" in text
     assert "not run with real models yet" in text.lower() or "Not run with real models yet" in text

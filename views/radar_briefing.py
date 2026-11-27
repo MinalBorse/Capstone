@@ -10,6 +10,7 @@ import streamlit as st  # the front-end library
 
 from radar import briefing, config, desk
 from radar import page as radar_page
+from radar import ui as radar_ui
 
 user, ctx = radar_page.start(
     "Daily briefing",
@@ -26,6 +27,72 @@ today = st.date_input(
 )
 as_of = pd.Timestamp(today)
 
+PAGE_FILES = {
+    "Purchasing desk": "views/radar_purchasing.py",
+    "Production desk": "views/radar_production.py",
+    "Planning desk": "views/radar_planning.py",
+    "Ask the radar": "views/radar_ask.py",
+}
+
+
+def link_to(name: str) -> None:
+    """A link to the page where the next step is done."""
+    if not name:
+        return
+    try:
+        st.page_link(PAGE_FILES[name], label=f"Open: {name}", icon=":material/arrow_forward:")
+    except Exception:  # noqa: BLE001  the page is not in this person's menu (or this page runs alone in a test): name the page instead
+        st.caption(f"Where: {name}, in the menu on the left.")
+
+
 items = briefing.build(tables, as_of, ctx.department)
-st.text(briefing.briefing_as_text(items, as_of, ctx.department))
-st.dataframe(briefing.briefing_frame(items), hide_index=True, width="stretch")
+cards = briefing.cards(items, ctx.department)
+who = "all departments" if ctx.department == "All" else ctx.department
+st.subheader(f"Daily briefing for {who} on {as_of:%Y-%m-%d}")
+
+count = {
+    level: sum(1 for card in cards if card["level"] == level) for level in briefing.LEVEL_ORDER
+}
+radar_ui.kpi_tiles(
+    [
+        {
+            "label": "Act today",
+            "value": count["act"],
+            "caption": "something is already wrong, or a person is waiting",
+            "tone": "urgent" if count["act"] else "",
+        },
+        {"label": "Watch this week", "value": count["watch"], "caption": "a forecast or a ranking"},
+        {
+            "label": "Nothing to do",
+            "value": count["fine"],
+            "caption": "checked, and clear",
+            "tone": "good" if count["fine"] else "",
+        },
+    ]
+)
+if count["act"]:
+    st.warning(
+        f"{count['act']} of the {len(cards)} lines need a decision today. They come first below, each with its next step.",
+        icon=":material/warning:",
+    )
+else:
+    st.success("Nothing needs a decision today.", icon=":material/check_circle:")
+
+for level in briefing.LEVEL_ORDER:
+    group = [card for card in cards if card["level"] == level]
+    if not group:
+        continue
+    st.markdown(f"#### {briefing.LEVEL_WORDS[level]}")
+    for card in group:
+        st.markdown(radar_ui.briefing_card_html(card), unsafe_allow_html=True)
+        if level != "fine":
+            link_to(card["page"])
+
+with st.expander("The same in words (what the assistant reads)", icon=":material/notes:"):
+    st.text(briefing.briefing_as_text(items, as_of, ctx.department))
+with st.expander("As a table", icon=":material/table_rows:"):
+    st.dataframe(briefing.briefing_frame(items), hide_index=True, width="stretch")
+st.caption(
+    "The levels are fixed rules, not a judgement of the AI: 'Act today' when something has already gone wrong or a person is waiting; "
+    "'Watch this week' when it is a forecast or a ranking. A briefing tells you where to look first; it decides nothing."
+)

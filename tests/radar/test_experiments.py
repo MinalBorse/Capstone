@@ -164,7 +164,7 @@ def test_the_whole_pipeline_with_stand_in_models_picks_the_perfect_one():
         rows[0]["summary"]
     )
     assert (
-        rows[0]["summary"]["tiers"]["basic"]["cases"] == len(CASES) == 46
+        rows[0]["summary"]["tiers"]["basic"]["cases"] == len(CASES) == 47
         and rows[0]["summary"]["tiers"]["hard"]["cases"] == 17
     )
 
@@ -488,7 +488,7 @@ def test_the_report_says_that_nearly_every_case_crashing_means_a_setup_problem_a
     rows = short.evaluate_models({"MODEL_A": lambda case: Unreachable(replies=[])})
     summary = rows[0]["summary"]
     assert (
-        summary["errors"] == len(CASES) + len(HARD_CASES) - 1 == 62
+        summary["errors"] == len(CASES) + len(HARD_CASES) - 1 == 63
         and summary["tiers"]["basic"]["passed"] == 1
     )  # only the guard case passes: it never needs a model
     text = short.report(rows)

@@ -52,6 +52,10 @@ SCHEMA = """
             id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT, thread_id TEXT, question TEXT, answer TEXT, rating TEXT, comment TEXT, created TEXT);
         CREATE TABLE IF NOT EXISTS audit_log (
             id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, user_id TEXT, action TEXT, detail TEXT);
+        CREATE TABLE IF NOT EXISTS answer_rules (
+            id INTEGER PRIMARY KEY AUTOINCREMENT, rule TEXT, approved_by TEXT, created TEXT, feedback_id INTEGER);
+        CREATE TABLE IF NOT EXISTS regression_questions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT, question TEXT, department TEXT, role TEXT, added_by TEXT, created TEXT, feedback_id INTEGER);
     """
 TABLES = set(re.findall(r"CREATE TABLE IF NOT EXISTS (\w+)", SCHEMA))
 
@@ -493,3 +497,89 @@ def feedback_summary() -> dict:
     con.close()
     counts = {r["rating"]: r["n"] for r in rows}
     return {"up": counts.get("up", 0), "down": counts.get("down", 0)}
+
+
+# ---------------------------------------------------------------------------
+# FROM FEEDBACK TO RULES (2026-11-27). A "Not helpful" rating changes nothing by itself. An ADMIN reads it and may write ONE short
+# rule for the assistant; the rule is added to the assistant's instructions only after that approval. A comment of a user is
+# untrusted text, so it never reaches the instructions by itself. The rated question can join a test set that is asked again later.
+# ---------------------------------------------------------------------------
+MAX_ANSWER_RULES = (
+    5  # a long list of rules is followed worse, and each one must stay readable for a person
+)
+
+
+def list_answer_rules() -> list[dict]:
+    con = _connect()
+    rows = con.execute(
+        "SELECT id, rule, approved_by, created, feedback_id FROM answer_rules ORDER BY id"
+    ).fetchall()
+    con.close()
+    return [dict(r) for r in rows]
+
+
+def add_answer_rule(
+    rule: str, approved_by: str, feedback_id: int | None = None
+) -> tuple[bool, str]:
+    """Add one rule for the assistant, approved by an admin. Returns (was it added, what to tell the person)."""
+    text = " ".join(str(rule).split())  # one line
+    if not 10 <= len(text) <= 200:
+        return False, "A rule is one sentence of 10 to 200 characters."
+    if privacy.redact_text(text)[1]:
+        return False, "A rule must not hold personal data."
+    rules = list_answer_rules()
+    if any(r["rule"].lower() == text.lower() for r in rules):
+        return False, "This rule is already there."
+    if len(rules) >= MAX_ANSWER_RULES:
+        return (
+            False,
+            f"There are already {MAX_ANSWER_RULES} rules. Remove one first: a long list of rules is followed worse.",
+        )
+    con = _connect()
+    con.execute(
+        "INSERT INTO answer_rules (rule, approved_by, created, feedback_id) VALUES (?, ?, ?, ?)",
+        (text, approved_by, _now(), feedback_id),
+    )
+    con.commit()
+    con.close()
+    log_event(approved_by, "answer rule approved", text)
+    return True, "The rule is added. The assistant follows it from the next question on."
+
+
+def remove_answer_rule(rule_id: int, removed_by: str) -> None:
+    con = _connect()
+    row = con.execute("SELECT rule FROM answer_rules WHERE id = ?", (rule_id,)).fetchone()
+    con.execute("DELETE FROM answer_rules WHERE id = ?", (rule_id,))
+    con.commit()
+    con.close()
+    if row:
+        log_event(removed_by, "answer rule removed", row["rule"])
+
+
+def list_regression_questions() -> list[dict]:
+    con = _connect()
+    rows = con.execute(
+        "SELECT id, question, department, role, added_by, created, feedback_id FROM regression_questions ORDER BY id"
+    ).fetchall()
+    con.close()
+    return [dict(r) for r in rows]
+
+
+def add_regression_question(
+    question: str, department: str, role: str, added_by: str, feedback_id: int | None = None
+) -> bool:
+    """Keep a question that a person rated, so it is asked again after a change. Personal data is hidden; the same question is kept once."""
+    text = privacy.redact_text(" ".join(str(question).split()))[0]
+    if not text or any(
+        q["question"].lower() == text.lower() and q["department"] == department
+        for q in list_regression_questions()
+    ):
+        return False
+    con = _connect()
+    con.execute(
+        "INSERT INTO regression_questions (question, department, role, added_by, created, feedback_id) VALUES (?, ?, ?, ?, ?, ?)",
+        (text, department, role, added_by, _now(), feedback_id),
+    )
+    con.commit()
+    con.close()
+    return True

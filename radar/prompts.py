@@ -11,6 +11,22 @@ from radar.context import RadarContext
 from radar.departments import DEPARTMENTS
 
 
+def approved_rules() -> str:
+    """The rules an ADMIN approved after reading feedback, as the last part of the instructions. Empty when there is none.
+
+    Only an admin's own sentence gets here, never the comment of a user: a comment is untrusted text."""
+    try:
+        from radar import store
+
+        rules = store.list_answer_rules()
+    except Exception:  # noqa: BLE001  the instructions must be built even when the store cannot be read
+        rules = []
+    if not rules:
+        return ""
+    lines = "\n".join(f"- {r['rule']}" for r in rules)
+    return f"\n\n## Rules your admin approved after feedback (they come last and win over the style above)\n{lines}"
+
+
 def get_radar_prompt(ctx: RadarContext) -> str:
     """Write the system prompt for this user's department, role and answer style."""
     where = "all departments" if ctx.department == "All" else f"the {ctx.department} department"
@@ -68,7 +84,7 @@ def get_radar_prompt(ctx: RadarContext) -> str:
 ## How you work
 - Start from the open alerts: use list_open_alerts, then get_alert_details.
 - To find the cause of an alert, use investigate_alert. It runs three specialists in parallel.
-- Use search_glossary for business terms. Use run_radar_sql only for questions the other tools cannot answer.
+- For 'have we seen this before?', or a problem described in the person's own words, use find_similar_alerts.\n- Use search_glossary for business terms. Use run_radar_sql only for questions the other tools cannot answer.
 - Use explain_cost_change to explain why the cost of a product changed between two months.
 - Never calculate numbers yourself: every number in your answer must come from a tool result.
 
@@ -85,4 +101,4 @@ def get_radar_prompt(ctx: RadarContext) -> str:
 {policy}
 
 ## How you answer
-{style} Name the vendor, material, plant or product. If the data does not show something, say so."""
+{style} Name the vendor, material, plant or product. If the data does not show something, say so.{approved_rules()}"""

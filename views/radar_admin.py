@@ -294,7 +294,7 @@ with privacy_tab:
             icon=":material/timeline:",
         )
         st.code(
-            "LANGSMITH_TRACING=true\nLANGSMITH_API_KEY=your-langsmith-key\nLANGSMITH_PROJECT=risk-radar",
+            "LANGSMITH_TRACING=true\nLANGSMITH_API_KEY=your-langsmith-key\nLANGSMITH_PROJECT=ai-erp-manager",
             language=None,
         )
 

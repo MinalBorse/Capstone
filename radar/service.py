@@ -45,17 +45,48 @@ def steps_per_loop(agent) -> int:
     return hooks + 2  # plus the model node and the tool node
 
 
-def _config(thread_id: str, agent=None) -> dict:
+TRACE_NAME = "AI ERP Manager: one question"  # what a run is called in LangSmith
+
+
+def _config(thread_id: str, agent=None, ctx=None) -> dict:
     """The run settings: which conversation, and a hard step limit (Part 5: iteration limit).
 
     The limit allows MAX_AGENT_STEPS // 2 loops, however many middleware nodes each loop
-    passes through.
+    passes through. With a person's context, the run also gets a NAME, TAGS and a THREAD for
+    the trace (LangSmith, when it is switched on): the department and the role, never the
+    person's name or user id.
     """
     per_loop = DEFAULT_STEPS_PER_LOOP if agent is None else steps_per_loop(agent)
-    return {
+    config = {
         "configurable": {"thread_id": thread_id},
         "recursion_limit": (MAX_AGENT_STEPS // 2) * per_loop + 1,
     }
+    if ctx is not None:
+        config["run_name"] = TRACE_NAME
+        config["tags"] = ["ai-erp-manager", f"department:{ctx.department}", f"role:{ctx.role}"]
+        config["metadata"] = {
+            "thread_id": thread_id,
+            "department": ctx.department,
+            "role": ctx.role,
+        }
+    return config
+
+
+def history(agent, thread_id: str) -> list[dict]:
+    """A saved conversation as the Ask page shows it: the questions and the answers, in order.
+
+    The tool calls and their results are left out: they are the steps behind an answer,
+    not part of the talk.
+    """
+    messages = agent.get_state(_config(thread_id)).values.get("messages", [])
+    chat = []
+    for message in messages:
+        text = str(message.content).strip()
+        if isinstance(message, HumanMessage) and text:
+            chat.append({"role": "user", "content": text})
+        elif isinstance(message, AIMessage) and text and not message.tool_calls:
+            chat.append({"role": "assistant", "content": text})
+    return chat
 
 
 MAX_RESULT_CHARS = 600  # a tool result is shortened to this many characters in the trace
@@ -68,7 +99,7 @@ STEP_LIMIT_MESSAGE = (
 def _invoke(agent, payload, thread_id: str, ctx: RadarContext) -> dict:
     """Run the agent. At the step limit, stop cleanly with a message and an audit entry."""
     try:
-        return agent.invoke(payload, config=_config(thread_id, agent), context=ctx)
+        return agent.invoke(payload, config=_config(thread_id, agent, ctx), context=ctx)
     except GraphRecursionError:
         store.log_event(ctx.user_id, "step limit reached", thread_id)  # audit trail
         messages = agent.get_state(_config(thread_id)).values.get("messages", [])

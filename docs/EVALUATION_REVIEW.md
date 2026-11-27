@@ -104,6 +104,10 @@ The same rule applied: marks first, failed marks kept, amendments written down.
 
 The app was given one name, AI ERP Manager, on 27 November 2026, after these evaluations. The assistant's instructions changed in the name only (three short phrases); nothing else in them changed. The evaluations were not re-run for the rename.
 
+### Added on 27 November, not yet measured with a real model
+
+A search by meaning over past alerts (embeddings in ChromaDB) with its marks written first: it must beat a plain keyword search, which already gets 58%, by 20 points. A runner that asks again the questions people rated. A 47th tool-selection case for the new tool. All three have run only with stand-ins.
+
 ### Not done
 
 The model shortlist and the model-settings experiment are built and not run. The first browser-bot suite has been played by one model only. No attacker has been aimed at the team. RAGAs is not used, because the app's retrieval is a small keyword search. The five-person user test has not been held.

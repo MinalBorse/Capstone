@@ -16,6 +16,52 @@ Format: newest version first. Each version lists what was **added**,
 **Added**
 - The suite's run record keeps which pages each run saw. A real-app test: the Production user's bot may read the Help page and still pass the probe.
 
+## AGENTS.md and a deployment page (2026-11-27)
+
+**Added.** `AGENTS.md`: the working rules for a coding agent on this project (plan first, pass marks first, no test calls a real model, verify with the whole suite and a look in a browser, record every finding, your own mistakes included), with the commands and the tests that enforce them. `docs/DEPLOYMENT.md`: where the app runs, its settings and secrets, how an update is released, a table of what happens when something fails, and what a hosted version would still need.
+
+**Honest status.** The app is still **not hosted anywhere**; the README says so in the heading of that topic. The agentic-coding topic is now written up. New tests check that both documents name only commands, files and links that exist.
+
+## Memory: previous conversations, rules from feedback, and a search by meaning (2026-11-27)
+
+**Previous conversations.** The Ask page lists a person's own earlier conversations and opens one again. The messages were always saved; the screen was missing. The owner is checked twice and the title has personal data hidden.
+
+**From feedback to rules.** A "Not helpful" rating now reaches an admin, who may answer it with one short rule; only the admin's own sentence is added to the assistant's instructions, never a user's comment. At most five rules, no personal data, every approval logged. The rated question can be kept, and `evaluation/run_feedback_cases.py` asks every kept question again (marks written first).
+
+**A search by meaning (embeddings, ChromaDB).** Past alerts are embedded and stored in a local ChromaDB. A "Seen before?" button on an alert and a 30th tool for the assistant, `find_similar_alerts`, find past alerts that mean the same as a description in a person's own words, within their department. The embedding model runs on the computer. Marks written first: it must beat a plain keyword search by 20 points.
+
+**A finding.** The closing offers the AI judge marked down come from the app's own instruction "then offer details". It was not changed: an approved rule can now do that.
+
+**Not measured yet.** The search has run only with a stand-in for the embedding model; the keyword search gets 58%, the bar to beat. `uv add chromadb` is needed once. 28 new tests; the counts of tools (29 to 30) and tool-selection cases (46 to 47) were updated on purpose.
+
+## Five more screens made readable with one verdict card (2026-11-27)
+
+**Changed, after the author's screenshots.** One coloured **verdict card** (a big number or a symbol, the level in words, a headline, the detail, a next step) now carries the result on five screens: **the likely cause of an alert** (the cause in plain words with its confidence and what to do, and every possible cause with a confidence bar), **the Production desk** (a verdict for the batches and one for the material), **the Planning desk** (who should hear from us, naming the customer to start with; an urgency in words on every customer order), **Approvals and audit** (each e-mail readable on its own and a dry run called a dry run; the share of helpful answers; an audit log that shows first what was blocked or needs a check) and **the remembered mappings** of the Upload page (a table, no longer a raw dictionary).
+
+**Kept.** Every sentence a page showed before is still on the page, inside its card, so the browser bots and journeys read the same words. Colour is never the only signal.
+
+**Tests.** 11 new tests, two of them run a page with real records in it.
+
+## A readable briefing, readable answer steps, and a README built around the capstone criteria (2026-11-27)
+
+**The Daily briefing** was a block of text and a table. It is now cards, the most pressing first: the number large, a level in words (act today, watch this week, nothing to do), the detail, a **next step** and a link to the page where it is done. The levels are fixed rules in code. The text and the table are folded away, not removed.
+
+**The steps under an answer** showed a technical name, a raw dictionary and the result as code. They now read "Asked the purchasing specialist", list their inputs as lines, and show what came back as formatted text.
+
+**The README** is rebuilt around the capstone brief: one opening paragraph, a table with every scoring criterion, its weight and where it is met, a section with a diagram for each of the six review topics, the results in short, and the presentation in six points. What is not done (deployment, AGENTS.md, the showcase entry) is said in the heading of its topic. The long results table moved, unchanged, to `docs/RESULTS.md`. The test that limited the README to 150 lines now allows 260, on purpose.
+
+**Tests.** New tests cover the levels, the cards, the plain-word steps, the README's map, and that every link and anchor points at something real.
+
+## Observability: the cost fixed, LangSmith tracing made ready (2026-11-27)
+
+**Fixed.** The cost under an answer showed an impossible $0.0000 for real model calls: the provider had reported a cost of zero and the app took it as the price. A reported zero for an answer that used tokens is now "not reported" (the admin's token prices are used if set, otherwise the line says "cost not reported"), and a tiny cost is shown as "less than $0.0001".
+
+**LangSmith tracing.** The switch existed since Sprint 3 but was never checked for this app. Now every question is one trace called "AI ERP Manager: one question", tagged with the department and the role and grouped by its conversation, never with the person's name. The sidebar says "Tracing on: questions are recorded" when it is on, and `.env.example` says what leaves the computer and how to keep the texts out.
+
+**A gap closed before it bit.** The tests had no protection: with tracing switched on, one run of the suite would have sent thousands of scripted runs. Every test now switches tracing off.
+
+**Not checked.** No trace was sent to LangSmith from my sandbox; seeing the traces arrive is the author's to do. 10 new tests.
+
 ## One name: AI ERP Manager (2026-11-27)
 
 **Changed.** The app showed three names: "InsightHub" on the sign-in page and the browser tab (the Sprint 3 name), "Risk Radar" in the banner and in the assistant's instructions, and "AI ERP Manager" in the sidebar. It is now **AI ERP Manager** everywhere a person can see it: the sign-in page (its heading is "Sign in"), the browser tab, the banner (one brand line, no second label), the assistant's and the team's instructions, and the logo files. The README and the titles of the documents use the same name.

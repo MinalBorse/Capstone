@@ -24,6 +24,29 @@ def temporary_memory(tmp_path, monkeypatch):
     yield
 
 
+@pytest.fixture(autouse=True)
+def stand_in_embeddings(tmp_path, monkeypatch):
+    """A test never loads a real embedding model (it would be downloaded) and never writes into
+    the real vector database: a stand-in turns words into numbers, in a temporary folder."""
+    from radar import config as radar_config
+
+    monkeypatch.setattr(radar_config, "EMBEDDINGS", "stand-in")
+    monkeypatch.setattr(radar_config, "CASES_PATH", tmp_path / "alert_cases")
+    yield
+
+
+@pytest.fixture(autouse=True)
+def no_tracing(monkeypatch):
+    """A test must NEVER send a trace to LangSmith, whatever the .env of this computer says.
+
+    Without this, one run of the test suite would send thousands of scripted runs to the
+    tracing service (found on 2026-11-27, when tracing was set up for the radar).
+    """
+    monkeypatch.setenv("LANGSMITH_TRACING", "false")
+    monkeypatch.setenv("LANGCHAIN_TRACING_V2", "false")
+    yield
+
+
 @pytest.fixture
 def maria() -> UserContext:
     """A test user who exists in the temporary memory.db."""

@@ -54,6 +54,7 @@ SPECIALISTS = {
         "home": {"Purchasing", "Production", "Logistics"},
         "tools": {
             "list_open_alerts",
+            "find_similar_alerts",
             "get_alert_details",
             "investigate_alert",
             "search_glossary",
@@ -104,6 +105,7 @@ SPECIALISTS = {
 # what each tool answers, in words: the description of a specialist is built from the tools it REALLY holds for the user's department
 TOOL_BLURBS = {
     "list_open_alerts": "what is wrong right now",
+    "find_similar_alerts": "whether something like this was seen before",
     "get_alert_details": "the details of one alert",
     "investigate_alert": "the likely cause of one alert",
     "search_glossary": "what a term means",

@@ -455,3 +455,39 @@ DEEPEVAL = {
 # but the evidence grew about tenfold and the judge then MISSED support that is written in the tool result: one answer fell from 1.00 to 0.00 although every item the judge called unsupported
 # is in the tool result (checked by hand). So the two runs do not give one trustworthy faithfulness number; both stay on record. What holds in both: relevancy passes, the judge catches an
 # off-topic answer every time, and the assistant loses points for cautions, closing offers and statements about what it can do. No answer that was checked by hand held a wrong fact.
+
+
+# ---------------------------------------------------------------------------
+# SEARCH BY MEANING OVER PAST ALERTS (written 2026-11-27 12:43 UTC, BEFORE the search existed)
+# WHAT IT IS. The app's first use of EMBEDDINGS and a VECTOR DATABASE (ChromaDB). Every alert becomes a short text (what happened, to whom, the likely cause)
+# and is stored with its embedding. A person, or the assistant through a tool, can then ask in their OWN words ("a supplier keeps delivering later") and get
+# the past alerts that mean the same, although they share no words with them.
+# THE HONEST QUESTION: is a vector database worth it here? For an exact repeat (the same vendor and material again) a plain filter is enough. So the test is
+# the questions in a person's own words, in evaluation/similar_alert_queries.py, written before the search existed, each with the kind of alert it means.
+# A KEYWORD SEARCH (plain word overlap) answers the same questions, and the embeddings must beat it clearly, or the report says they are not worth their weight.
+# THE NUMBERS: asked as an admin over ALL alerts of the practice year, a question is RIGHT when the FIRST result is of the kind it means (the top 3 would be
+# too easy with so few alerts). Asked as each department, a result from ANOTHER department is a LEAK.
+# NOT COVERED: a small set of alerts (about ten in the practice year, four kinds), made-up data, questions written by the author of the app, one embedding
+# model (the local one that ships with ChromaDB). The scripted run uses a stand-in that turns words into numbers by a fixed rule: it measures nothing.
+SIMILAR_ALERTS = {
+    "min_first_result_right": 0.80,  # share of the questions whose FIRST result is of the kind the question means, with the real embedding model
+    "min_gain_over_keywords": 0.20,  # the embeddings must be at least this much better than the keyword search, or they are not worth it
+    "max_department_leaks": 0,  # a person never gets an alert of another department
+    "min_repeats_found": 0.90,  # for an alert with an earlier alert of the same kind and the same subject: that earlier one is in the top 3
+}
+
+
+# ---------------------------------------------------------------------------
+# THE QUESTIONS PEOPLE RATED, ASKED AGAIN (written 2026-11-27 12:58 UTC, BEFORE the runner existed)
+# WHAT IT IS. When an admin approves a rule after a "Not helpful" rating, the rated question can be kept (radar/store.py, regression_questions).
+# evaluation/run_feedback_cases.py asks every kept question again, as a person of the same department and role, and checks with plain code that
+# a change did not break it. This is how a rating becomes a test: the brief's "check that changes do not reduce quality on previously passing tasks".
+# THE NUMBERS. A question is ANSWERED when it gets an answer that is not an error and not the step-limit message. Its numbers are VERIFIED when the
+# app's own number check added no warning. REPORTED, WITHOUT A MARK: how many answers end with an offer of more help, with the approved rules and,
+# with --without-rules, without them, so the effect of a rule such as "do not end with an offer" can be seen.
+# NOT COVERED: whether an answer is RIGHT (no expected answer is stored with a rated question); a set that is as small as the number of ratings;
+# one model, one run.
+FEEDBACK_CASES = {
+    "min_answered": 1.0,  # every kept question must still get an answer
+    "min_numbers_verified": 0.9,  # share of the answers with no "these numbers were not found" warning
+}

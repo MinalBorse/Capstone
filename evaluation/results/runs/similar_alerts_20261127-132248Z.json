@@ -1,0 +1,130 @@
+{
+ "summary": {
+  "alerts": 10,
+  "questions": 12,
+  "first_result_right": 0.6666666666666666,
+  "keyword_right": 0.5833333333333334,
+  "gain_over_keywords": 0.08333333333333326,
+  "department_leaks": 0,
+  "repeats": 4,
+  "repeats_found": 1.0
+ },
+ "alerts": 10,
+ "questions": [
+  {
+   "question": "A supplier is taking longer and longer to deliver",
+   "means": "LEADTIME_DRIFT",
+   "by_meaning": "LEADTIME_DRIFT",
+   "by_words": "MASTER_DATA_LEADTIME_GAP",
+   "meaning_right": true,
+   "words_right": false
+  },
+  {
+   "question": "Shipments from one of our vendors keep arriving later than they used to",
+   "means": "LEADTIME_DRIFT",
+   "by_meaning": "LEADTIME_DRIFT",
+   "by_words": "LEADTIME_DRIFT",
+   "meaning_right": true,
+   "words_right": true
+  },
+  {
+   "question": "Goods we ordered show up more slowly every month",
+   "means": "LEADTIME_DRIFT",
+   "by_meaning": "LEADTIME_DRIFT",
+   "by_words": "LEADTIME_DRIFT",
+   "meaning_right": true,
+   "words_right": true
+  },
+  {
+   "question": "The system assumes a delivery duration that is far too short",
+   "means": "MASTER_DATA_LEADTIME_GAP",
+   "by_meaning": "LEADTIME_DRIFT",
+   "by_words": "STOCK_COVER_BREACH",
+   "meaning_right": false,
+   "words_right": false
+  },
+  {
+   "question": "Our settings say a few days but in reality it needs two weeks",
+   "means": "MASTER_DATA_LEADTIME_GAP",
+   "by_meaning": "MASTER_DATA_LEADTIME_GAP",
+   "by_words": "MASTER_DATA_LEADTIME_GAP",
+   "meaning_right": true,
+   "words_right": true
+  },
+  {
+   "question": "The figure entered in the planning data does not match what really happens",
+   "means": "MASTER_DATA_LEADTIME_GAP",
+   "by_meaning": "MASTER_DATA_LEADTIME_GAP",
+   "by_words": "MASTER_DATA_LEADTIME_GAP",
+   "meaning_right": true,
+   "words_right": true
+  },
+  {
+   "question": "We are about to run out of a part in the warehouse",
+   "means": "STOCK_COVER_BREACH",
+   "by_meaning": "SCRAP_SPIKE",
+   "by_words": "MASTER_DATA_LEADTIME_GAP",
+   "meaning_right": false,
+   "words_right": false
+  },
+  {
+   "question": "Inventory has dropped far under the buffer we keep",
+   "means": "STOCK_COVER_BREACH",
+   "by_meaning": "STOCK_COVER_BREACH",
+   "by_words": "STOCK_COVER_BREACH",
+   "meaning_right": true,
+   "words_right": true
+  },
+  {
+   "question": "There is hardly anything left on the shelf of one item",
+   "means": "STOCK_COVER_BREACH",
+   "by_meaning": "SCRAP_SPIKE",
+   "by_words": "STOCK_COVER_BREACH",
+   "meaning_right": false,
+   "words_right": true
+  },
+  {
+   "question": "Too many pieces of one product are being thrown away",
+   "means": "SCRAP_SPIKE",
+   "by_meaning": "SCRAP_SPIKE",
+   "by_words": "SCRAP_SPIKE",
+   "meaning_right": true,
+   "words_right": true
+  },
+  {
+   "question": "The reject rate of a finished item has jumped",
+   "means": "SCRAP_SPIKE",
+   "by_meaning": "MASTER_DATA_LEADTIME_GAP",
+   "by_words": "STOCK_COVER_BREACH",
+   "meaning_right": false,
+   "words_right": false
+  },
+  {
+   "question": "Waste in manufacturing is more than double the usual",
+   "means": "SCRAP_SPIKE",
+   "by_meaning": "SCRAP_SPIKE",
+   "by_words": "MASTER_DATA_LEADTIME_GAP",
+   "meaning_right": true,
+   "words_right": false
+  }
+ ],
+ "leaks": [],
+ "repeats": [
+  {
+   "alert": "LEADTIME_DRIFT:V04|R06:2026-02-18",
+   "found": true
+  },
+  {
+   "alert": "LEADTIME_DRIFT:V04|R06:2026-03-20",
+   "found": true
+  },
+  {
+   "alert": "LEADTIME_DRIFT:V04|R06:2026-04-19",
+   "found": true
+  },
+  {
+   "alert": "STOCK_COVER_BREACH:P1|R04:2026-04-26",
+   "found": true
+  }
+ ]
+}

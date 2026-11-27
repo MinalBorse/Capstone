@@ -113,6 +113,7 @@ def check_sql_access(query: str, department: str) -> str | None:
 # ---------------------------------------------------------------------------
 BASE_TOOLS = {
     "list_open_alerts",
+    "find_similar_alerts",
     "get_alert_details",
     "investigate_alert",
     "run_radar_sql",

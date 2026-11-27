@@ -11,7 +11,7 @@ import json  # evidence values that are lists or dictionaries
 import pandas as pd  # tables for display
 import streamlit as st  # the front-end library
 
-from radar import alert_check, config, store
+from radar import alert_check, case_memory, config, store
 from radar import investigation_graph as graph_module
 from radar import page as radar_page
 from radar import tools as radar_tools
@@ -112,10 +112,87 @@ else:
                 width="stretch",
             )
         if st.button(
+            "Seen before? Find similar past alerts",
+            help="A search by meaning over the earlier alerts of your department. It runs on this computer.",
+            icon=":material/history:",
+        ):
+            if not case_memory.available():
+                st.info(
+                    "The search by meaning is not installed on this computer. Ask your admin.",
+                    icon=":material/info:",
+                )
+            else:
+                try:
+                    everything = store.list_alerts()
+                    if case_memory.count() != len(everything):
+                        case_memory.rebuild(everything)
+                    earlier = case_memory.search(
+                        case_memory.case_text(alert),
+                        ctx.department,
+                        before=str(alert["first_detected"]),
+                        exclude_id=alert["alert_id"],
+                    )
+                except Exception as error:  # noqa: BLE001  the search needs a model on this computer: if it cannot load, say so
+                    earlier = None
+                    st.warning(
+                        f"The search by meaning could not run ({type(error).__name__}). The first use downloads the model and needs the internet once.",
+                        icon=":material/warning:",
+                    )
+                if earlier:
+                    radar_ui.verdict(
+                        "info",
+                        f"{'An earlier alert means' if len(earlier) == 1 else 'Earlier alerts mean'} the same",
+                        f"The closest: {earlier[0]['first_detected']}, {earlier[0]['message']}",
+                        "Open the earlier alert to see what its cause was.",
+                        number=len(earlier),
+                        label="Seen before",
+                    )
+                    st.dataframe(
+                        pd.DataFrame(
+                            [
+                                {
+                                    "First detected": hit["first_detected"],
+                                    "Alert": hit["message"],
+                                    "Applies to": hit["entity"],
+                                    "How close": round(hit["similarity"] * 100),
+                                }
+                                for hit in earlier
+                            ]
+                        ),
+                        hide_index=True,
+                        width="stretch",
+                        column_config={
+                            "How close": st.column_config.ProgressColumn(
+                                "How close", min_value=0, max_value=100, format="%d%%"
+                            )
+                        },
+                    )
+                    st.caption(
+                        "Found by meaning, not by matching words. It finds past cases; it proves nothing about a cause."
+                    )
+                elif earlier is not None:
+                    radar_ui.verdict(
+                        "fine",
+                        "Nothing like this was seen before",
+                        "No earlier alert of your department means the same.",
+                        label="New",
+                    )
+        if st.button(
             "Find the likely cause",
             help="Three specialists look at the data at the same time. No AI cost.",
         ):
             _, graph = radar_tools._investigator(str(config.EBIKE_DB_PATH))  # the cached graph
             run = graph_module.investigate(graph, alert)
-            st.write(run["summary"])
-            st.dataframe(pd.DataFrame(run["ranking"]), hide_index=True, width="stretch")
+            radar_ui.verdict(**radar_ui.cause_card(run["ranking"], graph_module.CONFIDENT))
+            st.caption("Every possible cause that was checked, the strongest first")
+            st.dataframe(
+                radar_ui.cause_frame(run["ranking"]),
+                hide_index=True,
+                width="stretch",
+                column_config={
+                    "Confidence": st.column_config.ProgressColumn(
+                        "Confidence", min_value=0, max_value=100, format="%d%%"
+                    )
+                },
+            )
+            st.caption(f"In the cause finder's own words: {run['summary']}")

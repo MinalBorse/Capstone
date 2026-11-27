@@ -33,7 +33,7 @@ import logging
 import streamlit as st
 
 from app import memory
-from app.config import ADMIN_PASSWORD, APP_NAME, ConfigError, get_api_key
+from app.config import ADMIN_PASSWORD, APP_NAME, ConfigError, get_api_key, langsmith_enabled
 from app.ui.components import status_pill
 from app.ui.session import current_user, sign_out
 from app.ui.styles import apply_styles
@@ -108,6 +108,8 @@ with st.sidebar:
         get_api_key()  # raises ConfigError if the key is missing
     except ConfigError:
         status_pill("AI service not set up: ask your admin", ok=False)
+    if langsmith_enabled():  # a person should know when their questions go to a tracing service
+        status_pill("Tracing on: questions are recorded", ok=False)
 
 # ---------------------------------------------------------------------------
 # 5. Run the page the user selected (it may add its own sidebar sections)

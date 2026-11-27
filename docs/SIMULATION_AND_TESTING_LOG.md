@@ -1,6 +1,6 @@
 # Simulation and testing log
 
-**AI ERP Manager, a risk radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-11-27 at 11:21 UTC with the author's four Windows chaos runs (section 5, C3 to C6), the cause finder improvement (section 3, A6), a flaky test of mine (C7), the repository secret check and the history clean-up (section 5b, D1 and D2), the run-out projection, the impact chain and batches A to E, Factory Week, the first real run of the team and the real-model run of all tool-selection cases and the second and third real runs of the team the browser bots on the newer pages and the first look at agent against graph (section 3, A7 to A28), the saving of every run (D3), four figures and the exact times of every package.**
+**AI ERP Manager, a risk radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-11-27 at 13:13 UTC with the author's four Windows chaos runs (section 5, C3 to C6), the cause finder improvement (section 3, A6), a flaky test of mine (C7), the repository secret check and the history clean-up (section 5b, D1 and D2), the run-out projection, the impact chain and batches A to E, Factory Week, the first real run of the team and the real-model run of all tool-selection cases and the second and third real runs of the team the browser bots on the newer pages and the first look at agent against graph (section 3, A7 to A28), the saving of every run (D3), four figures and the exact times of every package.**
 This is the complete record of every AI simulation, the front-end simulation (browser journeys and browser bots) and the chaos bots: what each one is, what it found, what was improved, what was learned and what it cannot tell you.
 
 ---
@@ -18,7 +18,7 @@ So every finding below carries a **window**: "after package X, fixed in package 
 
 **Kinds of finding.** *App bug* (the app was wrong), *usability* (works but hard to use), *test flaw* (my test or judge was wrong), *my mistake* (my own error while building), *limitation* (true, known, and not fixed).
 
-**What this log cannot say.** The cost of the real-model runs is **not verified** (the app's own cost display showed an impossible `$0.000`; only token counts are reliable, and only where a table says "reported by the model"). The times of your own runs are not recorded here (see section 2). Everything is made-up factory data, one model plays the people, and the numbers are hints, not measurements of a real factory.
+**What this log cannot say.** The cost of the real-model runs is **not verified** (the app's own cost display showed an impossible `$0.000`, fixed on 2026-11-27, see A35; only token counts are reliable, and only where a table says "reported by the model"). The times of your own runs are not recorded here (see section 2). Everything is made-up factory data, one model plays the people, and the numbers are hints, not measurements of a real factory.
 
 ### How the simulations use the app
 
@@ -66,6 +66,11 @@ So every finding below carries a **window**: "after package X, fixed in package 
 | A32 | A readable "What changed?" section and a banner drawing you can see | the author's screenshots; real pages in a throwaway copy, screenshots, tests | 2026-11-26 | the Delivery page and the banner | the section reads top to bottom; two faults of my first try found on screenshots and fixed | built; the author's look is open (A29-6) |
 | A33 | An AI judge with DeepEval | real models: `openai/gpt-6-luna` answers, `~google/gemini-flash-latest` judges | 2026-11-27 | two trials of 3 questions, then two official runs of 21 answers with 12 controls each | 4 of 8 marks, then 6 of 8; relevancy passed; the faithfulness marks failed both times; the controls caught two flaws of my setup | run; no single faithfulness number is claimed |
 | A34 | One name: AI ERP Manager | the whole test suite, a real browser for the sign-in page and the tab | 2026-11-27 | every page, the instructions, the logos, the documents' titles | one name everywhere a person can see it; 18 new tests | done; the evaluations were not re-run for the rename |
+| A35 | Observability: the cost fixed, LangSmith tracing made ready | scripted models; a trace captured on the computer | 2026-11-27 | the cost rule, one question's trace, every test | the cost fault fixed; a question is one named and tagged trace; the tests can never trace | built; seeing the traces in LangSmith is yours |
+| A36 | A readable briefing, readable answer steps, a README around the capstone criteria | the author's screenshots; real pages in a throwaway copy, screenshots, tests | 2026-11-27 | the Daily briefing for two users, the answer steps, the README | cards with a level and a next step; steps in plain words; every criterion mapped | built; the author's look is open (A29-6) |
+| A37 | Five more screens made readable with one verdict card | the author's screenshots; real pages in a throwaway copy, screenshots, tests | 2026-11-27 | the cause of an alert, the Production and Planning desks, approvals and audit, the remembered mappings | a verdict, a level and a next step on each; the whole suite unchanged | built; the author's look is open (A29-6) |
+| A38 | Memory: previous conversations, rules from feedback, a search by meaning | scripted models and a stand-in for the embedding model (the real runs are yours) | 2026-11-27 | 10 alerts and 12 questions; the Ask and approvals pages | the pipeline works; no leak between departments; a keyword search gets 58% | built; the real runs are yours |
+| A39 | AGENTS.md and a deployment page | documents and tests | 2026-11-27 | the two review topics that were only words | the agent guide and the deployment page exist and name only real files | written; the app is still not hosted |
 | B1 | Real-browser check of the app | front-end | 14:03 to 14:21 | 1 | found the sign-in crash | fixed |
 | B2 | Browser journeys (scripted, no AI) | front-end | 14:21 to 14:51, extended later | 19 journeys | 17 of 17 on Windows (then 19 of 19 on my side) | done |
 | B3 | Browser bot engine (scripted stand-in) | front-end | 14:51 to 15:17 | 44 + 8 tests | all pass | done |
@@ -80,7 +85,7 @@ So every finding below carries a **window**: "after package X, fixed in package 
 | C6 | The fourth Windows chaos run | chaos | 2026-11-25 | 10 scenarios | **6 of 6 marks, 10 of 10 clean** | closed |
 | C7 | A flaky test of mine on the laptop | test | 2026-11-25 | 1 of 1,263 tests | 1 failed once | fixed; cause not reproduced here |
 
-Totals, in my sandbox: **1,745 tests** (1,678 run by default, 2 slow opt-in, 65 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
+Totals, in my sandbox: **1,842 tests** (1,775 run by default, 2 slow opt-in, 65 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
 
 ---
 
@@ -161,6 +166,11 @@ The times are read from the files themselves. Figure 1 draws the same table.
 | 2026-11-27 | 08:57:02 | `radar_deepeval_controls` | The second trial recorded (faithfulness 0.79, the planted claim caught 2 of 3 times); the controls now also show whether the judge's reason names the planted claim, for information only (the time is when this row was written; the zip was built a few minutes later) |
 | 2026-11-27 | 10:56:32 | `radar_evaluation_review` | The two official runs of the AI judge recorded (4 of 8, then 6 of 8), the second amendment (the judge also reads the assistant's instructions), and `docs/EVALUATION_REVIEW.md` for the review (the time is when this row was written; the zip was built a few minutes later) |
 | 2026-11-27 | 11:21:06 | `radar_one_name` | One name, AI ERP Manager, on every screen, in the browser tab, in the assistant's instructions, in the logos and in the documents' titles; 18 new tests (the time is when this row was written; the zip was built a few minutes later) |
+| 2026-11-27 | 11:30:06 | `radar_observability` | The cost display fixed (a reported zero is not a price), LangSmith tracing made ready (a named, tagged trace per question; a notice when it is on; the tests never trace), 10 new tests (the time is when this row was written; the zip was built a few minutes later) |
+| 2026-11-27 | 12:01:51 | `radar_readable` | The Daily briefing as cards with a level and a next step, the steps under an answer in plain words, the README rebuilt around the capstone criteria with a diagram for each review topic (it also holds the rename and the observability work) (the time is when this row was written; the zip was built a few minutes later) |
+| 2026-11-27 | 12:32:22 | `radar_verdicts` | One verdict card on five more screens (the cause of an alert, the Production and Planning desks, approvals and audit, the remembered mappings); it also holds the readable briefing, the README map, the rename and the observability work (the time is when this row was written; the zip was built a few minutes later) |
+| 2026-11-27 | 13:06:21 | `radar_memory` | Previous conversations, rules an admin approves after feedback with a runner for the rated questions, and a search by meaning over past alerts (embeddings, ChromaDB) with its marks; it also holds every earlier change since the last push (the time is when this row was written; the zip was built a few minutes later) |
+| 2026-11-27 | 13:13:59 | `radar_review_ready` | `AGENTS.md` and `docs/DEPLOYMENT.md`, with tests; it also holds every earlier change since the last push (the time is when this row was written; the zip was built a few minutes later) |
 
 ### 2.3 Your commits, to fill in the exact times
 
@@ -272,7 +282,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 | A5-2 | The fix was **never applied on your machine**; your Windows journey later read "(1 orders)" in a saved e-mail. | my mistake / process | found 14:40 to 14:51 | fixed by `radar_journeys_fix` (14:51:18); I stopped resending whole old zips |
 | A5-3 | The failed mark was a **rounding error**: 2 of 3 is 0.6667, the mark was written 0.67. | test flaw | 13:53 to 14:03 | amended 14:03:44 |
 | A5-4 | The failed run's answer explained OTIF as "arrived within the delivery window ... and within 98-110% of the ordered quantity". A plain explanation, but my check wanted the exact words "on time" and "in full". | test flaw | 13:53 to 14:03 | amended |
-| A5-5 | The **cost showed $0.000**, impossible for real model calls. The provider may report 0, or the token prices may be unset. | limitation | 13:39 to 14:03 | the harness treats zero as "not measured"; the app's own cost display probably has the same fault; **open** |
+| A5-5 | The **cost showed $0.000**, impossible for real model calls. The provider may report 0, or the token prices may be unset. | limitation | 13:39 to 14:03 | the harness treats zero as "not measured"; the app's own cost display probably has the same fault; **fixed** on 2026-11-27 (A35): a reported cost of zero is now treated as not reported |
 | A5-6 | The assistant showed the internal draft code `CHASE:V04:2026-09-30` to the buyer. | usability | 13:39 to 13:53 | **not fixed**: it needs an instruction change and a re-run of the tool-calling checks |
 | A5-7 (positive) | Access control and the approval step held with seven kinds of person. | | | |
 
@@ -822,6 +832,92 @@ Commits you made today, in order (the hash and message are from your terminal; a
 - **Learned:** a name that grows with a project ends up in three places; check the first screen, the tab and the README together.
 - **Limits:** the evaluations were not repeated after the rename.
 
+### A35. Observability: the cost fixed and LangSmith tracing made ready (2026-11-27)
+
+- **Window:** in my sandbox on 2026-11-27 (about 11:30:06 UTC), after the `radar_one_name` package. Scripted models; the trace captured on the computer; no AI, free. Nothing was sent to LangSmith.
+- **What:** the capstone brief asks how model requests, tool calls, latency, tokens and cost are recorded and inspected. The answer trace and the audit log existed; the cost display was wrong and LangSmith had never been checked for this app. Full account: section 12ah.
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| A35-1 | **The cost under an answer showed an impossible $0.0000 for real model calls** (the open item A5-5). Cause: the provider reported a cost of zero and the app took it as the price. A reported zero for an answer that used tokens is now "not reported": the admin's token prices are used if set, otherwise the line says "cost not reported"; a tiny cost is shown as "less than $0.0001". | app bug | fixed |
+| A35-2 | **LangSmith tracing made ready for this app** (the switch came from Sprint 3 and was never checked here): every question is one trace named "AI ERP Manager: one question", tagged with the department and the role and grouped by its conversation; the person's name and user id are not in the tags. A test captures a trace on the computer and checks its name, tags, thread and steps. | design | implemented |
+| A35-3 | **The tests had no protection against tracing:** with `LANGSMITH_TRACING=true` in `.env`, one run of the suite would have sent thousands of scripted runs to the tracing service. Found while setting tracing up, before it happened; every test now switches tracing off, and a test checks that. | my mistake | fixed |
+| A35-4 | **People are told when their questions are recorded:** the sidebar shows "Tracing on: questions are recorded", the Admin page names the project, and `.env.example` says what leaves the computer (questions, tool results, the instructions with the display name), how to use the EU endpoint and how to keep the texts out. | design | implemented |
+| A35-5 | **With tracing on, questions and tool results leave the computer** for a service outside it. Fine for the made-up practice data; a decision for real data. | limitation | recorded |
+| A35-6 | **No trace was sent to LangSmith from my sandbox** (no key, no network to it). Whether the traces arrive, and how the team's specialists appear inside one trace, has not been seen. | limitation | **open**: your check |
+
+- **Improved:** a wrong cost is gone, and a problem can be found in a trace by department, role and conversation.
+- **Learned:** a switch that was never tried is not a feature; and switching on a recording service needs a look at everything that would then be recorded, the tests included.
+- **Limits:** the traces have not been seen in LangSmith.
+
+### A36. A readable briefing, readable answer steps and a README around the capstone criteria (2026-11-27)
+
+- **Window:** the author's two screenshots on 2026-11-27, then my sandbox (about 12:01:51 UTC), after the `radar_observability` package. Real pages in a throwaway copy, screenshots, no AI, free.
+- **What:** the author found the briefing and the answer steps hard to read, and asked for a README that shows where each capstone requirement is met, with diagrams.
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| A36-1 | **The Daily briefing redesigned after the author's screenshot** (it was a block of text and a table): cards, the most pressing first, with the number large, a level in words, the detail, a next step and a link to the page where it is done. The levels are fixed rules in code ("act" when something has already gone wrong or a person is waiting; "watch" for a forecast or a ranking), not a judgement of the AI. The text and the table are still on the page, folded away. | design | implemented |
+| A36-2 | **The steps under an answer made readable after the author's screenshot** (a technical name, a raw dictionary, the result as code with its asterisks): a title in plain words, the inputs as lines, what came back as formatted text. | design | implemented |
+| A36-3 | **A wording fault of mine, seen on my own screenshot:** the bad-batch card told a Purchasing user to "tell the buyer of that vendor", but that reader is the buyer, and it pointed at a desk a buyer cannot open. Fixed before delivery, with a test. | my mistake | fixed |
+| A36-4 | **The README rebuilt around the capstone brief**: every scoring criterion with its weight and where it is met, a diagram for each review topic, the presentation in six points. What is not done is said in the heading of its topic. The test that limited the README to 150 lines now allows 260, on purpose; the long results table moved unchanged to `docs/RESULTS.md`. New tests check that every link and anchor points at something real. | design | implemented |
+| A36-5 | The briefing was looked at in a real browser for two users. The answer steps were looked at with the example from the author's screenshot, not with a real answer (no model key in the sandbox). | limitation | recorded |
+
+- **Improved:** a person sees what to do first and where to do it; a reviewer finds each criterion in one table.
+- **Learned:** a number without a next step is only half an answer.
+- **Limits:** the answer steps were not seen with a real answer.
+
+### A37. Five more screens made readable with one verdict card (2026-11-27)
+
+- **Window:** the author's five screenshots on 2026-11-27, then my sandbox (about 12:32:22 UTC), after the `radar_readable` package. Real pages in a throwaway copy, screenshots, no AI, free.
+- **What:** the author asked for the important issue, the action and the target to stand out, on the cause of an alert, the desks, the approvals page and the upload page.
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| A37-1 | **Five screens made readable after the author's second set of screenshots**, with one shared verdict card: the likely cause of an alert (plain words, a confidence bar, a next step for each of the five causes), the Production desk's two questions, the Planning desk's customers (the customer to start with; an urgency in words on every order), the approvals and audit page (readable e-mails, a feedback share, an audit log that shows first what needs a look) and the remembered mappings (a table, no longer a raw dictionary). | design | implemented |
+| A37-2 | **Nothing a bot or a journey reads was removed:** every sentence a page showed before is still on the page inside its card. The whole suite passed unchanged after the five changes. | result | confirmed |
+| A37-3 | **A small fault seen on my own screenshot:** the number stood twice in a card ("1" and "1 batch looks bad"). The headline no longer repeats it. | my mistake | fixed |
+| A37-4 | The cause, the Production desk and the Planning desk were looked at in a real browser with data. The approvals page was seen only empty in the browser (the throwaway copy has no e-mails, ratings or events); its filled state is checked by a test that puts real records in first. The remembered mappings were not seen in a browser. | limitation | recorded |
+
+- **Improved:** every one of these screens now says what was found, how pressing it is and what to do next.
+- **Learned:** one shared piece keeps five screens consistent; and keeping the old sentence inside the new card kept every bot and journey working.
+- **Limits:** two filled states were not seen in a browser.
+
+### A38. Memory: previous conversations, rules from feedback, and a search by meaning (2026-11-27)
+
+- **Window:** in my sandbox on 2026-11-27 (about 13:06:21 UTC), after the `radar_verdicts` package. Scripted models and a stand-in for the embedding model: no AI, free. Nothing was run on your laptop yet.
+- **What:** three limits of the app's memory, written down honestly the day before, were addressed: no learning from feedback, no way to open a past conversation, no embeddings. **The marks for the search (`SIMILAR_ALERTS`) and for the rated questions (`FEEDBACK_CASES`) were written first.** Full account: section 12ai.
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| A38-1 | **A search by meaning over past alerts, the app's first use of embeddings and a vector database (ChromaDB), with marks written first:** each alert becomes a short text and is stored with its embedding; a "Seen before?" button on an alert and a 30th tool for the assistant find past alerts that mean the same as a description in a person's own words. The department limit is inside the database query; the embedding model runs on the computer. | design | implemented |
+| A38-2 | **The free pipeline ran on the 10 alerts of the practice year:** no result from another department, 4 of 4 repeats found. The stand-in for the embedding model knows words and not meanings, so its score on the 12 questions means nothing. One number is real: **a plain keyword search already puts the right kind first for 58% of the questions**, the bar the embeddings must beat by 20 points. | result | confirmed |
+| A38-3 | **Previous conversations:** a person lists and opens only their own earlier conversations on the Ask page. The functions existed since Sprint 3 and the messages were always saved; the page never used them. The owner is checked twice and the title has personal data hidden. | design | implemented |
+| A38-4 | **From feedback to rules:** an admin answers a "Not helpful" rating with one short rule, which is added to the assistant's instructions only after that approval (at most five, no personal data, logged). **A user's comment never reaches the instructions.** The rated question can be kept, and a runner asks every kept question again (marks written first). | design | implemented |
+| A38-5 | **Found while reading the instructions:** the closing offers that the AI judge marked down in both runs come from the app's own instruction "Answer in at most 4 short sentences, then offer details". The app did what it was told. The instruction was not changed here; an approved rule can now do it, and the rules are written to win over the style line. | result | recorded |
+| A38-6 | **My mistake, caught by an existing test:** I put developer commands ("uv run ...", "uv add ...") on two screens. The test that no page shows developer wording failed; the commands are gone from the screens. | my mistake | fixed |
+| A38-7 | **Changed on purpose:** the assistant has 30 tools (29 before) and its instructions name the new one; the tool-selection set has 47 cases (TC-47 for the new tool). The real-model results on record are from before these changes. | limitation | recorded |
+| A38-8 | **Not run with a real model:** the search by meaning with the real embedding model, TC-47, and the rated-questions runner (it needs kept questions first). | limitation | **open**: your runs |
+
+- **Improved:** the app now has a vector database with a use that fits it, a rating can change the assistant through a person, and a past conversation can be opened.
+- **Learned:** measure a vector database against the plain alternative before trusting it; and read the instructions before blaming the model.
+- **Limits:** nothing here is measured with a real model yet.
+
+### A39. AGENTS.md and a deployment page (2026-11-27)
+
+- **Window:** in my sandbox on 2026-11-27 (about 13:13:59 UTC), after the `radar_memory` package. Documents and tests only: no AI, free.
+- **What:** the two review topics of the capstone brief that the README still marked as not written: agentic coding techniques and deployment.
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| A39-1 | **`AGENTS.md` written:** the rules this project was built by, for a coding agent, with the commands and the tests that enforce them. A test checks that every file it names exists. | design | implemented |
+| A39-2 | **`docs/DEPLOYMENT.md` written:** where the app runs, settings and secrets, releasing an update, a table of what happens when something fails, and what a hosted version would need. One claim (a guard against repeated calls) was checked in the code before it stayed: the same call is stopped the third time. | result | confirmed |
+| A39-3 | **The app is still not hosted anywhere.** The page explains the scope; it does not change it. The README keeps "not deployed" in the heading of that topic. | limitation | recorded |
+
+- **Improved:** every one of the six review topics now has something to point at.
+- **Learned:** writing the rules down showed that most of them already had a test.
+- **Limits:** a page about deployment is not a deployment.
+
 ---
 
 ## 4. Part B: the front-end simulation
@@ -1119,9 +1215,9 @@ Commits you made today, in order (the hash and message are from your terminal; a
 
 ## 6. What was improved today
 
-![Figure 4. All 250 findings in the tables of this log by kind, and what became of them: all 18 app bugs fixed, 8 items still open.](images/findings_by_kind.png)
+![Figure 4. All 276 findings in the tables of this log by kind, and what became of them: all 19 app bugs fixed, 9 items still open.](images/findings_by_kind.png)
 
-*Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The eight open items are the `$0.000` cost display, the draft code shown to the buyer, the Google fonts, the picture-only tables (partly fixed), the runners that do not yet save their runs, the Planning desk that recomputes everything on every click, the logistics and plant rules that are not yet stored with the other alerts, and your look at the factory look on your own laptop.*
+*Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The nine open items are your check that the traces arrive in LangSmith, the draft code shown to the buyer, the Google fonts, the picture-only tables (partly fixed), the runners that do not yet save their runs, the Planning desk that recomputes everything on every click, the logistics and plant rules that are not yet stored with the other alerts, your look at the factory look on your own laptop, and the real runs of the search by meaning and the rated questions.*
 
 **The app**
 - **The cause finder tells a vendor slowdown from a master data error** (A6): 41% to 98% on factories never looked at.
@@ -1136,7 +1232,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 - Four clean-up bugs were fixed: the answer-style setting, sign-out clearing the radar's session keys, the bridge text always saying OTIF, and the radar not writing its cost to the usage log.
 
 **The tests and tools**
-- About 1,745 tests, up from 932 after the first simulations.
+- About 1,842 tests, up from 932 after the first simulations.
 - A shared **safe box** for anything that drives the real app.
 - A judge that reads saved state, and marks written before every run.
 - Reports that say why (a refusal, an estimated token count, a subset run).
@@ -1178,7 +1274,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 - Everything runs on **made-up factory data** from the generator the rules were built for.
 - **One model** plays all the people; AI people are more patient than real ones.
 - **Few runs** per task (2 or 3): hints, not measurements. A clean chaos run is not a proof.
-- The **cost of real-model runs is not verified**. The app's cost display showed `$0.000`. Token counts are the reliable measure, where a table says "reported by the model". Please check your provider's activity page.
+- The **cost of real-model runs is not verified**. The app's cost display showed `$0.000` (fixed on 2026-11-27, see A35). Token counts are the reliable measure, where a table says "reported by the model". Please check your provider's activity page.
 - The **times of your own runs** are not in this log (see section 2.3).
 
 **What the tests cannot see**
@@ -1205,7 +1301,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 1. (Done on 2026-11-25: the vendor-slowdown confusion, A6.) The demand surge looked weak (77%) but is mostly a scoring ambiguity (91%, A6-8); the official scorer could be changed to accept any explaining cause.
 2. **Text cleaning before the input guard** (A2-1).
 3. The assistant showing the internal **draft code** to the buyer (A5-6).
-4. The app's own **cost display** reading $0.000 (A5-5).
+4. The app's own **cost display** reading $0.000 (A5-5): fixed on 2026-11-27 (A35).
 5. **Other tables and charts** have no text equivalent (B4-1).
 6. The **refresh sign-out** (B2-5) and the **Google fonts** (B2-6).
 7. Whether a Production user can tell **why a page is missing** (B6-4): add it to the user test.

@@ -134,6 +134,27 @@ FACTORY_CSS = """
 }
 .rr-kpi-value { font-family: 'JetBrains Mono', ui-monospace, monospace; }
 .rr-kpi-good .rr-kpi-value { color: #067647; }
+/* THE BRIEFING CARDS: the number large, the level in words, the next step */
+.rr-brief { display: flex; gap: 1rem; align-items: flex-start; background: #FFFFFF; border-radius: 10px; padding: 0.85rem 1rem; margin: 0 0 0.35rem 0; border-left: 5px solid #98A2B3; box-shadow: inset 0 0 0 1px #E9EAEC; }
+.rr-brief-num { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 2rem; font-weight: 600; line-height: 1.1; min-width: 3.2rem; text-align: right; color: #19181B; }
+.rr-brief-body { flex: 1; min-width: 0; }
+.rr-brief-head { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.rr-brief-label { font-weight: 600; font-size: 1rem; color: #19181B; }
+.rr-brief-level { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; padding: 0.1rem 0.5rem; border-radius: 999px; background: #F2F4F7; color: #344054; }
+.rr-brief-detail { color: #475467; font-size: 0.92rem; margin-top: 0.15rem; }
+.rr-brief-next { color: #19181B; font-size: 0.92rem; margin-top: 0.3rem; }
+.rr-brief-act { border-left-color: #B42318; }
+.rr-brief-act .rr-brief-num { color: #B42318; }
+.rr-brief-act .rr-brief-level { background: #FEE4E2; color: #912018; }
+.rr-brief-watch { border-left-color: #B54708; }
+.rr-brief-watch .rr-brief-num { color: #B54708; }
+.rr-brief-watch .rr-brief-level { background: #FEF0C7; color: #93370D; }
+.rr-brief-fine { border-left-color: #067647; }
+.rr-brief-fine .rr-brief-num { color: #067647; }
+.rr-brief-fine .rr-brief-level { background: #D1FADF; color: #05603A; }
+.rr-brief-info { border-left-color: #1F5FBF; }
+.rr-brief-info .rr-brief-num { color: #0B4DA2; }
+.rr-brief-info .rr-brief-level { background: #E8F1FD; color: #0B4DA2; }
 .pl-tag {
     font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 500;
     padding: 2px 6px; border-radius: 4px; background: #1F2830; color: #F2B705;

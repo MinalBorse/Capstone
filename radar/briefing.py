@@ -136,6 +136,67 @@ def build(tables: dict, as_of: pd.Timestamp, department: str) -> list[dict]:
     return [BUILDERS[k](tables, as_of) for k in keys]
 
 
+# WHAT A LINE MEANS FOR A PERSON. Fixed rules, the same every day: "act" when something has already gone wrong or a person is
+# waiting (a late order, a bad batch, an order short of material, a customer to warn); "watch" when it is a forecast or a ranking
+# (vendors to look at, stocks likely to run low, stocks to raise). A line whose number is 0 is "fine". The briefing still decides nothing.
+ADVICE = {
+    "overdue": (
+        "act",
+        "Chase the vendors of the late orders: the Purchasing desk drafts the e-mail, and you send it.",
+        "Purchasing desk",
+    ),
+    "vendors": (
+        "watch",
+        "Read the scorecard of the first vendor before you place the next order.",
+        "Purchasing desk",
+    ),
+    "batches": (
+        "act",
+        "Stop using the batch until quality has checked it, and tell the buyer of that vendor.",
+        "Production desk",
+    ),
+    "readiness": (
+        "act",
+        "Find the missing material, or move the order, before it starts.",
+        "Production desk",
+    ),
+    "runout": ("watch", "Reorder or expedite the likely ones first.", "Planning desk"),
+    "notices": (
+        "act",
+        "Read the drafted notices and send them yourself: the app sends nothing to a customer.",
+        "Planning desk",
+    ),
+    "inventory": ("watch", "Review the safety stock of the stocks to raise.", "Planning desk"),
+}
+LEVEL_WORDS = {"act": "Act today", "watch": "Watch this week", "fine": "Nothing to do"}
+LEVEL_ORDER = ("act", "watch", "fine")
+
+
+def cards(items: list[dict], department: str = "All") -> list[dict]:
+    """Every line of the briefing with its level, its next step and the page where the work is done; the most pressing first."""
+    out = []
+    for item in items:
+        level, step, page = ADVICE.get(
+            item["key"], ("watch", "Open its page and read the details.", "")
+        )
+        if item["key"] == "batches" and department not in ("Production", "All"):
+            page = "Ask the radar"  # only Production has the desk that shows batches; a buyer asks the assistant
+            step = "Raise the batch with its vendor, and ask Production to hold it until quality has checked it."
+        level = level if item["value"] else "fine"
+        out.append(
+            {
+                **item,
+                "level": level,
+                "level_word": LEVEL_WORDS[level],
+                "next_step": step if level != "fine" else "Nothing to do today.",
+                "page": page,
+            }
+        )
+    return sorted(
+        out, key=lambda card: LEVEL_ORDER.index(card["level"])
+    )  # a stable sort: the order inside a level is kept
+
+
 def briefing_as_text(items: list[dict], as_of: pd.Timestamp, department: str) -> str:
     """The briefing as plain text for the agent and for people."""
     who = "all departments" if department == "All" else department

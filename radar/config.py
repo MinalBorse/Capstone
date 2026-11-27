@@ -27,6 +27,11 @@ SIM_TODAY = os.getenv("RADAR_TODAY", "2026-09-30")
 
 # A small SQLite file for the radar's own records (alerts, outbox, user departments).
 RADAR_STORE_PATH = Path(os.getenv("RADAR_STORE", str(DATA_DIR / "radar.db")))
+# Search by meaning over past alerts (radar/case_memory.py): the folder of the vector
+# database, and which embedding model to use. "local" = the model that ships with ChromaDB,
+# on this computer (no key, nothing leaves it); "stand-in" = no model (tests).
+CASES_PATH = Path(os.getenv("RADAR_CASES", str(DATA_DIR / "alert_cases")))
+EMBEDDINGS = os.getenv("RADAR_EMBEDDINGS", "local")
 
 # ---------------------------------------------------------------------------
 # DETECTOR THRESHOLDS (the rules, written as numbers)

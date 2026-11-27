@@ -149,6 +149,20 @@ def search_glossary_impl(ctx: RadarContext, query: str) -> str:
     return "\n\n".join(f"## {entry.title}\n{entry.text}" for entry, _ in hits)
 
 
+def find_similar_alerts_impl(ctx: RadarContext, question: str) -> str:
+    from radar import case_memory
+
+    if not case_memory.available():
+        return "The search by meaning is not installed on this computer (an admin has to add it). Use list_open_alerts instead."
+    try:
+        everything = store.list_alerts()
+        if case_memory.count() != len(everything):  # new alerts since the last search: put them in
+            case_memory.rebuild(everything)
+        return case_memory.as_text(case_memory.search(question, ctx.department), question)
+    except Exception as error:  # noqa: BLE001  the search needs a model on this computer: if it cannot load, say so and name the tool that works
+        return f"ERROR: the search by meaning could not run ({type(error).__name__}). Use list_open_alerts instead."
+
+
 def explain_cost_change_impl(
     ctx: RadarContext, product: str, from_month: str, to_month: str
 ) -> str:
@@ -238,6 +252,14 @@ def run_radar_sql(query: str, runtime: ToolRuntime) -> str:
 
 
 @tool
+def find_similar_alerts(question: str, runtime: ToolRuntime) -> str:
+    """Find PAST alerts that mean the same as a description in plain words, for example 'a supplier keeps delivering later'.
+    Use it for 'have we seen this before?' or when the person describes a problem without naming an alert.
+    It searches by meaning (embeddings), only among this department's alerts. For the alerts that are open today use list_open_alerts."""
+    return find_similar_alerts_impl(runtime.context, question)
+
+
+@tool
 def search_glossary(query: str, runtime: ToolRuntime) -> str:
     """Look up business definitions and rules (lead time, scrap rate, safety stock, alert thresholds ...).
     Use it when unsure what a term means. If nothing is found, search again with other words."""
@@ -265,6 +287,7 @@ RADAR_TOOLS = [
     investigate_alert,
     run_radar_sql,
     search_glossary,
+    find_similar_alerts,
     explain_cost_change,
     send_alert_email,
     *desk.DESK_TOOLS,

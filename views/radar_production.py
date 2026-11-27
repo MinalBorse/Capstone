@@ -40,11 +40,19 @@ st.caption(
     "The vendor and material come from the purchase order of the batch."
 )
 suspect_batches = quality.suspects(tables, as_of)
-st.write(
-    quality.quality_as_text(suspect_batches, as_of, quality.orders_checked(tables, as_of)).split(
-        "\n"
-    )[0]
-)
+batch_sentence = quality.quality_as_text(
+    suspect_batches, as_of, quality.orders_checked(tables, as_of)
+).split("\n")[0]
+if suspect_batches:
+    radar_ui.verdict(
+        "act",
+        "Batch looks bad" if len(suspect_batches) == 1 else "Batches look bad",
+        batch_sentence,
+        "Hold the batch until quality has checked it, and tell the buyer of that vendor.",
+        number=len(suspect_batches),
+    )
+else:
+    radar_ui.verdict("fine", "No batch looks bad", batch_sentence)
 if suspect_batches:
     st.dataframe(quality.quality_frame(suspect_batches), hide_index=True, width="stretch")
     st.caption("This shows where the scrap points to. It does not prove the vendor caused it.")
@@ -55,8 +63,37 @@ st.caption(
     "'Watch' means a material it needs is already below its safety stock: it catches more late starts but is right less often. A warning, not a promise."
 )
 upcoming_orders = readiness.look_ahead(tables, as_of)
-st.write(readiness.readiness_as_text(upcoming_orders, as_of).split("\n")[0])
+readiness_sentence = readiness.readiness_as_text(upcoming_orders, as_of).split("\n")[0]
 short_orders = [r for r in upcoming_orders if r["tier"] == "short"]
+watch_orders = [r for r in upcoming_orders if r["tier"] == "watch"]
+if short_orders:
+    radar_ui.verdict(
+        "act",
+        "Production order short of material"
+        if len(short_orders) == 1
+        else "Production orders short of material",
+        readiness_sentence,
+        "Find the missing material, or move the order, before it starts.",
+        number=len(short_orders),
+    )
+elif watch_orders:
+    radar_ui.verdict(
+        "watch",
+        "Production order to watch" if len(watch_orders) == 1 else "Production orders to watch",
+        readiness_sentence,
+        "Check the stock of the materials below their safety level before the order starts.",
+        number=len(watch_orders),
+    )
+elif upcoming_orders:
+    radar_ui.verdict(
+        "fine",
+        f"Material is ready for all {len(upcoming_orders)} orders that start soon",
+        readiness_sentence,
+    )
+else:
+    radar_ui.verdict(
+        "info", "No production order starts soon", readiness_sentence, label="Nothing planned"
+    )
 if short_orders:  # the material flow of the first order that is short: where the flow breaks
     first = short_orders[0]
     material, missing = first["short_of"][0]

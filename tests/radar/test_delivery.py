@@ -420,7 +420,9 @@ BUYER, PLANNER, MAKER, BOSS = (
 
 
 def test_every_tool_the_agent_has_is_known_to_the_department_rules():
-    assert {t.name for t in RADAR_TOOLS} == ALL_TOOLS and len(ALL_TOOLS) == 29
+    assert {t.name for t in RADAR_TOOLS} == ALL_TOOLS and len(
+        ALL_TOOLS
+    ) == 30  # 29 until 2026-11-27, when the search by meaning (find_similar_alerts) was added
 
 
 def test_the_delivery_tools_obey_the_access_rules(ebike_dev_path):
