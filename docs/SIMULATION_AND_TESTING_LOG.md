@@ -1,6 +1,6 @@
 # Simulation and testing log
 
-**Risk Radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-11-27 at 10:56 UTC with the author's four Windows chaos runs (section 5, C3 to C6), the cause finder improvement (section 3, A6), a flaky test of mine (C7), the repository secret check and the history clean-up (section 5b, D1 and D2), the run-out projection, the impact chain and batches A to E, Factory Week, the first real run of the team and the real-model run of all tool-selection cases and the second and third real runs of the team the browser bots on the newer pages and the first look at agent against graph (section 3, A7 to A28), the saving of every run (D3), four figures and the exact times of every package.**
+**AI ERP Manager, a risk radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-11-27 at 11:21 UTC with the author's four Windows chaos runs (section 5, C3 to C6), the cause finder improvement (section 3, A6), a flaky test of mine (C7), the repository secret check and the history clean-up (section 5b, D1 and D2), the run-out projection, the impact chain and batches A to E, Factory Week, the first real run of the team and the real-model run of all tool-selection cases and the second and third real runs of the team the browser bots on the newer pages and the first look at agent against graph (section 3, A7 to A28), the saving of every run (D3), four figures and the exact times of every package.**
 This is the complete record of every AI simulation, the front-end simulation (browser journeys and browser bots) and the chaos bots: what each one is, what it found, what was improved, what was learned and what it cannot tell you.
 
 ---
@@ -65,6 +65,7 @@ So every finding below carries a **window**: "after package X, fixed in package 
 | A31 | The sign-in page fixed and the banner made slim | the author's screenshot; real pages in a throwaway copy, screenshots, a real-browser test | 2026-11-26 | the sign-in page and the Alerts page, at 1440 and 600 px | the sign-in page works; the banner is about half as tall; a faint icon fixed | fixed; the author's look at the slim version is open (A29-6) |
 | A32 | A readable "What changed?" section and a banner drawing you can see | the author's screenshots; real pages in a throwaway copy, screenshots, tests | 2026-11-26 | the Delivery page and the banner | the section reads top to bottom; two faults of my first try found on screenshots and fixed | built; the author's look is open (A29-6) |
 | A33 | An AI judge with DeepEval | real models: `openai/gpt-6-luna` answers, `~google/gemini-flash-latest` judges | 2026-11-27 | two trials of 3 questions, then two official runs of 21 answers with 12 controls each | 4 of 8 marks, then 6 of 8; relevancy passed; the faithfulness marks failed both times; the controls caught two flaws of my setup | run; no single faithfulness number is claimed |
+| A34 | One name: AI ERP Manager | the whole test suite, a real browser for the sign-in page and the tab | 2026-11-27 | every page, the instructions, the logos, the documents' titles | one name everywhere a person can see it; 18 new tests | done; the evaluations were not re-run for the rename |
 | B1 | Real-browser check of the app | front-end | 14:03 to 14:21 | 1 | found the sign-in crash | fixed |
 | B2 | Browser journeys (scripted, no AI) | front-end | 14:21 to 14:51, extended later | 19 journeys | 17 of 17 on Windows (then 19 of 19 on my side) | done |
 | B3 | Browser bot engine (scripted stand-in) | front-end | 14:51 to 15:17 | 44 + 8 tests | all pass | done |
@@ -79,7 +80,7 @@ So every finding below carries a **window**: "after package X, fixed in package 
 | C6 | The fourth Windows chaos run | chaos | 2026-11-25 | 10 scenarios | **6 of 6 marks, 10 of 10 clean** | closed |
 | C7 | A flaky test of mine on the laptop | test | 2026-11-25 | 1 of 1,263 tests | 1 failed once | fixed; cause not reproduced here |
 
-Totals, in my sandbox: **1,727 tests** (1,660 run by default, 2 slow opt-in, 65 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
+Totals, in my sandbox: **1,745 tests** (1,678 run by default, 2 slow opt-in, 65 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
 
 ---
 
@@ -159,6 +160,7 @@ The times are read from the files themselves. Figure 1 draws the same table.
 | 2026-11-27 | 08:44:38 | `radar_deepeval_strict` | The three-question trial recorded; faithfulness now counts a claim the tool results do not mention against the answer, as the marks say (the controls caught the gap); the run stops if the library cannot do that (the time is when this row was written; the zip was built a few minutes later) |
 | 2026-11-27 | 08:57:02 | `radar_deepeval_controls` | The second trial recorded (faithfulness 0.79, the planted claim caught 2 of 3 times); the controls now also show whether the judge's reason names the planted claim, for information only (the time is when this row was written; the zip was built a few minutes later) |
 | 2026-11-27 | 10:56:32 | `radar_evaluation_review` | The two official runs of the AI judge recorded (4 of 8, then 6 of 8), the second amendment (the judge also reads the assistant's instructions), and `docs/EVALUATION_REVIEW.md` for the review (the time is when this row was written; the zip was built a few minutes later) |
+| 2026-11-27 | 11:21:06 | `radar_one_name` | One name, AI ERP Manager, on every screen, in the browser tab, in the assistant's instructions, in the logos and in the documents' titles; 18 new tests (the time is when this row was written; the zip was built a few minutes later) |
 
 ### 2.3 Your commits, to fill in the exact times
 
@@ -805,6 +807,21 @@ Commits you made today, in order (the hash and message are from your terminal; a
 - **Learned:** an AI judge needs its own test: without controls a high score cannot be told apart from a judge that agrees with everything.
 - **Limits:** nothing is measured until a real judge runs.
 
+### A34. One name: AI ERP Manager (2026-11-27)
+
+- **Window:** in my sandbox on 2026-11-27 (about 11:21:06 UTC), after the `radar_evaluation_review` package. A check of the capstone brief against the project found the three names. No AI, free.
+- **What:** the author asked for one name. Every place a person can see a name was changed; the code's folder names were not.
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| A34-1 | **The app showed three names** ("InsightHub" on the sign-in page and the browser tab, "Risk Radar" in the banner and in the assistant's instructions, "AI ERP Manager" in the sidebar). It is now **AI ERP Manager** everywhere a person can see it; the README and the document titles use the same name. | design | implemented |
+| A34-2 | **The assistant's and the team's instructions changed in the name only** (three short phrases). The evaluations of 25 to 27 November were run before the rename and were not re-run for it. | limitation | recorded |
+| A34-3 | **Not renamed on purpose:** the code folder `radar/`, comments in the code, the titles of saved evaluation reports and the Sprint 3 archive. 18 new tests scan every page for an old name; the whole suite passed after the change, and the sign-in page and the browser tab were looked at in a real browser. | result | confirmed |
+
+- **Improved:** a reviewer sees one product, not three.
+- **Learned:** a name that grows with a project ends up in three places; check the first screen, the tab and the README together.
+- **Limits:** the evaluations were not repeated after the rename.
+
 ---
 
 ## 4. Part B: the front-end simulation
@@ -1102,7 +1119,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 
 ## 6. What was improved today
 
-![Figure 4. All 247 findings in the tables of this log by kind, and what became of them: all 18 app bugs fixed, 8 items still open.](images/findings_by_kind.png)
+![Figure 4. All 250 findings in the tables of this log by kind, and what became of them: all 18 app bugs fixed, 8 items still open.](images/findings_by_kind.png)
 
 *Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The eight open items are the `$0.000` cost display, the draft code shown to the buyer, the Google fonts, the picture-only tables (partly fixed), the runners that do not yet save their runs, the Planning desk that recomputes everything on every click, the logistics and plant rules that are not yet stored with the other alerts, and your look at the factory look on your own laptop.*
 
@@ -1119,7 +1136,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 - Four clean-up bugs were fixed: the answer-style setting, sign-out clearing the radar's session keys, the bridge text always saying OTIF, and the radar not writing its cost to the usage log.
 
 **The tests and tools**
-- About 1,727 tests, up from 932 after the first simulations.
+- About 1,745 tests, up from 932 after the first simulations.
 - A shared **safe box** for anything that drives the real app.
 - A judge that reads saved state, and marks written before every run.
 - Reports that say why (a refusal, an estimated token count, a subset run).

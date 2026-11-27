@@ -1,6 +1,6 @@
 # User test plan: 5 people, 6 tasks
 
-**Goal:** find out whether a buyer, planner or student can do real tasks with the Risk Radar, and whether they trust the answers.
+**Goal:** find out whether a buyer, planner or student can do real tasks with AI ERP Manager, and whether they trust the answers.
 **Targets (set before testing):** at least 80% of tasks done without help; median time for an answer at most 15 seconds; cost at most $0.01 per answer (read from the "How I got this answer" panel); **at most 2 "what does this word mean?" questions per person** (the app should speak plain words); everybody finds the alerts in their first minute without being told where to look.
 
 ## Before you start

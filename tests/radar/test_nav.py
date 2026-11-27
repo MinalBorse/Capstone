@@ -120,7 +120,7 @@ def test_the_whole_app_builds_the_grouped_sidebar_and_lands_on_alerts():
     assert not at.exception, at.exception
     page_text = " ".join(m.value for m in at.markdown)
     assert (
-        "Alerts" in page_text and "Risk Radar" in page_text
+        "Alerts" in page_text and "AI ERP Manager" in page_text
     )  # the default page is the radar's Alerts page
 
 

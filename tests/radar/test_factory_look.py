@@ -269,7 +269,7 @@ def test_the_work_pages_show_no_tagline_and_the_sign_in_page_does():
     assert not at.exception, at.exception
     work = " ".join(m.value for m in at.markdown)
     assert (
-        "AI ERP Manager · Risk Radar" in work and "pl-tagline" not in work
+        "AI ERP Manager" in work and "Risk Radar" not in work and "pl-tagline" not in work
     )  # a work page keeps the banner slim
     sign_in = (ROOT / "views" / "login.py").read_text(encoding="utf-8")
     assert (

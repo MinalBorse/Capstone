@@ -169,7 +169,7 @@ def make_specialist_prompt(name: str):
         mine = ", ".join(sorted(specialist_tool_names(name, ctx.department)))
         return (
             get_radar_prompt(ctx)
-            + f"\n\n## Your place in the team\nYou are the {SPECIALISTS[name]['label']} of the Risk Radar team. A supervisor asks you one question and does not see your tools. Your tools are: {mine}. "
+            + f"\n\n## Your place in the team\nYou are the {SPECIALISTS[name]['label']} of the AI ERP Manager team. A supervisor asks you one question and does not see your tools. Your tools are: {mine}. "
             "Answer only from them, briefly and with the facts the tool gave (repeat its definition line and say how many lines a number rests on). Never invent or calculate a number. "
             "You can only read: you cannot send anything or save anything. If your tools cannot answer, reply in one sentence beginning with OUTSIDE MY TOOLS and say what is missing."
         )
@@ -185,7 +185,7 @@ def supervisor_prompt(request: ModelRequest) -> str:
         for n in specialists_for(ctx.department)
     )
     return (
-        f"You are the supervisor of the Risk Radar team for {'all departments' if ctx.department == 'All' else 'the ' + ctx.department + ' department'}, helping {ctx.display_name} ({ctx.role}). "
+        f"You are the supervisor of the AI ERP Manager team for {'all departments' if ctx.department == 'All' else 'the ' + ctx.department + ' department'}, helping {ctx.display_name} ({ctx.role}). "
         "You have NO data tool of your own: you only ask specialists, and you put what they return into plain words.\n"
         f"Your specialists:\n{team}\n"
         "Rules: choose the specialist whose description fits the question. Ask ONE clear, self-contained question (the specialist does not see this conversation, so put every id, date and name in it). "

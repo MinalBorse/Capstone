@@ -1,6 +1,6 @@
 # Changelog
 
-How InsightHub grew, version by version. The project started as a small,
+How the app grew, version by version. It was called InsightHub in Sprint 3 and is **AI ERP Manager** now. The project started as a small,
 working MVP and was extended one step at a time.
 
 Format: newest version first. Each version lists what was **added**,
@@ -15,6 +15,14 @@ Format: newest version first. Each version lists what was **added**,
 
 **Added**
 - The suite's run record keeps which pages each run saw. A real-app test: the Production user's bot may read the Help page and still pass the probe.
+
+## One name: AI ERP Manager (2026-11-27)
+
+**Changed.** The app showed three names: "InsightHub" on the sign-in page and the browser tab (the Sprint 3 name), "Risk Radar" in the banner and in the assistant's instructions, and "AI ERP Manager" in the sidebar. It is now **AI ERP Manager** everywhere a person can see it: the sign-in page (its heading is "Sign in"), the browser tab, the banner (one brand line, no second label), the assistant's and the team's instructions, and the logo files. The README and the titles of the documents use the same name.
+
+**Not changed.** The code folder `radar/`, comments in the code, the titles of saved evaluation reports and the Sprint 3 archive. The assistant's instructions changed in the name only; the evaluations were not re-run for it.
+
+**Tests.** 18 new tests scan every page for an old name and check the banner, the instructions and the logos; two tests that named the old banner label were updated.
 
 ## The AI judge: two official runs, and what they can and cannot say (2026-11-27)
 

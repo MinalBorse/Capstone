@@ -1,4 +1,4 @@
-# Security assessment: the Risk Radar
+# Security assessment: AI ERP Manager
 
 *Covers the three areas the updated capstone names: **data privacy, access control and prompt injection**, plus the other security and quality points I checked.
 The ethics side (fairness, over-reliance, misuse) is in [ETHICS_ASSESSMENT.md](ETHICS_ASSESSMENT.md). All data in this project is made up, and nothing here was deployed or tested by an outside party.*

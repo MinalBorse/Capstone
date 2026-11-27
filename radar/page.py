@@ -26,7 +26,7 @@ def start(
 
     need_department=False is for pages everybody may read (Help): ctx can then be None."""
     user = current_user()  # streamlit_app.py only shows pages when someone is signed in
-    page_header(title, subtitle, eyebrow="Risk Radar", tagline=tagline)
+    page_header(title, subtitle, tagline=tagline)  # the banner names the app once: AI ERP Manager
     if (
         admin_only and user.role != "admin"
     ):  # lock 2 (lock 1 is the menu): a typed address must not open an admin page

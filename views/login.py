@@ -28,9 +28,8 @@ _, middle, _ = st.columns([1, 1.4, 1])
 with middle:
     st.write("")  # a little space above the card
     page_header(
-        "Welcome to InsightHub",
+        "Sign in",
         APP_TAGLINE,
-        eyebrow="Sign in",
         tagline="How AI in ERP is transforming business, supply chain and logistics",
     )
 
@@ -62,4 +61,4 @@ with middle:
             sign_in(user.user_id)
             st.rerun()  # restart so the full app (all pages) appears
 
-    st.caption("No account yet? Ask your InsightHub admin to create one for you.")
+    st.caption("No account yet? Ask your admin to create one for you.")

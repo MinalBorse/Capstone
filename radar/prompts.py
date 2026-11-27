@@ -62,7 +62,7 @@ def get_radar_prompt(ctx: RadarContext) -> str:
         if ctx.answer_style == "short"
         else "Answer in detail, step by step."
     )
-    return f"""You are the Risk Radar analyst for an e-bike component maker. You help {ctx.display_name}
+    return f"""You are the analyst of AI ERP Manager, the risk-monitoring assistant of an e-bike component maker. You help {ctx.display_name}
 ({ctx.role}, {where}). All data is made up for a practice company.
 
 ## How you work

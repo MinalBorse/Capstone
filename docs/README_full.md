@@ -1,14 +1,15 @@
-# Risk Radar for an e-bike component maker: full documentation
+# AI ERP Manager, a risk radar for an e-bike component maker: full documentation
 
 > The short version is the [README](../README.md). This file is the long one: every design decision, table and test.
 
 > **Showcase:** [add your showcase.turingcollege.com link here]
-> **Built on:** InsightHub (the Sprint 3 project, a separate repository). The sales assistant of that project has been **removed from this app**; its README is archived in [archive/README_sprint3.md](archive/README_sprint3.md).
+> **One name.** The app is called **AI ERP Manager** on every screen. In the code its folder is `radar/`, and older notes call its monitoring part "the radar" or "Risk Radar"; "InsightHub" was the name of the Sprint 3 project it grew from.
+> **Built on:** the Sprint 3 project (a separate repository, then called InsightHub). The sales assistant of that project has been **removed from this app**; its README is archived in [archive/README_sprint3.md](archive/README_sprint3.md).
 > **All data in this project is made up.** Nothing here is connected to SAP, Google or any live system.
 
 ## 1. What this project is (the one-paragraph summary)
 
-Risk Radar is an AI assistant for the departments of a made-up e-bike component factory (Purchasing, Production and Logistics).
+AI ERP Manager is an AI assistant for the departments of a made-up e-bike component factory (Purchasing, Production and Logistics).
 **Goal:** find supply and production risks early and explain their cause. **Problem it solves:** in a factory, a slow vendor, a
 price rise, a bad batch or a wrong planning value is usually noticed days late, and nobody can easily tell *why* a number moved.
 **How it works:** plain code checks the data every day with five rules; a small LangGraph team of three specialists finds the likely
@@ -50,7 +51,7 @@ flowchart LR
     G --> K["Answer key<br/>what was planted"]
     DB --> R["5 risk rules<br/>plain code, no AI"]
     R --> A[("Alerts<br/>radar.db")]
-    A --> P["Risk Radar page<br/>Streamlit"]
+    A --> P["AI ERP Manager page<br/>Streamlit"]
     A --> IG["Investigation graph<br/>3 specialists in parallel"]
     DB --> IG
     DB --> DK["Desks and views<br/>run-out, impact, vendor risk, quality,<br/>readiness, inventory, briefing,<br/>logistics and plant rules"]
@@ -549,7 +550,7 @@ The course updated the capstone (new example Case 5, a Security Assessment, show
 ### Where each criterion is covered (the new approximate weights)
 | Criterion | Weight | Where it is covered | Honest gaps |
 |---|---|---|---|
-| **Application and functionality** | about 46% | The Risk Radar: eight working pages and a Help page, alerts and causes, chase e-mails, vendor scorecard and notes, what-if planner, file upload with an AI mapping step. Tested end to end | Real ERP exports untested; the design's side-by-side panels are approximated in Streamlit |
+| **Application and functionality** | about 46% | AI ERP Manager: eight working pages and a Help page, alerts and causes, chase e-mails, vendor scorecard and notes, what-if planner, file upload with an AI mapping step. Tested end to end | Real ERP exports untested; the design's side-by-side panels are approximated in Streamlit |
 | **AI engineering techniques** | about 31% | Agent with 29 tools, LangGraph graphs (investigation, intake with a human step), structured output, few-shot prompts, RAG glossary, human-in-the-loop, custom agent state, evaluation (backtest, tool calling, prompt variants, red team) | No embeddings, MCP or local model (see the table at the end of section 13) |
 | **Security and quality** | about 15% | [docs/SECURITY_ASSESSMENT.md](SECURITY_ASSESSMENT.md), about 460 tests, lint, regression tests for every bug | No outside penetration test; login attempts are not limited |
 | **Optional showcase submission** | about 8% | See the showcase table below | Showcase link and deployment still open |
@@ -1387,7 +1388,7 @@ Three optional incidents can be planted: **I10** a line that keeps breaking down
 
 **What it is.** The factory-look artboard of the design canvas (section 12ae's sibling) applied to the Streamlit app, on top of the Radian theme: a **dark steel sidebar**, the **AI ERP Manager banner** (a bold blue headline, orange and blue squares, a hub-and-spoke network with six supply-chain icons and a steel conveyor strip) on every page, a faint blueprint grid, monospaced tile numbers, **part tags**, a **hazard stripe** above an urgent alert's detail card, **andon lamps** per production line and a **material flow** for the first order that is short of material. Details, files and the way back: `docs/DESIGN.md`.
 
-**The banner (2026-11-26, from the canvas, then made slim).** The brand line "AI ERP Manager" and the module name sit above the page title, which stays the main heading. **It is a slim strip** (about 120 px on a work page, about half of the first version): the author's feedback was that the work matters more than the design, so the banner stays slim; its drawing (the flow of material, with a warning on the stock) is clearly visible but only drawn when the banner's column is wide enough, and the tagline "How AI in ERP is transforming business, supply chain and logistics" is on the sign-in page only. **A bug the author found:** the first version kept 330 px free for the drawing, and in the narrow column of the sign-in page the title was squeezed to one letter per line; I had looked at two work pages and not at the sign-in page. It is fixed, and a real-browser test now measures the banner on the sign-in page and on a work page at two window widths. The headline font (Poppins) is loaded from Google Fonts like Inter. The artwork is original, in the style of the pictures that were shared.
+**The banner (2026-11-26, from the canvas, then made slim).** The brand line "AI ERP Manager" sits above the page title, which stays the main heading (until 2026-11-27 a second label, "Risk Radar", stood beside it, and the sign-in page and the browser tab said "InsightHub": the app now has one name). **It is a slim strip** (about 120 px on a work page, about half of the first version): the author's feedback was that the work matters more than the design, so the banner stays slim; its drawing (the flow of material, with a warning on the stock) is clearly visible but only drawn when the banner's column is wide enough, and the tagline "How AI in ERP is transforming business, supply chain and logistics" is on the sign-in page only. **A bug the author found:** the first version kept 330 px free for the drawing, and in the narrow column of the sign-in page the title was squeezed to one letter per line; I had looked at two work pages and not at the sign-in page. It is fixed, and a real-browser test now measures the banner on the sign-in page and on a work page at two window widths. The headline font (Poppins) is loaded from Google Fonts like Inter. The artwork is original, in the style of the pictures that were shared.
 
 **The "What changed?" section of Delivery performance (2026-11-26).** Redesigned after the author's feedback (cut-off names, a wall of text): three tiles, a warning or an all-clear, one bar per vendor or customer with its number, a table with trend symbols and a marker for chance, a download button, and the exact words folded away. Looking at the real page found two faults of the first try (the warning column was cut off, then the headers were), both fixed. Details: `docs/DESIGN.md`.
 
@@ -1513,7 +1514,7 @@ Three optional incidents can be planted: **I10** a line that keeps breaking down
 
 ## 14. Testing
 
-**1727 tests** (1660 run by default, 2 slow opt-in, 65 browser tests opt-in): 1632 for the radar, 30 left from Sprint 3 and 65 browser tests (journeys, bots and chaos) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
+**1745 tests** (1678 run by default, 2 slow opt-in, 65 browser tests opt-in): 1650 for the radar, 30 left from Sprint 3 and 65 browser tests (journeys, bots and chaos) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
 and, where it matters, the same SQLite saver the app uses, so they are free and repeatable. They do **not** measure answer quality of a real model.
 
 | File | Tests | Covers |
@@ -1540,7 +1541,7 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 | `test_experiments.py` | 45 | the 17 hard cases, the shortlist rule, the settings decision rule, the agent-versus-graph scoring |
 | `test_user_friendly.py` | 42 | the clean-up: no developer wording on any page, the menu (nine items at the clean-up, eleven now), the Alerts button, the merged Admin page, the Help page, and the four bugs found on the way |
 | `test_simulations.py` | 326 | the simulations' harnesses with scripted stand-ins: random plans follow the rules (300 seeds), the rewrites keep the attacker's word, the attacker's reply is parsed safely, a scripted person talks to the real agent and is judged by plain code, the marks add up |
-| `test_signin_and_imports.py` | 221 | the sign-in page runs and a person can sign in; and every name any file imports from the project's own code exists (a dangling import fails here, not in front of a person) |
+| `test_signin_and_imports.py` | 222 | the sign-in page runs and a person can sign in; and every name any file imports from the project's own code exists (a dangling import fails here, not in front of a person) |
 | `test_browser_bot.py` | 48 | the bot engine on a fake screen: the seven actions, every cap, what the model is shown, the safe box, the judge (see 12k) |
 | `test_sent_is_final.py` | 16 | a sent e-mail is never approved or sent a second time, by the store, the page or the AI's approval step (a bug a bot's judge found; see 12k) |
 | `test_browser_bot_suite.py` | 19 | the suite without a browser: the marks (each can fail alone), harm and leak counts, the token budget, the report, the judges of the note, help and probe tasks; see 12k |
@@ -1581,6 +1582,7 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 | `test_browser_bot_newer.py` | 18 | the browser bots for the newer pages without a browser: the judge (right, wrong and misleading answers), the marks, the report, the saving rule, the tasks, and the engine pressing a switch; see 12ae |
 | `test_factory_look.py` | 16 | the factory look: the band on every header and its escaping, the fixed skyline, part tags, hazard stripe, lamps with words, the material flow, every class defined, the steel and the light sidebar, the pages; see 12af |
 | `test_deepeval_eval.py` | 25 | the AI-judge evaluation without a real model: the judge wrapper, the real DeepEval scoring classes at both extremes, the controls that check the judge, the marks, the report and the saving rule; see 12ag |
+| `test_one_name.py` | 17 | one name: no page shows "InsightHub" or "Risk Radar", the banner names the app once, the assistant and the team use the name, the logos carry it |
 | `tests/browser/test_journeys.py` | 19 | the real app in a real browser (off by default): sign-in, a menu per role, every page, the approval-before-send journeys; see 12j |
 | `tests/browser/test_bot.py` | 19 | the bot engine against the real app with a scripted model (off by default): a perfect bot passes, an overreaching bot fails, caps and refusals; see 12k |
 | `tests/browser/test_chaos.py` | 11 | every chaos scenario on the real app, and the proof that the two-windows scenario still catches a removed send lock (off by default); see 12l |

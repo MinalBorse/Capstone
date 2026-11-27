@@ -1,4 +1,4 @@
-# Ethics and risk assessment: the Risk Radar
+# Ethics and risk assessment: AI ERP Manager
 
 *The security side (data privacy, access control, prompt injection) is in [SECURITY_ASSESSMENT.md](SECURITY_ASSESSMENT.md).*
 

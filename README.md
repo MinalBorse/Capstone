@@ -1,11 +1,12 @@
-# Risk Radar for an e-bike component maker
+# AI ERP Manager: a risk radar for an e-bike component maker
 
 > **Showcase:** [add your showcase.turingcollege.com link here]
 > **All data in this project is made up.** Nothing here is connected to SAP, Google or any live system.
-> **Built on** InsightHub (the Sprint 3 project, a separate repository). The sales assistant of that project is not part of this app.
+> **One name.** The app is called **AI ERP Manager** on every screen. In the code its folder is `radar/`, and older notes call its monitoring part "the radar" or "Risk Radar"; "InsightHub" was the name of the Sprint 3 project it grew from.
+> **Built on** the Sprint 3 project (a separate repository, then called InsightHub). The sales assistant of that project is not part of this app.
 
 A buyer at an e-bike parts maker has hundreds of open purchase orders and thousands of data points.
-The Risk Radar **watches the factory data every day, raises an alert when something looks wrong, finds the likely cause, and drafts the
+AI ERP Manager **watches the factory data every day, raises an alert when something looks wrong, finds the likely cause, and drafts the
 next step, but a person approves everything before it is sent or saved.**
 
 - Plain code runs five daily rules (late deliveries, price jumps, scrap spikes, stock below the safe level, missing lead times), and separate rules for carriers and customers (logistics) and, on invented demonstration data, for machines and safety.
@@ -86,7 +87,7 @@ Targets were written before measuring. Everything below is on made-up data that 
 | Browser bot (a model uses the real app one small action at a time; plain code judges the saved state) | **One real run** (Gemini Flash, chase task): PASS, 10 steps, 18,969 tokens, but 8 steps wasted looking for numbers drawn as pictures. The judge also found a **duplicate-send bug** in the app (fixed) | One run, one model. The text fix for the table has not been re-run with a real model. The app loads two fonts from Google on every page |
 | Browser bot suite (six tasks, six kinds of person, a Production user probing for numbers it must not see) | Gemini Flash, 12 runs: **10 done; 7 of 8 marks as registered**. 5 tasks passed 2 of 2, the dropdown tasks included; mean 6,966 tokens per run. Chase went from 10 steps to 3 after the text-sentence fix | The failed mark (a "leak" in 2 probe runs) was a false positive of my judge (the Help page names every page); amended and listed in the docs. The probe re-run with the amended judge: 3 of 3, no leak. One model, 2 runs per task |
 | Chaos bots (ten scripted scenarios, no model: double clicks, two windows, refreshes, odd input, a phone) | Four runs on the author's Windows laptop found **three real problems** (a duplicate send, a hole in my first fix, a database-locking bug in my second), all fixed with deterministic tests. **The fourth run: 6 of 6 marks, 10 of 10 clean** | A clean run is not a proof of no race. The scenarios do not cover the AI pages. The harmless Windows connection reset is a finding under a narrow, listed rule |
-| Tests | 1727 tests: 1660 run by default, 2 slow and 65 browser tests on request, all free | A scripted fake AI. They do not measure the quality of a real model. The default run on the author's Windows laptop after batch E: 1,538 passed, 65 skipped (6 min 19 s) |
+| Tests | 1745 tests: 1678 run by default, 2 slow and 65 browser tests on request, all free | A scripted fake AI. They do not measure the quality of a real model. The default run on the author's Windows laptop after batch E: 1,538 passed, 65 skipped (6 min 19 s) |
 
 ## What is not done
 

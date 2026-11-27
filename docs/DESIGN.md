@@ -1,4 +1,4 @@
-# The Risk Radar design
+# The design of AI ERP Manager
 
 **The design canvas** (seven screens, in the Radian design system): https://claude.ai/artifact/NaGhKKFTxtXWKHCE8NPDTj
 It uses real example data from the dev database (alerts, overdue orders, a vendor scorecard, a what-if). Every screen is marked "Sample data".
@@ -37,7 +37,7 @@ Added on top of Radian, not instead of it: the main area keeps the Radian colour
 
 **To go back to the light Radian sidebar:** copy `.streamlit/config.radian_light.toml` over `.streamlit/config.toml` and set the logo line in `streamlit_app.py` back to `assets/logo.svg` and `assets/icon.svg`.
 
-**The banner and the canvas:** the canvas's screens have a tall banner with a large drawing. **The app's banner is deliberately slim** (the author's feedback of 2026-11-26: the work comes first, the design stays in the background): every page keeps its own title as its main heading, the drawing is clearly visible in a wide column and not drawn at all in a narrow one (a first slim version drew it so faintly that it was almost invisible), and the long line is a tagline on the sign-in page only. The artwork is original, in the style of the pictures that were shared, not a copy of them. The sidebar wordmark says "AI ERP Manager"; the small icon shown when the sidebar is closed is the violet one, because it then sits on the light page. The app's name in the browser tab and on the sign-in page is unchanged.
+**The banner and the canvas:** the canvas's screens have a tall banner with a large drawing. **The app's banner is deliberately slim** (the author's feedback of 2026-11-26: the work comes first, the design stays in the background): every page keeps its own title as its main heading, the drawing is clearly visible in a wide column and not drawn at all in a narrow one (a first slim version drew it so faintly that it was almost invisible), and the long line is a tagline on the sign-in page only. The artwork is original, in the style of the pictures that were shared, not a copy of them. The sidebar wordmark says "AI ERP Manager"; the small icon shown when the sidebar is closed is the violet one, because it then sits on the light page. Since 2026-11-27 the app has one name, AI ERP Manager, on every screen, in the browser tab and in the assistant's instructions.
 
 **Not the same as the canvas:** the flow shows three stations, not four, because the readiness data has no vendor for an order (the vendor is on the Purchasing desk). The lamps are drawn only from the demonstration downtime data and rule. The canvas's always-visible right panel and approvals queue are still not possible in Streamlit.
 

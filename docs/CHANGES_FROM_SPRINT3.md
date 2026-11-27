@@ -157,7 +157,7 @@ the "what changed" explanation always said "OTIF", even for "On time" or "In ful
 | `tests/test_memory.py` | 132 | users, conversations, preferences, feedback, usage and settings |
 | `tests/test_security.py` | 54 | the safety rules block attacks but not normal questions |
 | `docs/CHANGES_FROM_SPRINT3.md` | 181 | Files changed since Sprint 3 |
-| `docs/README_full.md` | 1502 | Risk Radar for an e-bike component maker: full documentation |
+| `docs/README_full.md` | 1502 | AI ERP Manager, a risk radar for an e-bike component maker: full documentation |
 | `docs/SIMULATION_AND_TESTING_LOG.md` | 976 | Simulation and testing log |
 | `docs/archive/README_sprint3.md` | 1189 | > **Archive.** This is the README of the Sprint 3 project (InsightHub, a sales analyst for a made-up bike seller) |
 

@@ -100,6 +100,10 @@ The same rule applied: marks first, failed marks kept, amendments written down.
 - **The AI parts are good at looking things up and weaker at reasoning alone.** The assistant picked the right tool in 44 of 46 cases, but a lone agent found the cause of an alert far less often than the fixed pipeline.
 - **The evaluations found my mistakes as well as the app's.** A too-strict judge, an instruction about a missing tool, a wrong database, a too-weak faithfulness setting and an incomplete evidence set were all found by the results and corrected in the open.
 
+### A note on the name
+
+The app was given one name, AI ERP Manager, on 27 November 2026, after these evaluations. The assistant's instructions changed in the name only (three short phrases); nothing else in them changed. The evaluations were not re-run for the rename.
+
 ### Not done
 
 The model shortlist and the model-settings experiment are built and not run. The first browser-bot suite has been played by one model only. No attacker has been aimed at the team. RAGAs is not used, because the app's retrieval is a small keyword search. The five-person user test has not been held.

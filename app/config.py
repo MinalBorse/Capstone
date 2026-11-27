@@ -48,7 +48,8 @@ load_dotenv(PROJECT_ROOT / ".env", override=True)
 # ---------------------------------------------------------------------------
 # 3. App information (shown in the user interface)
 # ---------------------------------------------------------------------------
-APP_NAME = "InsightHub"
+# ONE name everywhere a person can see it (until 2026-11-27 the screens showed three)
+APP_NAME = "AI ERP Manager"
 # Shown on the sign-in page.
 APP_TAGLINE = "Spots supply-chain risks early. A person approves every action."
 
