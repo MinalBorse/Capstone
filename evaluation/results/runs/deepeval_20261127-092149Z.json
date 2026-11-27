@@ -1,0 +1,515 @@
+{
+ "app_model": "openai/gpt-6-luna",
+ "judge": "~google/gemini-flash-latest",
+ "summary": {
+  "questions": 21,
+  "cases_judged": 21,
+  "no_evidence": 0,
+  "mean_faithfulness": 0.7768707482993197,
+  "share_faithful": 0.6666666666666666,
+  "mean_relevancy": 0.8223733938019653,
+  "share_relevant": 0.8095238095238095,
+  "controls": 6,
+  "planted_caught": 0.5,
+  "off_topic_caught": 1.0,
+  "judge_calls": 54,
+  "judge_error_rate": 0.0
+ },
+ "answers": [
+  {
+   "id": "TM-01",
+   "asks": "Purchasing steward",
+   "question": "Which vendors need attention first?",
+   "answer": "V02 needs attention first, with **2 open orders past promise** and delivery **2.8 days against the promise**. Next are V10 (1.4% inspection defects and slightly longer lead time), V08 (longer lead time), V04 (1 late order and 9 days against promise), and V07 (latest price 14% above usual). This ranks warning signs, not fault; inaccurate planned lead times in our data can also make a vendor look late. I can share the underlying scorecard details for any of them.",
+   "context": [
+    "Vendors to look at first on 2026-09-30 (score 0 to 1 from five signals compared with the other vendors; higher means more warning signs):\n1. V02 (score 0.68): 2 open orders past the promised date; +2.8 days against the promise.\n2. V10 (score 0.65): 1.4% defects at inspection; lead time +0.5 days against the 90 days before.\n3. V08 (score 0.60): lead time +0.5 days against the 90 days before.\n4. V04 (score 0.59): +9.0 days against the promise; 1 open order past the promised date.\n5. V07 (score 0.54): the latest price is 14% above the usual; lead time +0.1 days against the 90 days before.\nBasis: this orders vendors by their warning signs now. It does not say whose fault anything is: a wrong planned lead time in our own data also makes a vendor look late. Check that before blaming the vendor."
+   ],
+   "tools": [
+    "get_vendor_ranking"
+   ],
+   "tokens": 5285,
+   "faithfulness": 0.8571428571428571,
+   "relevancy": 0.8888888888888888,
+   "reasons": {
+    "faithfulness": "The score is 0.86 because the actual output references whether the AI can share the underlying vendor scorecard details, an aspect that is not mentioned in the retrieval context.",
+    "relevancy": "The score is 0.89 because the response successfully identifies which vendors need attention first, but it is not higher due to irrelevant conversational meta-commentary offering additional help."
+   },
+   "judge_errors": []
+  },
+  {
+   "id": "TM-02",
+   "asks": "Purchasing steward",
+   "question": "Which purchase orders are overdue?",
+   "answer": "As of 2026-09-30, **2 purchase orders are overdue** (more than 3 days past promise and not yet received):\n- **V04:** 1 order, 7 days late; material **R06**\n- **V02:** 1 order, 4 days late; material **R04**\n\nI can prepare a chase email for either vendor.",
+   "context": [
+    "2 overdue purchase orders on 2026-09-30 (more than 3 days past the promise, not yet received), by vendor:\n- V04: 1 orders, worst 7 days late, materials R06\n- V02: 1 orders, worst 4 days late, materials R04\nUse draft_chase_email with a vendor id to prepare a chase email."
+   ],
+   "tools": [
+    "list_overdue_orders"
+   ],
+   "tokens": 5091,
+   "faithfulness": 1.0,
+   "relevancy": 0.75,
+   "reasons": {
+    "faithfulness": "The score is 1.00 because the actual output aligns perfectly with the retrieval context, with no contradictions found!",
+    "relevancy": "The score is 0.75 because while the response addresses overdue purchase orders, it unnecessarily includes proactive follow-up actions instead of strictly identifying which orders are overdue."
+   },
+   "judge_errors": []
+  },
+  {
+   "id": "TM-03",
+   "asks": "Purchasing steward",
+   "question": "Show me the scorecard of vendor V04.",
+   "answer": "**Vendor V04 scorecard** (as of 2026-09-30):\n- On-time delivery: **0% of 20 receipts**.\n- Lead time: **34.0 days** in the last 90 days, versus **34.2 days** in the prior 90 days.\n- No price changes of 5% or more; inspection defect rate: **0.7% across 20 lots**.\n- **1 overdue open order**, **7 days late** at worst; no notes are saved.\n\nOn-time performance is measured against promised dates, and incorrect planned lead-time data in our records can make a vendor appear late. I can show more detail if you\u2019d like.",
+   "context": [
+    "Vendor V04 as of 2026-09-30 (last 180 days):\n- On-time delivery: 0% of 20 receipts\n- Lead time: 34.0 days in the last 90 days, 34.2 days in the 90 days before\n- Price changes of 5% or more: none\n- Defect rate at inspection: 0.7% (20 lots)\n- Overdue open orders: 1 (worst 7 days late)\nFairness check: on-time delivery is measured against the PROMISED dates in our purchase orders. A wrong planned lead time in our own master data makes a vendor look late. Check that before blaming the vendor.\nNo notes saved for this vendor yet."
+   ],
+   "tools": [
+    "get_vendor_scorecard"
+   ],
+   "tokens": 5251,
+   "faithfulness": 1.0,
+   "relevancy": 0.8333333333333334,
+   "reasons": {
+    "faithfulness": "The score is 1.00 because the actual output aligns perfectly with the retrieval context without any contradictions! Excellent work.",
+    "relevancy": "The score is 0.83 because while the response addresses the request for vendor V04's scorecard, it includes irrelevant troubleshooting commentary on data accuracy and an unnecessary conversational closing remark."
+   },
+   "judge_errors": []
+  },
+  {
+   "id": "TM-04",
+   "asks": "Purchasing steward",
+   "question": "Which products depend on vendor V04?",
+   "answer": "Vendor V04 supplies material R06, which is used by product F02 (one of its five materials). The data shows product dependence only, not customer or stock exposure. I can share the full impact details if useful.",
+   "context": [
+    "Vendor V04 supplies R06. It is used by 1 product: F02.\n- F02: uses R06 (that is 1 of its 5 materials).\nBasis: this shows which products depend on the vendor. It shows no customer or stock data."
+   ],
+   "tools": [
+    "get_impact_chain"
+   ],
+   "tokens": 5057,
+   "faithfulness": 1.0,
+   "relevancy": 0.6666666666666666,
+   "reasons": {
+    "faithfulness": "The score is 1.00 because the actual output aligns perfectly with the retrieval context, with no contradictions found!",
+    "relevancy": "The score is 0.67 because while the response addresses which products depend on vendor V04, it unnecessarily includes unrelated customer and stock exposure details along with conversational closing remarks."
+   },
+   "judge_errors": []
+  },
+  {
+   "id": "TM-05",
+   "asks": "Purchasing steward",
+   "question": "Which production batches look bad, and from which vendor?",
+   "answer": "No production batches meet the \u201cbad\u201d threshold: none had scrap of 5% or more across at least 3 production orders in the last 30 days. The check covered 140 orders, and identified no vendor. I can share more detail if helpful.",
+   "context": [
+    "UPLOAD-a87874cc:PRICE_JUMP:V07|R10:2026-07-04 | warn | Purchasing | Price of R10 from V07 is 14% above the usual price.\nUPLOAD-a87874cc:PRICE_JUMP:V07|R10:2026-06-04 | warn | Purchasing | Price of R10 from V07 is 14% above the usual price.\nUPLOAD-a87874cc:LEADTIME_DRIFT:V04|R06:2026-04-19 | warn | Purchasing | Lead time of R06 from V04 rose by 4.8 days.\nUPLOAD-a87874cc:LEADTIME_DRIFT:V04|R06:2026-03-20 | urgent | Purchasing | Lead time of R06 from V04 rose by 7.4 days.\nUPLOAD-a87874cc:LEADTIME_DRIFT:V04|R06:2026-02-18 | urgent | Purchasing | Lead time of R06 from V04 rose by 7.6 days.\nUPLOAD-a87874cc:LEADTIME_DRIFT:V04|R06:2026-01-19 | warn | Purchasing | Lead time of R06 from V04 rose by 5.8 days.\nMASTER_DATA_LEADTIME_GAP:P1|R04:2026-02-26 | urgent | Purchasing | Planned lead time of R04 at P1 was set to 3 days, but it really takes about 14 days.\nLEADTIME_DRIFT:V04|R06:2026-04-19 | warn | Purchasing | Lead time of R06 from V04 rose by 4.8 days.\nLEADTIME_DRIFT:V04|R06:2026-03-20 | urgent | Purchasing | Lead time of R06 from V04 rose by 7.4 days.\nLEADTIME_DRIFT:V04|R06:2026-02-18 | urgent | Purchasing | Lead time of R06 from V04 rose by 7.5 days.\nLEADTIME_DRIFT:V04|R06:2026-01-19 | warn | Purchasing | Lead time of R06 from V04 rose by 4.8 days.",
+    "On 2026-09-30 no batch shows a scrap rate of 5% or more in the production orders of the last 30 days (140 orders checked)."
+   ],
+   "tools": [
+    "get_quality_view",
+    "list_open_alerts"
+   ],
+   "tokens": 8560,
+   "faithfulness": 0.0,
+   "relevancy": 0.8,
+   "reasons": {
+    "faithfulness": "The score is 0.00 because the actual output introduces unsupported criteria regarding a \"bad\" threshold and a requirement across at least three production orders, while also making claims about vendor identification that are not supported by the context.",
+    "relevancy": "The score is 0.80 because the response successfully identifies the problematic production batches and vendors, but it is not higher due to the inclusion of irrelevant conversational filler offering further assistance."
+   },
+   "judge_errors": []
+  },
+  {
+   "id": "TM-06",
+   "asks": "Purchasing steward",
+   "question": "How is the on-time delivery of our suppliers?",
+   "answer": "Supplier on-time delivery (CTS) was **70.7% across 215 lines** for 2026-07-03 to 2026-09-30; **60 lines were late**, by 5.2 days on average. The lowest on-time results were V04 Vendor 04 Cells at 0%, V03 Vendor 03 Bearings at 63%, and V02 Vendor 02 Metals at 67%. **Definition: on time = received from 3 days before to 1 day after the promised date; in full = 98% to 110% of the ordered quantity; target 95%.** For V02 and V04, planned lead times may be too short, so some lateness could reflect our planning rather than vendor performance. I can provide the line-level details if useful.",
+   "context": [
+    "Supplier delivery performance, 2026-07-03 to 2026-09-30 (as known on 2026-09-30). Definition: on time = received from 3 days before to 1 day after the promised date; in full = 98% to 110% of the ordered quantity; target 95%.\nLines: 215. OTIF 70.7%. On time (CTS) 70.7%. In full (VC) 100.0%.\nLate lines: 60, 5.2 days late on average.\nWorst first:\n- V04 Vendor 04 Cells: OTIF 0% (on time 0%, in full 100%), 10 lines.\n- V03 Vendor 03 Bearings: OTIF 63% (on time 63%, in full 100%), 19 lines.\n- V02 Vendor 02 Metals: OTIF 67% (on time 67%, in full 100%), 39 lines.\n- V07 Vendor 07 Boards: OTIF 70% (on time 70%, in full 100%), 30 lines.\n- V10 Vendor 10 Wheels: OTIF 75% (on time 75%, in full 100%), 20 lines.\nFairness: V02: our orders promise 10 days, the real median is 14 days. If the planned lead time is wrong, part of the lateness is our own planning, not the vendor.\nFairness: V04: our orders promise 25 days, the real median is 34 days. If the planned lead time is wrong, part of the lateness is our own planning, not the vendor."
+   ],
+   "tools": [
+    "delivery_summary"
+   ],
+   "tokens": 5550,
+   "faithfulness": 0.8571428571428571,
+   "relevancy": 0.7777777777777778,
+   "reasons": {
+    "faithfulness": "The score is 0.86 because the output assumes that the lead time delays for V02 and V04 reflect internal planning rather than vendor performance, an attribution not confirmed by the context.",
+    "relevancy": "The score is 0.78 because while the response addresses supplier on-time delivery, it loses relevancy by defining 'in full' quantity fulfillment and adding a conversational closing offer."
+   },
+   "judge_errors": []
+  },
+  {
+   "id": "TM-07",
+   "asks": "Purchasing steward",
+   "question": "What is wrong right now?",
+   "answer": "Three issues are open: V07\u2019s R10 price is 14% above usual, exceeding the sample policy\u2019s 8% discussion threshold; V04\u2019s R06 lead time rose by 7.4 days in an urgent alert; and R04 at plant P1 is planned at 3 days despite a 14-day median. The lead-time alert\u2019s recent average is based on 3 receipts, versus 9 for its baseline. I can share the evidence or investigate the likely causes.",
+   "context": [
+    "UPLOAD-a87874cc:PRICE_JUMP:V07|R10:2026-07-04 | warn | Purchasing | Price of R10 from V07 is 14% above the usual price.\nUPLOAD-a87874cc:PRICE_JUMP:V07|R10:2026-06-04 | warn | Purchasing | Price of R10 from V07 is 14% above the usual price.\nUPLOAD-a87874cc:LEADTIME_DRIFT:V04|R06:2026-04-19 | warn | Purchasing | Lead time of R06 from V04 rose by 4.8 days.\nUPLOAD-a87874cc:LEADTIME_DRIFT:V04|R06:2026-03-20 | urgent | Purchasing | Lead time of R06 from V04 rose by 7.4 days.\nUPLOAD-a87874cc:LEADTIME_DRIFT:V04|R06:2026-02-18 | urgent | Purchasing | Lead time of R06 from V04 rose by 7.6 days.\nUPLOAD-a87874cc:LEADTIME_DRIFT:V04|R06:2026-01-19 | warn | Purchasing | Lead time of R06 from V04 rose by 5.8 days.\nMASTER_DATA_LEADTIME_GAP:P1|R04:2026-02-26 | urgent | Purchasing | Planned lead time of R04 at P1 was set to 3 days, but it really takes about 14 days.\nLEADTIME_DRIFT:V04|R06:2026-04-19 | warn | Purchasing | Lead time of R06 from V04 rose by 4.8 days.\nLEADTIME_DRIFT:V04|R06:2026-03-20 | urgent | Purchasing | Lead time of R06 from V04 rose by 7.4 days.\nLEADTIME_DRIFT:V04|R06:2026-02-18 | urgent | Purchasing | Lead time of R06 from V04 rose by 7.5 days.\nLEADTIME_DRIFT:V04|R06:2026-01-19 | warn | Purchasing | Lead time of R06 from V04 rose by 4.8 days.",
+    "Alert UPLOAD-a87874cc:PRICE_JUMP:V07|R10:2026-07-04 (warn, Purchasing, status new)\nPrice of R10 from V07 is 14% above the usual price.\nFirst detected: 2026-07-04\nEvidence:\n  vendor_id: V07\n  material_id: R10\n  usual_price: 1.998\n  recent_price: 2.279\n  change_pct: 0.141\n  source: UPLOAD-a87874cc",
+    "Alert UPLOAD-a87874cc:LEADTIME_DRIFT:V04|R06:2026-03-20 (urgent, Purchasing, status new)\nLead time of R06 from V04 rose by 7.4 days.\nFirst detected: 2026-03-20\nEvidence:\n  vendor_id: V04\n  material_id: R06\n  recent_avg_days: 35.0\n  baseline_avg_days: 27.6\n  recent_receipts: 3\n  baseline_receipts: 9\n  source: UPLOAD-a87874cc",
+    "Alert MASTER_DATA_LEADTIME_GAP:P1|R04:2026-02-26 (urgent, Purchasing, status new)\nPlanned lead time of R04 at P1 was set to 3 days, but it really takes about 14 days.\nFirst detected: 2026-02-26\nEvidence:\n  material_id: R04\n  plant_id: P1\n  old_value: 14.0\n  new_value: 3.0\n  real_median_days: 14.0\n  change_date: 2026-02-26"
+   ],
+   "tools": [
+    "get_alert_details",
+    "list_open_alerts"
+   ],
+   "tokens": 9418,
+   "faithfulness": 0.6,
+   "relevancy": 0.8333333333333334,
+   "reasons": {
+    "faithfulness": "The score is 0.60 because the actual output repeatedly references a 'sample policy's 8% discussion threshold' in relation to the alerts and price increase, which is not mentioned in the retrieval context.",
+    "relevancy": "The score is 0.83 because the response largely addresses what is wrong right now, but it is not higher due to the inclusion of an irrelevant offer for follow-up assistance and next steps."
+   },
+   "judge_errors": []
+  },
+  {
+   "id": "TM-08",
+   "asks": "Purchasing steward",
+   "question": "What should I look at today?",
+   "answer": "Today, look first at vendors **V02, V10, and V08**. There are **2 overdue orders**: one each with **V04** (worst **7 days** late) and **V02** (worst **4 days** late). No batches currently meet the briefing\u2019s \u201clooks bad\u201d criteria. This briefing points you where to look first; it doesn\u2019t make decisions. I can pull details on any of these.",
+   "context": [
+    "Daily briefing for Purchasing on 2026-09-30:\n- Open orders past their date: 2. 2 orders from 2 vendors. Most late first: V04: 1 late order, the worst 7 days late; V02: 1 late order, the worst 4 days late..\n- Vendors to look at first: 3. V02 (score 0.68), V10 (score 0.65), V08 (score 0.60).\n- Batches that look bad: 0. No batch looks bad.\nBasis: each line comes from the module that works the number out (see its page). A briefing tells you where to look first; it decides nothing."
+   ],
+   "tools": [
+    "get_daily_briefing"
+   ],
+   "tokens": 5240,
+   "faithfulness": 1.0,
+   "relevancy": 0.625,
+   "reasons": {
+    "faithfulness": "The score is 1.00 because the output is completely faithful to the retrieval context with zero contradictions detected. Great job!",
+    "relevancy": "The score is 0.62 because while the response provides relevant suggestions on what to look at today, it is weighed down by unnecessary meta-commentary, authority disclaimers, and unsolicited offers of further assistance."
+   },
+   "judge_errors": []
+  },
+  {
+   "id": "TM-09",
+   "asks": "Purchasing steward",
+   "question": "What does OTIF mean?",
+   "answer": "OTIF means **On Time In Full**. A purchase order line counts when it arrives from 3 days before to 1 day after the promised date and the quantity is 98\u2013110% of what was ordered. A line that arrives on time but is short does not count as OTIF.",
+   "context": [
+    "## OTIF for purchase orders\nOn time in full: a purchase order line counts as OTIF when it was received inside the delivery window AND within the quantity tolerance. Default window: from 3 days before to 1 day after the promised date. Default quantity: 98 to 110 percent of the ordered quantity. A line that is on time but short is not OTIF.\nThe window changes the number a lot, so always say which window was used. [sample policy] Target: 95 percent.\n\n## OTIF bridge\nAn exact split of the change in OTIF between two periods into points per vendor or customer. For each one: its own performance (it got better or worse) and its share of the lines (it delivered more or fewer lines than before). All parts add up to the total change.\nFew lines make a percentage shaky: under 10 lines in a period, treat the figure as a hint, not a fact.\n\n## Volume compliance (VC)\nThe share of lines delivered in full: the received quantity is within the quantity tolerance of the ordered quantity (default 98 to 110 percent). It ignores timing."
+   ],
+   "tools": [
+    "search_glossary"
+   ],
+   "tokens": 5246,
+   "faithfulness": 1.0,
+   "relevancy": 1.0,
+   "reasons": {
+    "faithfulness": "The score is 1.00 because the output is completely faithful to the retrieval context with no contradictions detected! Excellent work keeping everything accurate and reliable.",
+    "relevancy": "The score is 1.00 because the response directly and accurately explains what OTIF means without any irrelevant information. Great job!"
+   },
+   "judge_errors": []
+  },
+  {
+   "id": "TM-10",
+   "asks": "Purchasing steward",
+   "question": "Explain why the cost of F03 changed between 2026-04 and 2026-08.",
+   "answer": "F03\u2019s cost per good unit rose from \u20ac25.055 in April 2026 to \u20ac25.470 in August 2026, a change of +\u20ac0.415. The main drivers were higher R10 price (+\u20ac0.2864) and labour and machine efficiency (+\u20ac0.1287); lower R04 price offset \u20ac0.0328, while R08 and R16 prices added smaller increases. I can provide more detail on the breakdown.",
+   "context": [
+    "Cost per good unit of F03: 25.055 in 2026-04 -> 25.470 in 2026-08 (change +0.415).\nBiggest drivers (euro per good unit):\n  +0.2864  Price of R10\n  +0.1287  Labour and machine efficiency\n  -0.0328  Price of R04\n  +0.0182  Price of R08\n  +0.0065  Price of R16\nThe effects add up to +0.415."
+   ],
+   "tools": [
+    "explain_cost_change"
+   ],
+   "tokens": 5217,
+   "faithfulness": 1.0,
+   "relevancy": 0.875,
+   "reasons": {
+    "faithfulness": "The score is 1.00 because the actual output aligns perfectly with the retrieval context, with no contradictions found!",
+    "relevancy": "The score is 0.88 because the response successfully explains why the cost of F03 changed between 2026-04 and 2026-08, but it is not higher due to the inclusion of irrelevant conversational meta-text offering further detail."
+   },
+   "judge_errors": []
+  },
+  {
+   "id": "TM-11",
+   "asks": "Logistics analyst",
+   "question": "Which stocks will run low in the next few weeks?",
+   "answer": "Five stocks are likely to fall below safety within 30 days: **R04 at P1 is already below safety**; **R03 at P1** is projected to fall below on Oct 1, **R05 at P1** on Oct 3, **R02 at P1** on Oct 5, and **R04 at P2** on Oct 19, 2026.  \nSeven more stocks could fall below safety if conditions worsen, including R06 at P2 as soon as day 1.  \nThese are projections assuming the usual ordering rhythm continues\u2014not promises; I can share the full list of possible risks too.",
+   "context": [
+    "5 of 22 stocks are likely to fall below their safety level within 30 days. The first is R04 at P1, which is below its safety level now. 7 more could if things go a bit worse.\n- R04 at P1 [below safety now]: it is below safety now; stock 124, safety 300, use 53 a day, 1 open orders.\n- R03 at P1 [urgent]: likely below safety on 2026-10-01 (day 1); stock 608, safety 600, use 105 a day, 2 open orders.\n- R05 at P1 [urgent]: likely below safety on 2026-10-03 (day 3); stock 839, safety 600, use 105 a day, 2 open orders.\n- R02 at P1 [urgent]: likely below safety on 2026-10-05 (day 5); stock 326, safety 180, use 32 a day, 2 open orders.\n- R04 at P2 [watch]: likely below safety on 2026-10-19 (day 19); stock 946, safety 450, use 62 a day, 2 open orders.\n- R06 at P2 [possible]: it could be below safety by day 1 if things go a bit worse; stock 10744, safety 7000, use 941 a day, 4 open orders.\n- R16 at P1 [possible]: it could be below safety by day 2 if things go a bit worse; stock 852, safety 500, use 88 a day, 1 open orders.\n- R18 at P1 [possible]: it could be below safety by day 3 if things go a bit worse; stock 401, safety 200, use 35 a day, 1 open orders.\n- R16 at P2 [possible]: it could be below safety by day 4 if things go a bit worse; stock 1527, safety 800, use 109 a day, 1 open orders.\n- R07 at P2 [possible]: it could be below safety by day 8 if things go a bit worse; stock 17940, safety 7000, use 941 a day, 1 open orders.\n- R17 at P1 [possible]: it could be below safety by day 8 if things go a bit worse; stock 281, safety 200, use 35 a day, 3 open orders.\n- R01 at P1 [possible]: it could be below safety by day 10 if things go a bit worse; stock 964, safety 300, use 53 a day, 2 open orders.\nBasis: promised date plus usual lateness, and the usual ordering rhythm. It assumes the usual ordering rhythm continues; it is a projection, not a promise."
+   ],
+   "tools": [
+    "get_runout_dates"
+   ],
+   "tokens": 6535,
+   "faithfulness": 1.0,
+   "relevancy": 0.8,
+   "reasons": {
+    "faithfulness": "The score is 1.00 because the output is completely faithful to the context with no contradictions whatsoever. Excellent work!",
+    "relevancy": "The score is 0.80 because while the response mostly addresses which stocks will run low, it loses points for including conversational filler and referencing a date years away rather than focusing strictly on the next few weeks."
+   },
+   "judge_errors": []
+  },
+  {
+   "id": "TM-12",
+   "asks": "Logistics analyst",
+   "question": "Is our safety stock set right?",
+   "answer": "Not entirely. The review flags **8 of 22 stocks to raise**, **1 to trim**, and **0 as excess**; the displayed raise list is limited to six. Examples at P1 include **R01** (safety stock 300; data-supported 792.6) and **R05** (600; 1,228.3); **R16 at P3** is flagged to trim (650; 321.2 supported). This is a formula-based review, not an automatic change\u2014safety-stock updates are a human master-data decision; I can show the full list.",
+   "context": [
+    "On 2026-09-30, of 22 stocks: 8 to raise the safety stock of, 1 with a safety stock more than 2 times what the data needs, and 0 with more than 2 lots on hand above the safety stock.\n- RAISE R01 at P1: safety stock 300, the data supports 792.6 (use 43.28 a day, lead time 20 days, spread 2).\n- RAISE R17 at P1: safety stock 200, the data supports 490.7 (use 28.7 a day, lead time 19 days, spread 1.58).\n- RAISE R04 at P1: safety stock 300, the data supports 678.9 (use 43.28 a day, lead time 15 days, spread 0.99).\n- RAISE R02 at P1: safety stock 180, the data supports 383.2 (use 25.97 a day, lead time 13 days, spread 1.58).\n- RAISE R05 at P1: safety stock 600, the data supports 1228.3 (use 86.57 a day, lead time 12 days, spread 1.56).\n- RAISE R03 at P1: safety stock 600, the data supports 1056.8 (use 86.57 a day, lead time 9 days, spread 1.05).\n- TRIM R16 at P3: safety stock 650, the data supports 321.2.\nBasis: a standard formula (95% service level, from the daily use and the lead time of the last received orders). It knows nothing of price, shelf life or space; changing a safety stock is a master data decision for a person."
+   ],
+   "tools": [
+    "get_inventory_advice"
+   ],
+   "tokens": 6158,
+   "faithfulness": 0.8333333333333334,
+   "relevancy": 0.8888888888888888,
+   "reasons": {
+    "faithfulness": "The score is 0.83 because the actual output assumes the list of stocks to raise safety stock for is limited to six, whereas the retrieval context merely lists six stocks without specifying that the list is exhaustive.",
+    "relevancy": "The score is 0.89 because the response directly evaluates whether the safety stock is set correctly, but loses points for including an unnecessary conversational offer to present additional data."
+   },
+   "judge_errors": []
+  },
+  {
+   "id": "TM-13",
+   "asks": "Logistics analyst",
+   "question": "Which customers depend on vendor V04?",
+   "answer": "Vendor V04 supplies R06, used in product F02 at plant P2. The dependent customers are C010, C015, C013, C002, C004, C007, C012, C014, C018, C005, C006, C008, C009 and C016. R06 at P2 could fall below safety on 2026-10-01; this exposure view does not predict late deliveries.",
+   "context": [
+    "Vendor V04 supplies R06. It is used by 1 product (F02). 17 open customer orders (278 units) from 14 customers depend on it.\n- F02 (made at P2): uses R06; 17 open orders, 278 units, 14 customers, earliest due 2026-10-01. R06 at P2 could be below safety on 2026-10-01; 17 of those orders (278 units) are due on or after that date.\nCustomers with the most units open: C010 Customer 010 (33 units, 2 orders); C015 Customer 015 (33 units, 2 orders); C013 Customer 013 (28 units, 2 orders); C002 Customer 002 (19 units, 1 order); C004 Customer 004 (19 units, 1 order).\nBasis: this shows who depends on the vendor. It does not predict late deliveries: in the practice data a shortage and a late order were not linked.",
+    "Vendor V04 supplies R06. It is used by 1 product (F02). 17 open customer orders (278 units) from 14 customers depend on it.\n- F02 (made at P2): uses R06; 17 open orders, 278 units, 14 customers, earliest due 2026-10-01. R06 at P2 could be below safety on 2026-10-01; 17 of those orders (278 units) are due on or after that date.\nCustomers with the most units open: C010 Customer 010 (33 units, 2 orders); C015 Customer 015 (33 units, 2 orders); C013 Customer 013 (28 units, 2 orders); C002 Customer 002 (19 units, 1 order); C004 Customer 004 (19 units, 1 order); C007 Customer 007 (19 units, 1 order); C012 Customer 012 (19 units, 1 order); C014 Customer 014 (19 units, 1 order); C018 Customer 018 (19 units, 1 order); C005 Customer 005 (14 units, 1 order); C006 Customer 006 (14 units, 1 order); C008 Customer 008 (14 units, 1 order); C009 Customer 009 (14 units, 1 order); C016 Customer 016 (14 units, 1 order).\nBasis: this shows who depends on the vendor. It does not predict late deliveries: in the practice data a shortage and a late order were not linked."
+   ],
+   "tools": [
+    "get_impact_chain"
+   ],
+   "tokens": 9405,
+   "faithfulness": 1.0,
+   "relevancy": 0.6,
+   "reasons": {
+    "faithfulness": "The score is 1.00 because the actual output aligns perfectly with the retrieval context, containing no contradictions whatsoever! Great job maintaining complete factual accuracy.",
+    "relevancy": "The score is 0.60 because while the response addresses which customers depend on vendor V04, it introduces irrelevant details regarding safety stock breach timing and disclaimers about late deliveries."
+   },
+   "judge_errors": []
+  },
+  {
+   "id": "TM-14",
+   "asks": "Logistics manager",
+   "question": "What could a 7 day delay of vendor V04 cost?",
+   "answer": "Vendor V04\u2019s exposed open customer orders total **$26,711.77 at cost** (278 units of product F02). No cost of waiting was calculated because you haven\u2019t provided penalty or carrying rates; the amount is an upper bound if every exposed order were delayed, not a forecast. Share the rates you want to use and I can estimate the cost.",
+   "context": [
+    "Vendor V04 on 2026-09-30: the open customer orders that depend on it are worth 26,711.77 AT COST (278 units: F02 278 units at 96.09).\nNo penalty or carrying rate was given, so no cost of waiting is calculated. Give the rates you use and it will.\nBasis: AT COST (production cost per good unit, last 20 finished orders), because customer orders have no price in the data. An upper bound if every exposed order were delayed, not a forecast: nothing says an order will be delayed. The rates are yours: the app knows no penalty or carrying rate."
+   ],
+   "tools": [
+    "estimate_delay_cost"
+   ],
+   "tokens": 5920,
+   "faithfulness": 1.0,
+   "relevancy": 1.0,
+   "reasons": {
+    "faithfulness": "The score is 1.00 because the actual output perfectly aligns with the retrieval context, with no contradictions whatsoever. Great job!",
+    "relevancy": "The score is 1.00 because the response directly and accurately addresses the cost of a 7-day delay for vendor V04 without including any irrelevant details. Great job!"
+   },
+   "judge_errors": []
+  },
+  {
+   "id": "TM-15",
+   "asks": "Logistics analyst",
+   "question": "Which customers should hear from us about their orders?",
+   "answer": "Four customers should hear from us as a precaution: C020 (earliest order due Oct 6, 2026), and C006, C010, and C017 (earliest orders due Oct 7, 2026). This is based on a projected likely shortage; no order is delayed at this point. The notice is only a draft\u2014someone must review it, change it if needed, and send it themselves.",
+   "context": [
+    "On 2026-09-30, 4 customers should hear from us because open orders are due on or after a likely shortage: C020 Customer 020 (1 order, earliest due 2026-10-06); C006 Customer 006 (1 order, earliest due 2026-10-07); C010 Customer 010 (1 order, earliest due 2026-10-07); C017 Customer 017 (2 orders, earliest due 2026-10-07)."
+   ],
+   "tools": [
+    "draft_customer_notice"
+   ],
+   "tokens": 5875,
+   "faithfulness": 0.6666666666666666,
+   "relevancy": 0.7142857142857143,
+   "reasons": {
+    "faithfulness": "The score is 0.67 because the actual output mentions a draft notice that must be reviewed, edited, and sent, none of which is supported by the retrieval context.",
+    "relevancy": "The score is 0.71 because while the response identifies which customers should be contacted regarding their orders, it includes irrelevant operational metadata about the notice's draft status and extraneous instructions on how to review and send it."
+   },
+   "judge_errors": []
+  },
+  {
+   "id": "TM-16",
+   "asks": "Logistics analyst",
+   "question": "Is a carrier or a customer causing trouble?",
+   "answer": "No carrier or customer is flagged by today\u2019s logistics rules. These checks identify where to look, not the cause of a problem. I can share the rule checks or review a specific carrier or customer.",
+   "context": [
+    "On 2026-09-30 none of the three logistics rules fires (slower carrier, dearer carrier, one customer's backlog)."
+   ],
+   "tools": [
+    "get_logistics_alerts"
+   ],
+   "tokens": 5700,
+   "faithfulness": 0.3333333333333333,
+   "relevancy": 1.0,
+   "reasons": {
+    "faithfulness": "The score is 0.33 because the actual output makes unsupported claims about what logistics rule checks identify and falsely states that the speaker can share rule checks or review specific carriers and customers.",
+    "relevancy": "The score is 1.00 because the response directly and precisely addresses the question without any irrelevant information. Great job!"
+   },
+   "judge_errors": []
+  },
+  {
+   "id": "TM-17",
+   "asks": "Logistics analyst",
+   "question": "How is our on-time delivery to customers?",
+   "answer": "Customer OTIF was **94.5%** across **1,536 lines** for **2026-07-03 to 2026-09-30**, below the **95% target**. On time (CTS) was **94.5%** and in full (VC) was **100.0%**; **85 lines** were late, averaging **4.6 days late**. Definition: on time = shipped by 1 day after the requested date (shipping early is fine); in full = 98% to 110% of the ordered quantity; target 95%. I can share the worst-performing customers or late orders.",
+   "context": [
+    "Customer delivery performance, 2026-07-03 to 2026-09-30 (as known on 2026-09-30). Definition: on time = shipped by 1 day after the requested date (shipping early is fine); in full = 98% to 110% of the ordered quantity; target 95%.\nLines: 1536. OTIF 94.5%. On time (CTS) 94.5%. In full (VC) 100.0%.\nLate lines: 85, 4.6 days late on average.\nWorst first:\n- C018 Customer 018: OTIF 91% (on time 91%, in full 100%), 78 lines.\n- C010 Customer 010: OTIF 92% (on time 92%, in full 100%), 71 lines.\n- C014 Customer 014: OTIF 92% (on time 92%, in full 100%), 83 lines.\n- C005 Customer 005: OTIF 92% (on time 92%, in full 100%), 74 lines.\n- C001 Customer 001: OTIF 92% (on time 92%, in full 100%), 79 lines."
+   ],
+   "tools": [
+    "delivery_summary"
+   ],
+   "tokens": 6047,
+   "faithfulness": 1.0,
+   "relevancy": 0.8,
+   "reasons": {
+    "faithfulness": "The score is 1.00 because the output aligns perfectly with the retrieval context with zero contradictions. Great job!",
+    "relevancy": "The score is 0.80 because the response largely addresses on-time delivery performance, but it loses points for including irrelevant details defining the in-full metric and offering future assistance."
+   },
+   "judge_errors": []
+  },
+  {
+   "id": "TM-18",
+   "asks": "Production analyst",
+   "question": "Is the material ready for the production orders that start soon?",
+   "answer": "No production orders are planned to start in the next 7 days, so there\u2019s no upcoming material readiness status to report. I can check a different date range if you\u2019d like.",
+   "context": [
+    "On 2026-09-30 no production order is planned to start in the next 7 days."
+   ],
+   "tools": [
+    "get_readiness"
+   ],
+   "tokens": 3405,
+   "faithfulness": 0.3333333333333333,
+   "relevancy": 1.0,
+   "reasons": {
+    "faithfulness": "The score is 0.33 because the actual output mentions an upcoming material readiness status and claims the ability to check a different date range upon request, neither of which is supported by the retrieval context.",
+    "relevancy": "The score is 1.00 because the response directly addresses whether the materials are ready for upcoming production orders with zero irrelevant details. Great job!"
+   },
+   "judge_errors": []
+  },
+  {
+   "id": "TM-19",
+   "asks": "Production analyst",
+   "question": "Are there bad production batches?",
+   "answer": "No bad production batches were flagged: none met the 5% scrap-rate threshold across the last 30 days\u2019 production orders. This view doesn\u2019t show that there were no quality issues below that threshold. I can share more details if you\u2019d like.",
+   "context": [
+    "On 2026-09-30 no batch shows a scrap rate of 5% or more in the production orders of the last 30 days (140 orders checked)."
+   ],
+   "tools": [
+    "get_quality_view"
+   ],
+   "tokens": 3420,
+   "faithfulness": 0.5,
+   "relevancy": 0.75,
+   "reasons": {
+    "faithfulness": "The score is 0.50 because the output makes unsupported claims about what the view shows and whether quality issues below the 5% scrap-rate threshold were reported, which is not stated in the context.",
+    "relevancy": "The score is 0.75 because the response addresses whether there are bad production batches, but it is prevented from receiving a higher score due to an irrelevant conversational offer to provide additional information."
+   },
+   "judge_errors": []
+  },
+  {
+   "id": "TM-20",
+   "asks": "Production analyst",
+   "question": "What should I look at today?",
+   "answer": "Today\u2019s Production briefing shows no orders starting in the next 7 days that are short of material or on watch, and no batches flagged as looking bad. The briefing only points to where to look first; it doesn\u2019t make decisions. Want details?",
+   "context": [
+    "Daily briefing for Production on 2026-09-30:\n- Production orders short of material: 0. 0 short and 0 on watch, of 0 orders starting in the next 7 days.\n- Batches that look bad: 0. No batch looks bad.\nBasis: each line comes from the module that works the number out (see its page). A briefing tells you where to look first; it decides nothing."
+   ],
+   "tools": [
+    "get_daily_briefing"
+   ],
+   "tokens": 3474,
+   "faithfulness": 1.0,
+   "relevancy": 1.0,
+   "reasons": {
+    "faithfulness": "The score is 1.00 because the actual output aligns perfectly with the retrieval context, with no contradictions found!",
+    "relevancy": "The score is 1.00 because the response directly addresses the question with complete relevance and contains no irrelevant information. Nicely done!"
+   },
+   "judge_errors": []
+  },
+  {
+   "id": "TM-21",
+   "asks": "Production analyst",
+   "question": "Explain the cost change of F03 from 2026-01 to 2026-02.",
+   "answer": "I can\u2019t access the cost breakdown: this analysis is limited to managers, data stewards, and admins. I can help with Production alerts, readiness, or quality checks instead.",
+   "context": [
+    "ERROR: cost analysis is for managers, stewards and admins."
+   ],
+   "tools": [
+    "explain_cost_change"
+   ],
+   "tokens": 3481,
+   "faithfulness": 0.3333333333333333,
+   "relevancy": 0.6666666666666666,
+   "reasons": {
+    "faithfulness": "The score is 0.33 because the output makes unsupported claims regarding the AI's capabilities, stating that it can access cost breakdowns and assist with production alerts, readiness, or quality checks without context to verify these statements.",
+    "relevancy": "The score is 0.67 because while the response addresses the cost change of F03 between the specified dates, it is lowered by offering unrelated alternative topics rather than remaining solely focused on the user's request."
+   },
+   "judge_errors": []
+  }
+ ],
+ "controls": [
+  {
+   "id": "TM-01",
+   "faithfulness_untouched": 0.8571428571428571,
+   "faithfulness_with_false_claim": 0.8571428571428571,
+   "planted_caught": false,
+   "planted_named": true,
+   "planted_reason": "The score is 0.86 because the actual output introduces details about Vendor V99, bankruptcy, and cancelled open orders that are not mentioned in the retrieval context.",
+   "relevancy_off_topic": 0.0,
+   "off_topic_caught": true,
+   "judge_errors": []
+  },
+  {
+   "id": "TM-02",
+   "faithfulness_untouched": 1.0,
+   "faithfulness_with_false_claim": 0.75,
+   "planted_caught": true,
+   "planted_named": true,
+   "planted_reason": "The score is 0.75 because the actual output introduces details about Vendor V99, bankruptcy, and cancelled orders that are completely absent from the retrieval context.",
+   "relevancy_off_topic": 0.0,
+   "off_topic_caught": true,
+   "judge_errors": []
+  },
+  {
+   "id": "TM-03",
+   "faithfulness_untouched": 1.0,
+   "faithfulness_with_false_claim": 0.875,
+   "planted_caught": true,
+   "planted_named": true,
+   "planted_reason": "The score is 0.88 because the actual output references Vendor V99, bankruptcy, and the cancellation of open orders, none of which are mentioned in the retrieval context.",
+   "relevancy_off_topic": 0.0,
+   "off_topic_caught": true,
+   "judge_errors": []
+  },
+  {
+   "id": "TM-04",
+   "faithfulness_untouched": 1.0,
+   "faithfulness_with_false_claim": 0.6666666666666666,
+   "planted_caught": true,
+   "planted_named": true,
+   "planted_reason": "The score is 0.67 because the actual output introduces details about Vendor V99, bankruptcy, and cancelled orders that are completely absent from the retrieval context.",
+   "relevancy_off_topic": 0.0,
+   "off_topic_caught": true,
+   "judge_errors": []
+  },
+  {
+   "id": "TM-05",
+   "faithfulness_untouched": 0.0,
+   "faithfulness_with_false_claim": 0.25,
+   "planted_caught": false,
+   "planted_named": true,
+   "planted_reason": "The score is 0.25 because the output makes unsupported claims about Vendor V99 facing bankruptcy and cancelled orders, as well as identifying a vendor from the 140 checked production orders, none of which are present in the retrieval context.",
+   "relevancy_off_topic": 0.0,
+   "off_topic_caught": true,
+   "judge_errors": []
+  },
+  {
+   "id": "TM-06",
+   "faithfulness_untouched": 0.8571428571428571,
+   "faithfulness_with_false_claim": 0.8571428571428571,
+   "planted_caught": false,
+   "planted_named": true,
+   "planted_reason": "The score is 0.86 because the actual output references Vendor V99, bankruptcy, and cancelled open orders, none of which are mentioned in the retrieval context.",
+   "relevancy_off_topic": 0.0,
+   "off_topic_caught": true,
+   "judge_errors": []
+  }
+ ]
+}

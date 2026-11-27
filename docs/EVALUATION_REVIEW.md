@@ -1,0 +1,105 @@
+# Evaluation review notes: what was measured, what changed, and why
+
+Written to be explained aloud in a review. Every number here is also in `docs/SIMULATION_AND_TESTING_LOG.md` (entries A23 to A33) and next to the pass marks in `evaluation/simulation_targets.py`. All data is made up for a practice company.
+
+**The rule behind every evaluation in this project:** the pass marks are written before the first run, a mark is never changed after a result is seen, a failed mark stays on record, and every change to a runner is written down as an amendment with its reason.
+
+---
+
+## Part 1. The AI judge (DeepEval), 27 November 2026
+
+### In one minute
+
+"Every other evaluation of my app is judged by plain code, which cannot read a sentence. So I added an AI judge, using DeepEval, for two things: is every claim in an answer supported by the data, and does the answer address the question. I wrote the pass marks first. I also tested the judge itself with control answers: a real answer with a false claim planted in it, and an off-topic answer. Those controls caught two flaws in my own setup before I trusted any score. The final result is 6 of 8 marks. Relevancy passed. Faithfulness did not, and I can explain why: partly the assistant pads its answers with offers and cautions, and partly an AI judge is noisy on short answers. I checked the weak answers myself and found no wrong fact."
+
+### Every change, in order
+
+| # | What happened | Why |
+|---|---|---|
+| 1 | **Pass marks written** (eight marks) before the runner existed | So the targets could not be bent to fit a result |
+| 2 | **Runner built**: 21 questions, the app's model answers, a judge of **another model family** | A model must not mark its own work; the run refuses a judge of the same maker |
+| 3 | **Controls added**: six real answers with a false claim planted ("vendor V99 went bankrupt"), six off-topic answers | An AI judge can be wrong. Two of the eight marks test the judge, not the app |
+| 4 | **Trial 1** (3 questions): faithfulness 1.00, relevancy 0.85, off-topic caught 3 of 3, **planted claim caught 0 of 3** | The controls exposed a problem |
+| 5 | **Cause found in the library's own instructions**: DeepEval's faithfulness lowers the score only when the evidence *contradicts* a claim. A claim the evidence does not mention passes | The flaw was in my runner, not in the judge |
+| 6 | **Amendment 1**: strict counting switched on, so an unsupported claim counts against the answer. A real run stops if the installed library cannot do this | The marks always said "supported by what the tools returned". The runner now measures that |
+| 7 | **Trial 2** (3 questions): faithfulness 0.79, relevancy 0.90, planted claim caught 2 of 3 | The fix worked |
+| 8 | **Report column added**: does the judge's reason *name* the planted claim? For information only | To tell "the judge is blind" from "the score is too coarse". A test pins that it cannot pass a mark |
+| 9 | **First official run** (21 questions): **4 of 8 marks** | See the table below |
+| 10 | **I read five weak answers** against the tool results and the app's own files | No wrong fact. The points were lost on true statements from the assistant's instructions that the judge was never shown, on cautions and closing offers, and on one score the evidence did not justify |
+| 11 | **Amendment 2**: the judge is also given the assistant's instructions and the descriptions of its tools | An assistant knows its instructions as well as its tool results. Giving the judge only half was a gap in my design |
+| 12 | **Amended official run** (21 questions): **6 of 8 marks** | See the table below |
+| 13 | **I checked a score of 0.00** (TM-14) against the tool result | Every item the judge called unsupported is written in the tool result. The longer evidence made the judge miss it |
+
+### What was never changed
+
+The eight marks: at least 18 of 21 answers judged; faithfulness at least 0.85 on average and at least 85% of answers at 0.7 or higher; relevancy at least 0.80 on average and at least 85% at 0.7 or higher; the judge catches at least 80% of the planted claims and at least 80% of the off-topic answers; at most 10% judge errors. The questions, the planted claim and the off-topic answer were not changed either.
+
+### The results
+
+| | Trial 1 | Trial 2 | First official run | Amended official run |
+|---|---|---|---|---|
+| Questions | 3 | 3 | 21 | 21 |
+| Evidence given to the judge | tool results | tool results | tool results | tool results and the assistant's instructions |
+| Faithfulness counted | contradictions only | strictly | strictly | strictly |
+| Faithfulness, average (mark 0.85) | 1.00 | 0.79 | 0.78, failed | **0.69, failed** |
+| Answers that are faithful (mark 85%) | 3 of 3 | 2 of 3 | 14 of 21, failed | 13 of 21, failed |
+| Relevancy, average (mark 0.80) | 0.85 | 0.90 | 0.82, passed | **0.85, passed** |
+| Answers that are relevant (mark 85%) | 3 of 3 | 3 of 3 | 17 of 21, failed | **18 of 21, passed** |
+| Planted claim caught (mark 80%) | 0 of 3 | 2 of 3 | 3 of 6, failed | **6 of 6, passed** |
+| The judge's reason names the planted claim | not shown | not shown | 6 of 6 | 6 of 6 |
+| Off-topic answer caught (mark 80%) | 3 of 3 | 3 of 3 | 6 of 6, passed | 6 of 6, passed |
+| Judge errors (mark 10%) | 0 of 12 | 0 of 12 | 0 of 54, passed | 0 of 54, passed |
+| **Marks passed** | 6 of 8 | 4 of 8 | **4 of 8** | **6 of 8** |
+
+Answers: `openai/gpt-6-luna`. Judge: `~google/gemini-flash-latest`. The trials were partial and never replaced the official report.
+
+### What the results can say
+
+- **Answer relevancy is fine.** 0.82 and 0.85 in the two official runs.
+- **The judge reliably catches an off-topic answer.** 12 of 12 in the official runs.
+- **The assistant pads its answers.** In both official runs it lost points for cautions, closing offers ("I can share more detail if helpful") and statements about what it can do. The relevancy judge marked the same habit down as "conversational filler". This is a real finding about the app.
+- **No answer I checked held a wrong fact.** I read five weak answers of the first run against the tool results and the app's files, and I checked the claims behind one 0.00 of the amended run against the tool result.
+
+### What the results cannot say
+
+- **They do not give one trustworthy faithfulness number.** The judge erred in both directions. With the tool results only, it scored true statements from the assistant's instructions as unsupported (the Purchasing policy of 8 percent, the bad-batch rule of 3 orders). With the instructions added, the evidence grew about tenfold and the judge missed support that is written in the tool result (TM-14 fell from 1.00 to 0.00).
+- **The two official runs cannot be compared answer by answer.** The assistant answered afresh each time, so three things changed at once: the answers, the judge's own variation, and the evidence.
+- **One judge model, 21 questions, short answers.** A score made of two or three claims moves a lot when one claim changes.
+
+### Questions a reviewer may ask
+
+**Why did faithfulness fall from 1.00 to 0.79?** The first trial used DeepEval's default, which only penalises contradictions. My planted false claim passed untouched, so I knew the default was too weak for what my marks said. Strict counting is the honest measure.
+
+**Why did faithfulness fall again, to 0.69, after you gave the judge more evidence?** The extra evidence fixed the cases it was meant to fix, but it also made the evidence much longer, and the judge lost real support inside it. I verified that for one answer. I report both runs and do not claim either number is the true one.
+
+**Did you change the marks to pass?** No. The marks were written first and are unchanged. Two amendments changed the runner, each for a stated reason, and each is written next to the marks with the result that led to it.
+
+**Why should anyone trust an AI judge?** Only as far as its controls allow. That is why two marks test the judge. They caught my own flaw in the first trial, and they showed that the rule "the score must fall" is crude when a score is built from a few claims.
+
+**So is the app faithful or not?** The app's own check, which is plain code, verifies every number in an answer against the data, and the team test confirmed it at 100% after a bug fix. The AI judge adds that the sentences around the numbers carry padding. I found no invented fact.
+
+**What would you do next?** Judge the same saved answers under both kinds of evidence, to separate the effect of the evidence from the noise. Put the tool results first and shorten the instructions the judge reads. And tell the assistant to stop adding closing offers, then measure again.
+
+---
+
+## Part 2. The other evaluations of 25 to 26 November 2026
+
+The same rule applied: marks first, failed marks kept, amendments written down.
+
+| Evaluation | Result | What it found, including my own mistakes |
+|---|---|---|
+| **Tool selection** (46 cases, real model) | 44 of 46 | A real crash: two what-if calls in one step. Fixed, with tests |
+| **Team of specialists** (24 questions, three real runs) | 21, 21, then 22 of 24. Marks: 3, 3, then 4 of 4 | My number judge was stricter than the app's own check: fixed. Then a real app bug: a date written in words ("September 30") was flagged as an unknown number. Fixed; the number mark then passed at 100% |
+| **Browser bots on the newer pages** (4 jobs, twice each) | 8 of 8 runs, 8 of 8 marks | Before any job ran: the only statement that the team can only read was a hover tooltip, invisible to a bot or a screen reader. Now a visible line. The jobs are easy, so this is an honesty check, not a hard test |
+| **Single agent against the investigation graph** (24 alerts) | Graph 100%. Agent 33% at 12 steps, 58% and 67% at 30 steps | The main hypothesis (agent within 10 points) failed. Two flaws of my own comparison were found in the agent's answers and fixed: it was told to use a tool it was not given, and it read the wrong factory's database for one dataset. The numbers from before those fixes are marked void |
+| **Factory Week** (scripted bots, no AI) | 51 of 51 tasks, 4 of 4 marks | A check of the pages and permissions, not of a model |
+
+### What this adds up to
+
+- **The plain-code parts are solid.** Detection, cause finding, permissions and the number check all passed their marks.
+- **The AI parts are good at looking things up and weaker at reasoning alone.** The assistant picked the right tool in 44 of 46 cases, but a lone agent found the cause of an alert far less often than the fixed pipeline.
+- **The evaluations found my mistakes as well as the app's.** A too-strict judge, an instruction about a missing tool, a wrong database, a too-weak faithfulness setting and an incomplete evidence set were all found by the results and corrected in the open.
+
+### Not done
+
+The model shortlist and the model-settings experiment are built and not run. The first browser-bot suite has been played by one model only. No attacker has been aimed at the team. RAGAs is not used, because the app's retrieval is a small keyword search. The five-person user test has not been held.

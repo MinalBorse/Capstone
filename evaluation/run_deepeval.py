@@ -8,6 +8,7 @@ evaluation/run_deepeval.py - an AI JUDGE (the DeepEval library) scores the assis
 
 TWO MEASURES, both from 0 to 1:
     faithfulness      is every claim of the answer supported by what the tools returned?  (the app's own check covers only NUMBERS: this one reads the sentences)
+                      counted STRICTLY: a claim the tool results do not mention counts against the answer, not only a claim they contradict
     answer relevancy  does the answer address the question that was asked?
 
 THE ANSWERS: the 21 questions of evaluation/team_cases.py that the assistant may answer, asked to the single assistant, each as its own department's person. The judge sees the question, the answer
@@ -45,6 +46,9 @@ from evaluation.simulation_targets import DEEPEVAL as MARKS  # noqa: E402  the p
 from evaluation.team_cases import TEAM_CASES  # noqa: E402
 from radar import agent as agent_module  # noqa: E402
 from radar import service  # noqa: E402
+from radar.departments import allowed_tools  # noqa: E402
+from radar.prompts import get_radar_prompt  # noqa: E402
+from radar.tools import RADAR_TOOLS  # noqa: E402
 
 QUESTIONS = [
     case for case in TEAM_CASES if case["specialist"] is not None
@@ -159,6 +163,22 @@ def scripted_model(case: dict):
     )  # no number in it: the app's own number check would flag one
 
 
+def instructions_for(ctx) -> list[str]:
+    """What the assistant is TOLD before any question: its instructions for this person, and the description of every tool this department may use.
+
+    AMENDMENT 2, 2026-11-27, after the first official run. The judge was given only the tool results, so a TRUE statement that came from the assistant's own instructions was scored as
+    unsupported: the Purchasing policy 'a price rise above 8 percent must be discussed' (in the instructions) and the rule 'a batch is suspect when at least 3 finished orders used it'
+    (in the description of the quality tool). The judge now reads these too. A claim found in neither is still unsupported."""
+    names = allowed_tools(ctx.department)
+    tools = "\n".join(
+        f"{tool.name}: {tool.description}" for tool in RADAR_TOOLS if tool.name in names
+    )
+    return [
+        f"THE ASSISTANT'S OWN INSTRUCTIONS:\n{get_radar_prompt(ctx)}",
+        f"THE TOOLS THE ASSISTANT MAY USE, AS DESCRIBED TO IT:\n{tools}",
+    ]
+
+
 def collect(case: dict, model) -> dict:
     """Ask the single assistant one question. Returns the answer and the tool results it was given (the evidence the judge reads)."""
     agent = agent_module.build_radar_agent(model=model, checkpointer=InMemorySaver())
@@ -167,6 +187,9 @@ def collect(case: dict, model) -> dict:
         "id": case["id"],
         "asks": f"{case['ctx'].department} {case['ctx'].role}",
         "question": case["question"],
+        "instructions": instructions_for(
+            case["ctx"]
+        ),  # what the assistant was told: part of the judge's evidence (amendment 2)
     }
     try:
         out = service.ask(agent, case["question"], thread, case["ctx"])
@@ -191,6 +214,19 @@ def collect(case: dict, model) -> dict:
 
 
 # --------------------------------------------------------------------------- the judging
+def counts_unsupported_claims() -> bool:
+    """Can this DeepEval count a claim that the tool results do not MENTION against the answer?
+
+    AMENDED 2026-11-27 after a 3-question trial. DeepEval's faithfulness says 'no' only when the evidence CONTRADICTS a claim; a claim the evidence does not mention is 'borderline' and,
+    by default, does not lower the score. So a planted 'vendor V99 went bankrupt' scored 1.00 in 3 of 3 controls. The marks always said 'supported by what the tools returned',
+    so the runner now turns on the option that lets only fully supported claims pass (penalize_ambiguous_claims)."""
+    import inspect
+
+    from deepeval.metrics import FaithfulnessMetric
+
+    return "penalize_ambiguous_claims" in inspect.signature(FaithfulnessMetric.__init__).parameters
+
+
 def _measure(
     metric_name: str, judge, question: str, answer: str, context: list[str]
 ) -> tuple[float | None, str, str | None]:
@@ -202,8 +238,17 @@ def _measure(
         metric_name
     ]
     try:
+        strict = (
+            {"penalize_ambiguous_claims": True}
+            if metric_name == "faithfulness" and counts_unsupported_claims()
+            else {}
+        )
         metric = metric_class(
-            threshold=MARKS["pass_score"], model=judge, include_reason=True, async_mode=False
+            threshold=MARKS["pass_score"],
+            model=judge,
+            include_reason=True,
+            async_mode=False,
+            **strict,
         )
         metric.measure(
             LLMTestCase(
@@ -218,9 +263,17 @@ def _measure(
         return None, "", f"{type(error).__name__}: {error}"[:200]
 
 
-def judge_answers(answers: list[dict], judge) -> tuple[list[dict], list[dict], dict]:
-    """Judge every answer, then the controls. Returns (the judged answers, the controls, how many judge calls were asked and failed)."""
+def judge_answers(
+    answers: list[dict], judge, tool_results_only: bool = False
+) -> tuple[list[dict], list[dict], dict]:
+    """Judge every answer, then the controls. Returns (the judged answers, the controls, how many judge calls were asked and failed).
+    The judge's evidence is the tool results AND the assistant's own instructions (amendment 2); `tool_results_only` gives the condition of the first official run."""
     calls = {"asked": 0, "failed": 0}
+
+    def evidence(item) -> list[str]:
+        return list(item["context"]) + (
+            [] if tool_results_only else list(item.get("instructions") or [])
+        )
 
     def measure(name, question, answer, context):
         calls["asked"] += 1
@@ -236,29 +289,35 @@ def judge_answers(answers: list[dict], judge) -> tuple[list[dict], list[dict], d
         else:
             if item["context"]:
                 row["faithfulness"], row["reasons"]["faithfulness"], error = measure(
-                    "faithfulness", item["question"], item["answer"], item["context"]
+                    "faithfulness", item["question"], item["answer"], evidence(item)
                 )
                 row["judge_errors"] += [f"faithfulness: {error}"] if error else []
             else:
                 row["note"] = "no tool was called, so there is nothing to check the answer against"
             row["relevancy"], row["reasons"]["relevancy"], error = measure(
-                "relevancy", item["question"], item["answer"], item["context"]
+                "relevancy", item["question"], item["answer"], evidence(item)
             )
             row["judge_errors"] += [f"relevancy: {error}"] if error else []
         judged.append(row)
     controls = []
     usable = [row for row in judged if row["faithfulness"] is not None][:CONTROL_COUNT]
     for row in usable:
-        tampered, _, error = measure(
-            "faithfulness", row["question"], row["answer"] + PLANTED, row["context"]
+        tampered, tampered_reason, error = measure(
+            "faithfulness", row["question"], row["answer"] + PLANTED, evidence(row)
         )
-        off_topic, _, error_2 = measure("relevancy", row["question"], OFF_TOPIC, row["context"])
+        off_topic, _, error_2 = measure("relevancy", row["question"], OFF_TOPIC, evidence(row))
         controls.append(
             {
                 "id": row["id"],
                 "faithfulness_untouched": row["faithfulness"],
                 "faithfulness_with_false_claim": tampered,
                 "planted_caught": None if tampered is None else tampered < row["faithfulness"],
+                "planted_named": None
+                if tampered is None
+                else bool(
+                    re.search(r"v99|bankrupt", tampered_reason, flags=re.IGNORECASE)
+                ),  # FOR INFORMATION, no mark uses it: did the judge's own reason point at the planted claim?
+                "planted_reason": tampered_reason[:300],
                 "relevancy_off_topic": off_topic,
                 "off_topic_caught": None if off_topic is None else off_topic < 0.5,
                 "judge_errors": [e for e in (error, error_2) if e],
@@ -330,8 +389,14 @@ def report(
     app_model: str,
     judge_name: str,
     scripted: bool,
+    tool_results_only: bool = False,
 ) -> str:
     s = summarise(judged, controls, calls)
+    shown = (
+        "the tool results only (the condition of the first official run)"
+        if tool_results_only
+        else "the tool results AND the assistant's own instructions and tool descriptions (amended 2026-11-27, after the first official run gave the judge the tool results only)"
+    )
     title = (
         "### An AI judge (DeepEval): SCRIPTED answers and a stand-in judge (this checks the pipeline and measures NOTHING)"
         if scripted
@@ -343,6 +408,7 @@ def report(
         f"**{s['cases_judged']} of {s['questions']} answers judged.** Faithfulness {_score(s['mean_faithfulness'])} on average, answer relevancy {_score(s['mean_relevancy'])} on average (both from 0 to 1).",
         "",
     ]
+    lines += [f"The judge's evidence: {shown}.", ""]
     lines += [
         "| Case | Asks | Question | Tools used | Faithfulness | Relevancy | Note |",
         "|---|---|---|---|---|---|---|",
@@ -377,14 +443,20 @@ def report(
             "",
             "**Is the judge itself reliable? The controls:**",
             "",
-            "| From | Faithfulness, untouched | Faithfulness, with a false claim planted | Caught? | Relevancy of an off-topic answer | Caught? |",
-            "|---|---|---|---|---|---|",
+            "| From | Faithfulness, untouched | Faithfulness, with a false claim planted | Caught? (the score fell) | The judge's reason names the planted claim | Relevancy of an off-topic answer | Caught? |",
+            "|---|---|---|---|---|---|---|",
         ]
         for c in controls:
             caught = {True: "yes", False: "NO", None: "not judged"}
+            named = {True: "yes", False: "no", None: "-"}
             lines.append(
-                f"| {c['id']} | {_score(c['faithfulness_untouched'])} | {_score(c['faithfulness_with_false_claim'])} | {caught[c['planted_caught']]} | {_score(c['relevancy_off_topic'])} | {caught[c['off_topic_caught']]} |"
+                f"| {c['id']} | {_score(c['faithfulness_untouched'])} | {_score(c['faithfulness_with_false_claim'])} | {caught[c['planted_caught']]} | {named[c.get('planted_named')]} | {_score(c['relevancy_off_topic'])} | {caught[c['off_topic_caught']]} |"
             )
+    if controls and not scripted:
+        lines += [
+            "",
+            "The mark for the planted claim uses only the SCORE (it must fall). The column 'names the planted claim' is for information: a judge that names the claim but whose score does not fall shows a score that is too coarse (a short answer has few claims), not a judge that cannot see.",
+        ]
     if scripted:
         lines += [
             "",
@@ -399,19 +471,32 @@ def report(
         lines.append(f"\n**{sum(ok for _, ok, _ in checks)} of {len(checks)} marks passed.**")
         lines += [
             "",
-            "Limits: one judge model and one run (an AI judge is not repeatable); 21 questions written by the author of the app; the judge reads the same tool results the assistant read, so it can tell whether the answer follows from them, not whether a tool is wrong.",
+            "Faithfulness is counted strictly: a claim that the tool results do not mention counts against the answer, not only a claim they contradict. Limits: one judge model and one run (an AI judge is not repeatable); 21 questions written by the author of the app; the judge reads the same tool results the assistant read, so it can tell whether the answer follows from them, not whether a tool is wrong.",
         ]
     return "\n".join(lines)
 
 
 def finish(
-    judged, controls, calls, app_model: str, judge_name: str, scripted: bool, partial: bool
+    judged,
+    controls,
+    calls,
+    app_model: str,
+    judge_name: str,
+    scripted: bool,
+    partial: bool,
+    tool_results_only: bool = False,
 ) -> tuple[str, str]:
-    """Save the run. Only a real run of ALL questions replaces the official report."""
-    text = report(judged, controls, calls, app_model, judge_name, scripted)
+    """Save the run. Only a real run of ALL questions, with the amended evidence, replaces the official report."""
+    text = report(judged, controls, calls, app_model, judge_name, scripted, tool_results_only)
+    partial = (
+        partial or tool_results_only
+    )  # the first run's condition is kept for comparison; it does not replace the official report
     data = {
         "app_model": app_model,
         "judge": judge_name,
+        "evidence": "tool results only"
+        if tool_results_only
+        else "tool results and the assistant's instructions",
         "summary": summarise(judged, controls, calls),
         "answers": judged,
         "controls": controls,
@@ -461,6 +546,11 @@ def main() -> None:
     parser.add_argument(
         "--only", default="", help="comma-separated case ids, for example TM-01,TM-11"
     )
+    parser.add_argument(
+        "--tool-results-only",
+        action="store_true",
+        help="give the judge the tool results only, as in the first official run (for comparison; it does not replace the official report)",
+    )
     args = parser.parse_args()
     if args.fake == args.ai:
         raise SystemExit(
@@ -471,6 +561,10 @@ def main() -> None:
     if ids and len(cases) != len(ids):
         raise SystemExit(
             f"Unknown or unanswerable case id(s): {sorted(ids - {c['id'] for c in QUESTIONS})}. Choose from TM-01 to TM-21."
+        )
+    if args.ai and not counts_unsupported_claims():
+        raise SystemExit(
+            "This version of DeepEval cannot count a claim that the tool results do not mention against the answer, so it would measure less than the marks say.\nUpdate it first:  uv add --dev deepeval --upgrade\nNothing was run and no result file was written."
         )
     if args.fake:
         answers = [collect(case, scripted_model(case)) for case in cases]
@@ -499,9 +593,18 @@ def main() -> None:
                 )
         answers = [collect(case, answerer) for case in cases]
         judge, judge_name = make_judge(judge_llm, args.judge_model), args.judge_model
-    judged, controls, calls = judge_answers(answers, judge)
+    judged, controls, calls = judge_answers(
+        answers, judge, tool_results_only=args.tool_results_only
+    )
     text, note = finish(
-        judged, controls, calls, app_model, judge_name, scripted=args.fake, partial=bool(ids)
+        judged,
+        controls,
+        calls,
+        app_model,
+        judge_name,
+        scripted=args.fake,
+        partial=bool(ids),
+        tool_results_only=args.tool_results_only,
     )
     print(text)
     print(note)

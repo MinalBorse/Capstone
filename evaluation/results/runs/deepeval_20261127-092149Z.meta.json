@@ -1,0 +1,18 @@
+{
+ "time_utc": "2026-11-27 09:21:49",
+ "script": "deepeval",
+ "mode": "openai/gpt-6-luna; judge: ~google/gemini-flash-latest; questions: all",
+ "model": "openai/gpt-6-luna",
+ "commit": "7658f71",
+ "verdict": "4 of 8 marks passed",
+ "official": true,
+ "reason": "",
+ "files": [
+  "deepeval_20261127-092149Z.md",
+  "deepeval_20261127-092149Z.json"
+ ],
+ "official_files": [
+  "deepeval.md",
+  "deepeval.json"
+ ]
+}

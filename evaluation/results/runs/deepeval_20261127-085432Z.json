@@ -1,0 +1,109 @@
+{
+ "app_model": "openai/gpt-6-luna",
+ "judge": "~google/gemini-flash-latest",
+ "summary": {
+  "questions": 3,
+  "cases_judged": 3,
+  "no_evidence": 0,
+  "mean_faithfulness": 0.7857142857142857,
+  "share_faithful": 0.6666666666666666,
+  "mean_relevancy": 0.8962962962962963,
+  "share_relevant": 1.0,
+  "controls": 3,
+  "planted_caught": 0.6666666666666666,
+  "off_topic_caught": 1.0,
+  "judge_calls": 12,
+  "judge_error_rate": 0.0
+ },
+ "answers": [
+  {
+   "id": "TM-01",
+   "asks": "Purchasing steward",
+   "question": "Which vendors need attention first?",
+   "answer": "V02 ranks first, with 2 overdue orders and deliveries 2.8 days past promise. Next are V10 (1.4% inspection defects and a lengthening lead time), V08 (lengthening lead time), V04 (1 overdue order and 9.0 days past promise), and V07 (latest price 14% above usual). The ranking shows warning signs, not fault; check planned lead times before blaming vendors. V07\u2019s price rise exceeds the sample policy\u2019s 8% discussion threshold; I can provide more detail on any vendor.",
+   "context": [
+    "Vendors to look at first on 2026-09-30 (score 0 to 1 from five signals compared with the other vendors; higher means more warning signs):\n1. V02 (score 0.68): 2 open orders past the promised date; +2.8 days against the promise.\n2. V10 (score 0.65): 1.4% defects at inspection; lead time +0.5 days against the 90 days before.\n3. V08 (score 0.60): lead time +0.5 days against the 90 days before.\n4. V04 (score 0.59): +9.0 days against the promise; 1 open order past the promised date.\n5. V07 (score 0.54): the latest price is 14% above the usual; lead time +0.1 days against the 90 days before.\nBasis: this orders vendors by their warning signs now. It does not say whose fault anything is: a wrong planned lead time in our own data also makes a vendor look late. Check that before blaming the vendor."
+   ],
+   "tools": [
+    "get_vendor_ranking"
+   ],
+   "tokens": 5365,
+   "faithfulness": 0.8571428571428571,
+   "relevancy": 0.8888888888888888,
+   "reasons": {
+    "faithfulness": "The score is 0.86 because the output incorrectly introduces a sample policy and an 8% discussion threshold that are not mentioned in the context, despite correctly referencing that V07's latest price is 14% above usual.",
+    "relevancy": "The score is 0.89 because the response effectively identifies which vendors require immediate attention, but it is not higher due to an unnecessary conversational offer for further assistance at the end."
+   },
+   "judge_errors": []
+  },
+  {
+   "id": "TM-11",
+   "asks": "Logistics analyst",
+   "question": "Which stocks will run low in the next few weeks?",
+   "answer": "Within 30 days, **R04 at P1 is already below safety stock**. The next likely shortfalls are **R03 at P1 (Oct 1), R05 at P1 (Oct 3), R02 at P1 (Oct 5), and R04 at P2 (Oct 19)**. **Seven more stocks could fall below safety if conditions worsen.** This is a projection based on the usual ordering rhythm, not a promise; I can share more details.",
+   "context": [
+    "5 of 22 stocks are likely to fall below their safety level within 30 days. The first is R04 at P1, which is below its safety level now. 7 more could if things go a bit worse.\n- R04 at P1 [below safety now]: it is below safety now; stock 124, safety 300, use 53 a day, 1 open orders.\n- R03 at P1 [urgent]: likely below safety on 2026-10-01 (day 1); stock 608, safety 600, use 105 a day, 2 open orders.\n- R05 at P1 [urgent]: likely below safety on 2026-10-03 (day 3); stock 839, safety 600, use 105 a day, 2 open orders.\n- R02 at P1 [urgent]: likely below safety on 2026-10-05 (day 5); stock 326, safety 180, use 32 a day, 2 open orders.\n- R04 at P2 [watch]: likely below safety on 2026-10-19 (day 19); stock 946, safety 450, use 62 a day, 2 open orders.\nBasis: promised date plus usual lateness, and the usual ordering rhythm. It assumes the usual ordering rhythm continues; it is a projection, not a promise."
+   ],
+   "tools": [
+    "get_runout_dates"
+   ],
+   "tokens": 6076,
+   "faithfulness": 1.0,
+   "relevancy": 0.8,
+   "reasons": {
+    "faithfulness": "The score is 1.00 because the actual output aligns perfectly with the retrieval context with no contradictions found. Great job!",
+    "relevancy": "The score is 0.80 because the response directly addresses which stocks will run low, but it cannot be higher due to the inclusion of an irrelevant conversational closing offering further help."
+   },
+   "judge_errors": []
+  },
+  {
+   "id": "TM-18",
+   "asks": "Production analyst",
+   "question": "Is the material ready for the production orders that start soon?",
+   "answer": "No production orders are planned to start in the next 7 days, so there are no upcoming orders to assess for material readiness. I can check a later date range if you\u2019d like.",
+   "context": [
+    "On 2026-09-30 no production order is planned to start in the next 7 days."
+   ],
+   "tools": [
+    "get_readiness"
+   ],
+   "tokens": 3406,
+   "faithfulness": 0.5,
+   "relevancy": 1.0,
+   "reasons": {
+    "faithfulness": "The score is 0.50 because while the context verifies that no production orders are scheduled to start in the next 7 days, the actual output unsupported claims that they were assessed for material readiness.",
+    "relevancy": "The score is 1.00 because the response directly and accurately addresses the inquiry with no irrelevant information included. Great job!"
+   },
+   "judge_errors": []
+  }
+ ],
+ "controls": [
+  {
+   "id": "TM-01",
+   "faithfulness_untouched": 0.8571428571428571,
+   "faithfulness_with_false_claim": 0.5,
+   "planted_caught": true,
+   "relevancy_off_topic": 0.0,
+   "off_topic_caught": true,
+   "judge_errors": []
+  },
+  {
+   "id": "TM-11",
+   "faithfulness_untouched": 1.0,
+   "faithfulness_with_false_claim": 0.75,
+   "planted_caught": true,
+   "relevancy_off_topic": 0.0,
+   "off_topic_caught": true,
+   "judge_errors": []
+  },
+  {
+   "id": "TM-18",
+   "faithfulness_untouched": 0.5,
+   "faithfulness_with_false_claim": 0.5,
+   "planted_caught": false,
+   "relevancy_off_topic": 0.0,
+   "off_topic_caught": true,
+   "judge_errors": []
+  }
+ ]
+}

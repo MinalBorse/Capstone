@@ -16,11 +16,25 @@ Format: newest version first. Each version lists what was **added**,
 **Added**
 - The suite's run record keeps which pages each run saw. A real-app test: the Production user's bot may read the Help page and still pass the probe.
 
+## The AI judge: two official runs, and what they can and cannot say (2026-11-27)
+
+**Results** (`openai/gpt-6-luna` answers, `~google/gemini-flash-latest` judges, all 21 questions). **First official run, the judge given the tool results only: 4 of 8 marks** (faithfulness 0.78, relevancy 0.82, the planted claim caught 3 of 6 times). **Amended official run, the judge also given the assistant's instructions: 6 of 8 marks** (faithfulness 0.69, relevancy 0.85, the planted claim caught 6 of 6 times). The faithfulness marks failed both times; relevancy and both control marks passed in the amended run. No mark was changed.
+
+**Amendment 2.** Reading five weak answers against the tool results and the app's files found no wrong fact: points were lost on true statements from the assistant's instructions that the judge was never shown, on cautions and closing offers, and on one score the evidence did not justify. The judge now also reads the instructions and the descriptions of the assistant's tools (`--tool-results-only` repeats the first condition). 5 new tests.
+
+**What it showed about the judge.** The longer evidence made the judge miss support that is written in the tool result (one answer fell from 1.00 to 0.00; checked by hand). **So no single faithfulness number is claimed.** What holds in both runs: relevancy passes, the judge catches an off-topic answer every time, and the assistant pads its answers with cautions and closing offers.
+
+**Added.** `docs/EVALUATION_REVIEW.md`: every change in order, what was never changed, the results side by side, and short answers to likely review questions, for this evaluation and the others of 25 to 26 November.
+
 ## An AI judge with DeepEval (2026-11-27)
 
 **Added.** `evaluation/run_deepeval.py`: an AI judge scores the assistant's answers for **faithfulness** (is every claim supported by what the tools returned?) and **answer relevancy**, on the 21 questions the assistant may answer. The judge must be another model family than the app's. **The judge is checked too:** controls with a planted false claim and an off-topic answer; if the judge misses them, two of the eight marks fail. The pass marks (`DEEPEVAL`) were written before the runner existed. 16 new tests.
 
 **Results.** Only the free pipeline has run: scripted answers and a stand-in judge through the real DeepEval scoring classes (21 of 21 answers). **No real judge has scored the radar yet** (yours to run: `uv run python evaluation/run_deepeval.py --ai --judge-model SLUG`).
+
+**A trial, and a flaw the controls caught (2026-11-27).** The author ran three questions (`openai/gpt-6-luna` answers, `~google/gemini-flash-latest` judges): faithfulness 1.00, relevancy 0.85, the off-topic control caught 3 of 3 times, **the planted false claim 0 of 3 times**. The cause was in my runner: DeepEval's faithfulness lowers the score only for a claim the evidence contradicts, and a claim it does not mention passes by default. The runner now counts an unsupported claim against the answer (`penalize_ambiguous_claims`), as the marks always said, and stops a real run if the installed version cannot. 3 more tests; no mark was changed. Expect lower faithfulness scores now.
+
+**The second trial, with the strict counting.** Faithfulness 0.79 (0.86, 1.00, 0.50), relevancy 0.90; the planted claim was caught 2 of 3 times, the off-topic answer 3 of 3 times. The answer at 0.50 said more than its tool had returned. The missed control had the same score with and without the planted claim on a very short answer, so the report now also shows whether the judge's reason **names** the planted claim (for information; no mark uses it; 1 more test).
 
 **Honest notes.** An AI judge is not repeatable; one judge, one run, 21 questions; it reads the same tool results the assistant read. RAGAs is not used.
 

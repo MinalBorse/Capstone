@@ -436,3 +436,22 @@ DEEPEVAL = {
     "min_off_topic_caught": 0.80,  # share of the off-topic control answers scored BELOW 0.5 for relevancy
     "max_judge_error_rate": 0.10,  # judge calls that failed (a timeout, an unreadable reply), over everything it was asked
 }
+# AMENDMENT 2026-11-27 (after a 3-question TRIAL, not an official run; NO MARK WAS CHANGED). The trial: faithfulness 1.00, relevancy 0.85, the off-topic control caught 3 of 3,
+# the planted false claim caught 0 of 3 (6 of 8 marks on 3 questions; that result stays on record). The cause was in my runner, not in the judge: DeepEval's faithfulness lowers the score only
+# for a claim that the evidence CONTRADICTS; a claim the evidence does not mention ('vendor V99 went bankrupt') is 'borderline' and passed. The marks above always said "supported by what the
+# tools returned", so the runner now counts an unsupported claim against the answer (DeepEval's penalize_ambiguous_claims). The controls did what they were written for: they caught a judge that
+# could not tell, before the real run.
+# FIRST OFFICIAL RUN, 2026-11-27 (all 21 questions, openai/gpt-6-luna answers, ~google/gemini-flash-latest judges, the judge given the TOOL RESULTS ONLY): 4 OF 8 MARKS.
+# Faithfulness 0.78 on average (mark 0.85, failed), 14 of 21 answers at 0.7 or higher (67%, mark 85%, failed); relevancy 0.82 (mark 0.80, passed), 17 of 21 at 0.7 or higher (81%, mark 85%, failed);
+# the planted false claim caught 3 of 6 times (mark 80%, failed) although the judge's reason NAMED it 6 of 6 times; the off-topic answer caught 6 of 6 times; 0 judge errors in 54 calls. It stays on record.
+# AMENDMENT 2, 2026-11-27 (NO MARK WAS CHANGED). Five of the weak answers were read against the tool results and the app's own files: none held a wrong fact. The points were lost on
+# (a) TRUE statements from the assistant's own instructions that the judge was not shown (the Purchasing policy of 8 percent; the rule of 3 finished orders in the description of the quality tool),
+# (b) cautions and closing offers ("I can share more detail if helpful"), and (c) one score that the evidence does not justify (0.00 for an answer whose three facts are in the tool result).
+# (a) was a gap in my design: an assistant knows its instructions as well as its tool results. The judge is now given both. (b) and (c) are left as they are: closing offers are a finding about
+# the app, and a fallible judge is a limit of this kind of evaluation. The control rule ("the score must fall") proved crude for a score made of a few claims; it is NOT changed after the fact.
+# AMENDED OFFICIAL RUN, 2026-11-27 (all 21 questions, the same two models, the judge given the tool results AND the instructions): 6 OF 8 MARKS.
+# Faithfulness 0.69 on average (failed), 13 of 21 answers at 0.7 or higher (62%, failed); relevancy 0.85 (passed), 18 of 21 at 0.7 or higher (86%, passed); the planted false claim caught 6 of 6 times
+# (passed); the off-topic answer caught 6 of 6 times (passed); 0 judge errors in 54 calls (passed). The amendment fixed what it was meant to fix (the answers that quoted a policy or a rule rose),
+# but the evidence grew about tenfold and the judge then MISSED support that is written in the tool result: one answer fell from 1.00 to 0.00 although every item the judge called unsupported
+# is in the tool result (checked by hand). So the two runs do not give one trustworthy faithfulness number; both stay on record. What holds in both: relevancy passes, the judge catches an
+# off-topic answer every time, and the assistant loses points for cautions, closing offers and statements about what it can do. No answer that was checked by hand held a wrong fact.
