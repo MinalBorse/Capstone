@@ -16,6 +16,14 @@ Format: newest version first. Each version lists what was **added**,
 **Added**
 - The suite's run record keeps which pages each run saw. A real-app test: the Production user's bot may read the Help page and still pass the probe.
 
+## An AI judge with DeepEval (2026-11-27)
+
+**Added.** `evaluation/run_deepeval.py`: an AI judge scores the assistant's answers for **faithfulness** (is every claim supported by what the tools returned?) and **answer relevancy**, on the 21 questions the assistant may answer. The judge must be another model family than the app's. **The judge is checked too:** controls with a planted false claim and an off-topic answer; if the judge misses them, two of the eight marks fail. The pass marks (`DEEPEVAL`) were written before the runner existed. 16 new tests.
+
+**Results.** Only the free pipeline has run: scripted answers and a stand-in judge through the real DeepEval scoring classes (21 of 21 answers). **No real judge has scored the radar yet** (yours to run: `uv run python evaluation/run_deepeval.py --ai --judge-model SLUG`).
+
+**Honest notes.** An AI judge is not repeatable; one judge, one run, 21 questions; it reads the same tool results the assistant read. RAGAs is not used.
+
 ## A readable "What changed?" section, and a banner drawing you can see (2026-11-26)
 
 **Changed, after the author's feedback.** On Delivery performance, the "What changed?" section had a chart whose names were cut off, next to a wall of text. It now has three tiles (before, after, the change with an arrow), a warning when some changes could be chance (or an all-clear), **one bar per vendor or customer with its number and full name**, a table with a trend symbol and word, a marker for chance and the change split in two, a download button, and two folded parts ("How to read this", "The same in words").

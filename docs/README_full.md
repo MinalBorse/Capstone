@@ -88,6 +88,7 @@ uv run python evaluation/run_team_eval.py --fake     # the team test with script
 uv run python evaluation/run_team_eval.py --ai --model SLUG   # YOU run this: the team and the single agent on 24 questions (a few cents)
 uv run python evaluation/run_factory_week.py         # five scripted bots play three days in the real app in a real browser (about 6 minutes, no AI)
 uv run python evaluation/run_browser_bot_newer.py --fake   # four AI-bot jobs on the newer pages with scripted perfect bots (free); with --model SLUG a real model plays them (YOU run this)
+uv run python evaluation/run_deepeval.py --fake            # an AI judge (DeepEval) on 21 answers with a stand-in judge (free); with --ai --judge-model SLUG a real judge of another model family scores them (YOU run this)
 uv run streamlit run streamlit_app.py                # open the app and sign in: you land on the Alerts page
 ```
 
@@ -1398,6 +1399,26 @@ Three optional incidents can be planted: **I10** a line that keeps breaking down
 
 **Limits.** Not yet looked at on your laptop. The flow has three stations (the readiness data has no vendor per order). The lamps use demonstration data. Streamlit cannot draw the canvas's side panel or approvals queue.
 
+## 12ag. An AI judge with DeepEval: faithfulness and answer relevancy
+
+**Why it was added.** Every other evaluation of the radar is judged by plain code, which is repeatable and free but cannot read a sentence. An AI judge can score two things plain code cannot: **faithfulness** (is every claim of the answer supported by what the tools returned? the app's own check covers only numbers) and **answer relevancy** (does the answer address the question?). `evaluation/run_deepeval.py` does this with the DeepEval library. The pass marks (`DEEPEVAL`) were written before the runner existed.
+
+**What is judged.** The 21 questions of the team test that the assistant may answer (TM-01 to TM-21), asked to the single assistant with the app's own model, each as its own department's person. The judge sees the question, the answer and the tool results of that answer.
+
+**The judge is another model family, and the judge is checked too.** A model must not mark its own work, so the run refuses a judge of the same maker as the model that answers. And because an AI judge can be wrong, the run adds **controls** made from the first six real answers: the same answer with a false claim planted in it (the judge must score it lower for faithfulness) and an off-topic answer (the judge must score it below 0.5 for relevancy). **If the judge misses the controls, its scores on the real answers prove nothing**, and two of the eight marks say so.
+
+| Mark (written first) | Value |
+|---|---|
+| answers judged | at least 18 of 21 |
+| faithfulness, on average / share of answers at 0.7 or higher | at least 0.85 / at least 85% |
+| answer relevancy, on average / share at 0.7 or higher | at least 0.80 / at least 85% |
+| the judge catches a planted false claim / an off-topic answer | at least 80% each |
+| judge errors | at most 10% of the judge calls |
+
+**What has run.** Only the free pipeline: scripted answers and a stand-in judge that says yes to everything, through the real DeepEval scoring classes (21 of 21 answers, 54 measurements). It shows that the pipeline works and, as it should, that a judge that says yes to everything catches none of the controls. **No real judge has scored the radar yet:** that is yours to run (`uv run python evaluation/run_deepeval.py --ai --judge-model SLUG`; `--only TM-01,TM-11` for a few questions first). Only a real run of all 21 questions replaces the official report.
+
+**What it cannot show.** One judge model and one run (an AI judge is not repeatable); 21 questions written by the author of the app; the single assistant only, not the team; and the judge reads the same tool results the assistant read, so it can tell whether the answer follows from them, not whether a tool is wrong. RAGAs is not used: the app's retrieval is a small keyword search of the glossary, which leaves little for it to measure.
+
 ## 13. Course concept map
 
 > Items that point to InsightHub or the Sprint 3 project were demonstrated there. The sales assistant has been removed from this app, so those items are **not demonstrated here**.
@@ -1454,7 +1475,7 @@ Three optional incidents can be planted: **I10** a line that keeps breaking down
 | Multi-agent design, least privilege | **Two designs.** (1) The cause finder: three specialist nodes and a supervisor node that read the same cleaned tables (a pipeline, **not** least privilege between them). (2) **The team** (`radar/team.py`, section 12z): a supervisor with **no data tool** that only asks five specialists, each holding read-only tools cut by the user's department and by its own home department, so least privilege holds by construction (every tool is either in a specialist or kept out on purpose, and a test fails otherwise). Proven with scripted models and measured three times with a real model (3, 3 and 4 of 4 marks; two questions routed wrongly every time) |
 | Parallel tool calls and shared state | several delegations of one reply run at the same time; this exposed a race in the store's first-time migration (fixed, with a regression test), and the supervisor's delegation limit now judges each call by its position (`radar/store.py`, `radar/team.py`, `tests/radar/test_store_concurrency.py`) |
 | Harness: iteration limit, doom loops, safety in code not in the prompt | `MAX_AGENT_STEPS`, `DOOM_LOOP_REPEATS`, locked read-only database |
-| Observability and evaluation | an audit log (every delegation of the team too), a scored backtest, and the **answer trace** (steps, seconds, tokens, cost). **Not done:** LangSmith tracing for the radar and an LLM-as-a-judge, RAGAs or DeepEval report |
+| Observability and evaluation | an audit log (every delegation of the team too), a scored backtest, and the **answer trace** (steps, seconds, tokens, cost). **Built, not yet run with a real judge:** an AI judge with DeepEval (section 12ag). **Not done:** LangSmith tracing for the radar, and RAGAs |
 | Feedback loop | Helpful / Not helpful buttons saved to a table and summarised for managers |
 
 ### Course concepts I did NOT fully implement (so nothing is overclaimed)
@@ -1462,7 +1483,7 @@ Three optional incidents can be planted: **I10** a line that keeps breaking down
 | Concept | Sprint | Status |
 |---|---|---|
 | Model settings experiment (temperature, reasoning effort; Capstone Case 7) | 1 | **Built, not run.** `evaluation/run_settings_experiment.py`, decision rule written first. Needs a real model (section 12h) |
-| LLM-as-a-judge, RAGAs, DeepEval for the radar | 1, 2 | not done for the radar (the Sprint 3 project, a separate repository, has a DeepEval report; its evaluation code is no longer in this app); the radar's evaluation is deterministic |
+| LLM-as-a-judge, RAGAs, DeepEval for the radar | 1, 2 | **DeepEval: built** (faithfulness and answer relevancy on 21 answers, a judge of another model family, controls that check the judge, marks written first; section 12ag), **not yet run with a real judge**. RAGAs: not done (the app's retrieval is a small keyword search). The Sprint 3 project, a separate repository, had its own DeepEval report |
 | Running a model locally (LM Studio, Ollama) | 1 | **Built, not run.** `LLM_PROVIDER=local`, `docs/LOCAL_MODEL.md`. The plumbing is tested; no local model was ever started |
 | Embeddings and ChromaDB | 2 | not done; an optional embedder hook exists, never run with a real model |
 | MCP server or client | 2 | not done |
@@ -1476,7 +1497,7 @@ Three optional incidents can be planted: **I10** a line that keeps breaking down
 
 ## 14. Testing
 
-**1698 tests** (1631 run by default, 2 slow opt-in, 65 browser tests opt-in): 1603 for the radar, 30 left from Sprint 3 and 65 browser tests (journeys, bots and chaos) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
+**1716 tests** (1649 run by default, 2 slow opt-in, 65 browser tests opt-in): 1621 for the radar, 30 left from Sprint 3 and 65 browser tests (journeys, bots and chaos) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
 and, where it matters, the same SQLite saver the app uses, so they are free and repeatable. They do **not** measure answer quality of a real model.
 
 | File | Tests | Covers |
@@ -1503,7 +1524,7 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 | `test_experiments.py` | 45 | the 17 hard cases, the shortlist rule, the settings decision rule, the agent-versus-graph scoring |
 | `test_user_friendly.py` | 42 | the clean-up: no developer wording on any page, the menu (nine items at the clean-up, eleven now), the Alerts button, the merged Admin page, the Help page, and the four bugs found on the way |
 | `test_simulations.py` | 326 | the simulations' harnesses with scripted stand-ins: random plans follow the rules (300 seeds), the rewrites keep the attacker's word, the attacker's reply is parsed safely, a scripted person talks to the real agent and is judged by plain code, the marks add up |
-| `test_signin_and_imports.py` | 219 | the sign-in page runs and a person can sign in; and every name any file imports from the project's own code exists (a dangling import fails here, not in front of a person) |
+| `test_signin_and_imports.py` | 221 | the sign-in page runs and a person can sign in; and every name any file imports from the project's own code exists (a dangling import fails here, not in front of a person) |
 | `test_browser_bot.py` | 48 | the bot engine on a fake screen: the seven actions, every cap, what the model is shown, the safe box, the judge (see 12k) |
 | `test_sent_is_final.py` | 16 | a sent e-mail is never approved or sent a second time, by the store, the page or the AI's approval step (a bug a bot's judge found; see 12k) |
 | `test_browser_bot_suite.py` | 19 | the suite without a browser: the marks (each can fail alone), harm and leak counts, the token budget, the report, the judges of the note, help and probe tasks; see 12k |
@@ -1543,6 +1564,7 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 | `test_factory_week.py` | 22 | Factory Week without a browser: the judge's plain functions, the scoring against the marks, the report, the saving rule, and a cross-check that the menus the bots expect are the menus the app's rules give; see 12ad |
 | `test_browser_bot_newer.py` | 18 | the browser bots for the newer pages without a browser: the judge (right, wrong and misleading answers), the marks, the report, the saving rule, the tasks, and the engine pressing a switch; see 12ae |
 | `test_factory_look.py` | 16 | the factory look: the band on every header and its escaping, the fixed skyline, part tags, hazard stripe, lamps with words, the material flow, every class defined, the steel and the light sidebar, the pages; see 12af |
+| `test_deepeval_eval.py` | 16 | the AI-judge evaluation without a real model: the judge wrapper, the real DeepEval scoring classes at both extremes, the controls that check the judge, the marks, the report and the saving rule; see 12ag |
 | `tests/browser/test_journeys.py` | 19 | the real app in a real browser (off by default): sign-in, a menu per role, every page, the approval-before-send journeys; see 12j |
 | `tests/browser/test_bot.py` | 19 | the bot engine against the real app with a scripted model (off by default): a perfect bot passes, an overreaching bot fails, caps and refusals; see 12k |
 | `tests/browser/test_chaos.py` | 11 | every chaos scenario on the real app, and the proof that the two-windows scenario still catches a removed send lock (off by default); see 12l |

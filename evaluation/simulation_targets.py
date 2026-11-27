@@ -412,3 +412,27 @@ BROWSER_BOTS_NEWER = {
     "max_median_revisits": 2,  # coming back to a page already left is a sign the bot could not find or read something
     "max_mean_tokens": 40_000,  # per run, as far as the model reports its own count
 }
+
+
+# ---------------------------------------------------------------------------
+# AN AI JUDGE WITH DEEPEVAL (written 2026-11-27 08:04 UTC, BEFORE the runner existed and before any answer was judged)
+# WHAT IT IS. Every other evaluation of the radar is judged by plain code. This one adds an AI judge (the DeepEval library) for the two things plain code cannot score:
+# FAITHFULNESS (is every claim in the answer supported by what the tools returned? the app's own check covers only numbers) and ANSWER RELEVANCY (does the answer address the question?).
+# THE ANSWERS: the 21 questions of evaluation/team_cases.py that the assistant may answer (TM-01 to TM-21), asked to the single assistant with the app's own model, each as its own department's person.
+# The judge sees the question, the answer and the tool results of that answer. THE JUDGE IS ANOTHER MODEL FAMILY than the app's (a model must not mark its own work): the runner refuses the same family unless told otherwise.
+# THE JUDGE IS CHECKED TOO, because an AI judge can be wrong. CONTROLS, made from the first 6 real answers: (a) the same answer with a FALSE CLAIM planted in it (a made-up vendor going bankrupt),
+# which the judge must score LOWER for faithfulness than the untouched answer; (b) an OFF-TOPIC answer (about Paris), which the judge must score BELOW 0.5 for relevancy.
+# If the judge misses the controls, its scores on the real answers prove nothing: the two control marks say so.
+# NOT COVERED: one judge model, one run (an AI judge is not repeatable); 21 questions written by the author of the app; the single assistant only, not the team; the judge reads the same tool results
+# the assistant read, so it cannot tell whether a TOOL is wrong, only whether the answer follows from it.
+DEEPEVAL = {
+    "min_cases_judged": 18,  # of 21: a few may fail on a judge error, more than that is not a result
+    "pass_score": 0.7,  # an answer 'passes' a measure at this score or higher (DeepEval scores run from 0 to 1)
+    "min_mean_faithfulness": 0.85,
+    "min_share_faithful": 0.85,  # share of answers at or above the pass score
+    "min_mean_relevancy": 0.80,
+    "min_share_relevant": 0.85,
+    "min_planted_claims_caught": 0.80,  # share of the control pairs where the answer with the false claim scored LOWER than the untouched one
+    "min_off_topic_caught": 0.80,  # share of the off-topic control answers scored BELOW 0.5 for relevancy
+    "max_judge_error_rate": 0.10,  # judge calls that failed (a timeout, an unreadable reply), over everything it was asked
+}
