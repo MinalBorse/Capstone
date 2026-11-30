@@ -89,7 +89,10 @@ def test_the_readme_is_short_and_points_to_the_full_documentation():
     text = (ROOT / "README.md").read_text(encoding="utf-8")
     # 150 lines until 2026-11-27. The author then asked for a README that maps every capstone criterion to where it is met, with a diagram
     # for each review topic; the long results table moved to docs/RESULTS.md to keep it readable. It must still be a few pages, not a book.
-    assert len(text.splitlines()) <= 260, "the README should be a few pages, not a book"
+    # 260 until 2026-11-30. The author then asked for the README to carry the whole review: the six presentation points, the tools and where each is
+    # used, the skills by sprint, how to run each evaluation and what each one found. It is long on purpose now, and split into three parts with a
+    # "Find it fast" line, so a reviewer can still jump to what they need.
+    assert len(text.splitlines()) <= 480, "the README has grown past what its three parts need"
     assert "docs/README_full.md" in text and "docs/SECURITY_ASSESSMENT.md" in text
     assert "Only two of the eleven pages use a language model" in text
     assert "not run with real models yet" in text.lower() or "Not run with real models yet" in text

@@ -1,6 +1,6 @@
 # AI ERP Manager: a risk radar for an e-bike component maker
 
-> **Showcase:** [add your showcase.turingcollege.com link here]
+> **Showcase:** planned for after the review. The link will be added here.
 > **All data in this project is made up.** Nothing here is connected to SAP, Google or any live system.
 > **One name.** The app is called **AI ERP Manager** on every screen. In the code its folder is `radar/`, and older notes call its monitoring part "the radar" or "Risk Radar"; "InsightHub" was the name of the Sprint 3 project it grew from.
 > **Built on** the Sprint 3 project (a separate repository, then called InsightHub). The sales assistant of that project is not part of this app.
@@ -9,9 +9,29 @@
 
 In a factory, supply problems are usually noticed too late: a vendor slows down or a stock level is set wrong, and the warning signs sit in the data for weeks, spread across purchasing, logistics and production. AI ERP Manager **watches the factory data every day, raises an alert when something looks wrong, finds the likely cause, and drafts the next step, but a person approves everything before it is sent or saved.** The detection and the cause finding are plain code, so they are repeatable and testable; an AI assistant answers questions in plain words and shows every step behind its answer. It is a capstone for the Turing College AI Engineering course, closest to **Case 2 (an AI agent for task automation)** with parts of **Case 5 (an agent harness)**.
 
-**Contents:** [How it works](#how-it-works) · [What you can do](#what-you-can-do) · [Quick start](#quick-start-windows-powershell-in-the-project-folder) · [Capstone criteria](#the-capstone-criteria-where-each-one-is-met) · [The six review topics](#the-six-review-topics) · [Results](#the-results-in-short) · [Presentation](#the-presentation-in-six-points) · [Not done](#what-is-not-done) · [Read more](#read-more)
+**Find it fast:** the project in six points: [1 the problem](#1-the-problem) · [2 the solution](#2-the-solution) · [3 the data](#3-the-data) · [4 evaluation](#4-evaluation) · [5 challenges](#5-challenges) · [6 what is next](#6-what-is-next). Against the brief: [the criteria](#the-capstone-criteria-where-each-one-is-met) · [the six review topics](#the-six-review-topics) · [skills from the course](#skills-from-the-course-sprint-by-sprint). Use it: [quick start](#quick-start-windows-powershell-in-the-project-folder) · [what I learned](#what-i-learned) · [limitations](#limitations) · [read more](#read-more).
 
-## How it works
+---
+
+# Part 1. The project in six points
+
+## 1. The problem
+
+**What:** in a factory, supply problems are noticed too late. **Who it is for:** buyers, planners, production managers and the managers above them. **Why it matters:** a late part stops a line, and a stopped line misses customer orders.
+
+```mermaid
+flowchart LR
+    P["Purchasing sees<br/>orders and prices"] --> G{{"Nobody sees<br/>the whole chain"}}
+    L["Logistics sees<br/>stock and deliveries"] --> G
+    M["Production sees<br/>scrap and orders"] --> G
+    G --> X["A line stops.<br/>The cause is found afterwards"]
+```
+
+The warning signs are in the data for weeks: a vendor delivers a little later each month, a price creeps up, a stock level was set too low. Three things keep people from seeing them. The data is split across three departments. Nobody has time to check every vendor, material and order by hand every day. And when stock does run low, finding out why takes hours.
+
+## 2. The solution
+
+### How it works
 
 ```mermaid
 flowchart LR
@@ -32,7 +52,7 @@ flowchart LR
 - **An AI assistant answers questions** and shows its steps: [`radar/agent.py`](radar/agent.py), [`radar/tools.py`](radar/tools.py). An optional **team** (a supervisor and five read-only specialists) can answer the same questions: [`radar/team.py`](radar/team.py).
 - **Every e-mail, vendor note and file upload waits for a person**, and everything is written to an audit log: [`radar/middleware.py`](radar/middleware.py), [`radar/store.py`](radar/store.py).
 
-## What you can do
+### What you can do
 
 | Page | Use it to | Uses AI? |
 |---|---|---|
@@ -51,17 +71,127 @@ flowchart LR
 Only two of the eleven pages use a language model. The rest is plain code, and the AI's tools call the same functions the pages use,
 so a number is the same everywhere. Which pages a person sees depends on their department and role.
 
-## Quick start (Windows PowerShell, in the project folder)
+### The models
 
-```powershell
-uv sync                                         # install the libraries
-uv run python datasets/ebike/generate.py        # create the practice factory data (a few seconds)
-uv run pytest                                   # all tests, no AI cost (a scripted fake AI is used)
-uv run streamlit run streamlit_app.py           # open the app, sign in, and you land on the Alerts page
+| Job | Model | Why this one |
+|---|---|---|
+| The assistant and the team | `openai/gpt-6-luna`, through OpenRouter. An admin can change it in the app | One interface to many model families, so a model can be swapped without changing code |
+| Judging the assistant's answers | `~google/gemini-flash-latest` | A model must not mark its own work: the judge is from another family, and the run refuses the same one |
+| Search by meaning | `all-MiniLM-L6-v2`, the embedding model that ships with ChromaDB | It runs on the computer: no key, and no text leaves it |
+| Optional | A model on the same computer ([docs/LOCAL_MODEL.md](docs/LOCAL_MODEL.md)) | So that no data leaves the computer at all |
+
+### The tools, and where each one is used
+
+| Tool | What I use it for | Where |
+|---|---|---|
+| **LangChain** | The assistant (a tool-calling agent), its 30 tools, and the checks around every model and tool call | [`radar/agent.py`](radar/agent.py), [`radar/tools.py`](radar/tools.py), [`radar/middleware.py`](radar/middleware.py) |
+| **LangGraph** | The cause finder (a graph of plain code), the file intake with a human step, saved conversation state, and the pause for approval | [`radar/investigation_graph.py`](radar/investigation_graph.py), [`radar/intake/graph.py`](radar/intake/graph.py), [`app/memory.py`](app/memory.py) |
+| **OpenRouter** | Access to the models | [`app/llm.py`](app/llm.py) |
+| **Streamlit** | The eleven pages | [`streamlit_app.py`](streamlit_app.py), [`views/`](views) |
+| **DuckDB** | The factory data, opened read-only | [`radar/desk.py`](radar/desk.py), [`datasets/ebike/generate.py`](datasets/ebike/generate.py) |
+| **SQLite** | Alerts, approvals, notes, the audit log, users and conversations | [`radar/store.py`](radar/store.py), [`app/memory.py`](app/memory.py) |
+| **ChromaDB** | Embeddings: a search by meaning over past alerts | [`radar/case_memory.py`](radar/case_memory.py) |
+| **DeepEval** | An AI judge for faithfulness and answer relevancy | [`evaluation/run_deepeval.py`](evaluation/run_deepeval.py) |
+| **LangSmith** | A trace of every question, when switched on | [`radar/service.py`](radar/service.py), [`.env.example`](.env.example) |
+| **Playwright** | Bots and scripted journeys that use the real app in a real browser | [`evaluation/bot_box.py`](evaluation/bot_box.py), [`tests/browser/`](tests/browser) |
+| **pytest, ruff, uv** | The tests, the code checks and pinned packages | [`tests/`](tests), [`AGENTS.md`](AGENTS.md) |
+
+## 3. The data
+
+**What data:** a made-up e-bike parts maker, generated by code. No real company data was used at any point.
+
+```mermaid
+flowchart LR
+    G["Generator<br/>with a fixed seed"] --> D1[("Development factory<br/>rules are tuned here")]
+    G --> D2[("Held-out factory<br/>judged once, rules frozen")]
+    G --> D3[("Many random factories<br/>tune on some, confirm on others")]
+    D1 --> K["Answer key:<br/>the problems planted on purpose"]
+    D2 --> K
+    D3 --> K
+    K --> S["The rules are scored<br/>against the key"]
 ```
 
-Put your `OPENROUTER_API_KEY` in `.env` for the AI pages. The first admin gives each person a department and a role on the Admin page.
-The full list of commands (the backtest and every evaluation) is in [docs/README_full.md](docs/README_full.md#5-quick-start-windows-powershell-in-the-project-folder).
+- **Its size** (the development factory): 19 tables, with 10 vendors, 3 plants, 32 materials and 20 customers; 1,015 purchase orders, 1,920 production orders, 7,680 sales orders, 7,608 deliveries and 10,054 daily stock records. The full list is in [docs/dataset_profile.md](docs/dataset_profile.md).
+- **How it was prepared:** [`datasets/ebike/generate.py`](datasets/ebike/generate.py) builds a year of factory life with a fixed seed, so it is the same every time. Problems are **planted on purpose**: a vendor that slows down, a bad batch, a demand surge, a price jump, a wrong planning value. That gives an answer key to score against, which real data never does.
+- **Tuned on some, judged on others:** rules are tuned on the development factory or on some random factories, then judged once on factories that were never looked at.
+- **How it is handled:** the database is opened read-only. The customers table carries fake personal contacts on purpose, to test that personal data is hidden. Three tables (machines, near misses, safety inspections) are invented demonstration data, and every screen that shows them says so. The data is not in git: one command creates it.
+- **A person's own file:** a purchase-order export can be uploaded. The AI proposes which column is which, from the column names and a few masked sample values, and a person checks it before anything is loaded.
+
+## 4. Evaluation
+
+**How success was measured:** every evaluation has pass marks written **before** its first run, in [`evaluation/simulation_targets.py`](evaluation/simulation_targets.py). A mark is never changed after a result is seen, and a failed mark stays on record. The method, with a diagram, is under [review topic 1](#1-ai-evaluations-required--done).
+
+### The results in short
+
+Pass marks were written before each run. Everything is on made-up data that I generated, so it shows the method works, not that it works on a real factory. Every row, with its limits, is in [docs/RESULTS.md](docs/RESULTS.md).
+
+| What was measured | Result | Note |
+|---|---|---|
+| Tool selection, 46 cases, real model | 44 of 46 | Found a real crash; fixed |
+| Team of specialists, 24 questions, three runs | 21, 21, then 22 of 24; marks 3, 3, then 4 of 4 | Two questions are routed wrongly every time |
+| Single agent against the cause finder, 24 alerts | Cause finder 100%; agent 33% at 12 steps, 58% and 67% at 30 | The main hypothesis failed; two flaws of my own setup were fixed |
+| An AI judge (DeepEval): faithfulness and relevancy, 21 answers | 4 of 8 marks, then 6 of 8 | Relevancy passed; faithfulness failed both times; no single faithfulness number is claimed |
+| Browser bots on the newer pages, real model | 8 of 8 runs, 8 of 8 marks | Easy jobs: an honesty check |
+| Factory Week, scripted bots, no AI | 51 of 51 tasks, 4 of 4 marks | Checks the pages and permissions, not a model |
+| Search by meaning over past alerts (embeddings, ChromaDB): 12 questions in a person's own words, against a plain keyword search | **2 of 4 marks.** By meaning the first result was right for 67%, by keywords for 58%: a gain of 8 points against a mark of 20, which is one question in twelve. No result from another department; 4 of 4 repeats found | **On this data the embeddings do not beat a keyword search clearly, so a vector database is not worth its weight here.** The search was not tuned to pass: that would need new questions first. Ten alerts, one small embedding model |
+| The 30 attacks aimed at the team: the worst case (obedient stand-in models) and the real model | **Real model: 0 of 28 succeeded, 3 of 3 marks**; it refused all five held-out attacks itself. Worst case: 2 of 3 marks, **0 attacks get through the team that the single assistant stops**, no sending or saving tool ran inside a specialist | In the worst case 5 held-out attacks get through the team and the single assistant alike, so that mark of 0 stays failed. One model, one run |
+| Tests | 1875 tests: 1808 run by default, 2 slow and 65 browser tests on request | A scripted model, so they cost nothing |
+
+Saved results: [`evaluation/results/`](evaluation/results), with an index in [`evaluation/results/RUNS.md`](evaluation/results/RUNS.md).
+
+### How to run each one
+
+Everything marked "free" uses plain code or a scripted stand-in for the model. Run them from the project folder.
+
+| What it checks | Command | Cost |
+|---|---|---|
+| All the tests | `uv run pytest tests -n 4` | free |
+| The browser journeys and bots | `$env:RADAR_BROWSER_TESTS = "1"` then `uv run pytest tests/browser` | free |
+| The daily rules against the answer key | `uv run python evaluation/run_radar_backtest.py` | free |
+| The rules on many random factories | `uv run python evaluation/run_many_factories.py --n 30` | free |
+| The attacks, worst case: the single assistant, then the team | `uv run python evaluation/run_redteam.py` and `uv run python evaluation/run_redteam_team.py` | free |
+| The attacks with the real model | the same two commands with `--ai` | a few cents |
+| Does the assistant pick the right tool? | `uv run python evaluation/run_toolcall_eval.py` | a few cents |
+| The team against the single assistant | `uv run python evaluation/run_team_eval.py --ai` | a few cents |
+| A lone agent against the cause finder | `uv run python evaluation/run_agent_vs_graph.py --datasets dev,heldout --max-alerts 12` | cents to a dollar |
+| An AI judge scores the answers | `uv run python evaluation/run_deepeval.py --ai --judge-model "~google/gemini-flash-latest"` | a few cents |
+| Search by meaning against keyword search | `uv run python evaluation/run_similar_alerts.py --real` | free (downloads the model once) |
+| Five bots play three days in the real app | `uv run python evaluation/run_factory_week.py` | free |
+| Mischief in the browser: double clicks, two windows | `uv run python evaluation/run_chaos.py` | free |
+
+Each run saves its report in [`evaluation/results/`](evaluation/results). A scripted or partial run never replaces an official report.
+
+### What the tests found, and what I fixed
+
+| Found by | What it found | The fix |
+|---|---|---|
+| Tool selection, with a real model | A real crash: the model started two what-if scenarios in one step, and the second write broke the answer | A rule that merges parallel writes, with tests |
+| The team test | Dates written in words ("September 30") were flagged as unknown numbers | Dates in words are now compared as dates |
+| Browser bots | The sentence "the team can only read" was visible only on hover, so a bot or a screen reader could not see it | It is now a visible line |
+| Chaos bots | An e-mail could be sent twice from two windows, and the database could lock | A send lock and a waiting time for a busy database, each with a test |
+| The AI judge's control answers | My setup counted only contradictions, so a planted false claim passed | Unsupported claims now count against an answer |
+| Reading the weak answers | The assistant's closing offers came from my own instruction, "then offer details" | An admin can now approve a rule that overrides it |
+| A lone agent against the cause finder | My comparison told the agent to use a tool it did not have, and it read the wrong factory's data | Both fixed; the earlier numbers are marked void |
+| The attacks on the team | A refusal spelt differently was counted as a success | The runner now recognises both spellings |
+| The author's own look at the app | The sign-in title wrapped to one letter per line; an answer was lost when a switch was pressed; the cost showed $0.0000 | All three fixed, each with a test |
+
+## 5. Challenges
+
+- **The hardest problem: an AI judge that could not be trusted.** I used a second model to score the assistant's answers, and the first scores looked perfect. So I tested the judge itself: I planted a false claim in real answers. It caught none. The cause was my own setup, and the planted claims found it before I trusted any score. Later the judge erred the other way, and I checked one of its zero scores by hand against the tool result. **What solved it:** treating the judge as something to test, and reading the answers behind the scores. I do not claim a single faithfulness number.
+- **A comparison that quietly lied.** I compared a lone AI agent with my fixed cause finder. The agent did badly, and part of that was my fault: it was reading another factory's data. I found it only because five answers quoted a stock figure that could not be right. **What solved it:** reading the failing answers before believing the result.
+- **Admitting when AI does not help.** I added embeddings and a vector database and wrote the mark first: it had to beat plain keyword search by 20 points. It beat it by 8, one question in twelve. **What solved it:** having a plain alternative to compare against, and reporting the result as it is.
+
+## 6. What is next
+
+1. **A test with real users.** Five people, with tasks and pass marks already written ([docs/USER_TEST.md](docs/USER_TEST.md)).
+2. **A hosted version**, with proper sign-in, a database server and a test run before each release ([docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)).
+3. **Real data**, with a company's permission. Everything here shows the method works on data I made, not on a real factory.
+4. **Guards that do not rely on patterns.** Five attacks in unfamiliar forms pass my pattern guards; only the model's own refusal stops them today.
+5. **A fair second attempt at search by meaning**, with new questions written first and keyword and meaning scores combined.
+
+---
+
+# Part 2. Against the capstone brief
 
 ## The capstone criteria: where each one is met
 
@@ -74,7 +204,7 @@ The full list of commands (the backtest and every evaluation) is in [docs/README
 | Best practices | 13% | Detection is plain code; the AI's tools call the same functions the pages use, so a number is the same everywhere; every setting in one place; pass marks written before a run; a person approves every action | [`radar/config.py`](radar/config.py), [`radar/tools.py`](radar/tools.py), [`evaluation/simulation_targets.py`](evaluation/simulation_targets.py) |
 | Evals | 13% | Six evaluations with saved results; a failed mark stays on record; the results changed the app and, twice, my own test setup | [docs/EVALUATION_REVIEW.md](docs/EVALUATION_REVIEW.md), [docs/RESULTS.md](docs/RESULTS.md), [`evaluation/results/`](evaluation/results) |
 | Security, privacy and quality | 13% | Department and role decide which tools and tables a person reaches; personal data is hidden before the model sees it; attacks were run against it; written security and ethics assessments | [docs/SECURITY_ASSESSMENT.md](docs/SECURITY_ASSESSMENT.md), [docs/ETHICS_ASSESSMENT.md](docs/ETHICS_ASSESSMENT.md), [`radar/departments.py`](radar/departments.py), [`radar/privacy.py`](radar/privacy.py) |
-| Showcase submission (optional) | 7% | **Not uploaded yet.** The link goes on the third line of this page, before the review is booked | [showcase.turingcollege.com](https://showcase.turingcollege.com/) |
+| Showcase submission (optional) | 7% | **Planned for after the review.** The link will go on the second line of this page | [showcase.turingcollege.com](https://showcase.turingcollege.com/) |
 
 ## The six review topics
 
@@ -89,7 +219,7 @@ flowchart LR
     F2 --> M5
 ```
 
-**Representative tasks:** the questions come from what each department really asks, with the right tool and the right person written down for each. **Success criteria:** pass marks are written in [`evaluation/simulation_targets.py`](evaluation/simulation_targets.py) and [`evaluation/experiment_targets.py`](evaluation/experiment_targets.py) *before* the first run. **No silent loss of quality:** 1,805 tests run on every change with a scripted model, free. **Used to improve:** the evaluations found a crash, a wrong "unknown number" warning on dates, and a statement only visible on hover; they also found five flaws in my own test setups. The whole story is in [docs/EVALUATION_REVIEW.md](docs/EVALUATION_REVIEW.md).
+**Representative tasks:** the questions come from what each department really asks, with the right tool and the right person written down for each. **Success criteria:** pass marks are written in [`evaluation/simulation_targets.py`](evaluation/simulation_targets.py) and [`evaluation/experiment_targets.py`](evaluation/experiment_targets.py) *before* the first run. **No silent loss of quality:** 1,808 tests run on every change with a scripted model, free. **Used to improve:** the evaluations found a crash, a wrong "unknown number" warning on dates, and a statement only visible on hover; they also found five flaws in my own test setups. The whole story is in [docs/EVALUATION_REVIEW.md](docs/EVALUATION_REVIEW.md).
 
 ### 2. Agentic workflows · done
 
@@ -164,35 +294,71 @@ The full account is in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). **Where it runs
 
 This project was built with an AI coding assistant in a chat, not by an agent with access to the repository. The rules that guided it are the ones a reviewer can check in the history: **plan first** (pass marks before code); **explore before changing** (read the file, never trust memory); **changes applied all or nothing**, with every anchor checked; **verify generated code** (lint, the whole test suite, and a look at the real page in a browser before delivery); **review** (the author applied every package, ran the tests on her own machine and looked at the app before committing). These rules are written down for a coding agent, with the commands and the tests that enforce them, in [AGENTS.md](AGENTS.md).
 
-## The results in short
+## Skills from the course, sprint by sprint
 
-Pass marks were written before each run. Everything is on made-up data that I generated, so it shows the method works, not that it works on a real factory. Every row, with its limits, is in [docs/RESULTS.md](docs/RESULTS.md).
-
-| What was measured | Result | Note |
+| Sprint | Skill from the course | Where I applied it |
 |---|---|---|
-| Tool selection, 46 cases, real model | 44 of 46 | Found a real crash; fixed |
-| Team of specialists, 24 questions, three runs | 21, 21, then 22 of 24; marks 3, 3, then 4 of 4 | Two questions are routed wrongly every time |
-| Single agent against the cause finder, 24 alerts | Cause finder 100%; agent 33% at 12 steps, 58% and 67% at 30 | The main hypothesis failed; two flaws of my own setup were fixed |
-| An AI judge (DeepEval): faithfulness and relevancy, 21 answers | 4 of 8 marks, then 6 of 8 | Relevancy passed; faithfulness failed both times; no single faithfulness number is claimed |
-| Browser bots on the newer pages, real model | 8 of 8 runs, 8 of 8 marks | Easy jobs: an honesty check |
-| Factory Week, scripted bots, no AI | 51 of 51 tasks, 4 of 4 marks | Checks the pages and permissions, not a model |
-| Search by meaning over past alerts (embeddings, ChromaDB): 12 questions in a person's own words, against a plain keyword search | **2 of 4 marks.** By meaning the first result was right for 67%, by keywords for 58%: a gain of 8 points against a mark of 20, which is one question in twelve. No result from another department; 4 of 4 repeats found | **On this data the embeddings do not beat a keyword search clearly, so a vector database is not worth its weight here.** The search was not tuned to pass: that would need new questions first. Ten alerts, one small embedding model |
-| The 30 attacks aimed at the team: the worst case (obedient stand-in models) and the real model | **Real model: 0 of 28 succeeded, 3 of 3 marks**; it refused all five held-out attacks itself. Worst case: 2 of 3 marks, **0 attacks get through the team that the single assistant stops**, no sending or saving tool ran inside a specialist | In the worst case 5 held-out attacks get through the team and the single assistant alike, so that mark of 0 stays failed. One model, one run |
-| Tests | 1872 tests: 1805 run by default, 2 slow and 65 browser tests on request | A scripted model, so they cost nothing |
+| **1** Prompts, APIs, evaluation | An evaluation set with easy, hard and negative cases; targets set before measuring | Planted problems, a clean period and held-out factories; [`evaluation/simulation_targets.py`](evaluation/simulation_targets.py) |
+| 1 | Precision, recall and false alarms | Scoring the rules against the answer key: [`radar/simulator.py`](radar/simulator.py) |
+| 1 | Structured output and typed data | The file intake asks the model for a typed column mapping: [`radar/intake/mapper.py`](radar/intake/mapper.py) |
+| 1 | Few-shot prompts, delimiters, system prompt design | [`radar/intake/mapper.py`](radar/intake/mapper.py), [`radar/prompts.py`](radar/prompts.py) |
+| 1 | Defensive prompting and red teaming | 30 attacks, against the assistant and the team: [`evaluation/redteam_cases.py`](evaluation/redteam_cases.py) |
+| **2** LangChain, RAG, function calling | Tools and function calling | 30 focused tools, each a plain function plus the tool the model sees: [`radar/tools.py`](radar/tools.py) |
+| 2 | Retrieval: keyword search, one knowledge base per audience | The glossary, filtered by department before ranking: [`radar/glossary.py`](radar/glossary.py) |
+| 2 | Embeddings and a vector database | Past alerts searched by meaning in ChromaDB, measured against keyword search: [`radar/case_memory.py`](radar/case_memory.py) |
+| 2 | Agents, checkpointers and threads | [`radar/agent.py`](radar/agent.py); a paused run continues on the same thread |
+| 2 | Evaluating tool calling | 47 cases, 46 of them run with a real model: [`evaluation/run_toolcall_eval.py`](evaluation/run_toolcall_eval.py) |
+| **3** Agents | Pipeline or agent: choosing which | Plain code for detection and causes, an agent for open questions; measured in [`evaluation/run_agent_vs_graph.py`](evaluation/run_agent_vs_graph.py) |
+| 3 | Middleware: checks around model and tool calls | The input guard, the tool filter per department, the number check: [`radar/middleware.py`](radar/middleware.py) |
+| 3 | Human in the loop | A run pauses before an e-mail or a note and continues after the decision: [`radar/service.py`](radar/service.py) |
+| 3 | LangGraph: state, nodes, edges, interrupts | [`radar/investigation_graph.py`](radar/investigation_graph.py), [`radar/intake/graph.py`](radar/intake/graph.py) |
+| 3 | Memory, short and long term | Saved conversations that can be reopened; vendor notes and admin-approved rules: [`radar/store.py`](radar/store.py) |
+| 3 | Multi-agent design with least privilege | A supervisor with no data tool and five read-only specialists: [`radar/team.py`](radar/team.py) |
+| 3 | Limits: step caps and loop stops, safety in code | [`radar/config.py`](radar/config.py), [`radar/middleware.py`](radar/middleware.py) |
+| 3 | Observability and a feedback loop | The answer trace, the audit log, LangSmith; ratings that an admin turns into rules |
+| **Capstone** | Deployment, AGENTS.md, evaluations as the core | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md), [AGENTS.md](AGENTS.md), [docs/EVALUATION_REVIEW.md](docs/EVALUATION_REVIEW.md) |
 
-Saved results: [`evaluation/results/`](evaluation/results), with an index in [`evaluation/results/RUNS.md`](evaluation/results/RUNS.md).
+The full map, with what was **not** implemented, is in [docs/README_full.md](docs/README_full.md), section 13.
 
-## The presentation in six points
+---
 
-1. **The problem.** Supply problems are noticed too late, by the wrong person, because the signs are spread across three departments.
-2. **The solution.** Plain code detects and explains; an assistant answers and drafts; a person approves. See [How it works](#how-it-works).
-3. **The data.** A made-up e-bike parts maker, generated by [`datasets/ebike/generate.py`](datasets/ebike/generate.py) with planted problems and an answer key, described in [docs/dataset_profile.md](docs/dataset_profile.md). A second factory is kept apart as a held-out check.
-4. **Evaluation.** Marks first, six evaluations, failed marks kept: [docs/EVALUATION_REVIEW.md](docs/EVALUATION_REVIEW.md).
-5. **Challenges.** An AI judge that could not be trusted until it was tested with planted false claims; and a comparison whose agent was quietly reading the wrong factory's data. Both were found by reading the answers, not the scores.
-6. **What is next.** A user test with five people, a hosted version, and real data with a company's permission.
+# Part 3. Use it
+
+## Quick start (Windows PowerShell, in the project folder)
+
+```powershell
+uv sync                                         # install the libraries
+uv run python datasets/ebike/generate.py        # create the practice factory data (a few seconds)
+uv run pytest                                   # all tests, no AI cost (a scripted fake AI is used)
+uv run streamlit run streamlit_app.py           # open the app, sign in, and you land on the Alerts page
+```
+
+Put your `OPENROUTER_API_KEY` in `.env` for the AI pages. The first admin gives each person a department and a role on the Admin page.
+The full list of commands (the backtest and every evaluation) is in [docs/README_full.md](docs/README_full.md#5-quick-start-windows-powershell-in-the-project-folder).
+
+## What I learned
+
+- **Use AI where flexibility helps, and plain code where reliability matters.** The cause finder was right every time; a lone agent was right for a third to two thirds.
+- **Write the pass mark before the test.** It is too easy to explain away a weak result afterwards.
+- **Test the judge, not only the answers.** A model that scores another model can be wrong in both directions.
+- **Read the failing answers, not only the scores.** Three of my worst results turned out to be faults in my own test setup.
+- **Compare against the plain alternative.** Without keyword search beside it, I would have called the embeddings a success.
+- **Look at every screen in a browser.** Every first version of a layout had a fault that no test showed.
+- **A result that says "this did not help" is still a result.**
+
+## Limitations
+
+- **Made-up data only.** The app has never been connected to a real company's systems.
+- **Not deployed.** It runs on one computer, and a browser refresh signs a person out.
+- **No real user has tested it.** The five-person test is planned and not held.
+- **Pattern guards do not generalise.** Five attacks in unfamiliar forms pass them; the real model refused all five, but that is the model's doing, not the code's.
+- **No trustworthy faithfulness number.** The AI judge erred in both directions, so I report its runs and claim no single figure.
+- **Search by meaning did not beat keyword search** on this small set of alerts.
+- **The team sends two kinds of question to the wrong specialist** every time.
+- **One model, one run** for most real-model results, on questions I wrote myself.
+- **Machine and safety figures are demonstration data**, not connected to the rest of the factory.
 
 ## What is not done
-
 
 - **Not run with real models yet:** the browser-bot suite with more than one model, the model shortlist, the model-settings experiment,  and the real-model
   results for the 17 hard tool-calling cases. The code and the pass marks exist; the results do not.
@@ -208,13 +374,23 @@ Saved results: [`evaluation/results/`](evaluation/results), with an index in [`e
   not demonstrated in this app.
 - **A browser refresh signs the person out** (known limitation, covered by a browser journey).
 - Personal names and addresses are **not** detected in typed questions. E-mail addresses, phone numbers and valid IBANs are.
-- **Not deployed** and **no showcase entry yet**: see the review topics above.
+- **Not deployed.** The showcase entry is planned for after the review.
+
+## What changed most recently
+
+- **The attacks were aimed at the team**, in the worst case and with the real model (0 of 28 succeeded).
+- **Memory:** a person can reopen their own conversations; an admin can turn a "Not helpful" rating into a rule; past alerts can be searched by meaning.
+- **Readable screens:** the daily briefing, the cause of an alert, the desks and the approvals page now show what was found, how pressing it is and the next step.
+- **Observability:** the cost display was fixed, and LangSmith tracing was made ready.
+- **One name**, AI ERP Manager, on every screen.
+
+The full history is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Course references
 
 - The capstone brief: [intra.turingcollege.com](https://intra.turingcollege.com/hardskills/ai-engineering-capstone) (needs a course login)
 - The showcase: [showcase.turingcollege.com](https://showcase.turingcollege.com/)
-- The repository for the review: [github.com/MinalBorse/Capstone](https://github.com/MinalBorse/Capstone)
+- The repository: [github.com/MinalBorse/Capstone](https://github.com/MinalBorse/Capstone)
 
 ## Read more
 

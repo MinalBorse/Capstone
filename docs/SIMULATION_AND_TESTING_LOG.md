@@ -1,6 +1,6 @@
 # Simulation and testing log
 
-**AI ERP Manager, a risk radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-11-30 at 09:39 UTC with the author's four Windows chaos runs (section 5, C3 to C6), the cause finder improvement (section 3, A6), a flaky test of mine (C7), the repository secret check and the history clean-up (section 5b, D1 and D2), the run-out projection, the impact chain and batches A to E, Factory Week, the first real run of the team and the real-model run of all tool-selection cases and the second and third real runs of the team the browser bots on the newer pages and the first look at agent against graph (section 3, A7 to A28), the saving of every run (D3), four figures and the exact times of every package.**
+**AI ERP Manager, a risk radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-11-30 at 10:09 UTC with the author's four Windows chaos runs (section 5, C3 to C6), the cause finder improvement (section 3, A6), a flaky test of mine (C7), the repository secret check and the history clean-up (section 5b, D1 and D2), the run-out projection, the impact chain and batches A to E, Factory Week, the first real run of the team and the real-model run of all tool-selection cases and the second and third real runs of the team the browser bots on the newer pages and the first look at agent against graph (section 3, A7 to A28), the saving of every run (D3), four figures and the exact times of every package.**
 This is the complete record of every AI simulation, the front-end simulation (browser journeys and browser bots) and the chaos bots: what each one is, what it found, what was improved, what was learned and what it cannot tell you.
 
 ---
@@ -74,6 +74,7 @@ So every finding below carries a **window**: "after package X, fixed in package 
 | A40 | A picture behind the sign-in page | the real page in a throwaway copy, screenshots, tests | 2026-11-27 | the sign-in page at two widths, and the first page after it | an original drawing behind the sign-in page only; the form stays readable | done |
 | A41 | A lost answer is found again, and a rating can carry a comment | the author's screenshots; scripted models and page tests | 2026-11-27 | the Ask page | an interrupted question gets its saved answer back; Not helpful asks what was wrong | fixed; not reproduced with a real model |
 | A42 | The attacks aimed at the team, and what a trace holds | obedient stand-in models; then the real model on the author's laptop | 2026-11-30 | 30 attacks against the team and against the single assistant | worst case: nothing gets through the team that the single assistant stops, 5 held-out attacks get through both; real model: 0 of 28 | worst case 2 of 3 marks; real model 3 of 3 |
+| A43 | The README, rebuilt for the review | documents and tests; the diagram library | 2026-11-30 | the README: its links, its anchors, its nine diagrams | every link points at something real; 9 of 9 diagrams parse and draw | done; not seen on GitHub itself |
 | B1 | Real-browser check of the app | front-end | 14:03 to 14:21 | 1 | found the sign-in crash | fixed |
 | B2 | Browser journeys (scripted, no AI) | front-end | 14:21 to 14:51, extended later | 19 journeys | 17 of 17 on Windows (then 19 of 19 on my side) | done |
 | B3 | Browser bot engine (scripted stand-in) | front-end | 14:51 to 15:17 | 44 + 8 tests | all pass | done |
@@ -88,7 +89,7 @@ So every finding below carries a **window**: "after package X, fixed in package 
 | C6 | The fourth Windows chaos run | chaos | 2026-11-25 | 10 scenarios | **6 of 6 marks, 10 of 10 clean** | closed |
 | C7 | A flaky test of mine on the laptop | test | 2026-11-25 | 1 of 1,263 tests | 1 failed once | fixed; cause not reproduced here |
 
-Totals, in my sandbox: **1,872 tests** (1,805 run by default, 2 slow opt-in, 65 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
+Totals, in my sandbox: **1,875 tests** (1,808 run by default, 2 slow opt-in, 65 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
 
 ---
 
@@ -179,6 +180,7 @@ The times are read from the files themselves. Figure 1 draws the same table.
 | 2026-11-27 | 13:51:56 | `radar_ask_fixes` | A question whose answer never reached the screen gets it back; a rating can carry a comment; it also holds every earlier change since the last push (the time is when this row was written; the zip was built a few minutes later) |
 | 2026-11-30 | 09:12:59 | `radar_team_attacks` | The 30 attacks aimed at the team in the worst case (2 of 3 marks), a name and tags for each specialist's own trace, and a test of what a trace holds (the time is when this row was written; the zip was built a few minutes later) |
 | 2026-11-30 | 09:39:41 | `radar_team_attacks_result` | The real-model run of the attacks on the team recorded (0 of 28, 3 of 3 marks), and the runner now recognises a leak of the supervisor's instructions (the time is when this row was written; the zip was built a few minutes later) |
+| 2026-11-30 | 10:09:41 | `radar_readme_review` | The README rebuilt around the brief (the six presentation points, the criteria, the review topics, the tools and skills, how to run each evaluation and what was fixed), with tests (the time is when this row was written; the zip was built a few minutes later) |
 
 ### 2.3 Your commits, to fill in the exact times
 
@@ -978,6 +980,21 @@ Commits you made today, in order (the hash and message are from your terminal; a
 - **Learned:** before setting a mark for a second system, run the first one under the same conditions; and a judge shared by two runners must know every way a refusal is spelt.
 - **Limits:** a worst case measures the code, not a model.
 
+### A43. The README, rebuilt for the review (2026-11-30)
+
+- **Window:** in my sandbox on 2026-11-30 (about 10:09:41 UTC), after the `radar_team_attacks_result` package. Documents and tests; no AI, free.
+- **What:** the author asked for a README that a reviewer can follow against the brief: the six presentation points, the criteria, the review topics, the tools and skills and where each is used, how each evaluation is run and what was fixed.
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| A43-1 | **The README rebuilt for the review, at the author's request:** the six points of the brief's presentation are its first part (the problem, the solution with the models and every tool and where it is used, the data, evaluation with a command for each run and a table of what each kind of test found and how it was fixed, the challenges, what is next); then the criteria, the six review topics and the skills from the course sprint by sprint; then quick start, lessons, limitations and what changed most recently. | design | implemented |
+| A43-2 | **The nine diagrams of the README were parsed and drawn with the diagram library** for the first time: 9 of 9 without an error. Until now nobody had checked them. They have still not been looked at on GitHub itself. | result | confirmed |
+| A43-3 | **Changed on purpose:** the test that limited the README's length allows 480 lines now (260 before, 150 before that; the README has 411), and the showcase entry is stated as planned for after the review, by the author's decision. New tests check the tools table, the skills by sprint, that every command names a file that exists, and the table of what was found and fixed. | limitation | recorded |
+
+- **Improved:** a reviewer can go from any line of the brief to the place in the project that answers it.
+- **Learned:** a diagram that nobody has drawn is a claim, not a diagram: check it with the tool that draws it.
+- **Limits:** not seen on GitHub itself.
+
 ---
 
 ## 4. Part B: the front-end simulation
@@ -1275,7 +1292,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 
 ## 6. What was improved today
 
-![Figure 4. All 292 findings in the tables of this log by kind, and what became of them: all 20 app bugs fixed, 9 items still open.](images/findings_by_kind.png)
+![Figure 4. All 295 findings in the tables of this log by kind, and what became of them: all 20 app bugs fixed, 9 items still open.](images/findings_by_kind.png)
 
 *Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The nine open items are your check that the traces arrive in LangSmith, the draft code shown to the buyer, the Google fonts, the picture-only tables (partly fixed), the runners that do not yet save their runs, the Planning desk that recomputes everything on every click, the logistics and plant rules that are not yet stored with the other alerts, your look at the factory look on your own laptop, and the real runs of the new tool-selection case and of the rated questions.*
 
@@ -1292,7 +1309,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 - Four clean-up bugs were fixed: the answer-style setting, sign-out clearing the radar's session keys, the bridge text always saying OTIF, and the radar not writing its cost to the usage log.
 
 **The tests and tools**
-- About 1,872 tests, up from 932 after the first simulations.
+- About 1,875 tests, up from 932 after the first simulations.
 - A shared **safe box** for anything that drives the real app.
 - A judge that reads saved state, and marks written before every run.
 - Reports that say why (a refusal, an estimated token count, a subset run).

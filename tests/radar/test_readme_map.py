@@ -66,28 +66,37 @@ def test_what_is_not_done_is_said_in_the_heading_of_its_topic_and_not_hidden():
     assert (
         "### 5. Deployment · not deployed" in README and "**It is not hosted anywhere.**" in README
     )
-    assert "**Not uploaded yet.**" in README
     assert "traces not yet seen by the author" in README
+    assert (
+        "**Showcase:** planned for after the review" in README
+        and "**Planned for after the review.**" in README
+    )  # the author's decision of 2026-11-30, said twice: at the top and in the criteria
 
 
-def test_the_presentation_has_the_six_points_of_the_brief():
-    part = README.split("## The presentation in six points", 1)[1].split("\n## ", 1)[0]
-    for number, word in enumerate(
-        ("The problem", "The solution", "The data", "Evaluation", "Challenges", "What is next"),
-        start=1,
-    ):
-        assert f"{number}. **{word}.**" in part, word
-
-
-@pytest.mark.parametrize("document", ["README.md", "docs/RESULTS.md", "docs/EVALUATION_REVIEW.md"])
-def test_every_link_to_a_file_points_at_something_that_exists(document):
-    path = ROOT / document
-    for target in re.findall(r"\]\(([^)#]+)(?:#[^)]*)?\)", path.read_text(encoding="utf-8")):
-        if target.startswith(("http", "mailto")):
-            continue
-        assert (path.parent / target).exists(), (
-            f"{document} links to '{target}', which does not exist"
-        )
+def test_the_six_points_of_the_presentation_are_the_first_part_of_the_readme_in_the_order_of_the_brief():
+    points = (
+        "## 1. The problem",
+        "## 2. The solution",
+        "## 3. The data",
+        "## 4. Evaluation",
+        "## 5. Challenges",
+        "## 6. What is next",
+    )
+    places = [README.index(point) for point in points]
+    assert (
+        places == sorted(places) and README.index("# Part 1. The project in six points") < places[0]
+    )
+    assert (
+        places[-1]
+        < README.index("# Part 2. Against the capstone brief")
+        < README.index("# Part 3. Use it")
+    )
+    problem = README[places[0] : places[1]]
+    assert (
+        "**What:**" in problem
+        and "**Who it is for:**" in problem
+        and "**Why it matters:**" in problem
+    )  # the three questions of the brief's first point
 
 
 def test_every_link_inside_the_readme_points_at_a_heading_that_exists():
@@ -163,3 +172,88 @@ def test_the_two_new_documents_link_only_to_things_that_exist(document):
             assert (path.parent / target).exists(), (
                 f"{document} links to '{target}', which does not exist"
             )
+
+
+# ---------------------------------------------------------------- what the README gained on 2026-11-30: where each tool is used, the skills by sprint, how to run and what was fixed
+def rows_under(heading: str) -> list[list[str]]:
+    part = README.split(heading, 1)[1].split("\n#", 1)[0]
+    rows = [
+        line for line in part.splitlines() if line.startswith("| ") and not line.startswith("|---")
+    ]
+    return [
+        [cell.strip() for cell in row.strip("|").split("|")] for row in rows[1:]
+    ]  # without the header row
+
+
+def test_every_tool_is_named_with_what_it_is_used_for_and_a_file_that_exists():
+    rows = rows_under("### The tools, and where each one is used")
+    names = " ".join(row[0] for row in rows)
+    for tool in (
+        "LangChain",
+        "LangGraph",
+        "OpenRouter",
+        "Streamlit",
+        "DuckDB",
+        "SQLite",
+        "ChromaDB",
+        "DeepEval",
+        "LangSmith",
+        "Playwright",
+    ):
+        assert tool in names, tool
+    assert all(len(row) == 3 and row[1] and "](" in row[2] for row in rows)
+
+
+def test_the_skills_are_listed_by_sprint_each_with_a_place_in_the_project():
+    rows = rows_under("## Skills from the course, sprint by sprint")
+    sprints = {row[0].replace("*", "").split()[0] for row in rows}
+    assert sprints == {"1", "2", "3", "Capstone"} and len(rows) >= 18
+    assert all(len(row) == 3 and row[1] and row[2] for row in rows)
+    assert (
+        sum("](" in row[2] for row in rows) >= len(rows) - 2
+    )  # nearly every skill points at a file
+
+
+def test_every_command_in_the_how_to_run_table_names_a_file_that_exists():
+    rows = rows_under("### How to run each one")
+    assert len(rows) >= 12 and {row[2] for row in rows} <= {
+        "free",
+        "a few cents",
+        "cents to a dollar",
+        "free (downloads the model once)",
+    }
+    scripts = re.findall(r"(evaluation/run_[a-z_]+\.py)", " ".join(row[1] for row in rows))
+    assert len(set(scripts)) >= 10
+    for script in scripts:
+        assert (ROOT / script).exists(), script
+
+
+def test_the_readme_says_what_each_kind_of_test_found_and_how_it_was_fixed():
+    rows = rows_under("### What the tests found, and what I fixed")
+    assert len(rows) >= 8 and all(len(row) == 3 and all(row) for row in rows)
+    found = " ".join(row[1] for row in rows)
+    assert (
+        "crash" in found and "sent twice" in found and "one letter per line" in found
+    )  # app faults ...
+    assert (
+        "wrong factory" in found and "counted as a success" in found
+    )  # ... and faults of the test setups, side by side
+
+
+def test_the_readme_has_its_lessons_its_limits_and_the_models_it_uses():
+    for heading in (
+        "## What I learned",
+        "## Limitations",
+        "## What changed most recently",
+        "### The models",
+        "## 3. The data",
+    ):
+        assert heading in README, heading
+    limits = README.split("## Limitations", 1)[1].split("\n## ", 1)[0]
+    assert (
+        "Made-up data only" in limits
+        and "Not deployed" in limits
+        and "No real user has tested it" in limits
+    )
+    data = README.split("## 3. The data", 1)[1].split("\n## ", 1)[0]
+    assert "planted on purpose" in data and "judged once" in data and "read-only" in data

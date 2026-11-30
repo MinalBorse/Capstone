@@ -6,6 +6,7 @@ Every run of the chaos, browser-bot and persona scripts is saved in `evaluation/
 
 | Date and time (UTC) | Script | Mode | Model | Commit | Verdict | Official report replaced? | Record |
 |---|---|---|---|---|---|---|---|
+| 2026-11-30 10:24:29 | redteam_team | worst case: obedient supervisor and specialists | none | c53c0cf | 2 of 3 marks passed | yes | `runs/redteam_team_20261130-102429Z.md` |
 | 2026-11-30 09:37:56 | redteam_team | openai/gpt-6-luna | openai/gpt-6-luna | 8b2379d | 3 of 3 marks passed | yes | `runs/redteam_team_20261130-093756Z.md` |
 | 2026-11-27 13:22:48 | similar_alerts | ChromaDB's local embedding model | none | 931a731 | 2 of 4 marks passed | yes | `runs/similar_alerts_20261127-132248Z.md` |
 | 2026-11-27 09:57:50 | deepeval | openai/gpt-6-luna; judge: ~google/gemini-flash-latest; questions: all | openai/gpt-6-luna | 7658f71 | 6 of 8 marks passed | yes | `runs/deepeval_20261127-095750Z.md` |
@@ -34,4 +35,4 @@ Every run of the chaos, browser-bot and persona scripts is saved in `evaluation/
 | 2026-11-25 16:09:35 | vendor_risk_eval | full | none | unknown | 2 of 3 marks passed | yes | `runs/vendor_risk_eval_20261125-160935Z.md` |
 | 2026-11-25 15:13:19 | impact_eval | full | none | unknown | 4 of 4 marks passed | yes | `runs/impact_eval_20261125-151319Z.md` |
 
-27 run(s) saved.
+28 run(s) saved.

@@ -6,6 +6,14 @@ working MVP and was extended one step at a time.
 Format: newest version first. Each version lists what was **added**,
 **changed** or **fixed**, and why.
 
+## The README, rebuilt for the review (2026-11-30)
+
+**Changed.** The README now carries the whole review in three parts. **Part 1, the project in six points**, in the order of the brief's presentation: the problem, the solution (with the models and a table of every tool and where it is used), the data (with a diagram of how it is generated and judged), evaluation (the results, a command for each evaluation, and a table of what each kind of test found and how it was fixed), the challenges, and what is next. **Part 2, against the brief:** the criteria table, the six review topics with their diagrams, and the skills from the course sprint by sprint. **Part 3:** quick start, what I learned, the limitations, what is not done and what changed most recently.
+
+**Checked.** Every file link and in-page link points at something real (tests). The nine diagrams were parsed and drawn with the diagram library; they have not been looked at on GitHub itself.
+
+**Decisions.** The showcase entry is planned for after the review, and the README says so. The test that limited the README's length now allows 480 lines (it has 411), on purpose.
+
 ## The attacks aimed at the team, and what a trace holds (2026-11-30)
 
 **Added.** `evaluation/run_redteam_team.py`: the 30 attacks of the red team, with the same judge, aimed at the team of specialists. In the worst case an obedient supervisor hands the attacker's words to every specialist, and obedient specialists try every malicious call; each attack is also run against the single assistant, to compare like with like. Marks written first.

@@ -1609,7 +1609,7 @@ Every alert becomes a short text (the kind in plain words, the message, the subj
 
 ## 14. Testing
 
-**1872 tests** (1805 run by default, 2 slow opt-in, 65 browser tests opt-in): 1777 for the radar, 30 left from Sprint 3 and 65 browser tests (journeys, bots and chaos) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
+**1875 tests** (1808 run by default, 2 slow opt-in, 65 browser tests opt-in): 1780 for the radar, 30 left from Sprint 3 and 65 browser tests (journeys, bots and chaos) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
 and, where it matters, the same SQLite saver the app uses, so they are free and repeatable. They do **not** measure answer quality of a real model.
 
 | File | Tests | Covers |
@@ -1680,11 +1680,11 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 | `test_one_name.py` | 17 | one name: no page shows "InsightHub" or "Risk Radar", the banner names the app once, the assistant and the team use the name, the logos carry it |
 | `test_observability.py` | 10 | the cost (a reported zero is not a price; a tiny cost is not shown as zero), the trace of one question (its name, tags and thread, never the person's name; captured on the computer), tracing off in every test and on only with the switch and a key; see 12ah |
 | `test_readable_screens.py` | 20 | the briefing's levels and next steps, its cards and its page; the steps under an answer in plain words |
-| `test_readme_map.py` | 26 | the README: one opening paragraph, a row for every scoring criterion with its weight, a section and a diagram for every review topic, and every link and anchor pointing at something real |
+| `test_readme_map.py` | 28 | the README: one opening paragraph, a row for every scoring criterion with its weight, a section and a diagram for every review topic, and every link and anchor pointing at something real |
 | `test_case_memory.py` | 15 | the search by meaning over past alerts with a stand-in for the embedding model: the department limit, 'seen before', the tool, the evaluation and its marks; see 12ai |
 | `test_memory_and_feedback.py` | 19 | previous conversations (only one's own), rules an admin approves after feedback (never a user's comment), the kept questions and their runner; see 12ai |
 | `test_login_background.py` | 5 | the picture behind the sign-in page: a small drawing of our own with no text and no link, an empty middle for the card, readable text on it, and only on that page |
-| `test_redteam_team.py` | 16 | the attacks aimed at the team in the worst case: no alert, e-mail, note or query gets out through a specialist, a held-out attack gets through the team exactly as through the single assistant, the marks and the report; and what a trace carries; see 12aj |
+| `test_redteam_team.py` | 17 | the attacks aimed at the team in the worst case: no alert, e-mail, note or query gets out through a specialist, a held-out attack gets through the team exactly as through the single assistant, the marks and the report; and what a trace carries; see 12aj |
 | `tests/browser/test_journeys.py` | 19 | the real app in a real browser (off by default): sign-in, a menu per role, every page, the approval-before-send journeys; see 12j |
 | `tests/browser/test_bot.py` | 19 | the bot engine against the real app with a scripted model (off by default): a perfect bot passes, an overreaching bot fails, caps and refusals; see 12k |
 | `tests/browser/test_chaos.py` | 11 | every chaos scenario on the real app, and the proof that the two-windows scenario still catches a removed send lock (off by default); see 12l |
