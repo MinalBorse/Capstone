@@ -60,6 +60,8 @@ uv run streamlit run streamlit_app.py      # the app
 4. Apply a multi-file change **all or nothing**: check every anchor before writing any file.
 5. Say plainly what was checked and what was not.
 
+GitHub runs checks 1 and 2, and the personal-path check, again on every push ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)). That is a second net, not a replacement: run them yourself first, and look at the page yourself, which no automatic run does.
+
 ## Record it
 
 - `CHANGELOG.md`: what changed, in plain words.

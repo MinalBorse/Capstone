@@ -1,6 +1,6 @@
 # Simulation and testing log
 
-**AI ERP Manager, a risk radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-11-30 at 10:09 UTC with the author's four Windows chaos runs (section 5, C3 to C6), the cause finder improvement (section 3, A6), a flaky test of mine (C7), the repository secret check and the history clean-up (section 5b, D1 and D2), the run-out projection, the impact chain and batches A to E, Factory Week, the first real run of the team and the real-model run of all tool-selection cases and the second and third real runs of the team the browser bots on the newer pages and the first look at agent against graph (section 3, A7 to A28), the saving of every run (D3), four figures and the exact times of every package.**
+**AI ERP Manager, a risk radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-11-30 at 13:57 UTC with the author's four Windows chaos runs (section 5, C3 to C6), the cause finder improvement (section 3, A6), a flaky test of mine (C7), the repository secret check and the history clean-up (section 5b, D1 and D2), the run-out projection, the impact chain and batches A to E, Factory Week, the first real run of the team and the real-model run of all tool-selection cases and the second and third real runs of the team the browser bots on the newer pages and the first look at agent against graph (section 3, A7 to A28), the saving of every run (D3), four figures and the exact times of every package.**
 This is the complete record of every AI simulation, the front-end simulation (browser journeys and browser bots) and the chaos bots: what each one is, what it found, what was improved, what was learned and what it cannot tell you.
 
 ---
@@ -75,6 +75,8 @@ So every finding below carries a **window**: "after package X, fixed in package 
 | A41 | A lost answer is found again, and a rating can carry a comment | the author's screenshots; scripted models and page tests | 2026-11-27 | the Ask page | an interrupted question gets its saved answer back; Not helpful asks what was wrong | fixed; not reproduced with a real model |
 | A42 | The attacks aimed at the team, and what a trace holds | obedient stand-in models; then the real model on the author's laptop | 2026-11-30 | 30 attacks against the team and against the single assistant | worst case: nothing gets through the team that the single assistant stops, 5 held-out attacks get through both; real model: 0 of 28 | worst case 2 of 3 marks; real model 3 of 3 |
 | A43 | The README, rebuilt for the review | documents and tests; the diagram library | 2026-11-30 | the README: its links, its anchors, its nine diagrams | every link points at something real; 9 of 9 diagrams parse and draw | done; not seen on GitHub itself |
+| A44 | Guests: looking around without a password | scripted models, page tests, the real pages in a browser | 2026-11-30 | the sign-in page, the page list, the assistant's tools, the count of places | three read-only guest profiles, at most three at a time, off unless switched on | done; not tried with a real model |
+| A45 | The tests run automatically on every push | a clean copy installed and run through uv, as GitHub would | 2026-11-30 | install from the lock file, data, code check, path check, the whole suite | every step works on Linux; three findings of the pinned code checker fixed | built and rehearsed; the first real run is the author's push |
 | B1 | Real-browser check of the app | front-end | 14:03 to 14:21 | 1 | found the sign-in crash | fixed |
 | B2 | Browser journeys (scripted, no AI) | front-end | 14:21 to 14:51, extended later | 19 journeys | 17 of 17 on Windows (then 19 of 19 on my side) | done |
 | B3 | Browser bot engine (scripted stand-in) | front-end | 14:51 to 15:17 | 44 + 8 tests | all pass | done |
@@ -89,7 +91,7 @@ So every finding below carries a **window**: "after package X, fixed in package 
 | C6 | The fourth Windows chaos run | chaos | 2026-11-25 | 10 scenarios | **6 of 6 marks, 10 of 10 clean** | closed |
 | C7 | A flaky test of mine on the laptop | test | 2026-11-25 | 1 of 1,263 tests | 1 failed once | fixed; cause not reproduced here |
 
-Totals, in my sandbox: **1,875 tests** (1,808 run by default, 2 slow opt-in, 65 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
+Totals, in my sandbox: **1,906 tests** (1,839 run by default, 2 slow opt-in, 65 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
 
 ---
 
@@ -181,6 +183,8 @@ The times are read from the files themselves. Figure 1 draws the same table.
 | 2026-11-30 | 09:12:59 | `radar_team_attacks` | The 30 attacks aimed at the team in the worst case (2 of 3 marks), a name and tags for each specialist's own trace, and a test of what a trace holds (the time is when this row was written; the zip was built a few minutes later) |
 | 2026-11-30 | 09:39:41 | `radar_team_attacks_result` | The real-model run of the attacks on the team recorded (0 of 28, 3 of 3 marks), and the runner now recognises a leak of the supervisor's instructions (the time is when this row was written; the zip was built a few minutes later) |
 | 2026-11-30 | 10:09:41 | `radar_readme_review` | The README rebuilt around the brief (the six presentation points, the criteria, the review topics, the tools and skills, how to run each evaluation and what was fixed), with tests (the time is when this row was written; the zip was built a few minutes later) |
+| 2026-11-30 | 13:26:54 | `radar_guests` | A guest entry without a password: three read-only profiles, at most three guests at a time, off unless switched on; with tests (the time is when this row was written; the zip was built a few minutes later) |
+| 2026-11-30 | 13:57:12 | `radar_ci` | The automatic test run on every push, three findings of the pinned code checker fixed, and the guest entry of the package before (the time is when this row was written; the zip was built a few minutes later) |
 
 ### 2.3 Your commits, to fill in the exact times
 
@@ -995,6 +999,39 @@ Commits you made today, in order (the hash and message are from your terminal; a
 - **Learned:** a diagram that nobody has drawn is a claim, not a diagram: check it with the tool that draws it.
 - **Limits:** not seen on GitHub itself.
 
+### A44. Guests: looking around without a password (2026-11-30)
+
+- **Window:** the author's request on 2026-11-30, then my sandbox (about 13:26:54 UTC), set up again from the author's uploaded source. Scripted models, page tests and the real pages in a browser: no AI, free.
+- **What:** a way for a reviewer or a tester to try the app without an account. Full account: section 12ak.
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| A44-1 | **A guest entry without a password, at the author's request:** three profiles, one per department, with the lowest role; off unless `RADAR_GUESTS=on`; at most three guests at the same time, counted in the database, a place given back on Leave or after 20 minutes without a click. A guest can look and ask: no tool that sends or saves, no upload, approvals or admin page, no conversation kept. The only way in is the button. | design | implemented |
+| A44-2 | **Found by the feature's own tests, before delivery:** a model that asks for a saving tool on behalf of a guest made the run pause for approval, because the pause comes before the tool is checked. Nothing was saved (a guest's approval counts as a rejection), but only that second lock held and a guest would have seen an approval card. A guest's run now never waits: the request is rejected at once and the model reads the refusal. | my mistake | fixed |
+| A44-3 | **Looked at in a real browser:** the sign-in page with the guest card, one click as the Purchasing guest, and the menu that follows: six pages, none that uploads, approves or runs the app. One fault seen and fixed: no space between the note and the guest card. | result | confirmed |
+| A44-4 | **My working copy was lost** when the sandbox was reset during this session, and the repository is private, so the previous package (the README's notes moved to the end) was delivered without a run of the suite; the author ran it. For this change the author uploaded the source; the project was set up again from it and the whole suite passed before and after the change. | limitation | recorded |
+| A44-5 | Guests still use the model, so they cost model calls; guests of one department share a profile, so a rating is recorded under the profile; the count is per browser tab; not tried with a real model. | limitation | recorded |
+| A44-6 | **A flaw of one test, found on the author's laptop** (1 failed, 1,837 passed): she had switched guests on in her `.env`, as the instructions said, and the test that the guest entry is off by default read that real setting and failed. A test must not depend on the settings of the computer it runs on; my copy has no `.env`, so it passed here. Fixed: every test starts with guests off and the standard limits, whatever the computer says (`tests/conftest.py`), and the default is checked in the code itself. Reproduced here with guests switched on, then the whole suite. | my mistake | fixed |
+
+- **Improved:** the app can be tried at once, and the door that makes this possible is narrow, counted, logged and closed by default.
+- **Learned:** where two checks run in a row, test the order: the pause for approval came before the refusal.
+- **Limits:** not tried with a real model; one browser.
+
+### A45. The tests run automatically on every push (2026-11-30)
+
+- **Window:** the author's request on 2026-11-30, then my sandbox (about 13:57:12 UTC). A clean copy of the project, installed and run through `uv` as GitHub would: no AI, free.
+- **What:** the answer to "how do you release updates" was "the tests are run by hand".
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| A45-1 | **An automatic test run on every push, at the author's request:** GitHub installs the project on a fresh Linux machine exactly as pinned in `uv.lock`, creates the practice data and runs the code check, the personal-path check and the whole test suite. No secret is stored for it, because no test calls a real model. Tests keep the file, `AGENTS.md` and the deployment page saying the same thing. | design | implemented |
+| A45-2 | **Found by rehearsing the run before writing the file:** on a clean copy with `uv`, the suite passed (1,832 passed, 68 skipped), but the code checker pinned in `uv.lock` (ruff 0.17.3) reported three function calls in argument defaults in `radar/delivery.py`. My own checker was newer (0.17.6) and did not report them, so every package I had called clean was clean only for my version. Fixed: the default is one shared, unchangeable object; both versions pass. | my mistake | fixed |
+| A45-3 | **Not run at GitHub.** The file is valid and every step was rehearsed here with the same commands, but the first real run is the author's next push. It reports only: a red run does not block a push, nothing is released by it, and it runs no browser test and no evaluation with a real model. | limitation | **open**: your push |
+
+- **Improved:** every push is checked without anybody remembering to do it.
+- **Learned:** rehearse an automatic run with the pinned tools, not with your own: mine were newer and more forgiving.
+- **Limits:** not yet run at GitHub.
+
 ---
 
 ## 4. Part B: the front-end simulation
@@ -1292,9 +1329,9 @@ Commits you made today, in order (the hash and message are from your terminal; a
 
 ## 6. What was improved today
 
-![Figure 4. All 295 findings in the tables of this log by kind, and what became of them: all 20 app bugs fixed, 9 items still open.](images/findings_by_kind.png)
+![Figure 4. All 304 findings in the tables of this log by kind, and what became of them: all 20 app bugs fixed, 10 items still open.](images/findings_by_kind.png)
 
-*Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The nine open items are your check that the traces arrive in LangSmith, the draft code shown to the buyer, the Google fonts, the picture-only tables (partly fixed), the runners that do not yet save their runs, the Planning desk that recomputes everything on every click, the logistics and plant rules that are not yet stored with the other alerts, your look at the factory look on your own laptop, and the real runs of the new tool-selection case and of the rated questions.*
+*Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The ten open items are your check that the traces arrive in LangSmith, the draft code shown to the buyer, the Google fonts, the picture-only tables (partly fixed), the runners that do not yet save their runs, the Planning desk that recomputes everything on every click, the logistics and plant rules that are not yet stored with the other alerts, your look at the factory look on your own laptop, the real runs of the new tool-selection case and of the rated questions, and the first run of the automatic tests at GitHub.*
 
 **The app**
 - **The cause finder tells a vendor slowdown from a master data error** (A6): 41% to 98% on factories never looked at.
@@ -1309,7 +1346,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 - Four clean-up bugs were fixed: the answer-style setting, sign-out clearing the radar's session keys, the bridge text always saying OTIF, and the radar not writing its cost to the usage log.
 
 **The tests and tools**
-- About 1,875 tests, up from 932 after the first simulations.
+- About 1,906 tests, up from 932 after the first simulations.
 - A shared **safe box** for anything that drives the real app.
 - A judge that reads saved state, and marks written before every run.
 - Reports that say why (a refusal, an estimated token count, a subset run).

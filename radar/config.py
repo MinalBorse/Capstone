@@ -33,6 +33,21 @@ RADAR_STORE_PATH = Path(os.getenv("RADAR_STORE", str(DATA_DIR / "radar.db")))
 CASES_PATH = Path(os.getenv("RADAR_CASES", str(DATA_DIR / "alert_cases")))
 EMBEDDINGS = os.getenv("RADAR_EMBEDDINGS", "local")
 
+# GUESTS (radar/guests.py): looking around without a password. OFF unless RADAR_GUESTS=on,
+# because an entry without a password is a real door into the app.
+# At most GUEST_LIMIT guests at the same time;
+# a place is given back after GUEST_IDLE_MINUTES without a click.
+
+
+def is_on(value: str | None) -> bool:
+    """Is a setting switched on? Anything but a clear yes means off, also a missing value."""
+    return str(value or "").strip().lower() in ("on", "1", "true", "yes")
+
+
+GUESTS_ON = is_on(os.getenv("RADAR_GUESTS"))  # no such line in .env = off
+GUEST_LIMIT = int(os.getenv("RADAR_GUEST_LIMIT", "3"))
+GUEST_IDLE_MINUTES = int(os.getenv("RADAR_GUEST_IDLE_MINUTES", "20"))
+
 # ---------------------------------------------------------------------------
 # DETECTOR THRESHOLDS (the rules, written as numbers)
 # Change one number at a time and re-run the backtest (Sprint 1, Part 4:

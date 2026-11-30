@@ -44,6 +44,9 @@ def sign_out() -> None:
     """Forget everything about the signed-in user in this browser tab."""
     _forget_personal_state()
     st.session_state.pop("user_id", None)
+    st.session_state.pop(
+        "guest_visit", None
+    )  # the guest's place is given back by the caller; the key must not outlive the visit
 
 
 def current_user() -> UserContext | None:

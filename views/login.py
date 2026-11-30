@@ -24,6 +24,7 @@ from app import memory
 from app.config import ADMIN_PASSWORD, ADMIN_USERNAME, APP_TAGLINE
 from app.ui.components import page_header
 from app.ui.session import sign_in
+from radar import guests, store
 
 # THE BACKGROUND OF THIS PAGE ONLY: an original drawing (assets/login_background.svg) of crates
 # on platforms linked by routes, on dark navy. It is put into the page as text, so nothing is
@@ -84,7 +85,13 @@ with middle:
         )
 
     if submitted:
-        user = memory.check_login(username, password)
+        # A guest profile is entered with its button, never with a password: the button goes
+        # through the count of places.
+        user = (
+            None
+            if guests.is_guest(username.strip().lower())
+            else memory.check_login(username, password)
+        )
         if user is None:
             # The same message for "wrong username" and "wrong password", so the
             # page does not reveal which usernames exist.
@@ -97,3 +104,47 @@ with middle:
         "<p class='login-note'>No account yet? Ask your admin to create one for you.</p>",
         unsafe_allow_html=True,
     )
+
+    # GUESTS (radar/guests.py): look around without a password. Shown only when RADAR_GUESTS=on.
+    if st.session_state.pop("guest_ended", False):
+        st.info(
+            "Your guest visit has ended. You can start a new one below, if a place is free.",
+            icon=":material/info:",
+        )
+    if guests.enabled():
+        st.write("")  # a little space between the note above and the guest card
+        in_use, in_all = guests.places()
+        with st.form("guest_entry", border=True):
+            st.markdown("**Or look around as a guest**")
+            st.caption(
+                "No password. A guest can look and ask, but nothing is sent or saved. "
+                f"At most {in_all} guests at the same time; "
+                f"{in_use} of {in_all} places are in use now."
+            )
+            chosen = None
+            for column, (guest_id, profile) in zip(
+                st.columns(len(guests.PROFILES)), guests.PROFILES.items(), strict=True
+            ):
+                if column.form_submit_button(
+                    profile["department"], help=f"See {profile['sees']}.", width="stretch"
+                ):
+                    chosen = guest_id
+        if chosen:
+            guests.ensure_accounts()
+            visit = guests.take_place(chosen)
+            if visit is None:
+                store.log_event(chosen, "guest refused", f"all {in_all} guest places were in use")
+                st.warning(
+                    f"All {in_all} guest places are in use. Please try again in a few minutes.",
+                    icon=":material/hourglass:",
+                )
+            else:
+                sign_in(chosen)
+                st.session_state.guest_visit = visit
+                store.log_event(
+                    chosen,
+                    "guest signed in",
+                    f"{guests.PROFILES[chosen]['department']}; "
+                    f"{in_use + 1} of {in_all} places in use",
+                )
+                st.rerun()

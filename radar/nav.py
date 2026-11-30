@@ -16,6 +16,7 @@ THE RULES (from the design canvas)
 Hiding a page is the FIRST lock. Each page checks again by itself, because someone can type a page address.
 """
 
+from radar import guests
 from radar.context import RadarContext
 
 PAGES = {
@@ -108,6 +109,10 @@ def visible_page_keys(ctx: RadarContext | None, is_admin: bool) -> list[str]:
         keys += ["approvals"]
     if is_admin:
         keys += ["admin"]
+    if guests.is_guest(
+        ctx.user_id
+    ):  # a guest looks and asks: no page that uploads, approves or runs the app
+        keys = [key for key in keys if key not in guests.BLOCKED_PAGES]
     return keys + ["help"]  # everybody may read how the radar works
 
 

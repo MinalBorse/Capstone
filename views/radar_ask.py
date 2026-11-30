@@ -7,7 +7,7 @@ import streamlit as st  # the front-end library
 
 from app import memory  # the list of users (for admins), and the checkpointer
 from app.costs import format_cost
-from radar import config, desk, privacy, purchasing, service, store
+from radar import config, desk, guests, privacy, purchasing, service, store
 from radar import page as radar_page
 from radar import ui as radar_ui
 from radar.agent import build_radar_agent
@@ -23,7 +23,12 @@ st.session_state.setdefault("radar_chat", [])  # the messages shown on screen
 st.session_state.setdefault("radar_pending", None)  # an email waiting for a decision
 
 # PREVIOUS CONVERSATIONS: a person can open one of THEIR OWN earlier conversations again (the messages are saved by the checkpointer).
-earlier = memory.list_conversations(user.user_id)
+is_guest = guests.is_guest(
+    user.user_id
+)  # a guest profile is shared: its conversations are not listed and not kept
+earlier = [] if is_guest else memory.list_conversations(user.user_id)
+if is_guest:
+    st.caption("Guest visit: your conversation is not kept after you leave.")
 with st.expander(f"Previous conversations ({len(earlier)})", icon=":material/history:"):
     if not earlier:
         st.caption(
@@ -268,7 +273,9 @@ if question:
             "The radar is working. Please wait: pressing a switch or a button now interrupts the answer."
         ):
             agent = build_team_agent() if use_team else build_radar_agent()
-            if not use_team:  # remember the conversation under its first question, with personal data hidden, so its owner can open it again
+            if (
+                not use_team and not is_guest
+            ):  # remember the conversation under its first question, with personal data hidden, so its owner can open it again
                 memory.save_conversation(
                     user.user_id, st.session_state.radar_thread, privacy.redact_text(question)[0]
                 )

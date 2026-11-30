@@ -38,7 +38,7 @@ from langchain.agents.middleware import (  # the hooks
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage  # message types
 
 from app.security import find_unsafe_sql  # the trick rules from Sprint 3
-from radar import privacy, store
+from radar import guests, privacy, store
 from radar.config import DOOM_LOOP_REPEATS, MAX_QUESTION_CHARS, MAX_SCENARIOS
 from radar.context import RadarContext
 from radar.departments import ROLES_THAT_CAN_REQUEST_EMAIL, allowed_tools, check_sql_access
@@ -116,6 +116,10 @@ def radar_tool_guard(request, handler):
             f"ERROR: the tool '{name}' is not available to the {ctx.department} department.",
             "blocked tool",
         )
+    if (
+        guests.is_guest(ctx.user_id) and name in guests.BLOCKED_TOOLS
+    ):  # a guest looks and asks: nothing is sent or saved
+        return refuse(guests.REFUSAL, "blocked tool")
     if (
         name == "send_alert_email" and ctx.role not in ROLES_THAT_CAN_REQUEST_EMAIL
     ):  # authorisation (Part 2)
@@ -281,6 +285,10 @@ class ScenarioMiddleware(AgentMiddleware[ScenarioState]):
 def radar_tool_filter(request: ModelRequest, handler):
     """Offer the model only the tools of the user's department (Sprint 3 Part 2: wrap_model_call, request interception)."""
     allowed = allowed_tools(request.runtime.context.department)
+    if guests.is_guest(
+        request.runtime.context.user_id
+    ):  # a guest is never even offered a tool that sends or saves
+        allowed = allowed - guests.BLOCKED_TOOLS
     offered = [t for t in request.tools if getattr(t, "name", None) in allowed]
     return handler(request.override(tools=offered))
 

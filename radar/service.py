@@ -17,7 +17,7 @@ from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langgraph.errors import GraphRecursionError  # raised when the step limit is reached
 from langgraph.types import Command  # how a paused run is resumed
 
-from radar import privacy, store
+from radar import guests, privacy, store
 from radar.config import MAX_AGENT_STEPS
 from radar.context import RadarContext
 
@@ -216,6 +216,17 @@ def ask(agent, question: str, thread_id: str, ctx: RadarContext) -> dict:
     result = _invoke(agent, {"messages": [{"role": "user", "content": clean}]}, thread_id, ctx)
     outcome = _outcome(result, started)
     _log_usage(ctx, thread_id, outcome)
+    # A GUEST NEVER WAITS FOR AN APPROVAL. A guest is not offered a tool that sends or saves, but a
+    # model can ask for one anyway, and the pause for approval comes before the tool is checked.
+    # So the request is rejected here at once: the guest sees no approval card, and the model reads
+    # the refusal and says so. Checked a few times, in case the model asks again.
+    for _ in range(3):
+        if not (outcome["pending_email"] and guests.is_guest(ctx.user_id)):
+            break
+        store.log_event(
+            ctx.user_id, "blocked tool", f"{outcome['pending_email']['tool']} (a guest)"
+        )
+        outcome = decide(agent, thread_id, ctx, approve=False, reason=guests.REFUSAL)
     return {**outcome, "redacted": redacted}
 
 
@@ -223,6 +234,11 @@ def decide(
     agent, thread_id: str, ctx: RadarContext, approve: bool, reason: str = "Rejected by the user."
 ) -> dict:
     """Resume a paused run with the person's decision (alert email, chase email or vendor note)."""
+    if approve and guests.is_guest(
+        ctx.user_id
+    ):  # a second lock: a guest is never offered these tools in the first place
+        store.log_event(ctx.user_id, "blocked tool", "a guest tried to approve an action")
+        approve, reason = False, "A guest can look and ask, but cannot send or save anything."
     state = agent.get_state(_config(thread_id))  # what was the agent about to do?
     pending = (
         state.tasks[0].interrupts[0].value["action_requests"][0]

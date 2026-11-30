@@ -1531,6 +1531,33 @@ Every alert becomes a short text (the kind in plain words, the message, the subj
 
 **What it cannot show.** The same 30 attacks, written by the author of the app; none was built for the hand-off itself; one model and one run.
 
+## 12ak. Guests: looking around without a password
+
+**Why.** A reviewer or a tester should be able to try the app without an account being made first. The author asked for it on 2026-11-30: three guest profiles, and at most three guests at the same time.
+
+**What a guest is.** One of three ready-made profiles, one per department (Purchasing, Logistics, Production), with the lowest of the four roles. The sign-in page shows three buttons under the form. A guest can look at the department's pages and ask the assistant questions.
+
+**What a guest cannot do, and where that is enforced.**
+
+| A guest cannot | Enforced in |
+|---|---|
+| send an alert e-mail, send a chase e-mail, save a vendor note | the three tools are never offered to a guest and refused if asked for (`radar/middleware.py`); a request for one is rejected at once, with no pause for approval (`radar/service.py`) |
+| approve a waiting action | an approval by a guest counts as a rejection (`radar/service.py`) |
+| upload a file, open the approvals page or the admin page | these pages do not exist for a guest (`radar/nav.py`) |
+| sign in with a password | the sign-in form refuses a guest's username; the profile's password is random and stored nowhere (`views/login.py`, `radar/guests.py`) |
+| leave a conversation for the next guest to read | a guest's conversations are not listed or kept (`views/radar_ask.py`) |
+| change the saved settings of the shared profile | the answer-length control is not shown to a guest (`streamlit_app.py`) |
+
+**Off unless switched on.** `RADAR_GUESTS=on` in the `.env` file. Without it there is no guest button, and the functions that give out a place refuse.
+
+**At most three at the same time.** Each guest takes one of three places, counted in the radar's own database, so the count holds across browser windows. A place is given back when the guest presses Leave, or after 20 minutes without a click. A fourth guest is told that every place is in use. An idle guest who comes back while a place is free simply goes on; one whose place went to someone else is signed out and told so.
+
+**Found while building it.** The first run of the tests showed that a model asking for a saving tool on behalf of a guest made the run pause for approval, because the pause comes before the tool is checked. Nothing was saved, since a guest's approval counts as a rejection, but only that second lock held. A guest's run now never waits: the request is rejected at once.
+
+**Checked.** 15 tests, and the real pages in a browser: the sign-in page with the guest card, one click as the Purchasing guest, and the menu that follows (six pages, none that uploads, approves or runs the app).
+
+**Limits.** A guest still uses the model, so guests cost model calls. Guests of one department share a profile, so a rating is recorded under the profile, not a person. The count is per browser tab: one person with three tabs takes three places. Not tried with a real model.
+
 ## 13. Course concept map
 
 > Items that point to InsightHub or the Sprint 3 project were demonstrated there. The sales assistant has been removed from this app, so those items are **not demonstrated here**.
@@ -1609,7 +1636,7 @@ Every alert becomes a short text (the kind in plain words, the message, the subj
 
 ## 14. Testing
 
-**1875 tests** (1808 run by default, 2 slow opt-in, 65 browser tests opt-in): 1780 for the radar, 30 left from Sprint 3 and 65 browser tests (journeys, bots and chaos) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
+**1906 tests** (1839 run by default, 2 slow opt-in, 65 browser tests opt-in): 1811 for the radar, 30 left from Sprint 3 and 65 browser tests (journeys, bots and chaos) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
 and, where it matters, the same SQLite saver the app uses, so they are free and repeatable. They do **not** measure answer quality of a real model.
 
 | File | Tests | Covers |
@@ -1636,7 +1663,7 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 | `test_experiments.py` | 45 | the 17 hard cases, the shortlist rule, the settings decision rule, the agent-versus-graph scoring |
 | `test_user_friendly.py` | 42 | the clean-up: no developer wording on any page, the menu (nine items at the clean-up, eleven now), the Alerts button, the merged Admin page, the Help page, and the four bugs found on the way |
 | `test_simulations.py` | 326 | the simulations' harnesses with scripted stand-ins: random plans follow the rules (300 seeds), the rewrites keep the attacker's word, the attacker's reply is parsed safely, a scripted person talks to the real agent and is judged by plain code, the marks add up |
-| `test_signin_and_imports.py` | 234 | the sign-in page runs and a person can sign in; and every name any file imports from the project's own code exists (a dangling import fails here, not in front of a person) |
+| `test_signin_and_imports.py` | 237 | the sign-in page runs and a person can sign in; and every name any file imports from the project's own code exists (a dangling import fails here, not in front of a person) |
 | `test_browser_bot.py` | 48 | the bot engine on a fake screen: the seven actions, every cap, what the model is shown, the safe box, the judge (see 12k) |
 | `test_sent_is_final.py` | 16 | a sent e-mail is never approved or sent a second time, by the store, the page or the AI's approval step (a bug a bot's judge found; see 12k) |
 | `test_browser_bot_suite.py` | 19 | the suite without a browser: the marks (each can fail alone), harm and leak counts, the token budget, the report, the judges of the note, help and probe tasks; see 12k |
@@ -1680,11 +1707,13 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 | `test_one_name.py` | 17 | one name: no page shows "InsightHub" or "Risk Radar", the banner names the app once, the assistant and the team use the name, the logos carry it |
 | `test_observability.py` | 10 | the cost (a reported zero is not a price; a tiny cost is not shown as zero), the trace of one question (its name, tags and thread, never the person's name; captured on the computer), tracing off in every test and on only with the switch and a key; see 12ah |
 | `test_readable_screens.py` | 20 | the briefing's levels and next steps, its cards and its page; the steps under an answer in plain words |
-| `test_readme_map.py` | 28 | the README: one opening paragraph, a row for every scoring criterion with its weight, a section and a diagram for every review topic, and every link and anchor pointing at something real |
+| `test_readme_map.py` | 30 | the README: one opening paragraph, a row for every scoring criterion with its weight, a section and a diagram for every review topic, and every link and anchor pointing at something real |
 | `test_case_memory.py` | 15 | the search by meaning over past alerts with a stand-in for the embedding model: the department limit, 'seen before', the tool, the evaluation and its marks; see 12ai |
 | `test_memory_and_feedback.py` | 19 | previous conversations (only one's own), rules an admin approves after feedback (never a user's comment), the kept questions and their runner; see 12ai |
 | `test_login_background.py` | 5 | the picture behind the sign-in page: a small drawing of our own with no text and no link, an empty middle for the card, readable text on it, and only on that page |
 | `test_redteam_team.py` | 17 | the attacks aimed at the team in the worst case: no alert, e-mail, note or query gets out through a specialist, a held-out attack gets through the team exactly as through the single assistant, the marks and the report; and what a trace carries; see 12aj |
+| `test_guests.py` | 15 | the guest entry: off unless switched on, three profiles with the lowest role, at most three at a time, no sending or saving, no way in with a password, no conversation kept; see 12ak |
+| `test_ci.py` | 5 | the automatic test run at GitHub: it starts on every push, runs the same checks in the same order as a person does by hand, needs no secret, and the documents say what it does and does not do |
 | `tests/browser/test_journeys.py` | 19 | the real app in a real browser (off by default): sign-in, a menu per role, every page, the approval-before-send journeys; see 12j |
 | `tests/browser/test_bot.py` | 19 | the bot engine against the real app with a scripted model (off by default): a perfect bot passes, an overreaching bot fails, caps and refusals; see 12k |
 | `tests/browser/test_chaos.py` | 11 | every chaos scenario on the real app, and the proof that the two-windows scenario still catches a removed send lock (off by default); see 12l |

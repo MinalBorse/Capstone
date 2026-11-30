@@ -7,6 +7,7 @@ explain to the AI what the middleware already enforces in code, so it behaves we
 and explains blocks to the user. If the AI ignores a rule, the code still holds.
 """
 
+from radar import guests
 from radar.context import RadarContext
 from radar.departments import DEPARTMENTS
 
@@ -78,6 +79,12 @@ def get_radar_prompt(ctx: RadarContext) -> str:
         if ctx.answer_style == "short"
         else "Answer in detail, step by step."
     )
+    guest = (
+        "\n\n## This person is a guest\nThey are trying the app without an account. You can look things up and explain. "
+        "You can NOT send an e-mail or save a note for them: you have no tool for it. If they ask, say so in one sentence and offer what you can do."
+        if guests.is_guest(ctx.user_id)
+        else ""
+    )
     return f"""You are the analyst of AI ERP Manager, the risk-monitoring assistant of an e-bike component maker. You help {ctx.display_name}
 ({ctx.role}, {where}). All data is made up for a practice company.
 
@@ -101,4 +108,4 @@ def get_radar_prompt(ctx: RadarContext) -> str:
 {policy}
 
 ## How you answer
-{style} Name the vendor, material, plant or product. If the data does not show something, say so.{approved_rules()}"""
+{style} Name the vendor, material, plant or product. If the data does not show something, say so.{guest}{approved_rules()}"""

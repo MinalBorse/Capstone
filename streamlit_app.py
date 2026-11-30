@@ -37,6 +37,7 @@ from app.config import ADMIN_PASSWORD, APP_NAME, ConfigError, get_api_key, langs
 from app.ui.components import status_pill
 from app.ui.session import current_user, sign_out
 from app.ui.styles import apply_styles
+from radar import guests  # looking around without a password (off unless switched on)
 from radar.config import EBIKE_DB_PATH  # the practice factory data the radar reads
 from radar.context import context_for  # the user's department and role (capstone)
 from radar.nav import GROUP_ORDER, page_specs  # which radar pages a person sees
@@ -61,6 +62,16 @@ memory.ensure_admin_user(ADMIN_PASSWORD)
 # 2. Not signed in: show only the sign-in page
 # ---------------------------------------------------------------------------
 user = current_user()
+if (
+    user is not None
+    and guests.is_guest(user.user_id)
+    and not guests.keep_place(st.session_state.get("guest_visit", ""))
+):
+    # The guest entry was switched off, or this visit was idle so long that its place
+    # went to someone else.
+    sign_out()
+    st.session_state.guest_ended = True
+    user = None
 if user is None:
     st.navigation([st.Page("views/login.py", title="Sign in", icon=":material/login:")]).run()
     st.stop()  # nothing below this line runs until someone signs in
@@ -134,22 +145,34 @@ with st.sidebar:
     st.divider()
     with st.expander(f"{user.display_name}", icon=":material/account_circle:"):
         # ONE identity line: who you are for the radar.
-        if radar_ctx is not None:
+        is_guest = guests.is_guest(user.user_id)
+        if is_guest and radar_ctx is not None:
+            st.caption(f"Guest · {radar_ctx.department}")
+            st.caption("You can look and ask. Nothing is sent or saved.")
+        elif radar_ctx is not None:
             st.caption(f"{radar_ctx.department} · {radar_ctx.role}")
         else:
             st.caption("No department yet")
-        lengths = list(ANSWER_LENGTHS)
-        st.selectbox(
-            "Answer length",
-            lengths,
-            index=lengths.index("detailed") if user.answer_style == "detailed" else 0,
-            format_func=lambda key: ANSWER_LENGTHS[key],
-            key="answer_length_choice",
-            on_change=change_answer_length,
-            help="How long the radar's written answers are.",
-        )
+        # A guest profile is shared by everyone who uses it: a guest does not change its settings.
+        if not is_guest:
+            lengths = list(ANSWER_LENGTHS)
+            st.selectbox(
+                "Answer length",
+                lengths,
+                index=lengths.index("detailed") if user.answer_style == "detailed" else 0,
+                format_func=lambda key: ANSWER_LENGTHS[key],
+                key="answer_length_choice",
+                on_change=change_answer_length,
+                help="How long the radar's written answers are.",
+            )
         if user.role == "admin":  # only the people who run the app need to know the model
             st.caption(f"AI model: {memory.current_model()}")
-        if st.button("Sign out", icon=":material/logout:", width="stretch"):
+        if st.button(
+            "Leave" if is_guest else "Sign out", icon=":material/logout:", width="stretch"
+        ):
+            if is_guest:
+                guests.leave(
+                    st.session_state.get("guest_visit", "")
+                )  # the place is free for the next guest at once
             sign_out()
             st.rerun()

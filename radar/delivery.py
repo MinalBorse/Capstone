@@ -73,6 +73,11 @@ class Definition:
         return f"{window}; {qty}; target {self.target:.0%}"
 
 
+# The proposed definition, as ONE shared object. It cannot be changed (the class is frozen), so sharing it is safe;
+# a call inside a function's default arguments is what the code check objects to.
+STANDARD = Definition()
+
+
 def as_timestamp(value) -> pd.Timestamp:
     """Turn 'YYYY-MM-DD' (or a date) into a Timestamp, with a clear message when it is not a date."""
     try:
@@ -134,7 +139,7 @@ def _finish(
     return frame
 
 
-def supplier_lines(tables: dict, as_of, definition: Definition = Definition()) -> pd.DataFrame:
+def supplier_lines(tables: dict, as_of, definition: Definition = STANDARD) -> pd.DataFrame:
     """Every purchase order line that was booked by `as_of`, with on_time, in_full and otif."""
     day = as_timestamp(as_of)
     po = tables["purchase_orders"]
@@ -171,7 +176,7 @@ def supplier_lines(tables: dict, as_of, definition: Definition = Definition()) -
     )
 
 
-def customer_lines(tables: dict, as_of, definition: Definition = Definition()) -> pd.DataFrame:
+def customer_lines(tables: dict, as_of, definition: Definition = STANDARD) -> pd.DataFrame:
     """Every customer order that is DUE by `as_of`, with on_time, in_full and otif. An order not shipped by then is a miss."""
     day = as_timestamp(as_of)
     orders = tables["sales_orders"].copy()
@@ -226,9 +231,7 @@ def customer_lines(tables: dict, as_of, definition: Definition = Definition()) -
     return _finish(frame, definition, CUSTOMER, not_shipped).reset_index(drop=True)
 
 
-def lines_for(
-    tables: dict, side: str, as_of, definition: Definition = Definition()
-) -> pd.DataFrame:
+def lines_for(tables: dict, side: str, as_of, definition: Definition = STANDARD) -> pd.DataFrame:
     """The lines of one side. side is 'supplier' or 'customer'."""
     if side == SUPPLIER:
         return supplier_lines(tables, as_of, definition)

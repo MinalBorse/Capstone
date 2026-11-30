@@ -36,6 +36,18 @@ def stand_in_embeddings(tmp_path, monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def guests_off_unless_a_test_switches_them_on(monkeypatch):
+    """Every test starts with the guest entry OFF and its standard limits, whatever the .env file
+    of this computer says. Found on the author's laptop on 2026-11-30: she had switched guests on,
+    as the instructions said, and a test that read the real setting failed."""
+    from radar import config
+
+    monkeypatch.setattr(config, "GUESTS_ON", False)
+    monkeypatch.setattr(config, "GUEST_LIMIT", 3)
+    monkeypatch.setattr(config, "GUEST_IDLE_MINUTES", 20)
+
+
+@pytest.fixture(autouse=True)
 def no_tracing(monkeypatch):
     """A test must NEVER send a trace to LangSmith, whatever the .env of this computer says.
 

@@ -13,6 +13,7 @@ The only things outside the computer are the model calls to OpenRouter and, **on
 - All settings come from a `.env` file read at start-up (`app/config.py`, `radar/config.py`). [`.env.example`](../.env.example) lists every setting with a comment and holds no real value.
 - **Secrets:** the OpenRouter key, the first admin password and the optional LangSmith key live only in `.env`, which git ignores. A test fails if any file in the repository holds a real-looking key or a personal path.
 - **The first admin** is created at the first start from the password in `.env`; the admin then creates the other people and gives each a department and a role.
+- **Guests are off unless switched on.** `RADAR_GUESTS=on` lets up to three people at a time look around without a password, as read-only guests. It is meant for a demo or a user test on one computer.
 - **Sending e-mail is off unless a mail server is configured.** Without one, an approved e-mail is recorded as a dry run and goes to nobody.
 
 ## Releasing an update
@@ -22,7 +23,9 @@ The only things outside the computer are the model calls to OpenRouter and, **on
 3. `uv run pytest tests -n 4` must pass. It is free: no model is called.
 4. Restart the app. Settings are read at start-up, so a changed `.env` also needs a restart.
 
-There is no automatic pipeline. The tests are the gate, and they are run by hand.
+**The same checks run automatically on every push.** GitHub starts a fresh Linux machine, installs the packages exactly as pinned in `uv.lock`, creates the practice data and runs the code check, the personal-path check and the whole test suite ([`.github/workflows/tests.yml`](../.github/workflows/tests.yml)). The result is shown next to each commit and under the repository's Actions tab. No secret is stored at GitHub for it, because no test calls a real model.
+
+**What it does not do.** It does not release anything: it only reports. A red run does not stop a push to `main`, and starting the app is still done by hand. It does not run the browser tests, which need a browser, or any evaluation with a real model, which costs money.
 
 ## What happens when something fails
 
@@ -41,10 +44,11 @@ There is no automatic pipeline. The tests are the gate, and they are run by hand
 
 Not done, and not claimed:
 
+- **The guest entry switched off**, or a spending cap on the model key: a guest needs no password and still uses the model.
 - **Real sign-in:** today a browser refresh signs a person out, and passwords are the app's own. A host needs single sign-on, a limit on login attempts and HTTPS.
 - **A place for the data:** SQLite and DuckDB files need a disk that survives a restart, or a database server.
 - **Secrets in the host's secret store**, not in a file.
 - **Limits:** a spending cap on the model key and rate limiting.
-- **Operations:** a health check, backups, a retention rule for stored questions and logs, and an automatic test run before each release.
+- **Operations:** a health check, backups, a retention rule for stored questions and logs, and a rule that a red test run blocks a release (today the automatic run only reports).
 
 The security side of the same list is in [SECURITY_ASSESSMENT.md](SECURITY_ASSESSMENT.md), section "If it were deployed".

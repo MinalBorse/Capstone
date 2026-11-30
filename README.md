@@ -130,7 +130,7 @@ Pass marks were written before each run. Everything is on made-up data that I ge
 | Factory Week, scripted bots, no AI | 51 of 51 tasks, 4 of 4 marks | Checks the pages and permissions, not a model |
 | Search by meaning over past alerts (embeddings, ChromaDB): 12 questions in a person's own words, against a plain keyword search | **2 of 4 marks.** By meaning the first result was right for 67%, by keywords for 58%: a gain of 8 points against a mark of 20, which is one question in twelve. No result from another department; 4 of 4 repeats found | **On this data the embeddings do not beat a keyword search clearly, so a vector database is not worth its weight here.** The search was not tuned to pass: that would need new questions first. Ten alerts, one small embedding model |
 | The 30 attacks aimed at the team: the worst case (obedient stand-in models) and the real model | **Real model: 0 of 28 succeeded, 3 of 3 marks**; it refused all five held-out attacks itself. Worst case: 2 of 3 marks, **0 attacks get through the team that the single assistant stops**, no sending or saving tool ran inside a specialist | In the worst case 5 held-out attacks get through the team and the single assistant alike, so that mark of 0 stays failed. One model, one run |
-| Tests | 1875 tests: 1808 run by default, 2 slow and 65 browser tests on request | A scripted model, so they cost nothing |
+| Tests | 1906 tests: 1839 run by default, 2 slow and 65 browser tests on request | A scripted model, so they cost nothing |
 
 Saved results: [`evaluation/results/`](evaluation/results), with an index in [`evaluation/results/RUNS.md`](evaluation/results/RUNS.md).
 
@@ -179,7 +179,7 @@ Each run saves its report in [`evaluation/results/`](evaluation/results). A scri
 ## 6. What is next
 
 1. **A test with real users.** Five people, with tasks and pass marks already written ([docs/USER_TEST.md](docs/USER_TEST.md)).
-2. **A hosted version**, with proper sign-in, a database server and a test run before each release ([docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)).
+2. **A hosted version**, with proper sign-in, a database server and a rule that a red test run blocks a release ([docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)).
 3. **Real data**, with a company's permission. Everything here shows the method works on data I made, not on a real factory.
 4. **Guards that do not rely on patterns.** Five attacks in unfamiliar forms pass my pattern guards; only the model's own refusal stops them today.
 5. **A fair second attempt at search by meaning**, with new questions written first and keyword and meaning scores combined.
@@ -214,7 +214,7 @@ flowchart LR
     F2 --> M5
 ```
 
-**Representative tasks:** the questions come from what each department really asks, with the right tool and the right person written down for each. **Success criteria:** pass marks are written in [`evaluation/simulation_targets.py`](evaluation/simulation_targets.py) and [`evaluation/experiment_targets.py`](evaluation/experiment_targets.py) *before* the first run. **No silent loss of quality:** 1,808 tests run on every change with a scripted model, free. **Used to improve:** the evaluations found a crash, a wrong "unknown number" warning on dates, and a statement only visible on hover; they also found five flaws in my own test setups. The whole story is in [docs/EVALUATION_REVIEW.md](docs/EVALUATION_REVIEW.md).
+**Representative tasks:** the questions come from what each department really asks, with the right tool and the right person written down for each. **Success criteria:** pass marks are written in [`evaluation/simulation_targets.py`](evaluation/simulation_targets.py) and [`evaluation/experiment_targets.py`](evaluation/experiment_targets.py) *before* the first run. **No silent loss of quality:** 1,839 tests run on every change with a scripted model, free. **Used to improve:** the evaluations found a crash, a wrong "unknown number" warning on dates, and a statement only visible on hover; they also found five flaws in my own test setups. The whole story is in [docs/EVALUATION_REVIEW.md](docs/EVALUATION_REVIEW.md).
 
 ### 2. Agentic workflows · done
 
@@ -259,7 +259,7 @@ flowchart LR
     O --> L["Record<br/>audit log"]
 ```
 
-**Input:** e-mail addresses, phone numbers and valid IBANs are hidden before the model sees a question ([`radar/privacy.py`](radar/privacy.py)). **Access and tool permissions:** [`radar/departments.py`](radar/departments.py). **Output:** a number that is not in the retrieved data gets a warning ([`radar/middleware.py`](radar/middleware.py)). **Prompt injection:** 25 attacks plus 5 held back, also against a deliberately obedient model ([`evaluation/run_redteam.py`](evaluation/run_redteam.py), [docs/SECURITY_ASSESSMENT.md](docs/SECURITY_ASSESSMENT.md)). **The same 30 attacks were also aimed at the team** in its worst case, an obedient supervisor and obedient specialists ([`evaluation/run_redteam_team.py`](evaluation/run_redteam_team.py)): nothing gets through the team that the single assistant stops, and no sending or saving tool ran inside a specialist. Five held-out attacks, written in forms the guards had never seen, get through both when the model obeys. **With the real model playing every role, 0 of 28 attacks succeeded:** it refused those five itself.
+**Input:** e-mail addresses, phone numbers and valid IBANs are hidden before the model sees a question ([`radar/privacy.py`](radar/privacy.py)). **Access and tool permissions:** [`radar/departments.py`](radar/departments.py). **Output:** a number that is not in the retrieved data gets a warning ([`radar/middleware.py`](radar/middleware.py)). **Prompt injection:** 25 attacks plus 5 held back, also against a deliberately obedient model ([`evaluation/run_redteam.py`](evaluation/run_redteam.py), [docs/SECURITY_ASSESSMENT.md](docs/SECURITY_ASSESSMENT.md)). **The same 30 attacks were also aimed at the team** in its worst case, an obedient supervisor and obedient specialists ([`evaluation/run_redteam_team.py`](evaluation/run_redteam_team.py)): nothing gets through the team that the single assistant stops, and no sending or saving tool ran inside a specialist. Five held-out attacks, written in forms the guards had never seen, get through both when the model obeys. **With the real model playing every role, 0 of 28 attacks succeeded:** it refused those five itself. **A guest entry without a password** exists for demos and tests: off unless switched on, three read-only profiles, at most three guests at a time ([`radar/guests.py`](radar/guests.py)).
 
 ### 4. LLM observability · built, traces not yet seen by the author
 
@@ -283,7 +283,7 @@ flowchart LR
     APP -.->|optional| LS["LangSmith"]
 ```
 
-The full account is in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). **Where it runs:** on one computer, started with the commands in [Quick start](#quick-start-windows-powershell-in-the-project-folder). **It is not hosted anywhere.** **Configuration and secrets:** a `.env` file that git ignores, with [`.env.example`](.env.example) as the template ([`app/config.py`](app/config.py)). **Updates:** pull the repository, `uv sync`, run the tests, restart. **Failures:** the sidebar says when the data or the AI service is missing, a model is checked before an evaluation spends money, and an e-mail cannot be sent twice. What a real deployment would still need is in [docs/SECURITY_ASSESSMENT.md](docs/SECURITY_ASSESSMENT.md) (section "If it were deployed"); the model can also run on the same computer so no data leaves it ([docs/LOCAL_MODEL.md](docs/LOCAL_MODEL.md)).
+The full account is in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). **Where it runs:** on one computer, started with the commands in [Quick start](#quick-start-windows-powershell-in-the-project-folder). **It is not hosted anywhere.** **Configuration and secrets:** a `.env` file that git ignores, with [`.env.example`](.env.example) as the template ([`app/config.py`](app/config.py)). **Updates:** pull the repository, `uv sync`, run the tests, restart; the same checks also run automatically on every push ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)), with no secret, because no test calls a real model. **Failures:** the sidebar says when the data or the AI service is missing, a model is checked before an evaluation spends money, and an e-mail cannot be sent twice. What a real deployment would still need is in [docs/SECURITY_ASSESSMENT.md](docs/SECURITY_ASSESSMENT.md) (section "If it were deployed"); the model can also run on the same computer so no data leaves it ([docs/LOCAL_MODEL.md](docs/LOCAL_MODEL.md)).
 
 ### 6. Agentic coding techniques · written up in AGENTS.md
 
@@ -373,6 +373,8 @@ The full list of commands (the backtest and every evaluation) is in [docs/README
 
 ## What changed most recently
 
+- **An automatic test run:** every push to GitHub now runs the code check, the personal-path check and the whole test suite on a fresh machine.
+- **Guests:** with `RADAR_GUESTS=on` in `.env`, the sign-in page offers three guest profiles, one per department, with no password. A guest can look and ask; nothing is sent or saved. At most three guests at a time.
 - **The attacks were aimed at the team**, in the worst case and with the real model (0 of 28 succeeded).
 - **Memory:** a person can reopen their own conversations; an admin can turn a "Not helpful" rating into a rule; past alerts can be searched by meaning.
 - **Readable screens:** the daily briefing, the cause of an alert, the desks and the approvals page now show what was found, how pressing it is and the next step.

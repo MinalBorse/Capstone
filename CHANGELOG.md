@@ -6,6 +6,30 @@ working MVP and was extended one step at a time.
 Format: newest version first. Each version lists what was **added**,
 **changed** or **fixed**, and why.
 
+## The tests run automatically on every push (2026-11-30)
+
+**Added.** `.github/workflows/tests.yml`: on every push and pull request GitHub installs the project on a fresh Linux machine, exactly as pinned in `uv.lock`, creates the practice data, and runs the code check, the personal-path check and the whole test suite. No secret is stored for it, because no test calls a real model. The result is shown next to each commit.
+
+**Found by rehearsing it.** Before writing the file, its steps were run on a clean copy with `uv`. The tests passed, but the code checker pinned in `uv.lock` reported three findings in `radar/delivery.py` that a newer checker does not report, so they had gone unnoticed. Fixed: the default definition is one shared object.
+
+**What it does not do.** It reports; it does not release, and a red run does not block a push. No browser tests and no evaluation with a real model.
+
+**Not checked.** The file is valid and its steps were rehearsed, but it has not run at GitHub: the first real run is the author's next push.
+
+## Guests: looking around without a password (2026-11-30)
+
+**Added, at the author's request.** With `RADAR_GUESTS=on` in the `.env` file, the sign-in page offers three guest profiles, one per department, with no username and no password. **At most three guests at the same time**: a place is given back on Leave or after 20 minutes without a click.
+
+**A guest can look and ask, and nothing else.** No tool that sends or saves, no upload, no approvals page, no admin page, and no conversation kept for the next guest. The only way in is the button: the sign-in form refuses a guest's username, even with a known password. Every guest visit and every refusal is in the audit log.
+
+**Off by default.** An entry without a password is a real door into the app; it is meant for a demo or a user test on one computer.
+
+**Found by its own tests and fixed before delivery.** A model asking for a saving tool on behalf of a guest made the run pause for approval; only the rule that a guest's approval counts as a rejection held. A guest's run now never waits.
+
+**A flaw of one test, found on the author's laptop.** She switched guests on, as the instructions said, and the test "the guest entry is off unless it is switched on" failed: it had read the real `.env` of the computer it ran on. Every test now starts with guests off, whatever the computer's settings say, and the default is checked in the code itself.
+
+**Checked.** 15 new tests, the whole suite, and the real pages in a browser. Not tried with a real model.
+
 ## The README, rebuilt for the review (2026-11-30)
 
 **Changed.** The README now carries the whole review in three parts. **Part 1, the project in six points**, in the order of the brief's presentation: the problem, the solution (with the models and a table of every tool and where it is used), the data (with a diagram of how it is generated and judged), evaluation (the results, a command for each evaluation, and a table of what each kind of test found and how it was fixed), the challenges, and what is next. **Part 2, against the brief:** the criteria table, the six review topics with their diagrams, and the skills from the course sprint by sprint. **Part 3:** quick start, what I learned, the limitations, what is not done and what changed most recently.
