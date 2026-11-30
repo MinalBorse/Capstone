@@ -88,7 +88,8 @@ The same rule applied: marks first, failed marks kept, amendments written down.
 
 | Evaluation | Result | What it found, including my own mistakes |
 |---|---|---|
-| **Tool selection** (46 cases, real model) | 44 of 46 | A real crash: two what-if calls in one step. Fixed, with tests |
+| **Tool selection** (47 cases, real model) | 45 of 47 (44 of 46 before) | A real crash: two what-if calls in one step. Fixed, with tests, and confirmed by the second run with a real model |
+| **Model comparison** (64 questions, two models) | Both meet the rule; the app's model is about 39 times cheaper and faster | The rule was written first. Vague questions are the weak spot for both |
 | **Team of specialists** (24 questions, three real runs) | 21, 21, then 22 of 24. Marks: 3, 3, then 4 of 4 | My number judge was stricter than the app's own check: fixed. Then a real app bug: a date written in words ("September 30") was flagged as an unknown number. Fixed; the number mark then passed at 100% |
 | **Browser bots on the newer pages** (4 jobs, twice each) | 8 of 8 runs, 8 of 8 marks | Before any job ran: the only statement that the team can only read was a hover tooltip, invisible to a bot or a screen reader. Now a visible line. The jobs are easy, so this is an honesty check, not a hard test |
 | **Single agent against the investigation graph** (24 alerts) | Graph 100%. Agent 33% at 12 steps, 58% and 67% at 30 steps | The main hypothesis (agent within 10 points) failed. Two flaws of my own comparison were found in the agent's answers and fixed: it was told to use a tool it was not given, and it read the wrong factory's database for one dataset. The numbers from before those fixes are marked void |
@@ -97,7 +98,7 @@ The same rule applied: marks first, failed marks kept, amendments written down.
 ### What this adds up to
 
 - **The plain-code parts are solid.** Detection, cause finding, permissions and the number check all passed their marks.
-- **The AI parts are good at looking things up and weaker at reasoning alone.** The assistant picked the right tool in 44 of 46 cases, but a lone agent found the cause of an alert far less often than the fixed pipeline.
+- **The AI parts are good at looking things up and weaker at reasoning alone.** The assistant picked the right tool in 45 of 47 cases, but a lone agent found the cause of an alert far less often than the fixed pipeline.
 - **The evaluations found my mistakes as well as the app's.** A too-strict judge, an instruction about a missing tool, a wrong database, a too-weak faithfulness setting and an incomplete evidence set were all found by the results and corrected in the open.
 
 ### A note on the name
@@ -114,4 +115,4 @@ Still run only with stand-ins: the runner that asks again the questions people r
 
 ### Not done
 
-The model shortlist and the model-settings experiment are built and not run. The first browser-bot suite has been played by one model only. The 30 attacks were also aimed at the team. In the worst case (obedient stand-in models) nothing gets through the team that the single assistant stops, and five held-out attacks get through both. With the real model playing every role, 0 of 28 succeeded: it refused those five itself. RAGAs is not used, because the app's retrieval is a small keyword search. The five-person user test has not been held.
+The model-settings experiment is built and not run. The model shortlist was run on 2026-11-30: two models, both good enough by the rule written first, and the app's own model the cheapest by far. The first browser-bot suite has been played by one model only. The 30 attacks were also aimed at the team. In the worst case (obedient stand-in models) nothing gets through the team that the single assistant stops, and five held-out attacks get through both. With the real model playing every role, 0 of 28 succeeded: it refused those five itself. RAGAs is not used, because the app's retrieval is a small keyword search. The five-person user test has not been held.

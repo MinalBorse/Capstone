@@ -1,6 +1,6 @@
 # Simulation and testing log
 
-**AI ERP Manager, a risk radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-11-30 at 13:57 UTC with the author's four Windows chaos runs (section 5, C3 to C6), the cause finder improvement (section 3, A6), a flaky test of mine (C7), the repository secret check and the history clean-up (section 5b, D1 and D2), the run-out projection, the impact chain and batches A to E, Factory Week, the first real run of the team and the real-model run of all tool-selection cases and the second and third real runs of the team the browser bots on the newer pages and the first look at agent against graph (section 3, A7 to A28), the saving of every run (D3), four figures and the exact times of every package.**
+**AI ERP Manager, a risk radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-11-30 at 14:49 UTC with the author's four Windows chaos runs (section 5, C3 to C6), the cause finder improvement (section 3, A6), a flaky test of mine (C7), the repository secret check and the history clean-up (section 5b, D1 and D2), the run-out projection, the impact chain and batches A to E, Factory Week, the first real run of the team and the real-model run of all tool-selection cases and the second and third real runs of the team the browser bots on the newer pages and the first look at agent against graph (section 3, A7 to A28), the saving of every run (D3), four figures and the exact times of every package.**
 This is the complete record of every AI simulation, the front-end simulation (browser journeys and browser bots) and the chaos bots: what each one is, what it found, what was improved, what was learned and what it cannot tell you.
 
 ---
@@ -77,6 +77,8 @@ So every finding below carries a **window**: "after package X, fixed in package 
 | A43 | The README, rebuilt for the review | documents and tests; the diagram library | 2026-11-30 | the README: its links, its anchors, its nine diagrams | every link points at something real; 9 of 9 diagrams parse and draw | done; not seen on GitHub itself |
 | A44 | Guests: looking around without a password | scripted models, page tests, the real pages in a browser | 2026-11-30 | the sign-in page, the page list, the assistant's tools, the count of places | three read-only guest profiles, at most three at a time, off unless switched on | done; not tried with a real model |
 | A45 | The tests run automatically on every push | a clean copy installed and run through uv, as GitHub would | 2026-11-30 | install from the lock file, data, code check, path check, the whole suite | every step works on Linux; three findings of the pinned code checker fixed | built and rehearsed; the first real run is the author's push |
+| A46 | Skills for a coding agent, and one prepared task | documents and tests; the agent's documentation | 2026-11-30 | the format of three skills, the pointer file, the task page | three skills an agent can load; the task page cannot claim a run that did not happen | built; the task is the author's to run |
+| A47 | Two runs with the real model | the author's laptop, two real models | 2026-11-30 | 47 tool-selection questions; 64 questions for two models | 45 of 47; both models meet the rule, the app's model is the cheapest by far | recorded; two cases left as failures on purpose |
 | B1 | Real-browser check of the app | front-end | 14:03 to 14:21 | 1 | found the sign-in crash | fixed |
 | B2 | Browser journeys (scripted, no AI) | front-end | 14:21 to 14:51, extended later | 19 journeys | 17 of 17 on Windows (then 19 of 19 on my side) | done |
 | B3 | Browser bot engine (scripted stand-in) | front-end | 14:51 to 15:17 | 44 + 8 tests | all pass | done |
@@ -91,7 +93,7 @@ So every finding below carries a **window**: "after package X, fixed in package 
 | C6 | The fourth Windows chaos run | chaos | 2026-11-25 | 10 scenarios | **6 of 6 marks, 10 of 10 clean** | closed |
 | C7 | A flaky test of mine on the laptop | test | 2026-11-25 | 1 of 1,263 tests | 1 failed once | fixed; cause not reproduced here |
 
-Totals, in my sandbox: **1,906 tests** (1,839 run by default, 2 slow opt-in, 65 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
+Totals, in my sandbox: **1,919 tests** (1,852 run by default, 2 slow opt-in, 65 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
 
 ---
 
@@ -185,6 +187,8 @@ The times are read from the files themselves. Figure 1 draws the same table.
 | 2026-11-30 | 10:09:41 | `radar_readme_review` | The README rebuilt around the brief (the six presentation points, the criteria, the review topics, the tools and skills, how to run each evaluation and what was fixed), with tests (the time is when this row was written; the zip was built a few minutes later) |
 | 2026-11-30 | 13:26:54 | `radar_guests` | A guest entry without a password: three read-only profiles, at most three guests at a time, off unless switched on; with tests (the time is when this row was written; the zip was built a few minutes later) |
 | 2026-11-30 | 13:57:12 | `radar_ci` | The automatic test run on every push, three findings of the pinned code checker fixed, and the guest entry of the package before (the time is when this row was written; the zip was built a few minutes later) |
+| 2026-11-30 | 14:32:56 | `radar_agent_skills` | Three reusable skills for a coding agent, a pointer file and one prepared task with an empty record; it also holds the guest entry and the automatic test run (the time is when this row was written; the zip was built a few minutes later) |
+| 2026-11-30 | 14:49:37 | `radar_real_runs` | The author's two runs with the real model recorded (tool selection 45 of 47; the model comparison); it also holds the guest entry, the automatic test run and the skills for a coding agent (the time is when this row was written; the zip was built a few minutes later) |
 
 ### 2.3 Your commits, to fill in the exact times
 
@@ -914,7 +918,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 | A38-8 | **The first official run of the search by meaning** (the author, the embedding model that ships with ChromaDB, 10 alerts, 12 questions): **2 of 4 marks.** By meaning the first result was right for 8 of 12 questions (67%; mark 80%, failed); the keyword search for 7 of 12 (58%), a gain of 8 points (mark 20, failed). No result from another department (passed); 4 of 4 repeats found (passed). It replaced the official report. | result | recorded |
 | A38-9 | **What the result means:** the gap is one question in twelve, which is noise. On this data the embeddings are not clearly better than a plain keyword search, so a vector database is not worth its weight here: the mark was written for exactly this question. Likely reasons (a reading of the wrong answers, not tested): alert texts that are mostly codes and numbers, two kinds that are close in meaning, ten alerts, a small general embedding model. | limitation | recorded |
 | A38-10 | **Not done on purpose:** the alert texts and the search were not adjusted until the twelve questions pass. The author of the app wrote them; a fair second attempt needs new questions first, one change and one run on the new questions only. The feature stays in the app as a feature, not as a claim. | limitation | recorded |
-| A38-11 | **Not run with a real model:** the tool-selection case for the new tool (TC-47) and the rated-questions runner (it needs kept questions first). | limitation | **open**: your runs |
+| A38-11 | **Not run with a real model:** the rated-questions runner (it needs kept questions first). The tool-selection case for the new tool (TC-47) was run on 2026-11-30 and passes (A47). | limitation | **open**: your run |
 
 - **Improved:** the app now has a vector database with a use that fits it, a rating can change the assistant through a person, and a past conversation can be opened.
 - **Learned:** measure a vector database against the plain alternative before trusting it; and read the instructions before blaming the model.
@@ -1031,6 +1035,39 @@ Commits you made today, in order (the hash and message are from your terminal; a
 - **Improved:** every push is checked without anybody remembering to do it.
 - **Learned:** rehearse an automatic run with the pinned tools, not with your own: mine were newer and more forgiving.
 - **Limits:** not yet run at GitHub.
+
+### A46. Skills for a coding agent, and one prepared task (2026-11-30)
+
+- **Window:** the author's choice on 2026-11-30 (reusable skills, and one real task done by an agent), then my sandbox (about 14:32:56 UTC). Documents and tests; the agent's documentation was read first. No AI, free.
+- **What:** the review topic on agentic coding names reusable agent skills and a coding agent's work; the project had the rules (`AGENTS.md`) and neither of those.
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| A46-1 | **Three reusable skills for a coding agent**, in the open Agent Skills format: `check-change`, `new-evaluation` and `record-finding`, with `CLAUDE.md` as a pointer to `AGENTS.md`. Tests check that an agent can load them (a header on the first line, only standard fields, a description that says when to use the skill) and that they name only real files and the same commands as the automatic run. | design | implemented |
+| A46-2 | **A choice made after reading the agent's documentation:** the check skill is named `check-change`, not `verify`. A project skill named `verify` would replace the agent's own built-in skill of that name, which builds and runs the app and does not fall back to tests. | design | implemented |
+| A46-3 | **One task prepared for a coding agent** (`docs/AGENT_TASK.md`): a section on the Admin page that shows the guest places in use; how to run it on a branch; what a good run looks like; a record with eleven questions. A test keeps the page from claiming a run while any answer is open. | design | implemented |
+| A46-4 | **No coding agent has done the task.** The skills have been read by no agent yet: until the author runs the task, they are instructions that nobody has followed. The project itself was built with an AI assistant in a chat; there is no automated code review. | limitation | **open**: your run |
+
+- **Improved:** a coding agent that opens this repository finds its rules, its procedures and a task of the right size.
+- **Learned:** instructions are evidence only after somebody has followed them.
+- **Limits:** nothing here has been used by an agent yet.
+
+### A47. Two runs with the real model: tool selection and the model comparison (2026-11-30)
+
+- **Window:** the author's two runs on her laptop on 2026-11-30; recorded in my sandbox (about 14:49:37 UTC). Real models: `openai/gpt-6-luna` and `~google/gemini-flash-latest`; about $0.40 in all.
+- **What:** two evaluations that the documents listed as built and not run.
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| A47-1 | **Tool selection with the real model, second run: 45 of 47** (44 of 46 before). No forbidden call, no crash. The case for the new tool (TC-47) passes. **The crash of the first run (TC-14, two what-if scenarios in one step) is confirmed fixed with a real model**; until now the fix had been tested with a stand-in only. | result | confirmed |
+| A47-2 | **Both failures are scrap questions where the model chose the quality view.** TC-17 failed the same way in both runs; the case was written before that tool existed, so the model's choice is defensible. TC-19 is a question that can mean a definition or a number, and it passed in the run before. **They are left as failures on purpose:** an expected answer changed right after a failure looks like moving the mark. | limitation | recorded |
+| A47-3 | **The model shortlist, first real run:** two models, 47 basic and 17 hard questions, a rule written first. Both meet it. `openai/gpt-6-luna`: 96% and 94%, 5.0 s, $0.0098. `~google/gemini-flash-latest`: 98% and 94%, 8.6 s, $0.3821. The app's own model is the cheapest eligible, by a factor of about 39, so it stays. | result | confirmed |
+| A47-4 | **The hard cases ran for the first time:** German, typos, paraphrases and multi-step questions pass for both models; **vague questions pass for 50%**, for both. | limitation | recorded |
+| A47-5 | **A guess of mine was wrong:** asked which model would be faster, I named Gemini Flash as a likely candidate. Measured on the project's own questions it is slower (8.6 s against 5.0 s) and far more expensive. I had said it should be tested first; the test is what settled it. | my mistake | recorded |
+
+- **Improved:** the choice of model rests on a measurement, and a fix is confirmed with a real model.
+- **Learned:** a guess about which model is faster is worth nothing next to one run of the comparison.
+- **Limits:** two models, one run each; one case passed in one run and failed in the next.
 
 ---
 
@@ -1329,9 +1366,9 @@ Commits you made today, in order (the hash and message are from your terminal; a
 
 ## 6. What was improved today
 
-![Figure 4. All 304 findings in the tables of this log by kind, and what became of them: all 20 app bugs fixed, 10 items still open.](images/findings_by_kind.png)
+![Figure 4. All 313 findings in the tables of this log by kind, and what became of them: all 20 app bugs fixed, 11 items still open.](images/findings_by_kind.png)
 
-*Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The ten open items are your check that the traces arrive in LangSmith, the draft code shown to the buyer, the Google fonts, the picture-only tables (partly fixed), the runners that do not yet save their runs, the Planning desk that recomputes everything on every click, the logistics and plant rules that are not yet stored with the other alerts, your look at the factory look on your own laptop, the real runs of the new tool-selection case and of the rated questions, and the first run of the automatic tests at GitHub.*
+*Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The eleven open items are your check that the traces arrive in LangSmith, the draft code shown to the buyer, the Google fonts, the picture-only tables (partly fixed), the runners that do not yet save their runs, the Planning desk that recomputes everything on every click, the logistics and plant rules that are not yet stored with the other alerts, your look at the factory look on your own laptop, the real run of the rated questions, the first run of the automatic tests at GitHub, and the task prepared for a coding agent.*
 
 **The app**
 - **The cause finder tells a vendor slowdown from a master data error** (A6): 41% to 98% on factories never looked at.
@@ -1346,7 +1383,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 - Four clean-up bugs were fixed: the answer-style setting, sign-out clearing the radar's session keys, the bridge text always saying OTIF, and the radar not writing its cost to the usage log.
 
 **The tests and tools**
-- About 1,906 tests, up from 932 after the first simulations.
+- About 1,919 tests, up from 932 after the first simulations.
 - A shared **safe box** for anything that drives the real app.
 - A judge that reads saved state, and marks written before every run.
 - Reports that say why (a refusal, an estimated token count, a subset run).

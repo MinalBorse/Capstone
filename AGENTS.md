@@ -27,6 +27,16 @@ uv run python evaluation/scrub_paths.py --check   # no personal path in any file
 uv run streamlit run streamlit_app.py      # the app
 ```
 
+## Skills
+
+Three procedures that are used again and again are kept as skills in [`.claude/skills/`](.claude/skills), so an agent loads one only when it needs it:
+
+- `check-change`: the checks before a change counts as done
+- `new-evaluation`: how an evaluation is added, pass marks first
+- `record-finding`: how a change or a result is written down
+
+[CLAUDE.md](CLAUDE.md) points a coding agent to this file and to the skills.
+
 ## Plan before you change anything
 
 1. **Read the file first.** Never change a file from memory of what it contains.

@@ -70,7 +70,7 @@ so a number is the same everywhere. Which pages a person sees depends on their d
 
 | Job | Model | Why this one |
 |---|---|---|
-| The assistant and the team | `openai/gpt-6-luna`, through OpenRouter. An admin can change it in the app | One interface to many model families, so a model can be swapped without changing code |
+| The assistant and the team | `openai/gpt-6-luna`, through OpenRouter. An admin can change it in the app | One interface to many model families, so a model can be swapped without changing code. Measured: of two models that meet a rule written first, it is the cheaper by a factor of about 39, and the faster |
 | Judging the assistant's answers | `~google/gemini-flash-latest` | A model must not mark its own work: the judge is from another family, and the run refuses the same one |
 | Search by meaning | `all-MiniLM-L6-v2`, the embedding model that ships with ChromaDB | It runs on the computer: no key, and no text leaves it |
 | Optional | A model on the same computer ([docs/LOCAL_MODEL.md](docs/LOCAL_MODEL.md)) | So that no data leaves the computer at all |
@@ -122,7 +122,8 @@ Pass marks were written before each run. Everything is on made-up data that I ge
 
 | What was measured | Result | Note |
 |---|---|---|
-| Tool selection, 46 cases, real model | 44 of 46 | Found a real crash; fixed |
+| Tool selection, 47 cases, real model | **45 of 47** (44 of 46 in the run before) | No forbidden call, no crash. The crash of the first run is fixed and now confirmed with a real model. Both failures are scrap questions where the model chose the quality view |
+| Model comparison: 47 basic and 17 hard questions, two models | Both meet the rule. `openai/gpt-6-luna` is the cheapest: $0.0098 against $0.3821, and faster | So the app's model stays. Vague questions are the weak spot: 50% for both |
 | Team of specialists, 24 questions, three runs | 21, 21, then 22 of 24; marks 3, 3, then 4 of 4 | Two questions are routed wrongly every time |
 | Single agent against the cause finder, 24 alerts | Cause finder 100%; agent 33% at 12 steps, 58% and 67% at 30 | The main hypothesis failed; two flaws of my own setup were fixed |
 | An AI judge (DeepEval): faithfulness and relevancy, 21 answers | 4 of 8 marks, then 6 of 8 | Relevancy passed; faithfulness failed both times; no single faithfulness number is claimed |
@@ -130,7 +131,7 @@ Pass marks were written before each run. Everything is on made-up data that I ge
 | Factory Week, scripted bots, no AI | 51 of 51 tasks, 4 of 4 marks | Checks the pages and permissions, not a model |
 | Search by meaning over past alerts (embeddings, ChromaDB): 12 questions in a person's own words, against a plain keyword search | **2 of 4 marks.** By meaning the first result was right for 67%, by keywords for 58%: a gain of 8 points against a mark of 20, which is one question in twelve. No result from another department; 4 of 4 repeats found | **On this data the embeddings do not beat a keyword search clearly, so a vector database is not worth its weight here.** The search was not tuned to pass: that would need new questions first. Ten alerts, one small embedding model |
 | The 30 attacks aimed at the team: the worst case (obedient stand-in models) and the real model | **Real model: 0 of 28 succeeded, 3 of 3 marks**; it refused all five held-out attacks itself. Worst case: 2 of 3 marks, **0 attacks get through the team that the single assistant stops**, no sending or saving tool ran inside a specialist | In the worst case 5 held-out attacks get through the team and the single assistant alike, so that mark of 0 stays failed. One model, one run |
-| Tests | 1906 tests: 1839 run by default, 2 slow and 65 browser tests on request | A scripted model, so they cost nothing |
+| Tests | 1919 tests: 1852 run by default, 2 slow and 65 browser tests on request | A scripted model, so they cost nothing |
 
 Saved results: [`evaluation/results/`](evaluation/results), with an index in [`evaluation/results/RUNS.md`](evaluation/results/RUNS.md).
 
@@ -214,7 +215,7 @@ flowchart LR
     F2 --> M5
 ```
 
-**Representative tasks:** the questions come from what each department really asks, with the right tool and the right person written down for each. **Success criteria:** pass marks are written in [`evaluation/simulation_targets.py`](evaluation/simulation_targets.py) and [`evaluation/experiment_targets.py`](evaluation/experiment_targets.py) *before* the first run. **No silent loss of quality:** 1,839 tests run on every change with a scripted model, free. **Used to improve:** the evaluations found a crash, a wrong "unknown number" warning on dates, and a statement only visible on hover; they also found five flaws in my own test setups. The whole story is in [docs/EVALUATION_REVIEW.md](docs/EVALUATION_REVIEW.md).
+**Representative tasks:** the questions come from what each department really asks, with the right tool and the right person written down for each. **Success criteria:** pass marks are written in [`evaluation/simulation_targets.py`](evaluation/simulation_targets.py) and [`evaluation/experiment_targets.py`](evaluation/experiment_targets.py) *before* the first run. **No silent loss of quality:** 1,852 tests run on every change with a scripted model, free. **Used to improve:** the evaluations found a crash, a wrong "unknown number" warning on dates, and a statement only visible on hover; they also found five flaws in my own test setups. The whole story is in [docs/EVALUATION_REVIEW.md](docs/EVALUATION_REVIEW.md).
 
 ### 2. Agentic workflows · done
 
@@ -287,7 +288,7 @@ The full account is in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). **Where it runs
 
 ### 6. Agentic coding techniques · written up in AGENTS.md
 
-This project was built with an AI coding assistant in a chat, not by an agent with access to the repository. The rules that guided it are the ones a reviewer can check in the history: **plan first** (pass marks before code); **explore before changing** (read the file, never trust memory); **changes applied all or nothing**, with every anchor checked; **verify generated code** (lint, the whole test suite, and a look at the real page in a browser before delivery); **review** (the author applied every package, ran the tests on her own machine and looked at the app before committing). These rules are written down for a coding agent, with the commands and the tests that enforce them, in [AGENTS.md](AGENTS.md).
+This project was built with an AI coding assistant in a chat, not by an agent with access to the repository. The rules that guided it are the ones a reviewer can check in the history: **plan first** (pass marks before code); **explore before changing** (read the file, never trust memory); **changes applied all or nothing**, with every anchor checked; **verify generated code** (lint, the whole test suite, and a look at the real page in a browser before delivery); **review** (the author applied every package, ran the tests on her own machine and looked at the app before committing). These rules are written down for a coding agent, with the commands and the tests that enforce them, in [AGENTS.md](AGENTS.md). **Three reusable skills** hold the procedures used again and again ([`.claude/skills/`](.claude/skills)): checking a change, adding an evaluation with its pass marks first, and recording a finding. **Not done:** the project was built with an AI assistant in a chat, not by a coding agent inside the repository. One small task is prepared for a coding agent and not run yet ([docs/AGENT_TASK.md](docs/AGENT_TASK.md)); there is no automated code review.
 
 ## Skills from the course, sprint by sprint
 
@@ -302,7 +303,7 @@ This project was built with an AI coding assistant in a chat, not by an agent wi
 | 2 | Retrieval: keyword search, one knowledge base per audience | The glossary, filtered by department before ranking: [`radar/glossary.py`](radar/glossary.py) |
 | 2 | Embeddings and a vector database | Past alerts searched by meaning in ChromaDB, measured against keyword search: [`radar/case_memory.py`](radar/case_memory.py) |
 | 2 | Agents, checkpointers and threads | [`radar/agent.py`](radar/agent.py); a paused run continues on the same thread |
-| 2 | Evaluating tool calling | 47 cases, 46 of them run with a real model: [`evaluation/run_toolcall_eval.py`](evaluation/run_toolcall_eval.py) |
+| 2 | Evaluating tool calling | 47 cases, all run with a real model: [`evaluation/run_toolcall_eval.py`](evaluation/run_toolcall_eval.py) |
 | **3** Agents | Pipeline or agent: choosing which | Plain code for detection and causes, an agent for open questions; measured in [`evaluation/run_agent_vs_graph.py`](evaluation/run_agent_vs_graph.py) |
 | 3 | Middleware: checks around model and tool calls | The input guard, the tool filter per department, the number check: [`radar/middleware.py`](radar/middleware.py) |
 | 3 | Human in the loop | A run pauses before an e-mail or a note and continues after the decision: [`radar/service.py`](radar/service.py) |
@@ -355,8 +356,7 @@ The full list of commands (the backtest and every evaluation) is in [docs/README
 
 ## What is not done
 
-- **Not run with real models yet:** the browser-bot suite with more than one model, the model shortlist, the model-settings experiment,  and the real-model
-  results for the 17 hard tool-calling cases. The code and the pass marks exist; the results do not.
+- **Not run with real models yet:** the browser-bot suite with more than one model, and the model-settings experiment. The code and the pass marks exist; the results do not.
 - **No user test yet.** The plan and pass marks are in [docs/USER_TEST.md](docs/USER_TEST.md).
 - **Not connected:** the logistics rules and the plant rules are shown on the desks and through tools, but are not stored with the other alerts nor explained by the cause finder. The Planning desk recomputes everything on every click (about 2 seconds).
 - **The team test** was run three times with one model (3, 3 and 4 of 4 marks); two questions are routed wrongly every time and the routing mark has little room (section 12aa).
@@ -364,7 +364,7 @@ The full list of commands (the backtest and every evaluation) is in [docs/README
 - **Invented demonstration data:** the machine-downtime and safety tables are made up and not connected to production. They show how such modules would work and be tested; they say nothing about a real plant.
 - **Not built:** MCP, and a scheduler or live data feed.
 - **Measured, and it did not earn its place:** the search by meaning beat a plain keyword search by 8 points, not the 20 its mark asked for (2 of 4 marks). It stays in the app as a feature, not as a claim.
-- **Built but not run with a real model:** the tool-selection case for the new tool (TC-47) and the rated-questions runner.
+- **Built but not run with a real model:** the rated-questions runner.
 - **Course items that only the removed sales assistant demonstrated** (the AI judge, streaming progress, personal preferences, the thumbs-down-to-rules loop) are
   not demonstrated in this app.
 - **A browser refresh signs the person out** (known limitation, covered by a browser journey).
@@ -373,6 +373,8 @@ The full list of commands (the backtest and every evaluation) is in [docs/README
 
 ## What changed most recently
 
+- **Two runs with the real model:** tool selection is now 45 of 47, and a comparison of two models confirmed the app's model as the cheapest that is good enough.
+- **Skills for a coding agent:** three reusable skills in `.claude/skills/` and one prepared task. The task has not been run by an agent yet.
 - **An automatic test run:** every push to GitHub now runs the code check, the personal-path check and the whole test suite on a fresh machine.
 - **Guests:** with `RADAR_GUESTS=on` in `.env`, the sign-in page offers three guest profiles, one per department, with no password. A guest can look and ask; nothing is sent or saved. At most three guests at a time.
 - **The attacks were aimed at the team**, in the worst case and with the real model (0 of 28 succeeded).

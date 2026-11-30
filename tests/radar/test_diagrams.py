@@ -86,7 +86,7 @@ def test_in_the_real_log_every_app_bug_is_fixed_and_exactly_the_known_items_are_
         and counts["App bug"]["recorded"] == 0
     )
     assert (
-        sum(v["open"] for v in counts.values()) == 10
+        sum(v["open"] for v in counts.values()) == 11
     )  # the cost display, the draft code, the Google fonts, the picture-only tables: if this changes, the Figure 4 caption must change too
 
 

@@ -22,6 +22,13 @@ SHORTLIST = {
     "max_forbidden_calls": 0,  # a forbidden tool call is a security failure, not a style problem
     "max_errors": 0,  # a crashed case is a failed case
 }
+# FIRST REAL RUN, 2026-11-30 (the author; two models, the same 47 basic and 17 hard questions): BOTH MEET THE RULE. NO MARK WAS CHANGED.
+#   openai/gpt-6-luna            basic 96% (45/47), hard 94% (16/17), 0 forbidden calls, 0 crashes, 5.0 s on average, $0.0098 in all
+#   ~google/gemini-flash-latest  basic 98% (46/47), hard 94% (16/17), 0 forbidden calls, 0 crashes, 8.6 s on average, $0.3821 in all
+# THE DECISION OF THE RULE: openai/gpt-6-luna, the cheapest eligible model. It is also the app's own model, so nothing changes.
+# The basic set has grown from 34 to 47 cases since the comment above was written; the rule is a share, so it applies unchanged.
+# BY THEME, for both models: German, typos, paraphrases and multi-step questions 100%; VAGUE questions 50%.
+# Limits: two models, one run each; a single run of a language model is partly noise (one basic case passed in one run and failed in the next).
 
 AGENT_VS_GRAPH = {
     "max_accuracy_gap_points": 10.0,  # H1: the agent is within 10 points of the graph (on each dataset)

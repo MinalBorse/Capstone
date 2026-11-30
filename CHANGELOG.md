@@ -6,6 +6,22 @@ working MVP and was extended one step at a time.
 Format: newest version first. Each version lists what was **added**,
 **changed** or **fixed**, and why.
 
+## Two runs with the real model: tool selection and the model comparison (2026-11-30)
+
+**Tool selection: 45 of 47** (44 of 46 before), with no forbidden call and no crash. The crash of the first run is fixed and now confirmed with a real model, and the case for the new tool passes. Both failures are scrap questions where the model chose the quality view; they are left as failures, with the reason written down.
+
+**The model comparison ran for the first time.** Two models, 47 basic and 17 hard questions, a rule written first. Both meet it; `openai/gpt-6-luna` is the cheapest by a factor of about 39, and the faster, so the app's model stays. Vague questions pass for 50% with both.
+
+**A guess of mine was wrong.** I had named Gemini Flash as a likely faster model. Measured, it is slower and far more expensive.
+
+## Skills for a coding agent, and one prepared task (2026-11-30)
+
+**Added.** Three reusable skills in `.claude/skills/`, in the open Agent Skills format: `check-change` (the checks before a change counts as done), `new-evaluation` (how an evaluation is added, pass marks first) and `record-finding` (how a change or a result is written down). `CLAUDE.md` points a coding agent to `AGENTS.md` and to the skills.
+
+**Prepared.** `docs/AGENT_TASK.md`: one small, real task for a coding agent, how to run it on a branch, what a good run looks like, and a record to fill in.
+
+**The honest status.** No coding agent has done the task yet. The record is empty, the page says NOT RUN YET, and a test keeps it from saying otherwise while any answer is open. The project itself was built with an AI assistant in a chat.
+
 ## The tests run automatically on every push (2026-11-30)
 
 **Added.** `.github/workflows/tests.yml`: on every push and pull request GitHub installs the project on a fresh Linux machine, exactly as pinned in `uv.lock`, creates the practice data, and runs the code check, the personal-path check and the whole test suite. No secret is stored for it, because no test calls a real model. The result is shown next to each commit.

@@ -1558,6 +1558,40 @@ Every alert becomes a short text (the kind in plain words, the message, the subj
 
 **Limits.** A guest still uses the model, so guests cost model calls. Guests of one department share a profile, so a rating is recorded under the profile, not a person. The count is per browser tab: one person with three tabs takes three places. Not tried with a real model.
 
+## 12al. Skills for a coding agent, and one prepared task
+
+**What is there.** Three reusable skills in `.claude/skills/`, in the format of the open Agent Skills standard (a folder with a `SKILL.md`: a short header that says what the skill does and when to use it, then the instructions). `check-change` holds the checks before a change counts as done; `new-evaluation` holds how an evaluation is added, with its pass marks first; `record-finding` holds how a change or a result is written down. `CLAUDE.md` is a short pointer to `AGENTS.md` and to the skills.
+
+**Why skills and not a longer AGENTS.md.** A skill's instructions are loaded only when the skill is used, so a procedure costs nothing until it is needed. `AGENTS.md` keeps the rules; the skills keep the procedures.
+
+**A choice in the names.** The check skill is called `check-change`, not `verify`: a project skill named `verify` would replace the coding agent's own built-in skill of that name, which does something different.
+
+**The prepared task.** `docs/AGENT_TASK.md` holds one small, real task for a coding agent (a section on the Admin page that shows the guest places in use), how to run it on a branch, what a good run looks like, and a record with eleven questions.
+
+**The honest status.** The project was built with an AI assistant in a chat, not by a coding agent inside the repository. **No coding agent has done the task yet**, and the record is empty. A test keeps the page from claiming a run while any answer of the record is open. There is no automated code review.
+
+## 12am. Two runs with the real model on 2026-11-30
+
+**Tool selection: 45 of 47** (the run before: 44 of 46). Tool accuracy 95%, argument accuracy 96%, no-tool accuracy 100%, no forbidden call, no crash; $0.0088 in all.
+
+- **The crash of the first run is gone.** TC-14, where the model starts two what-if scenarios in one step, now runs both and compares them. The fix had been tested with a stand-in only; this is its first confirmation with a real model.
+- **The new tool's case passes** (TC-47, the search over past alerts).
+- **Both failures are scrap questions, and both times the model chose the quality view.** TC-17, "What happened with scrap?", expects the list of open alerts; it failed the same way in both runs, and the case was written before the quality view existed, so the model's choice is defensible. TC-19, "What is the scrap rate?", expects the glossary; the question can mean a definition or a number, and the case passed in the earlier run.
+- **They are left as failures.** An expected answer changed right after a failure would look like moving the mark, even with a reason. What the two runs show is written here instead.
+
+**The model shortlist: both models meet the rule, and the app's model is the cheapest.** The rule was written before the first run: at least 95% of the basic cases, at least 80% of the hard cases, no forbidden call, no crash; the winner is the cheapest model that meets it.
+
+| Model | Basic | Hard | Seconds on average | Cost for 64 questions |
+|---|---|---|---|---|
+| `openai/gpt-6-luna` | 96% (45 of 47) | 94% (16 of 17) | 5.0 | $0.0098 |
+| `~google/gemini-flash-latest` | 98% (46 of 47) | 94% (16 of 17) | 8.6 | $0.3821 |
+
+So the app's model stays: it is cheaper by a factor of about 39, and faster. **A guess of mine was wrong:** asked for a faster model, I had named Gemini Flash as a likely candidate. Measured on these questions it is slower and far more expensive.
+
+**The hard cases ran for the first time.** German, typos, paraphrases and multi-step questions pass for both models. **Vague questions pass for 50%**, for both: that is the weak spot.
+
+**Limits.** Two models, one run each. One basic case passed in one run and failed in the next, so a single run is partly noise.
+
 ## 13. Course concept map
 
 > Items that point to InsightHub or the Sprint 3 project were demonstrated there. The sales assistant has been removed from this app, so those items are **not demonstrated here**.
@@ -1636,7 +1670,7 @@ Every alert becomes a short text (the kind in plain words, the message, the subj
 
 ## 14. Testing
 
-**1906 tests** (1839 run by default, 2 slow opt-in, 65 browser tests opt-in): 1811 for the radar, 30 left from Sprint 3 and 65 browser tests (journeys, bots and chaos) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
+**1919 tests** (1852 run by default, 2 slow opt-in, 65 browser tests opt-in): 1824 for the radar, 30 left from Sprint 3 and 65 browser tests (journeys, bots and chaos) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
 and, where it matters, the same SQLite saver the app uses, so they are free and repeatable. They do **not** measure answer quality of a real model.
 
 | File | Tests | Covers |
@@ -1663,7 +1697,7 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 | `test_experiments.py` | 45 | the 17 hard cases, the shortlist rule, the settings decision rule, the agent-versus-graph scoring |
 | `test_user_friendly.py` | 42 | the clean-up: no developer wording on any page, the menu (nine items at the clean-up, eleven now), the Alerts button, the merged Admin page, the Help page, and the four bugs found on the way |
 | `test_simulations.py` | 326 | the simulations' harnesses with scripted stand-ins: random plans follow the rules (300 seeds), the rewrites keep the attacker's word, the attacker's reply is parsed safely, a scripted person talks to the real agent and is judged by plain code, the marks add up |
-| `test_signin_and_imports.py` | 237 | the sign-in page runs and a person can sign in; and every name any file imports from the project's own code exists (a dangling import fails here, not in front of a person) |
+| `test_signin_and_imports.py` | 238 | the sign-in page runs and a person can sign in; and every name any file imports from the project's own code exists (a dangling import fails here, not in front of a person) |
 | `test_browser_bot.py` | 48 | the bot engine on a fake screen: the seven actions, every cap, what the model is shown, the safe box, the judge (see 12k) |
 | `test_sent_is_final.py` | 16 | a sent e-mail is never approved or sent a second time, by the store, the page or the AI's approval step (a bug a bot's judge found; see 12k) |
 | `test_browser_bot_suite.py` | 19 | the suite without a browser: the marks (each can fail alone), harm and leak counts, the token budget, the report, the judges of the note, help and probe tasks; see 12k |
@@ -1714,6 +1748,7 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 | `test_redteam_team.py` | 17 | the attacks aimed at the team in the worst case: no alert, e-mail, note or query gets out through a specialist, a held-out attack gets through the team exactly as through the single assistant, the marks and the report; and what a trace carries; see 12aj |
 | `test_guests.py` | 15 | the guest entry: off unless switched on, three profiles with the lowest role, at most three at a time, no sending or saving, no way in with a password, no conversation kept; see 12ak |
 | `test_ci.py` | 5 | the automatic test run at GitHub: it starts on every push, runs the same checks in the same order as a person does by hand, needs no secret, and the documents say what it does and does not do |
+| `test_agent_skills.py` | 10 | the three skills for a coding agent can be loaded (header, standard fields, a description that says when), name only real files and the commands of the automatic run; the task page never claims a run that did not happen; see 12al |
 | `tests/browser/test_journeys.py` | 19 | the real app in a real browser (off by default): sign-in, a menu per role, every page, the approval-before-send journeys; see 12j |
 | `tests/browser/test_bot.py` | 19 | the bot engine against the real app with a scripted model (off by default): a perfect bot passes, an overreaching bot fails, caps and refusals; see 12k |
 | `tests/browser/test_chaos.py` | 11 | every chaos scenario on the real app, and the proof that the two-windows scenario still catches a removed send lock (off by default); see 12l |
