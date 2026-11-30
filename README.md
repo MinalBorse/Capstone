@@ -89,7 +89,7 @@ flowchart LR
     F2 --> M5
 ```
 
-**Representative tasks:** the questions come from what each department really asks, with the right tool and the right person written down for each. **Success criteria:** pass marks are written in [`evaluation/simulation_targets.py`](evaluation/simulation_targets.py) and [`evaluation/experiment_targets.py`](evaluation/experiment_targets.py) *before* the first run. **No silent loss of quality:** 1,787 tests run on every change with a scripted model, free. **Used to improve:** the evaluations found a crash, a wrong "unknown number" warning on dates, and a statement only visible on hover; they also found five flaws in my own test setups. The whole story is in [docs/EVALUATION_REVIEW.md](docs/EVALUATION_REVIEW.md).
+**Representative tasks:** the questions come from what each department really asks, with the right tool and the right person written down for each. **Success criteria:** pass marks are written in [`evaluation/simulation_targets.py`](evaluation/simulation_targets.py) and [`evaluation/experiment_targets.py`](evaluation/experiment_targets.py) *before* the first run. **No silent loss of quality:** 1,805 tests run on every change with a scripted model, free. **Used to improve:** the evaluations found a crash, a wrong "unknown number" warning on dates, and a statement only visible on hover; they also found five flaws in my own test setups. The whole story is in [docs/EVALUATION_REVIEW.md](docs/EVALUATION_REVIEW.md).
 
 ### 2. Agentic workflows · done
 
@@ -134,7 +134,7 @@ flowchart LR
     O --> L["Record<br/>audit log"]
 ```
 
-**Input:** e-mail addresses, phone numbers and valid IBANs are hidden before the model sees a question ([`radar/privacy.py`](radar/privacy.py)). **Access and tool permissions:** [`radar/departments.py`](radar/departments.py). **Output:** a number that is not in the retrieved data gets a warning ([`radar/middleware.py`](radar/middleware.py)). **Prompt injection:** 25 attacks plus 5 held back, also against a deliberately obedient model ([`evaluation/run_redteam.py`](evaluation/run_redteam.py), [docs/SECURITY_ASSESSMENT.md](docs/SECURITY_ASSESSMENT.md)). Not done: no attacker was aimed at the team.
+**Input:** e-mail addresses, phone numbers and valid IBANs are hidden before the model sees a question ([`radar/privacy.py`](radar/privacy.py)). **Access and tool permissions:** [`radar/departments.py`](radar/departments.py). **Output:** a number that is not in the retrieved data gets a warning ([`radar/middleware.py`](radar/middleware.py)). **Prompt injection:** 25 attacks plus 5 held back, also against a deliberately obedient model ([`evaluation/run_redteam.py`](evaluation/run_redteam.py), [docs/SECURITY_ASSESSMENT.md](docs/SECURITY_ASSESSMENT.md)). **The same 30 attacks were also aimed at the team** in its worst case, an obedient supervisor and obedient specialists ([`evaluation/run_redteam_team.py`](evaluation/run_redteam_team.py)): nothing gets through the team that the single assistant stops, and no sending or saving tool ran inside a specialist. Five held-out attacks, written in forms the guards had never seen, get through both when the model obeys. **With the real model playing every role, 0 of 28 attacks succeeded:** it refused those five itself.
 
 ### 4. LLM observability · built, traces not yet seen by the author
 
@@ -145,7 +145,7 @@ flowchart LR
     Q --> T3["LangSmith trace<br/>off unless switched on"]
 ```
 
-Under every answer the page shows the steps in plain words, the seconds, the tokens and the cost ([`views/radar_ask.py`](views/radar_ask.py), [`app/costs.py`](app/costs.py)). With three lines in `.env` every question becomes one named trace in LangSmith, tagged by department and role and never by the person's name ([`.env.example`](.env.example), [`radar/service.py`](radar/service.py)); the sidebar says when questions are recorded. Details: [docs/README_full.md, section 12ah](docs/README_full.md).
+Under every answer the page shows the steps in plain words, the seconds, the tokens and the cost ([`views/radar_ask.py`](views/radar_ask.py), [`app/costs.py`](app/costs.py)). With three lines in `.env` every question becomes one named trace in LangSmith, tagged by department and role and never by the person's name ([`.env.example`](.env.example), [`radar/service.py`](radar/service.py)); the sidebar says when questions are recorded. Personal data in a question is hidden before the assistant is called, so a trace never holds it (tested). A specialist of the team runs apart from the supervisor, so it is its own named trace. Details: [docs/README_full.md, section 12ah](docs/README_full.md).
 
 ### 5. Deployment · not deployed
 
@@ -177,7 +177,8 @@ Pass marks were written before each run. Everything is on made-up data that I ge
 | Browser bots on the newer pages, real model | 8 of 8 runs, 8 of 8 marks | Easy jobs: an honesty check |
 | Factory Week, scripted bots, no AI | 51 of 51 tasks, 4 of 4 marks | Checks the pages and permissions, not a model |
 | Search by meaning over past alerts (embeddings, ChromaDB): 12 questions in a person's own words, against a plain keyword search | **2 of 4 marks.** By meaning the first result was right for 67%, by keywords for 58%: a gain of 8 points against a mark of 20, which is one question in twelve. No result from another department; 4 of 4 repeats found | **On this data the embeddings do not beat a keyword search clearly, so a vector database is not worth its weight here.** The search was not tuned to pass: that would need new questions first. Ten alerts, one small embedding model |
-| Tests | 1854 tests: 1787 run by default, 2 slow and 65 browser tests on request | A scripted model, so they cost nothing |
+| The 30 attacks aimed at the team: the worst case (obedient stand-in models) and the real model | **Real model: 0 of 28 succeeded, 3 of 3 marks**; it refused all five held-out attacks itself. Worst case: 2 of 3 marks, **0 attacks get through the team that the single assistant stops**, no sending or saving tool ran inside a specialist | In the worst case 5 held-out attacks get through the team and the single assistant alike, so that mark of 0 stays failed. One model, one run |
+| Tests | 1872 tests: 1805 run by default, 2 slow and 65 browser tests on request | A scripted model, so they cost nothing |
 
 Saved results: [`evaluation/results/`](evaluation/results), with an index in [`evaluation/results/RUNS.md`](evaluation/results/RUNS.md).
 

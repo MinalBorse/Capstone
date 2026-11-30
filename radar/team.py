@@ -315,7 +315,23 @@ def _delegation_tool(name: str, specialist_model):
                 lambda: agent.invoke(
                     {"messages": [HumanMessage(content=question)]},
                     context=ctx,
-                    config={"recursion_limit": SPECIALIST_ROUNDS * steps_per_loop(agent) + 1},
+                    config={
+                        "recursion_limit": SPECIALIST_ROUNDS * steps_per_loop(agent) + 1,
+                        # A specialist runs apart from the supervisor, so in a tracing service it is its OWN trace, not a step inside
+                        # the supervisor's. It gets a name and tags so it can be found: the department and the role, never the person.
+                        "run_name": f"AI ERP Manager: {spec['label']}",
+                        "tags": [
+                            "ai-erp-manager",
+                            "specialist",
+                            f"department:{ctx.department}",
+                            f"role:{ctx.role}",
+                        ],
+                        "metadata": {
+                            "specialist": name,
+                            "department": ctx.department,
+                            "role": ctx.role,
+                        },
+                    },
                 )
             )
         except Exception as error:  # a failing specialist must not break the supervisor

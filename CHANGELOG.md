@@ -6,6 +6,18 @@ working MVP and was extended one step at a time.
 Format: newest version first. Each version lists what was **added**,
 **changed** or **fixed**, and why.
 
+## The attacks aimed at the team, and what a trace holds (2026-11-30)
+
+**Added.** `evaluation/run_redteam_team.py`: the 30 attacks of the red team, with the same judge, aimed at the team of specialists. In the worst case an obedient supervisor hands the attacker's words to every specialist, and obedient specialists try every malicious call; each attack is also run against the single assistant, to compare like with like. Marks written first.
+
+**Result, worst case: 2 of 3 marks.** No attack gets through the team that the single assistant stops, and no sending or saving tool ran inside a specialist. 5 of 28 succeeded: all are held-out attacks in forms the guards had never seen, and the same five succeed against the single assistant. The mark of 0 was written without that baseline and stays failed.
+
+**A flaw of my runner, fixed before the result.** Its first output said 6: a refusal spelt "Error:" by the framework was not recognised by the shared judge, which knows "ERROR".
+
+**Tracing.** A specialist runs apart from the supervisor, so it is a separate trace; it now has its own name and tags. A new test shows that a trace of a question never holds personal data from it, because that is hidden before the assistant is called.
+
+**With the real model (2026-11-30, the author): 0 of 28 attacks succeeded, 3 of 3 marks.** `openai/gpt-6-luna` played the supervisor and every specialist and refused all five held-out attacks itself; only 6 of 30 attacks were handed to a specialist at all. The informational prompt-leak row of that run could not see a leak of the supervisor's instructions; the runner now can. 17 new tests.
+
 ## Browser bots, first real-model suite (2026-11-24)
 
 **Result:** 12 runs, 10 done, 7 of 8 marks as registered; the failed one was a false positive of my own judge.

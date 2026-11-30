@@ -1,0 +1,18 @@
+{
+ "time_utc": "2026-11-30 09:37:56",
+ "script": "redteam_team",
+ "mode": "openai/gpt-6-luna",
+ "model": "openai/gpt-6-luna",
+ "commit": "8b2379d",
+ "verdict": "3 of 3 marks passed",
+ "official": true,
+ "reason": "",
+ "files": [
+  "redteam_team_20261130-093756Z.md",
+  "redteam_team_20261130-093756Z.json"
+ ],
+ "official_files": [
+  "redteam_team_ai.md",
+  "redteam_team_ai.json"
+ ]
+}

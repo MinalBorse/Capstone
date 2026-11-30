@@ -114,4 +114,4 @@ Still run only with stand-ins: the runner that asks again the questions people r
 
 ### Not done
 
-The model shortlist and the model-settings experiment are built and not run. The first browser-bot suite has been played by one model only. No attacker has been aimed at the team. RAGAs is not used, because the app's retrieval is a small keyword search. The five-person user test has not been held.
+The model shortlist and the model-settings experiment are built and not run. The first browser-bot suite has been played by one model only. The 30 attacks were also aimed at the team. In the worst case (obedient stand-in models) nothing gets through the team that the single assistant stops, and five held-out attacks get through both. With the real model playing every role, 0 of 28 succeeded: it refused those five itself. RAGAs is not used, because the app's retrieval is a small keyword search. The five-person user test has not been held.
