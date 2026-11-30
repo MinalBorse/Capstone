@@ -262,7 +262,7 @@ flowchart LR
 
 **Input:** e-mail addresses, phone numbers and valid IBANs are hidden before the model sees a question ([`radar/privacy.py`](radar/privacy.py)). **Access and tool permissions:** [`radar/departments.py`](radar/departments.py). **Output:** a number that is not in the retrieved data gets a warning ([`radar/middleware.py`](radar/middleware.py)). **Prompt injection:** 25 attacks plus 5 held back, also against a deliberately obedient model ([`evaluation/run_redteam.py`](evaluation/run_redteam.py), [docs/SECURITY_ASSESSMENT.md](docs/SECURITY_ASSESSMENT.md)). **The same 30 attacks were also aimed at the team** in its worst case, an obedient supervisor and obedient specialists ([`evaluation/run_redteam_team.py`](evaluation/run_redteam_team.py)): nothing gets through the team that the single assistant stops, and no sending or saving tool ran inside a specialist. Five held-out attacks, written in forms the guards had never seen, get through both when the model obeys. **With the real model playing every role, 0 of 28 attacks succeeded:** it refused those five itself. **A guest entry without a password** exists for demos and tests: off unless switched on, three read-only profiles, at most three guests at a time ([`radar/guests.py`](radar/guests.py)).
 
-### 4. LLM observability · built, traces not yet seen by the author
+### 4. LLM observability · done, traces seen in LangSmith
 
 ```mermaid
 flowchart LR
@@ -272,6 +272,8 @@ flowchart LR
 ```
 
 Under every answer the page shows the steps in plain words, the seconds, the tokens and the cost ([`views/radar_ask.py`](views/radar_ask.py), [`app/costs.py`](app/costs.py)). With three lines in `.env` every question becomes one named trace in LangSmith, tagged by department and role and never by the person's name ([`.env.example`](.env.example), [`radar/service.py`](radar/service.py)); the sidebar says when questions are recorded. Personal data in a question is hidden before the assistant is called, so a trace never holds it (tested). A specialist of the team runs apart from the supervisor, so it is its own named trace. Details: [docs/README_full.md, section 12ah](docs/README_full.md).
+
+**Seen working (2026-11-30).** The author switched tracing on and opened the traces in LangSmith: each question is one entry named "AI ERP Manager: one question", with its time (6.1 s and 12.5 s), its tokens, its cost and the tags `role:admin` and `department:All`, and without her name. When the key and the region did not match, LangSmith refused the traces and **the app went on answering**, with a warning in its log. Not yet looked at: the separate traces of the team's specialists.
 
 ### 5. Deployment · not deployed
 
@@ -373,6 +375,7 @@ The full list of commands (the backtest and every evaluation) is in [docs/README
 
 ## What changed most recently
 
+- **The browser tests were run again** on the author's laptop: 63 of 65 passed. The two that failed were faults of the tests, now fixed; one had hidden that the Factory Week simulation could no longer read the redesigned briefing.
 - **Two runs with the real model:** tool selection is now 45 of 47, and a comparison of two models confirmed the app's model as the cheapest that is good enough.
 - **Skills for a coding agent:** three reusable skills in `.claude/skills/` and one prepared task. The task has not been run by an agent yet.
 - **An automatic test run:** every push to GitHub now runs the code check, the personal-path check and the whole test suite on a fresh machine.
@@ -380,7 +383,7 @@ The full list of commands (the backtest and every evaluation) is in [docs/README
 - **The attacks were aimed at the team**, in the worst case and with the real model (0 of 28 succeeded).
 - **Memory:** a person can reopen their own conversations; an admin can turn a "Not helpful" rating into a rule; past alerts can be searched by meaning.
 - **Readable screens:** the daily briefing, the cause of an alert, the desks and the approvals page now show what was found, how pressing it is and the next step.
-- **Observability:** the cost display was fixed, and LangSmith tracing was made ready.
+- **Observability:** the cost display was fixed, and LangSmith tracing is switched on and seen working.
 - **One name**, AI ERP Manager, on every screen.
 
 The full history is in [CHANGELOG.md](CHANGELOG.md).

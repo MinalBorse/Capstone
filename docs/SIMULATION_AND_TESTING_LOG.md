@@ -1,6 +1,6 @@
 # Simulation and testing log
 
-**AI ERP Manager, a risk radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-11-30 at 14:49 UTC with the author's four Windows chaos runs (section 5, C3 to C6), the cause finder improvement (section 3, A6), a flaky test of mine (C7), the repository secret check and the history clean-up (section 5b, D1 and D2), the run-out projection, the impact chain and batches A to E, Factory Week, the first real run of the team and the real-model run of all tool-selection cases and the second and third real runs of the team the browser bots on the newer pages and the first look at agent against graph (section 3, A7 to A28), the saving of every run (D3), four figures and the exact times of every package.**
+**AI ERP Manager, a risk radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-11-30 at 17:46 UTC with the author's four Windows chaos runs (section 5, C3 to C6), the cause finder improvement (section 3, A6), a flaky test of mine (C7), the repository secret check and the history clean-up (section 5b, D1 and D2), the run-out projection, the impact chain and batches A to E, Factory Week, the first real run of the team and the real-model run of all tool-selection cases and the second and third real runs of the team the browser bots on the newer pages and the first look at agent against graph (section 3, A7 to A28), the saving of every run (D3), four figures and the exact times of every package.**
 This is the complete record of every AI simulation, the front-end simulation (browser journeys and browser bots) and the chaos bots: what each one is, what it found, what was improved, what was learned and what it cannot tell you.
 
 ---
@@ -79,6 +79,7 @@ So every finding below carries a **window**: "after package X, fixed in package 
 | A45 | The tests run automatically on every push | a clean copy installed and run through uv, as GitHub would | 2026-11-30 | install from the lock file, data, code check, path check, the whole suite | every step works on Linux; three findings of the pinned code checker fixed | built and rehearsed; the first real run is the author's push |
 | A46 | Skills for a coding agent, and one prepared task | documents and tests; the agent's documentation | 2026-11-30 | the format of three skills, the pointer file, the task page | three skills an agent can load; the task page cannot claim a run that did not happen | built; the task is the author's to run |
 | A47 | Two runs with the real model | the author's laptop, two real models | 2026-11-30 | 47 tool-selection questions; 64 questions for two models | 45 of 47; both models meet the rule, the app's model is the cheapest by far | recorded; two cases left as failures on purpose |
+| A48 | Tracing seen working; two faults found by the browser tests | the author's laptop; then a real browser here | 2026-11-30 | LangSmith traces; the 65 browser tests; Factory Week, three rounds | traces arrive, tagged without the person's name; 63 of 65, then both faults fixed; 51 of 51 | done; the team's traces not yet looked at |
 | B1 | Real-browser check of the app | front-end | 14:03 to 14:21 | 1 | found the sign-in crash | fixed |
 | B2 | Browser journeys (scripted, no AI) | front-end | 14:21 to 14:51, extended later | 19 journeys | 17 of 17 on Windows (then 19 of 19 on my side) | done |
 | B3 | Browser bot engine (scripted stand-in) | front-end | 14:51 to 15:17 | 44 + 8 tests | all pass | done |
@@ -189,6 +190,7 @@ The times are read from the files themselves. Figure 1 draws the same table.
 | 2026-11-30 | 13:57:12 | `radar_ci` | The automatic test run on every push, three findings of the pinned code checker fixed, and the guest entry of the package before (the time is when this row was written; the zip was built a few minutes later) |
 | 2026-11-30 | 14:32:56 | `radar_agent_skills` | Three reusable skills for a coding agent, a pointer file and one prepared task with an empty record; it also holds the guest entry and the automatic test run (the time is when this row was written; the zip was built a few minutes later) |
 | 2026-11-30 | 14:49:37 | `radar_real_runs` | The author's two runs with the real model recorded (tool selection 45 of 47; the model comparison); it also holds the guest entry, the automatic test run and the skills for a coding agent (the time is when this row was written; the zip was built a few minutes later) |
+| 2026-11-30 | 17:46:57 | `radar_browser_fixes` | Tracing recorded as seen working; two browser tests no longer collide with the others; the Factory Week simulation reads the redesigned briefing again (the time is when this row was written; the zip was built a few minutes later) |
 
 ### 2.3 Your commits, to fill in the exact times
 
@@ -862,7 +864,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 | A35-3 | **The tests had no protection against tracing:** with `LANGSMITH_TRACING=true` in `.env`, one run of the suite would have sent thousands of scripted runs to the tracing service. Found while setting tracing up, before it happened; every test now switches tracing off, and a test checks that. | my mistake | fixed |
 | A35-4 | **People are told when their questions are recorded:** the sidebar shows "Tracing on: questions are recorded", the Admin page names the project, and `.env.example` says what leaves the computer (questions, tool results, the instructions with the display name), how to use the EU endpoint and how to keep the texts out. | design | implemented |
 | A35-5 | **With tracing on, questions and tool results leave the computer** for a service outside it. Fine for the made-up practice data; a decision for real data. | limitation | recorded |
-| A35-6 | **No trace was sent to LangSmith from my sandbox** (no key, no network to it). Whether the traces arrive, and how the team's specialists appear inside one trace, has not been seen. | limitation | **open**: your check |
+| A35-6 | **How the team's specialists appear in LangSmith has not been looked at.** Whether traces arrive at all was open until 2026-11-30: the author then saw the single assistant's traces arrive (A48). From the code, each specialist is a separate trace with its own name and tags. | limitation | **open**: your check |
 
 - **Improved:** a wrong cost is gone, and a problem can be found in a trace by department, role and conversation.
 - **Learned:** a switch that was never tried is not a feature; and switching on a recording service needs a look at everything that would then be recorded, the tests included.
@@ -1068,6 +1070,24 @@ Commits you made today, in order (the hash and message are from your terminal; a
 - **Improved:** the choice of model rests on a measurement, and a fix is confirmed with a real model.
 - **Learned:** a guess about which model is faster is worth nothing next to one run of the comparison.
 - **Limits:** two models, one run each; one case passed in one run and failed in the next.
+
+### A48. Tracing seen working; two faults found by the browser tests (2026-11-30)
+
+- **Window:** the author's laptop on 2026-11-30 (LangSmith with her own key; the browser tests, 19 minutes), then my sandbox (about 17:46:57 UTC): a real browser, scripted models, no AI.
+- **What:** two things that only the author could check, and what her checks brought to light.
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| A48-1 | **Tracing seen working by the author:** two traces in LangSmith, in the project `ai-erp-manager`, each named "AI ERP Manager: one question", with its time (6.1 s and 12.5 s), tokens (4,847 and 8,988), cost and the tags `role:admin`, `department:All`, and without her name. Not yet looked at: the separate traces of the team's specialists. | result | confirmed |
+| A48-2 | **The first attempt was refused with "403 Forbidden"**, because of my instruction: I named the line for the EU address without first saying how to tell which region an account is in, and hers is in the US region. Later the traces were there but she could not see them: her browser was on another project or site. `.env.example` now says how to tell the region, what the warning means and where the traces are. **The app went on answering while the traces were refused.** | my mistake | fixed |
+| A48-3 | **The browser tests on the author's laptop: 63 of 65 passed** in 19 minutes, every journey among them. I had not run them since the guest entry changed the sign-in page; they show that nothing a browser can see was broken by it. | result | confirmed |
+| A48-4 | **Two browser tests failed in the full run and passed alone:** they start a browser of their own, and in a full run the shared browser of the journeys is already running in the same thread, where a second one is refused. Reproduced here with one journey and both tests in one run. Fixed: they run in a thread of their own. | my mistake | fixed |
+| A48-5 | **Hidden behind that failure: the Factory Week simulation could not read the briefing any more.** I made the briefing into cards on 2026-11-27; the number of orders short of material now stands above its label, and the simulation looked for it after the label. The page was right. The reading was broken for three days, and its unit test went on passing because it fed the reader the old text. Fixed: the reader knows both layouts, the unit test holds the real card text, and all three rounds were played again here: 51 of 51 tasks, no hard fail. | my mistake | fixed |
+| A48-6 | **Why nobody saw it:** the browser tests are off by default and are not part of the automatic run at GitHub, so a change to a page can break a simulation that reads it without any test failing. A rule was added to `AGENTS.md` and to the `check-change` skill: after a change to a page, run the browser tests too. The automatic run still does not include them. | limitation | recorded |
+
+- **Improved:** observability is confirmed with real traces, and the browser tests pass in a full run again.
+- **Learned:** a test that feeds a reader its own old input proves nothing about the page; and a set of tests that is off by default must be run on purpose after the change it guards.
+- **Limits:** the team's traces have not been looked at; the browser tests are still not run automatically.
 
 ---
 
@@ -1366,7 +1386,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 
 ## 6. What was improved today
 
-![Figure 4. All 313 findings in the tables of this log by kind, and what became of them: all 20 app bugs fixed, 11 items still open.](images/findings_by_kind.png)
+![Figure 4. All 319 findings in the tables of this log by kind, and what became of them: all 20 app bugs fixed, 11 items still open.](images/findings_by_kind.png)
 
 *Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The eleven open items are your check that the traces arrive in LangSmith, the draft code shown to the buyer, the Google fonts, the picture-only tables (partly fixed), the runners that do not yet save their runs, the Planning desk that recomputes everything on every click, the logistics and plant rules that are not yet stored with the other alerts, your look at the factory look on your own laptop, the real run of the rated questions, the first run of the automatic tests at GitHub, and the task prepared for a coding agent.*
 

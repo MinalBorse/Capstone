@@ -18,8 +18,10 @@ pytest.importorskip("playwright.sync_api", reason="uv add --dev playwright")
 )
 def test_five_scripted_bots_play_the_first_round_and_every_task_is_done_without_a_hard_fail():
     from evaluation import run_factory_week as fw
+    from evaluation.bot_box import in_own_thread
 
-    results, _ = fw.play([0])
+    # The game starts a browser of its own, so it runs in a thread of its own (see evaluation/bot_box.py).
+    results, _ = in_own_thread(lambda: fw.play([0]))
     failed = [(x["role"], x["task"], x["note"][:120]) for x in results if not x["done"]]
     assert [x for x in results if x["hard_fail"]] == [] and failed == [], failed
     assert len(results) == 17

@@ -285,3 +285,17 @@ def sign_in_as(page, url: str, user: str) -> None:
     page.get_by_label("Password", exact=True).fill(USERS[user][0])
     page.get_by_role("button", name="Sign in").click()
     expect(page.get_by_role("link", name="Alerts", exact=True)).to_be_visible(timeout=90000)
+
+
+def in_own_thread(work):
+    """Run work() in a thread of its own and give back its result (an error in it is raised here).
+
+    WHY: the browser journeys share one browser that is started once for the whole test run, and it keeps
+    an event loop running in the main thread. A test that starts a browser of its OWN in that thread is
+    refused ("Playwright Sync API inside the asyncio loop"). In a thread of its own it has no such loop.
+    Found on the author's laptop on 2026-11-30: two tests passed alone and failed in a full run.
+    """
+    from concurrent.futures import ThreadPoolExecutor
+
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        return pool.submit(work).result()

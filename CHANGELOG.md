@@ -6,6 +6,18 @@ working MVP and was extended one step at a time.
 Format: newest version first. Each version lists what was **added**,
 **changed** or **fixed**, and why.
 
+## Tracing seen working; two faults found by the browser tests (2026-11-30)
+
+**Tracing confirmed by the author.** With tracing switched on, each question is one entry in LangSmith, named "AI ERP Manager: one question", with its time, tokens, cost and the tags of role and department, and without the person's name. The first attempt was refused ("403 Forbidden"): the settings named the EU address and the account is in the US region. The app went on answering. `.env.example` now says how to tell the region and what that warning means.
+
+**The browser tests were run on the author's laptop: 63 of 65 passed**, every journey among them, so the guest entry broke nothing a browser can see.
+
+**Fixed: two tests collided with the others.** They start a browser of their own, which is refused in a full run where the shared browser is already running. Each passed alone. They now run in a thread of their own.
+
+**Fixed: the Factory Week simulation could not read the briefing any more.** Since the briefing became cards on 2026-11-27, the number of orders short of material stands above its label; the simulation looked for it after the label. The page was right; the reading was not, and its unit test fed it the old text. Nobody saw it, because the browser tests are off by default. All three rounds were played again here: 51 of 51 tasks.
+
+**A rule added** to `AGENTS.md` and to the `check-change` skill: after a change to a page, run the browser tests too.
+
 ## Two runs with the real model: tool selection and the model comparison (2026-11-30)
 
 **Tool selection: 45 of 47** (44 of 46 before), with no forbidden call and no crash. The crash of the first run is fixed and now confirmed with a real model, and the case for the new tool passes. Both failures are scrap questions where the model chose the quality view; they are left as failures, with the reason written down.

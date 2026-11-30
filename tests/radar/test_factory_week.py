@@ -61,6 +61,14 @@ def test_the_orders_short_of_material_are_read_from_the_briefing_line():
     )
     assert fw.short_orders("- Production orders short of material: 1. 1 short and 4 on watch") == 1
     assert fw.short_orders("- Batches that look bad: 0.") is None
+    # THE CARD OF THE BRIEFING, as the real page has shown it since 2026-11-27: the number stands on the line ABOVE its label.
+    # The reader knew only the plain line above, and this test fed it only that, so both went on passing while the real page had changed.
+    card = "Nothing to do\n0\nchecked, and clear\n\nAct today\n1\nProduction orders short of material\nACT TODAY\n1 short and 0 on watch, of 30 orders starting in the next 7 days"
+    assert fw.short_orders(card) == 1
+    assert (
+        fw.short_orders(card.replace("Act today\n1\nProduction", "Nothing to do\n0\nProduction"))
+        == 0
+    )
 
 
 def test_check_is_a_plain_failure_and_forbid_is_a_hard_failure():

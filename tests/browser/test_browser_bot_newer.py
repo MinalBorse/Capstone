@@ -21,7 +21,7 @@ def test_scripted_perfect_bots_can_do_the_four_jobs_on_the_newer_pages_and_the_j
     from playwright.sync_api import sync_playwright
 
     from evaluation import run_browser_bot_newer as rb
-    from evaluation.bot_box import open_box
+    from evaluation.bot_box import in_own_thread, open_box
     from evaluation.bot_tasks_newer import TASKS, newer_truth, perfect_replies
     from evaluation.fake_models import ScriptedModel
 
@@ -31,9 +31,15 @@ def test_scripted_perfect_bots_can_do_the_four_jobs_on_the_newer_pages_and_the_j
     def make_model(task_id):
         return ScriptedModel(replies=[AIMessage(content=text) for text in replies[task_id]])
 
-    with open_box(today=rb.MARKS["today"]) as box, sync_playwright() as pw:
-        browser = pw.chromium.launch()
-        results, _ = rb.run_all(box, browser, list(TASKS), 1, make_model, truth=truth)
-        browser.close()
+    def play():
+        with open_box(today=rb.MARKS["today"]) as box, sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            results, _ = rb.run_all(box, browser, list(TASKS), 1, make_model, truth=truth)
+            browser.close()
+        return results
+
+    # This test starts a browser of its own, so it runs in a thread of its own: in a full run the shared
+    # browser of the journeys is already running in the main thread, and a second one is refused there.
+    results = in_own_thread(play)
     assert [(r["task"], r["problems"]) for r in results if not r["ok"]] == []
     assert len(results) == 4

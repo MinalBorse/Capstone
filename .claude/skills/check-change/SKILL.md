@@ -14,6 +14,8 @@ Run these in the project folder, in this order. Stop at the first one that fails
 4. If a page changed (anything in `views/`, `app/ui/` or `streamlit_app.py`): look at the real page.
    Start a throwaway copy of the app with `evaluation/bot_box.py`, open the page, take a screenshot and read it.
    Every first version of a layout in this project had a fault that no test showed.
+   Then run the browser tests, which are off by default: set `RADAR_BROWSER_TESTS` to `1`, then `uv run pytest tests/browser`.
+   The simulations read the real pages; a redesign once broke one of them unnoticed.
 
 Then report, in plain words:
 

@@ -68,7 +68,8 @@ Three procedures that are used again and again are kept as skills in [`.claude/s
 2. **The whole suite passes**, not only the tests near your change: a documentation test once failed unnoticed after a targeted run.
 3. **For a change to a page, look at the real page in a browser** (`evaluation/bot_box.py` starts a throwaway copy). Every first version of a layout in this project had a fault that only a screenshot showed.
 4. Apply a multi-file change **all or nothing**: check every anchor before writing any file.
-5. Say plainly what was checked and what was not.
+5. If a page changed, **run the browser tests too**: `$env:RADAR_BROWSER_TESTS = "1"`, then `uv run pytest tests/browser`. They are off by default and not part of the automatic run, and the simulations read the real pages: a redesign of the briefing once broke a simulation's reading, and nobody saw it for three days.
+6. Say plainly what was checked and what was not.
 
 GitHub runs checks 1 and 2, and the personal-path check, again on every push ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)). That is a second net, not a replacement: run them yourself first, and look at the page yourself, which no automatic run does.
 

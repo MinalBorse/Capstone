@@ -129,9 +129,17 @@ def bad_batches(text: str) -> int:
 
 
 def short_orders(text: str) -> int | None:
-    """The 'orders short of material' number of a briefing, or None when the line is missing."""
-    found = re.search(r"short of material\D{0,6}(\d+)", text)
-    return int(found.group(1)) if found else None
+    """The 'orders short of material' number of a briefing, or None when the line is missing.
+
+    The briefing has had two layouts. As plain lines, the number follows its label ("... short of material: 1").
+    Since 2026-11-27 it is a card, and the number stands on the line ABOVE its label. The reader knew only the first,
+    so after the redesign it found nothing; nobody saw it until the browser tests were run again on 2026-11-30.
+    """
+    for pattern in (r"short of material\D{0,6}(\d+)", r"(\d+)\s*\n\s*Production orders short of material"):
+        found = re.search(pattern, text)
+        if found:
+            return int(found.group(1))
+    return None
 
 
 def check(condition: bool, text: str) -> None:
