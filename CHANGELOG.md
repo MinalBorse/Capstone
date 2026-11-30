@@ -16,6 +16,8 @@ Format: newest version first. Each version lists what was **added**,
 
 **Fixed: the Factory Week simulation could not read the briefing any more.** Since the briefing became cards on 2026-11-27, the number of orders short of material stands above its label; the simulation looked for it after the label. The page was right; the reading was not, and its unit test fed it the old text. Nobody saw it, because the browser tests are off by default. All three rounds were played again here: 51 of 51 tasks.
 
+**Confirmed on the author's laptop after the fix.** The whole suite with all 65 browser tests switched on: 1,916 passed, 3 skipped, none failed. The combination that had failed: 3 passed.
+
 **A rule added** to `AGENTS.md` and to the `check-change` skill: after a change to a page, run the browser tests too.
 
 ## Two runs with the real model: tool selection and the model comparison (2026-11-30)

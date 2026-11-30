@@ -1592,6 +1592,14 @@ So the app's model stays: it is cheaper by a factor of about 39, and faster. **A
 
 **Limits.** Two models, one run each. One basic case passed in one run and failed in the next, so a single run is partly noise.
 
+## 12an. The whole suite, browser tests included, on the author's laptop (2026-11-30)
+
+The browser tests are off by default. On 2026-11-30 the author switched them on and ran them: **63 of 65 passed**. The two failures were faults of the tests (they started a browser of their own while the shared one was running), and behind one of them a second fault was hidden: the Factory Week simulation could not read the daily briefing since it had been redesigned into cards (section A48 of the testing log).
+
+**After the fix she ran the whole suite with the browser tests still switched on: 1,916 passed, 3 skipped, none failed**, in 36 minutes. The three skipped are the two slow replays and the figure test, which needs a drawing library. So every one of the 65 browser tests passed in the same run as the other 1,851. The combination that had failed (one test with the shared browser, then the two with their own) also passed on its own: 3 passed.
+
+**What this does not change.** The browser tests are still off by default and still not part of the automatic run at GitHub. After a change to a page they have to be run on purpose.
+
 ## 13. Course concept map
 
 > Items that point to InsightHub or the Sprint 3 project were demonstrated there. The sales assistant has been removed from this app, so those items are **not demonstrated here**.

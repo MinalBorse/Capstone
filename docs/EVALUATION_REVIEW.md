@@ -113,6 +113,8 @@ Past alerts were embedded and stored in ChromaDB, and the mark was written first
 
 Still run only with stand-ins: the runner that asks again the questions people rated, and the 47th tool-selection case for the new tool.
 
+**The whole suite, browser tests included, on my laptop (2026-11-30).** After two browser tests that collided with the others were fixed, I ran everything in one go: 1,916 passed, 3 skipped, none failed. That run includes all 65 browser tests, which use the real app in a real browser. The first run that day had 63 of 65: the two failures were faults of the tests, and one of them had hidden that a simulation could no longer read a page I had redesigned.
+
 ### Not done
 
 The model-settings experiment is built and not run. The model shortlist was run on 2026-11-30: two models, both good enough by the rule written first, and the app's own model the cheapest by far. The first browser-bot suite has been played by one model only. The 30 attacks were also aimed at the team. In the worst case (obedient stand-in models) nothing gets through the team that the single assistant stops, and five held-out attacks get through both. With the real model playing every role, 0 of 28 succeeded: it refused those five itself. RAGAs is not used, because the app's retrieval is a small keyword search. The five-person user test has not been held.
