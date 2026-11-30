@@ -1,15 +1,10 @@
 # AI ERP Manager: a risk radar for an e-bike component maker
 
-> **Showcase:** planned for after the review. The link will be added here.
-> **All data in this project is made up.** Nothing here is connected to SAP, Google or any live system.
-> **One name.** The app is called **AI ERP Manager** on every screen. In the code its folder is `radar/`, and older notes call its monitoring part "the radar" or "Risk Radar"; "InsightHub" was the name of the Sprint 3 project it grew from.
-> **Built on** the Sprint 3 project (a separate repository, then called InsightHub). The sales assistant of that project is not part of this app.
-
 ## In one paragraph
 
 In a factory, supply problems are usually noticed too late: a vendor slows down or a stock level is set wrong, and the warning signs sit in the data for weeks, spread across purchasing, logistics and production. AI ERP Manager **watches the factory data every day, raises an alert when something looks wrong, finds the likely cause, and drafts the next step, but a person approves everything before it is sent or saved.** The detection and the cause finding are plain code, so they are repeatable and testable; an AI assistant answers questions in plain words and shows every step behind its answer. It is a capstone for the Turing College AI Engineering course, closest to **Case 2 (an AI agent for task automation)** with parts of **Case 5 (an agent harness)**.
 
-**Find it fast:** the project in six points: [1 the problem](#1-the-problem) · [2 the solution](#2-the-solution) · [3 the data](#3-the-data) · [4 evaluation](#4-evaluation) · [5 challenges](#5-challenges) · [6 what is next](#6-what-is-next). Against the brief: [the criteria](#the-capstone-criteria-where-each-one-is-met) · [the six review topics](#the-six-review-topics) · [skills from the course](#skills-from-the-course-sprint-by-sprint). Use it: [quick start](#quick-start-windows-powershell-in-the-project-folder) · [what I learned](#what-i-learned) · [limitations](#limitations) · [read more](#read-more).
+**Find it fast:** the project in six points: [1 the problem](#1-the-problem) · [2 the solution](#2-the-solution) · [3 the data](#3-the-data) · [4 evaluation](#4-evaluation) · [5 challenges](#5-challenges) · [6 what is next](#6-what-is-next). Against the brief: [the criteria](#the-capstone-criteria-where-each-one-is-met) · [the six review topics](#the-six-review-topics) · [skills from the course](#skills-from-the-course-sprint-by-sprint). Use it: [quick start](#quick-start-windows-powershell-in-the-project-folder) · [what I learned](#what-i-learned) · [limitations](#limitations) · [read more](#read-more) · [notes](#notes).
 
 ---
 
@@ -409,3 +404,10 @@ The full history is in [CHANGELOG.md](CHANGELOG.md).
 | [docs/USER_TEST.md](docs/USER_TEST.md) | The five-person test: tasks, pass marks, how to report |
 | [docs/CHANGES_FROM_SPRINT3.md](docs/CHANGES_FROM_SPRINT3.md) | Exactly what changed compared with the Sprint 3 project |
 | [docs/archive/README_sprint3.md](docs/archive/README_sprint3.md) | The README of the Sprint 3 project (archive) |
+
+## Notes
+
+- **Showcase:** planned for after the review. The link will be added here.
+- **All data in this project is made up.** Nothing here is connected to SAP, Google or any live system.
+- **One name.** The app is called **AI ERP Manager** on every screen. In the code its folder is `radar/`, and older notes call its monitoring part "the radar" or "Risk Radar"; "InsightHub" was the name of the Sprint 3 project it grew from.
+- **Built on** the Sprint 3 project (a separate repository, then called InsightHub). The sales assistant of that project is not part of this app.

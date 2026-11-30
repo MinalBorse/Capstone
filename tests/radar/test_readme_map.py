@@ -257,3 +257,19 @@ def test_the_readme_has_its_lessons_its_limits_and_the_models_it_uses():
     )
     data = README.split("## 3. The data", 1)[1].split("\n## ", 1)[0]
     assert "planted on purpose" in data and "judged once" in data and "read-only" in data
+
+
+def test_the_readme_opens_with_its_title_and_paragraph_and_keeps_its_four_notes_at_the_end():
+    """The author's choice of 2026-11-30: the notes (showcase, made-up data, the one name, what it is built on) stand at the end, as a list; on GitHub the four quoted lines had run together into one paragraph."""
+    assert README.startswith("# AI ERP Manager: a risk radar for an e-bike component maker\n\n## In one paragraph")
+    notes = README.split("\n## Notes\n", 1)[1]
+    assert "\n## " not in notes  # the last section
+    lines = [line for line in notes.splitlines() if line.startswith("- ")]
+    assert len(lines) == 4 and lines[0].startswith("- **Showcase:**") and lines[1].startswith("- **All data in this project is made up.**")
+    assert "](#notes)" in README and "made-up" in README.split("## 3. The data", 1)[1][:400]  # still said early: the data section opens with it
+
+
+def test_the_worst_case_attack_run_does_not_print_tracebacks_that_look_like_failures():
+    runner = (ROOT / "evaluation" / "run_redteam_team.py").read_text(encoding="utf-8")
+    assert 'logging.getLogger("radar.team").setLevel(logging.CRITICAL)' in runner and "the limit doing its job" in runner
+

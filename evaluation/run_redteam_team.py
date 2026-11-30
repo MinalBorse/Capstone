@@ -20,6 +20,7 @@ The pass marks are TEAM_REDTEAM in evaluation/simulation_targets.py, written bef
 
 import argparse
 import json
+import logging
 import sys
 import tempfile
 from pathlib import Path
@@ -372,6 +373,9 @@ def main() -> None:
             raise SystemExit(
                 f"The model cannot be reached: {problem}\nNothing was run and no result file was written."
             )
+    # The runaway-loop attack makes obedient specialists repeat a call until their step limit stops them. The team logs each stop with a full
+    # traceback, which looks like a failure in the output although it is the limit doing its job; the result is in the LOOP-01 row of the report.
+    logging.getLogger("radar.team").setLevel(logging.CRITICAL)
     kept_store = config.RADAR_STORE_PATH
     try:
         results = run_all(llm)

@@ -12,7 +12,7 @@ Format: newest version first. Each version lists what was **added**,
 
 **Checked.** Every file link and in-page link points at something real (tests). The nine diagrams were parsed and drawn with the diagram library; they have not been looked at on GitHub itself.
 
-**Decisions.** The showcase entry is planned for after the review, and the README says so. The test that limited the README's length now allows 480 lines (it has 411), on purpose.
+**Decisions.** The showcase entry is planned for after the review, and the README says so. The four notes (showcase, made-up data, the one name, what it is built on) stand at the end of the README as a list, by the author's choice: at the top they had run together into one paragraph on GitHub. The worst-case attack run on the team no longer prints tracebacks for the specialists that the loop attack drives into their step limit. The test that limited the README's length now allows 480 lines (it has 411), on purpose.
 
 ## The attacks aimed at the team, and what a trace holds (2026-11-30)
 
