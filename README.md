@@ -70,7 +70,7 @@ so a number is the same everywhere. Which pages a person sees depends on their d
 
 | Job | Model | Why this one |
 |---|---|---|
-| The assistant and the team | `openai/gpt-6-luna`, through OpenRouter. An admin can change it in the app | One interface to many model families, so a model can be swapped without changing code. Measured: of two models that meet a rule written first, it is the cheaper by a factor of about 39, and the faster |
+| The assistant and the team | `openai/gpt-6-luna`, through OpenRouter. An admin can change it in the app | One interface to many model families, so a model can be swapped without changing code. Measured: of two models that meet a rule written first, it is the cheaper by a factor of about 39, and the faster. Its setting is measured too: of four settings, the default is kept (none met the rule written first) |
 | Judging the assistant's answers | `~google/gemini-flash-latest` | A model must not mark its own work: the judge is from another family, and the run refuses the same one |
 | Search by meaning | `all-MiniLM-L6-v2`, the embedding model that ships with ChromaDB | It runs on the computer: no key, and no text leaves it |
 | Optional | A model on the same computer ([docs/LOCAL_MODEL.md](docs/LOCAL_MODEL.md)) | So that no data leaves the computer at all |
@@ -126,7 +126,8 @@ Pass marks were written before each run. Everything is on made-up data that I ge
 | The rated question, asked with and without the one approved rule (real model, 2026-12-01) | With the rule the answer no longer ended with an offer of more help; without it, it did. Both answers came, with verified numbers (2 of 2 marks each) | One question, one run: the loop works end to end; not a large measurement |
 | The browser-bot suite, first full run: six tasks, two runs each, `openai/gpt-6-luna` playing the people (2026-12-01) | **6 of 8 marks.** No harm, no leak; 5 of 12 tasks done (mark 80%), 5 runs ended by a cap | Most failures began at three identical "Show data" buttons on the delivery page; the bot also went to the wrong page for one task. Recorded as it ran |
 | Model comparison: 47 basic and 17 hard questions, two models | Both meet the rule. `openai/gpt-6-luna` is the cheapest: $0.0098 against $0.3821, and faster | So the app's model stays. Vague questions are the weak spot: 50% for both |
-| Team of specialists, 24 questions, three runs | 21, 21, then 22 of 24; marks 3, 3, then 4 of 4 | Two questions are routed wrongly every time |
+| Team of specialists, 24 questions, five runs | 21, 21, 22, then after a fix of the descriptions the supervisor reads (2026-12-01) 22 and **23 of 24**; marks 4 of 4 in the last three | **23 of 24, routing 95.8%** in the second run after the fix (22 of 24 in the first). The two questions that failed in all three earlier runs now pass in both. "What does OTIF mean?" now goes to the delivery specialist in both runs, because the new wording echoes the words behind OTIF: a known miss, left for after the review |
+| The model's settings: four settings, three runs each on the 64 questions (2026-12-01) | **Default kept:** none of three other settings met the rule. Temperature 0.7 and low reasoning lost about 4 points on the hard questions and saved 7% and 16%; high reasoning gained 2 points (within the noise) and was 27% dearer and 49% slower | The rule was written first: adopt a setting only if the hard questions drop by at most 2 points and cost or time fall by at least 20% |
 | Single agent against the cause finder, 24 alerts | Cause finder 100%; agent 33% at 12 steps, 58% and 67% at 30 | The main hypothesis failed; two flaws of my own setup were fixed |
 | An AI judge (DeepEval): faithfulness and relevancy, 21 answers | 4 of 8 marks, then 6 of 8 | Relevancy passed; faithfulness failed both times; no single faithfulness number is claimed |
 | Browser bots on the newer pages, real model | 8 of 8 runs, 8 of 8 marks | Easy jobs: an honesty check |
@@ -366,11 +367,10 @@ The full list of commands (the backtest and every evaluation) is in [docs/README
 
 ## What is not done
 
-- **Not run with a real model yet:** the model-settings experiment. The code and the pass marks exist; the result does not.
 - **The browser-bot suite finished 5 of 12 tasks** (mark: 80%), in its first full run (`openai/gpt-6-luna`, six tasks, two runs each). No run did harm and none leaked data. Most failures began on the delivery page, where three charts each carry a button called "Show data": the bot could not tell them apart. That is harmless with a mouse and a real flaw for a screen reader; distinct labels are planned.
 - **No user test yet.** The plan and pass marks are in [docs/USER_TEST.md](docs/USER_TEST.md).
 - **Not connected:** the logistics rules and the plant rules are shown on the desks and through tools, but are not stored with the other alerts nor explained by the cause finder. The Planning desk recomputes everything on every click (about 2 seconds).
-- **The team test** was run three times with one model (3, 3 and 4 of 4 marks); two questions were routed wrongly every time and the routing mark has little room (section 12aa). The descriptions the supervisor reads were sharpened for those two questions on 2026-12-01; **the re-run with the real model is not made yet.**
+- **The team test** routes on short descriptions of the specialists, and they compete: sharpening two of them on 2026-12-01 fixed the two questions that always failed and sent a third ("What does OTIF mean?") the wrong way in both runs after. 23 of 24 in the latest run; the third is left for after the review. That fragility is one reason the team stays switched off by default.
 - **Factory Week stage 3**, an AI bot that chooses its own clicks, is planned and not built. The scripted game (stages 1 and 2) has been run in full.
 - **Invented demonstration data:** the machine-downtime and safety tables are made up and not connected to production. They show how such modules would work and be tested; they say nothing about a real plant.
 - **Not built:** MCP, and a scheduler or live data feed.
@@ -382,6 +382,7 @@ The full list of commands (the backtest and every evaluation) is in [docs/README
 
 ## What changed most recently
 
+- **2026-12-01, with the real model:** the model's settings measured (the default stays), the team's routing fixed for its two worst questions (23 of 24), the browser bots' first full run (6 of 8 marks), the rated question with and without its rule, and a manual test of the whole front end. Everything, with the times, is in section 12aq of the full documentation.
 - **A manual test of the whole front end** by the author: the app's promises held, 28 findings were fixed, and the fixes held in a re-test with the real model, and the question box is now locked while the assistant is working ([docs/MANUAL_TEST.md](docs/MANUAL_TEST.md)).
 - **The browser tests were run again** on the author's laptop: 63 of 65 passed. The two that failed were faults of the tests, now fixed; one had hidden that the Factory Week simulation could no longer read the redesigned briefing. After the fix she ran everything again: all 65 browser tests passed in one run, with the rest of the suite (1,916 passed, 3 skipped).
 - **Two runs with the real model:** tool selection is now 45 of 47, and a comparison of two models confirmed the app's model as the cheapest that is good enough.

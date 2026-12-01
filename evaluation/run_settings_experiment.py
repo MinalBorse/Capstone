@@ -107,6 +107,11 @@ def decide(rows: list[dict], targets: dict = SETTINGS) -> dict:
             )
         if best is None:
             reasons.append("cost and time unknown")
+        elif best < 0:
+            # A negative saving is a cost: the first real run printed "saves only -27%" (2026-12-01).
+            reasons.append(
+                f"saves nothing: {-best:.0%} dearer or slower at best (needs a saving of {targets['min_saving']:.0%})"
+            )
         elif best < targets["min_saving"]:
             reasons.append(f"saves only {best:.0%} (needs {targets['min_saving']:.0%})")
         verdicts.append(

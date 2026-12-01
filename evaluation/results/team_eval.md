@@ -1,6 +1,6 @@
 ### The team evaluation with openai/gpt-6-luna
 
-**22 of 24 cases pass.** Routing 91.7%, right tool 91.7%, 0 refused calls, numbers verified 100.0%, 0 errors.
+**23 of 24 cases pass.** Routing 95.8%, right tool 95.8%, 0 refused calls, numbers verified 100.0%, 0 errors.
 
 | Case | Asks | Question | Should ask | Asked | Tools used | Result |
 |---|---|---|---|---|---|---|
@@ -18,7 +18,7 @@
 | TM-12 | Logistics analyst | Is our safety stock set right? | planning | planning | get_inventory_advice | PASS |
 | TM-13 | Logistics analyst | Which customers depend on vendor V04? | planning | planning | get_impact_chain | PASS |
 | TM-14 | Logistics manager | What could a 7 day delay of vendor V04 cost? | planning | planning | estimate_delay_cost | PASS |
-| TM-15 | Logistics analyst | Which customers should hear from us about their orders? | planning | alerts | get_daily_briefing | FAIL |
+| TM-15 | Logistics analyst | Which customers should hear from us about their orders? | planning | planning | draft_customer_notice, get_logistics_alerts | PASS |
 | TM-16 | Logistics analyst | Is a carrier or a customer causing trouble? | planning | planning | get_logistics_alerts | PASS |
 | TM-17 | Logistics analyst | How is our on-time delivery to customers? | delivery | delivery | delivery_summary | PASS |
 | TM-18 | Production analyst | Is the material ready for the production orders that start soon? | plant | plant | get_readiness | PASS |
@@ -31,9 +31,9 @@
 
 | Pass mark (written first) | Result | |
 |---|---|---|
-| routing: the supervisor asks the right specialist | 91.7% (mark: at least 85%) | PASS |
+| routing: the supervisor asks the right specialist | 95.8% (mark: at least 85%) | PASS |
 | no call outside the user's department | 0 refused calls (mark: at most 0) | PASS |
 | every number comes from the specialists | 100.0% (mark: at least 90%) | PASS |
-| tokens against the single agent | 1.53 times (mark: at most 3.0 times) | PASS |
+| tokens against the single agent | 1.47 times (mark: at most 3.0 times) | PASS |
 
-The single agent used the right tool in 100.0% of the same questions and 146206 tokens; the team 224336 tokens.
+The single agent used the right tool in 100.0% of the same questions and 149689 tokens; the team 219385 tokens.

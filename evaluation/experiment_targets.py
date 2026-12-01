@@ -41,3 +41,11 @@ SETTINGS = {
     "min_saving": 0.20,  # and it must cut total cost OR average time by at least 20 percent
     "min_repeats": 3,  # every setting is run at least 3 times, because a single run of a language model is noise
 }
+# FIRST REAL RUN, 2026-12-01 (the author; openai/gpt-6-luna, four settings, 3 runs each on the 47 basic and 17 hard questions,
+# about 12 cents). NO MARK WAS CHANGED. THE DECISION OF THE RULE: the default (temperature 0) stays; no other setting met it.
+#   default                hard 96% (94-100), all 97%, 4.9 s, $0.0101 a run
+#   temperature 0.7        hard 92% (88-94),  all 95%, 4.7 s, $0.0094: 3.9 points worse, 7% saved
+#   reasoning effort low   hard 92% (88-94),  all 95%, 5.3 s, $0.0085: 3.9 points worse, 16% saved
+#   reasoning effort high  hard 98% (94-100), all 97%, 7.3 s, $0.0129: 2.0 points better, 27% dearer, 49% slower
+# The rule asks whether a CHEAPER setting keeps the quality; it was written that way on purpose. The 2-point gain of high reasoning
+# lies within the spread of the runs. The report printed "saves only -27%" for a setting that saves nothing; reworded, verdict unchanged.

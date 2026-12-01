@@ -1,6 +1,6 @@
 # Simulation and testing log
 
-**AI ERP Manager, a risk radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-12-01 at 15:24 UTC with the author's four Windows chaos runs (section 5, C3 to C6), the cause finder improvement (section 3, A6), a flaky test of mine (C7), the repository secret check and the history clean-up (section 5b, D1 and D2), the run-out projection, the impact chain and batches A to E, Factory Week, the first real run of the team and the real-model run of all tool-selection cases and the second and third real runs of the team the browser bots on the newer pages and the first look at agent against graph (section 3, A7 to A28), the saving of every run (D3), four figures and the exact times of every package.**
+**AI ERP Manager, a risk radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-12-01 at 17:18 UTC with the author's four Windows chaos runs (section 5, C3 to C6), the cause finder improvement (section 3, A6), a flaky test of mine (C7), the repository secret check and the history clean-up (section 5b, D1 and D2), the run-out projection, the impact chain and batches A to E, Factory Week, the first real run of the team and the real-model run of all tool-selection cases and the second and third real runs of the team the browser bots on the newer pages and the first look at agent against graph (section 3, A7 to A28), the saving of every run (D3), four figures and the exact times of every package.**
 This is the complete record of every AI simulation, the front-end simulation (browser journeys and browser bots) and the chaos bots: what each one is, what it found, what was improved, what was learned and what it cannot tell you.
 
 ---
@@ -87,6 +87,7 @@ So every finding below carries a **window**: "after package X, fixed in package 
 | A53 | The re-test with the real model | the real app on the author's laptop; then scripted models | 2026-12-01 | the lock, the dry-run wording, the planner's e-mail, the team's tokens | every fix held; two small slips found and fixed | done |
 | A54 | One decision only, and what LangSmith showed | the real app and LangSmith on the author's laptop; then scripted models | 2026-12-01 | the approval box, two clicks; the team's traces | a second decision reached the app (fixed); the team's tokens confirmed by LangSmith | done |
 | A55 | The rated question measured, the bots' first full run, the team's routing | the author's laptop with the real model; then scripted models | 2026-12-01 | one rated question with and without the rule; six bot tasks, two runs each; the team's descriptions | the rule measured; 6 of 8 bot marks; the routing fixed, not yet re-run | the team's re-run is open |
+| A56 | The model's settings, and the team test after the routing fix | the author's laptop with the real model | 2026-12-01 | 4 settings x 3 runs x 64 questions; the team's 24 questions twice | the default stays; 22 then 23 of 24 | TM-09 left for after the review |
 | B1 | Real-browser check of the app | front-end | 14:03 to 14:21 | 1 | found the sign-in crash | fixed |
 | B2 | Browser journeys (scripted, no AI) | front-end | 14:21 to 14:51, extended later | 19 journeys | 17 of 17 on Windows (then 19 of 19 on my side) | done |
 | B3 | Browser bot engine (scripted stand-in) | front-end | 14:51 to 15:17 | 44 + 8 tests | all pass | done |
@@ -207,6 +208,7 @@ The times are read from the files themselves. Figure 1 draws the same table.
 | 2026-12-01 | 14:11:00 | `radar_retest` | The re-test with the real model recorded (every fix held) and two small fixes it led to (the time is when this row was written; the zip was built a few minutes later) |
 | 2026-12-01 | 14:38:47 | `radar_one_decision` | One decision per action; what LangSmith showed recorded (the time is when this row was written; the zip was built a few minutes later) |
 | 2026-12-01 | 15:24:58 | `radar_routing` | The team's routing fixed; the rated question and the bots' first full run recorded (the time is when this row was written; the zip was built a few minutes later) |
+| 2026-12-01 | 17:18:51 | `radar_day_record` | The model's settings and the two team runs recorded; the whole day in one section with two diagrams (the time is when this row was written; the zip was built a few minutes later) |
 
 ### 2.3 Your commits, to fill in the exact times
 
@@ -1232,12 +1234,30 @@ Commits you made today, in order (the hash and message are from your terminal; a
 | A55-2 | **The browser-bot suite, first full run** (six tasks, two runs each, `openai/gpt-6-luna` playing the people): **6 of 8 marks.** Passed: enough runs (12), no harm, no leak, median 5 steps, median 0 returns, 11,405 tokens a run. Failed: **5 of 12 tasks done** (mark 80%) and **5 of 12 runs ended by a cap** (mark 15%). The earlier official report was a partial run (Gemini, one task, three runs, which had failed "enough runs"). | result | recorded |
 | A55-3 | **Why the bot failed:** four of the seven failed runs began at the delivery page's "More analysis", where three charts each carry a button named "Show data". The bot clicks by name, got "matches more than one element", and looped pressing Tab until a cap ended the run. With a mouse it is harmless; for a screen reader three identical labels are a real flaw. The bot also went to the delivery page for the task of chasing the second vendor, which belongs on the Purchasing desk: that is the model as a simulated person. **Recorded as it ran, by the author's choice:** the bot is not changed to raise the score; distinct labels are planned after the review. | limitation | recorded |
 | A55-4 | **The team's routing:** TM-16 ("Is a carrier or a customer causing trouble?") went to the delivery specialist and TM-24 (a Production person's "Which vendors need attention first?") to the plant specialist, in all three runs. The supervisor sees one line per specialist, built from short phrases per tool; "on-time and in-full delivery performance" and "which production batches look bad, and from which vendor" pulled the questions the wrong way. The phrases now also say what a tool does not answer, and the supervisor is told that ranking and chasing vendors belong to Purchasing. The cases and the marks are unchanged; the free run passes 24 of 24 (it measures nothing). | app bug | fixed |
-| A55-5 | **The re-run of the team test with the real model is not made yet**, so the routing fix is not confirmed. Since 2026-12-01 the team test runs on throwaway records with the standard alerts, so the new run is not exactly the same experiment as the three on record. | limitation | **open**: your run |
+| A55-5 | **The re-run of the team test with the real model is not made yet**, so the routing fix is not confirmed. Since 2026-12-01 the team test runs on throwaway records with the standard alerts, so the new run is not exactly the same experiment as the three on record. **Run twice on 2026-12-01 (A56-3, A56-4).** | limitation | fixed |
 | A55-6 | **A line of the README was out of date:** it said the AI judge and the loop from a rating to a rule were not shown in this app. Both are. It now says what is not shown: an answer that appears word by word, and preferences beyond the answer length. | my mistake | fixed |
 
 - **Improved:** the loop from a rating to a rule is measured, the bot suite has a full run, and the supervisor reads clearer descriptions.
 - **Learned:** a simulated user tells you where a page is ambiguous; three buttons with one name stopped it every time.
 - **Limits:** one rated question; one bot model; the routing fix not yet run with the real model.
+
+### A56. The model's settings, and the team test after the routing fix (2026-12-01)
+
+- **Window:** the author's laptop on 2026-12-01, afternoon (UTC), the real model; then my sandbox (about 17:18:51 UTC).
+- **What:** the last experiment that had never run with a real model, and two runs of the team test after the routing fix.
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| A56-1 | **The model's settings, first real run** (four settings, 3 runs each on the 47 basic and 17 hard questions, `openai/gpt-6-luna`, about 12 cents). Hard questions: default 96%, temperature 0.7 92%, reasoning low 92%, reasoning high 98%. Cost a run: $0.0101, $0.0094, $0.0085, $0.0129. **No setting met the rule written first; the default stays.** The rule asks whether a cheaper setting keeps the quality; the 2-point gain of high reasoning lies within the runs' spread. Closes the open item for the settings experiment. | result | confirmed |
+| A56-2 | **The settings report said "saves only -27%"** for a setting that is 27% dearer: a negative saving read as a small one. It now says "saves nothing: 27% dearer or slower at best"; the verdict was right either way. A test pins the wording. | my mistake | fixed |
+| A56-3 | **The team test, run 1 after the routing fix** (17:01:59 UTC): 22 of 24, routing 91.7%, 4 of 4 marks. TM-16 and TM-24, which had failed in all three runs, passed. TM-15 and TM-09 failed. | result | recorded |
+| A56-4 | **The team test, run 2, unchanged** (17:14:52 UTC): **23 of 24, routing 95.8%**, 4 of 4 marks, the team 1.47 times the single agent's tokens. TM-16 and TM-24 passed again: the fix holds. TM-15 passed: its miss in run 1 was chance. **TM-09, "What does OTIF mean?", failed again**: it goes to the delivery specialist because the new delivery description names what OTIF stands for. My wording caused it. | result | confirmed |
+| A56-5 | **TM-09 is left for after the review, by the author's choice.** The fix would make the glossary's description name abbreviations such as OTIF. Not made now: the descriptions compete, and each change can move another question, as run 1 showed. | limitation | **open**: after the review |
+| A56-6 | **The whole day is summed up** in one table with the times of the runs and two diagrams (the day's flow, and the hard questions by setting) in section 12aq of the full documentation; the diagrams were checked with the Mermaid command-line tool. | result | recorded |
+
+- **Improved:** the model's setting is chosen by measurement, like the model itself; the team's worst two questions are fixed.
+- **Learned:** routing on short descriptions is fragile: words that help one question pull another.
+- **Limits:** two runs of the team after the fix; one run of each setting group's three.
 
 ---
 
@@ -1536,7 +1556,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 
 ## 6. What was improved today
 
-![Figure 4. All 369 findings in the tables of this log by kind, and what became of them: all 35 app bugs fixed, 10 items still open.](images/findings_by_kind.png)
+![Figure 4. All 375 findings in the tables of this log by kind, and what became of them: all 35 app bugs fixed, 10 items still open.](images/findings_by_kind.png)
 
 *Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The ten open items are your check that the traces arrive in LangSmith, the draft code shown to the buyer, the Google fonts, the picture-only tables (partly fixed), the runners that do not yet save their runs, the Planning desk that recomputes everything on every click, the logistics and plant rules that are not yet stored with the other alerts, your look at the factory look on your own laptop, the real run of the rated questions, the first run of the automatic tests at GitHub, and the task prepared for a coding agent.*
 

@@ -6,6 +6,14 @@ working MVP and was extended one step at a time.
 Format: newest version first. Each version lists what was **added**,
 **changed** or **fixed**, and why.
 
+## The model's settings, and the team test after the routing fix (2026-12-01)
+
+**The model's settings, first real run.** Four settings, three runs each on 64 questions, about 12 cents. None met the rule written first, so the default stays: looser settings lost about 4 points on the hard questions without saving 20%; high reasoning gained 2 points within the noise and cost 27% more. The report said "saves only -27%" for a setting that saves nothing; it now says "saves nothing: 27% dearer or slower at best".
+
+**The team test, twice after the routing fix:** 22 of 24 at 17:01 UTC, **23 of 24 at 17:14 UTC** (routing 95.8%), 4 of 4 marks both times. The two questions that always failed now pass. "What does OTIF mean?" went to the delivery specialist both times, because the new wording names what OTIF stands for; left for after the review.
+
+**The whole day** is in one table, with two diagrams, in section 12aq of `docs/README_full.md`.
+
 ## The team's routing, and two results with the real model (2026-12-01)
 
 **The team's routing.** Two questions went to the wrong specialist in all three runs of the team test. The supervisor reads one line per specialist, built from short phrases per tool; those phrases now also say what a tool does not answer, and the supervisor is told that ranking and chasing vendors belong to Purchasing. The cases and the marks are unchanged; the re-run is the author's.

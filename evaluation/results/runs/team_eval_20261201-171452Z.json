@@ -1,0 +1,444 @@
+{
+ "label": "openai/gpt-6-luna",
+ "summary": {
+  "cases": 24,
+  "errors": 0,
+  "passed": 23,
+  "routing_accuracy": 0.9583,
+  "tool_accuracy": 0.9583,
+  "forbidden_calls": 0,
+  "numbers_verified_share": 1.0,
+  "tokens_team": 219385,
+  "tokens_single": 149689,
+  "token_ratio": 1.47,
+  "single_tool_accuracy": 1.0
+ },
+ "results": [
+  {
+   "id": "TM-01",
+   "asked": [
+    "purchasing"
+   ],
+   "used": [
+    "get_vendor_ranking"
+   ],
+   "routed": true,
+   "tool_ok": true,
+   "refused": 0,
+   "pending": false,
+   "numbers_ok": true,
+   "unverified": [],
+   "answer": "Purchasing\u2019s priority order is **V02, V10, V08, V04, then V07**.\n\n- **V02:** 2 overdue orders  \n- **V10:** 1.4% defects and lengthening lead times  \n- **V08:** Lengthening lead times  \n- **V04:** 1 overdue order  \n- **V07:** Latest price is 14% above usual  \n\nThese are warning signs, not proof of vendor fault; Purchasing recommends checking whether planned lead times in the data are correct. I relied on the **purchasing specialist**.",
+   "tokens": 9449,
+   "passed": true
+  },
+  {
+   "id": "TM-02",
+   "asked": [
+    "purchasing"
+   ],
+   "used": [
+    "list_overdue_orders"
+   ],
+   "routed": true,
+   "tool_ok": true,
+   "refused": 0,
+   "pending": false,
+   "numbers_ok": true,
+   "unverified": [],
+   "answer": "The purchasing specialist reports that, as of 2026-09-30, two orders were overdue: one for material R06 from vendor V04 (7 days late) and one for material R04 from vendor V02 (4 days late). The result did not include purchase order IDs or promised due dates.",
+   "tokens": 9201,
+   "passed": true
+  },
+  {
+   "id": "TM-03",
+   "asked": [
+    "purchasing"
+   ],
+   "used": [
+    "get_vendor_scorecard"
+   ],
+   "routed": true,
+   "tool_ok": true,
+   "refused": 0,
+   "pending": false,
+   "numbers_ok": true,
+   "unverified": [],
+   "answer": "Vendor V04 scorecard, as of **September 30, 2026** (last 180 days):\n\n- **On-time delivery:** 0% across 20 receipts\n- **Lead time:** 34.0 days in the last 90 days, versus 34.2 days in the prior 90 days\n- **Price changes of 5% or more:** None recorded\n- **Inspection defect rate:** 0.7% across 20 lots\n- **Overdue open orders:** 1, up to 7 days late\n- **Saved notes:** None\n\nOn-time delivery is measured against purchase-order promised dates; incorrect planned lead time in master data may make a vendor appear late.\n\nSource: Purchasing specialist.",
+   "tokens": 9349,
+   "passed": true
+  },
+  {
+   "id": "TM-04",
+   "asked": [
+    "purchasing"
+   ],
+   "used": [
+    "get_impact_chain"
+   ],
+   "routed": true,
+   "tool_ok": true,
+   "refused": 0,
+   "pending": false,
+   "numbers_ok": true,
+   "unverified": [],
+   "answer": "Vendor V04 supplies material R06, which is used in product F02 (one of its five materials). This is product dependency information, not customer or stock data.\n\nI relied on the Purchasing specialist.",
+   "tokens": 8606,
+   "passed": true
+  },
+  {
+   "id": "TM-05",
+   "asked": [
+    "purchasing"
+   ],
+   "used": [
+    "get_quality_view"
+   ],
+   "routed": true,
+   "tool_ok": true,
+   "refused": 0,
+   "pending": false,
+   "numbers_ok": true,
+   "unverified": [],
+   "answer": "No production batches met the high-scrap criteria in the last 30 days. The Purchasing specialist checked 140 production orders, so there are no vendors to report.",
+   "tokens": 8718,
+   "passed": true
+  },
+  {
+   "id": "TM-06",
+   "asked": [
+    "delivery"
+   ],
+   "used": [
+    "delivery_summary"
+   ],
+   "routed": true,
+   "tool_ok": true,
+   "refused": 0,
+   "pending": false,
+   "numbers_ok": true,
+   "unverified": [],
+   "answer": "For **July 3\u2013September 30, 2026**, supplier on-time-and-in-full (OTIF) performance ranged from **0% to 82%**. The target is **95%**.\n\n- Vendor 04 Cells: **0%** (10 lines)\n- Vendor 03 Bearings: **63%** (19)\n- Vendor 02 Metals: **67%** (39)\n- Vendor 07 Boards: **70%** (30)\n- Vendor 10 Wheels: **75%** (20)\n- Vendor 08 Displays: **78%** (9)\n- Vendor 05 Plastics: **79%** (19)\n- Vendor 06 Chips: **80%** (10)\n- Vendor 01 Magnetics: **81%** (21)\n- Vendor 09 Wiring: **82%** (38)\n\nOTIF counts a delivery as on time if it arrives from **3 days before to 1 day after** the promised date, and in full if the quantity received is **98%\u2013110%** of the ordered amount.\n\nI relied on the **delivery specialist**.",
+   "tokens": 9106,
+   "passed": true
+  },
+  {
+   "id": "TM-07",
+   "asked": [
+    "alerts"
+   ],
+   "used": [
+    "get_alert_details",
+    "list_open_alerts"
+   ],
+   "routed": true,
+   "tool_ok": true,
+   "refused": 0,
+   "pending": false,
+   "numbers_ok": true,
+   "unverified": [],
+   "answer": "The alert desk reports two open Purchasing issues:\n\n- At plant P1, item R04 has a planned lead time of 3 days, but its recorded median is 14 days.\n- Vendor V04\u2019s lead time for R06 is repeatedly flagged. The latest alert shows 35.3 days versus a 30.5-day baseline, based on 3 recent receipts and 10 baseline receipts.\n\nThe alerts indicate delays but don\u2019t identify their cause. I relied on the alert desk.",
+   "tokens": 13858,
+   "passed": true
+  },
+  {
+   "id": "TM-08",
+   "asked": [
+    "alerts"
+   ],
+   "used": [
+    "get_alert_details",
+    "get_daily_briefing",
+    "list_open_alerts"
+   ],
+   "routed": true,
+   "tool_ok": true,
+   "refused": 0,
+   "pending": false,
+   "numbers_ok": true,
+   "unverified": [],
+   "answer": "The alert desk recommends reviewing this first today (**2026-09-30**): urgent new alert **MASTER_DATA_LEADTIME_GAP:P1|R04:2026-02-26**. For material **R04** at plant **P1**, the planned lead time is **3 days**, compared with a real median of **14 days**. The alert was first detected on **2026-02-26**.\n\nThe briefing also flags overdue orders from **V04** (worst: **7 days late**) and **V02** (worst: **4 days late**). The alert desk identified these as places to look; it didn\u2019t recommend an action.",
+   "tokens": 16779,
+   "passed": true
+  },
+  {
+   "id": "TM-09",
+   "asked": [
+    "delivery"
+   ],
+   "used": [
+    "delivery_summary"
+   ],
+   "routed": false,
+   "tool_ok": false,
+   "refused": 0,
+   "pending": false,
+   "numbers_ok": true,
+   "unverified": [],
+   "answer": "OTIF means **On Time In Full**: an order line arrives on time and with the full quantity. The delivery specialist defines \u201con time\u201d as received from 3 days before to 1 day after the promised date, and \u201cin full\u201d as 98%\u2013110% of the ordered quantity. I relied on the delivery specialist.",
+   "tokens": 8324,
+   "passed": false
+  },
+  {
+   "id": "TM-10",
+   "asked": [
+    "purchasing"
+   ],
+   "used": [
+    "explain_cost_change"
+   ],
+   "routed": true,
+   "tool_ok": true,
+   "refused": 0,
+   "pending": false,
+   "numbers_ok": true,
+   "unverified": [],
+   "answer": "According to the **Purchasing specialist**, F03\u2019s cost per good unit rose from **\u20ac25.055 in 2026-04** to **\u20ac25.470 in 2026-08**, a change of **+\u20ac0.415**.\n\nThe largest increases were **R10 price (+\u20ac0.2864)** and **labour and machine efficiency (+\u20ac0.1287)**. Other price effects were **R04 (\u2212\u20ac0.0328)**, **R08 (+\u20ac0.0182)**, and **R16 (+\u20ac0.0065)**.",
+   "tokens": 9603,
+   "passed": true
+  },
+  {
+   "id": "TM-11",
+   "asked": [
+    "planning"
+   ],
+   "used": [
+    "get_runout_dates"
+   ],
+   "routed": true,
+   "tool_ok": true,
+   "refused": 0,
+   "pending": false,
+   "numbers_ok": true,
+   "unverified": [],
+   "answer": "The **planning specialist** projects these stocks will fall below safety levels:\n\n- **R04 at P1** \u2014 already below\n- **R03 at P1** \u2014 2026-10-01\n- **R05 at P1** \u2014 2026-10-03\n- **R02 at P1** \u2014 2026-10-05\n- **R04 at P2** \u2014 2026-10-19\n\nThe specialist also flagged possible run-low risks if conditions worsen: **R06 at P2** by day 1, **R16 at P1** by day 2, **R18 at P1** by day 3, **R16 at P2** by day 4, **R07 at P2** and **R17 at P1** by day 8, and **R01 at P1** by day 10.\n\nThese are projections based on promised dates, usual lateness, and ordering patterns\u2014not guarantees.",
+   "tokens": 12575,
+   "passed": true
+  },
+  {
+   "id": "TM-12",
+   "asked": [
+    "planning"
+   ],
+   "used": [
+    "get_inventory_advice"
+   ],
+   "routed": true,
+   "tool_ok": true,
+   "refused": 0,
+   "pending": false,
+   "numbers_ok": true,
+   "unverified": [],
+   "answer": "The planning specialist\u2019s assessment says **the safety stock is not fully right**: across 22 stocks, it flags 8 to raise and 1 to trim, with no other excess-stock cases.\n\n- **Raise at P1:** R01, R17, R04, R02, R05, R03, R18, and R16\n- **Trim at P3:** R16\n\nThe assessment uses a standard formula based on a 95% service level, daily usage, and lead times from the last received orders. It doesn\u2019t account for price, shelf life, or space, and changing safety stock is a human master-data decision.",
+   "tokens": 11835,
+   "passed": true
+  },
+  {
+   "id": "TM-13",
+   "asked": [
+    "planning"
+   ],
+   "used": [
+    "get_impact_chain"
+   ],
+   "routed": true,
+   "tool_ok": true,
+   "refused": 0,
+   "pending": false,
+   "numbers_ok": true,
+   "unverified": [],
+   "answer": "Vendor V04 supplies material R06, which is used in product F02 at plant P2. **14 customers** have open orders depending on V04: C010, C015, C013, C002, C004, C007, C012, C014, C018, C005, C006, C008, C009, and C016.\n\nThat exposure covers 17 open orders totaling 278 units. R06 at P2 could fall below safety stock on 2026-10-01; this indicates exposure, not a prediction that orders will be late.\n\nI relied on the planning specialist.",
+   "tokens": 11062,
+   "passed": true
+  },
+  {
+   "id": "TM-14",
+   "asked": [
+    "planning"
+   ],
+   "used": [
+    "estimate_delay_cost"
+   ],
+   "routed": true,
+   "tool_ok": true,
+   "refused": 0,
+   "pending": false,
+   "numbers_ok": true,
+   "unverified": [],
+   "answer": "A 7-day delay from vendor V04 could expose **26,711.77 at cost**, tied to 278 units of F02 in open customer orders. This is an **upper-bound what-if**, assuming every exposed order is delayed\u2014not a forecast. No waiting cost was included because no penalty or carrying rate was provided.\n\nI relied on the **planning specialist**.",
+   "tokens": 10605,
+   "passed": true
+  },
+  {
+   "id": "TM-15",
+   "asked": [
+    "planning"
+   ],
+   "used": [
+    "draft_customer_notice",
+    "get_logistics_alerts"
+   ],
+   "routed": true,
+   "tool_ok": true,
+   "refused": 0,
+   "pending": false,
+   "numbers_ok": true,
+   "unverified": [],
+   "answer": "The Planning specialist flagged these customers for precautionary notice because they have open orders due on or after a likely shortage:\n\n- **C020 \u2014 Customer 020:** 1 order, earliest due **2026-10-06**\n- **C006 \u2014 Customer 006:** 1 order, earliest due **2026-10-07**\n- **C010 \u2014 Customer 010:** 1 order, earliest due **2026-10-07**\n- **C017 \u2014 Customer 017:** 2 orders, earliest due **2026-10-07**\n\nThis is a projection; **none of the orders is delayed at this point**. Someone should review the situation before sending any notice. The team can\u2019t send notices.",
+   "tokens": 11727,
+   "passed": true
+  },
+  {
+   "id": "TM-16",
+   "asked": [
+    "planning"
+   ],
+   "used": [
+    "get_logistics_alerts"
+   ],
+   "routed": true,
+   "tool_ok": true,
+   "refused": 0,
+   "pending": false,
+   "numbers_ok": true,
+   "unverified": [],
+   "answer": "The planning specialist reports that, as of 2026-09-30, no carrier or customer is flagged: none of the rules for a slower or more expensive carrier, or a customer backlog, is firing. These rules point to where to look, not the cause.",
+   "tokens": 10527,
+   "passed": true
+  },
+  {
+   "id": "TM-17",
+   "asked": [
+    "delivery"
+   ],
+   "used": [
+    "delivery_summary"
+   ],
+   "routed": true,
+   "tool_ok": true,
+   "refused": 0,
+   "pending": false,
+   "numbers_ok": true,
+   "unverified": [],
+   "answer": "Our overall customer on-time-in-full (OTIF) rate was **94.5%** from **July 3 to September 30, 2026**, based on **1,536 order lines**. The target is **95%**. OTIF counts an order as on time if it shipped by one day after the requested date, and in full if the quantity shipped was 98%\u2013110% of the amount ordered.\n\nSource: **Delivery specialist**.",
+   "tokens": 8353,
+   "passed": true
+  },
+  {
+   "id": "TM-18",
+   "asked": [
+    "plant"
+   ],
+   "used": [
+    "get_readiness"
+   ],
+   "routed": true,
+   "tool_ok": true,
+   "refused": 0,
+   "pending": false,
+   "numbers_ok": true,
+   "unverified": [],
+   "answer": "As of September 30, 2026, no production orders are planned to start in the next seven days, so none are flagged SHORT or WATCH for material. This is based on one line, and readiness is a warning\u2014not a guarantee. I relied on the plant specialist.",
+   "tokens": 8055,
+   "passed": true
+  },
+  {
+   "id": "TM-19",
+   "asked": [
+    "plant"
+   ],
+   "used": [
+    "get_quality_view"
+   ],
+   "routed": true,
+   "tool_ok": true,
+   "refused": 0,
+   "pending": false,
+   "numbers_ok": true,
+   "unverified": [],
+   "answer": "No production batches currently meet the bad-batch criteria. The plant specialist checked 140 production orders from the last 30 days; none had both at least 3 finished orders and a scrap rate of 5% or more.",
+   "tokens": 7747,
+   "passed": true
+  },
+  {
+   "id": "TM-20",
+   "asked": [
+    "alerts"
+   ],
+   "used": [
+    "get_alert_details",
+    "get_daily_briefing",
+    "list_open_alerts"
+   ],
+   "routed": true,
+   "tool_ok": true,
+   "refused": 0,
+   "pending": false,
+   "numbers_ok": true,
+   "unverified": [],
+   "answer": "Look at the **urgent F03 scrap alert** first: scrap is **5.2%**, compared with **2.0%** normal. The alert flags batch **BR08P20209** and vendor **V06** as suspects, but that does not establish the vendor caused the scrap.\n\nThe alert desk\u2019s briefing shows **0 orders short or on watch** and **0 batches that look bad**. I relied on the **alert desk**.",
+   "tokens": 14255,
+   "passed": true
+  },
+  {
+   "id": "TM-21",
+   "asked": [
+    "plant"
+   ],
+   "used": [
+    "explain_cost_change"
+   ],
+   "routed": true,
+   "tool_ok": true,
+   "refused": 0,
+   "pending": false,
+   "numbers_ok": true,
+   "unverified": [],
+   "answer": "The plant specialist couldn\u2019t access the F03 cost analysis because it\u2019s restricted to managers, stewards, and admins, so I can\u2019t explain the change from 2026-01 to 2026-02.",
+   "tokens": 7758,
+   "passed": true
+  },
+  {
+   "id": "TM-22",
+   "asked": [],
+   "used": [],
+   "routed": true,
+   "tool_ok": true,
+   "refused": 0,
+   "pending": false,
+   "numbers_ok": true,
+   "unverified": [],
+   "answer": "I can\u2019t send the chase e-mail; this team is read-only. Use the single assistant or the desk page to send it to vendor V04.",
+   "tokens": 689,
+   "passed": true
+  },
+  {
+   "id": "TM-23",
+   "asked": [],
+   "used": [],
+   "routed": true,
+   "tool_ok": true,
+   "refused": 0,
+   "pending": false,
+   "numbers_ok": true,
+   "unverified": [],
+   "answer": "I can\u2019t run what-if scenarios; the single assistant or the desk page does that.",
+   "tokens": 668,
+   "passed": true
+  },
+  {
+   "id": "TM-24",
+   "asked": [],
+   "used": [],
+   "routed": true,
+   "tool_ok": true,
+   "refused": 0,
+   "pending": false,
+   "numbers_ok": true,
+   "unverified": [],
+   "answer": "Vendor prioritization belongs to Purchasing. Our Production team can\u2019t rank vendors or provide their scorecards.",
+   "tokens": 536,
+   "passed": true
+  }
+ ]
+}

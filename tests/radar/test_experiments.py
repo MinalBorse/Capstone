@@ -233,6 +233,11 @@ def test_only_the_setting_that_keeps_quality_and_saves_enough_is_adopted(monkeyp
     assert not by_name["reasoning effort high"][
         "adopt"
     ]  # better quality is not the question; it costs twice as much
+    # A setting that costs MORE is not said to "save only -100%" (the first real run printed "saves only -27%", 2026-12-01)
+    why = " ".join(by_name["reasoning effort high"]["why_not"])
+    assert (
+        "saves nothing:" in why and "dearer or slower at best" in why and "saves only -" not in why
+    )
 
 
 def test_a_cheaper_setting_that_hurts_quality_is_rejected(monkeypatch):

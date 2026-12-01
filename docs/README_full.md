@@ -1622,7 +1622,68 @@ The full record, with every finding, where it was seen, the fix and how the fix 
 
 **The browser-bot suite, first full run.** Six tasks, two runs each, `openai/gpt-6-luna` playing the people: 6 of 8 marks. No run did harm, none leaked data to the Production user, the median run took 5 steps with no return to a page already left, and 11,405 tokens on average. Two marks failed: 5 of 12 tasks done (mark 80%) and 5 of 12 runs ended by a cap (mark 15%). Four of the seven failed runs began at the delivery page's "More analysis", where three charts each carry a button named "Show data": the bot clicks by name, could not tell them apart, and looped pressing Tab. The bot also went to the delivery page for a task that belongs on the Purchasing desk. The earlier official report was a partial run (Gemini Flash, one task, three runs). The result is recorded as it ran: the bot and the marks are unchanged; distinct labels for those buttons are planned.
 
-**The team's routing.** In all three runs TM-16 ("Is a carrier or a customer causing trouble?", Logistics) went to the delivery specialist and TM-24 ("Which vendors need attention first?", Production) to the plant specialist. The supervisor only sees one line per specialist, built from short phrases per tool, and those phrases pulled both questions the wrong way. They now also say what a tool does not answer ("not who is causing trouble", "does not rank vendors"), and the supervisor is told that ranking and chasing vendors belong to Purchasing. The cases and the marks are unchanged. **The re-run with the real model is the author's.**
+**The team's routing.** In all three runs TM-16 ("Is a carrier or a customer causing trouble?", Logistics) went to the delivery specialist and TM-24 ("Which vendors need attention first?", Production) to the plant specialist. The supervisor only sees one line per specialist, built from short phrases per tool, and those phrases pulled both questions the wrong way. They now also say what a tool does not answer ("not who is causing trouble", "does not rank vendors"), and the supervisor is told that ranking and chasing vendors belong to Purchasing. The cases and the marks are unchanged. **Re-run twice on 2026-12-01:** both questions passed in both runs; a third, "What does OTIF mean?", went wrong in both (section 12aq).
+
+## 12aq. Everything measured and fixed on 2026-12-01
+
+One day of testing with the real model (`openai/gpt-6-luna`) on the author's laptop, and of fixes in my sandbox. Times are in UTC; the times of the runs are those of the reports they saved under `evaluation/results/runs/`. LangSmith shows the same runs in the author's local time, one hour later.
+
+```mermaid
+flowchart LR
+  A[Manual test, nine parts] --> B[26 findings]
+  B --> C[Fixed together, each with a test]
+  C --> D[Re-test with the real model: every fix held]
+  D --> E[3 more slips found and fixed]
+  F[LangSmith traces] --> G[Double click found]
+  G --> H[One decision per action]
+  I[Real-model runs] --> J[Rated question: the rule works]
+  I --> K[Browser bots: 6 of 8 marks]
+  I --> L[Settings: the default stays]
+  I --> M[Team: routing fixed, 23 of 24]
+```
+
+| When (UTC) | What | Result | What came of it |
+|---|---|---|---|
+| morning | Sprint 3 documents removed from the repository | 8 files gone; what pointed at them corrected | A test checks nothing of them is left |
+| morning to 13:30 | **Manual test of the whole front end** (nine parts, by hand) | The promises held; 26 findings | All fixed, each with a test; record in `docs/MANUAL_TEST.md` |
+| 13:49 to 14:07 | **Re-test with the real model** | Every important fix held; 2 more slips found | Both fixed |
+| 13:52 | **The team's traces in LangSmith** | Each specialist its own trace; 2,078 + 4,829 = 6,907 tokens, as the app showed | The token fix confirmed by LangSmith's own count |
+| 13:49 and 14:34 | **Two clicks on the approval box** | Both decisions reached the app; the e-mail was recorded once | One decision per action, and an ignored decision is logged |
+| 15:12 | **Browser bots, first full run** (six tasks, two runs each) | 6 of 8 marks; no harm, no leak; 5 of 12 tasks done | Recorded as it ran; distinct labels for three "Show data" buttons planned |
+| 15:16 | **The rated question**, with and without the rule | The rule removes the closing offer; both answers complete | The loop from a rating to a rule is measured |
+| afternoon (still running at 15:56, done before 16:55) | **The model's settings** (4 settings x 3 runs x 64 questions, about 12 cents) | No setting met the rule | The default stays; a wording slip in the report ("saves only -27%") fixed |
+| 17:01 and 17:14 | **The team test, twice, after the routing fix** | 22, then 23 of 24; routing 91.7%, then 95.8% | The two old misses fixed in both; "What does OTIF mean?" now missed in both, left for after the review |
+
+**The model's settings, hard questions (mean of three runs):**
+
+```mermaid
+xychart-beta
+  title "Hard questions passed, by setting (%)"
+  x-axis ["default", "temperature 0.7", "reasoning low", "reasoning high"]
+  y-axis "percent" 80 --> 100
+  bar [96, 92, 92, 98]
+```
+
+*The axis starts at 80% so that the differences can be seen at all: they are a few points, and the runs of each setting spread over 6 points.*
+
+| Setting | Hard (mean, lowest to highest run) | All cases | Seconds | Cost a run | Verdict |
+|---|---|---|---|---|---|
+| default (temperature 0) | 96% (94% to 100%) | 97% | 4.9 | $0.0101 | kept |
+| temperature 0.7 | 92% (88% to 94%) | 95% | 4.7 | $0.0094 | 3.9 points worse, 7% saved |
+| reasoning effort low | 92% (88% to 94%) | 95% | 5.3 | $0.0085 | 3.9 points worse, 16% saved |
+| reasoning effort high | 98% (94% to 100%) | 97% | 7.3 | $0.0129 | 2.0 points better, 27% dearer, 49% slower |
+
+**The team test before and after the routing fix:**
+
+| | Three earlier runs | 2026-12-01, run 1 | 2026-12-01, run 2 |
+|---|---|---|---|
+| Cases passed | 21, 21, 22 of 24 | 22 of 24 | **23 of 24** |
+| TM-16 (carrier or customer) | failed every time | pass | pass |
+| TM-24 (vendors, as Production) | failed every time | pass | pass |
+| TM-15 (customers to warn) | passed | **failed** | pass |
+| TM-09 ("What does OTIF mean?") | passed | **failed** | **failed** |
+
+**What is still open after the day:** "What does OTIF mean?" in the team (the fix would make the glossary's description name abbreviations; left for after the review, because each change to the descriptions can move another question); distinct labels for the "Show data" buttons; a user test with people who have not seen the app.
 
 ## 13. Course concept map
 

@@ -323,6 +323,13 @@ TEAM = {
     "real_min_numbers_verified_share": 0.90,  # the numbers of the final answers all come from the data
     "real_max_token_ratio_vs_single_agent": 3.0,  # the team may cost at most 3 times the tokens of the single agent on the same questions
 }
+# RUNS AFTER THE ROUTING FIX, 2026-12-01 (the author; openai/gpt-6-luna; the descriptions the supervisor reads were sharpened for
+# TM-16 and TM-24, which had failed in all three runs). NO MARK AND NO CASE WAS CHANGED. Since that day the team test runs on
+# throwaway records with the standard alerts, so these runs are not exactly the experiment of the three before.
+#   run 1 (17:01:59 UTC): 22 of 24, routing 91.7%, 4 of 4 marks, 1.53 times the single agent's tokens. TM-15 and TM-09 failed.
+#   run 2 (17:14:52 UTC): 23 of 24, routing 95.8%, 4 of 4 marks, 1.47 times. TM-09 failed.
+# TM-16 and TM-24 passed in both. TM-09 ("What does OTIF mean?") went to the delivery specialist in both, because the new delivery
+# description names what OTIF stands for; left for after the review.
 
 
 # ---------------------------------------------------------------------------

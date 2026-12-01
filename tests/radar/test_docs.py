@@ -95,16 +95,26 @@ def test_the_readme_is_short_and_points_to_the_full_documentation():
     assert len(text.splitlines()) <= 480, "the README has grown past what its three parts need"
     assert "docs/README_full.md" in text and "docs/SECURITY_ASSESSMENT.md" in text
     assert "Only two of the eleven pages use a language model" in text
-    assert "not run with a real model yet" in text.lower()  # since 2026-12-01 only the settings experiment is left
+    # Since 2026-12-01 every experiment has been run with a real model; the README's list of what is not done stays honest about the rest
+    assert "## What is not done" in text and "No user test yet" in text and "Not deployed" in text
 
 
 def test_no_document_of_the_sprint_3_project_is_left_in_this_repository():
     """Removed by the author on 2026-12-01: the Sprint 3 task description, two test reports of the Sprint 3 app, and the archive
     with its README and reviews. They described another app and sat beside this one's documents."""
-    for gone in ("135.md", "docs/README_sprint3.md", "docs/archive", "docs/feature_test_2026-11-04.md", "docs/security_test_2026-11-04.md"):
+    for gone in (
+        "135.md",
+        "docs/README_sprint3.md",
+        "docs/archive",
+        "docs/feature_test_2026-11-04.md",
+        "docs/security_test_2026-11-04.md",
+    ):
         assert not (ROOT / gone).exists(), gone
     for doc in DOCS:
-        assert "docs/archive" not in doc.read_text(encoding="utf-8") or doc.name in ("SIMULATION_AND_TESTING_LOG.md", "CHANGES_FROM_SPRINT3.md"), doc.name  # only the two histories may still name it
+        assert "docs/archive" not in doc.read_text(encoding="utf-8") or doc.name in (
+            "SIMULATION_AND_TESTING_LOG.md",
+            "CHANGES_FROM_SPRINT3.md",
+        ), doc.name  # only the two histories may still name it
 
 
 def test_the_full_documentation_says_the_sales_assistant_was_removed():
