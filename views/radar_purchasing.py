@@ -10,6 +10,7 @@ import streamlit as st  # the front-end library
 
 from radar import config, desk, impact, purchasing, store, vendor_risk
 from radar import page as radar_page
+from radar import ui as radar_ui
 from radar.departments import ROLES_THAT_CAN_REQUEST_EMAIL
 
 user, ctx = radar_page.start(
@@ -55,7 +56,10 @@ else:
             store.set_chase_status(draft["draft_id"], "approved")  # your click IS the approval
             store.log_event(user.user_id, "chase email approved", draft["draft_id"])
             message = desk.send_chase_email_impl(ctx, draft["draft_id"])
-            (st.error if message.startswith("ERROR") else st.success)(message)
+            if message.startswith("ERROR"):
+                st.error(radar_ui.plain_message(message))
+            else:
+                st.success(message)
     else:
         st.caption("Only data stewards and admins may send chase emails.")
 st.markdown("#### Which vendors need attention first?")
@@ -74,8 +78,12 @@ if st.button("Save note") and new_note:
     message = desk.add_vendor_note_impl(
         ctx, card_vendor, new_note
     )  # screened for hidden instructions and personal data
-    (st.error if message.startswith("ERROR") else st.success)(message)
-    st.rerun() if not message.startswith("ERROR") else None
+    # A line that is only an expression is shown on the page: "st.rerun() if ... else None" put the word None under a refused
+    # note (seen by the author on 2026-12-01).
+    if message.startswith("ERROR"):
+        st.error(radar_ui.plain_message(message))
+    else:
+        st.rerun()
 for note in store.list_vendor_notes(card_vendor):
     st.write(f"#{note['id']} ({note['created'][:10]}, {note['author']}): {note['note']}")
     if st.button("Forget this note", key=f"forget_note_{note['id']}"):

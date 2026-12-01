@@ -7,8 +7,8 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-# docs/archive/README_sprint3.md is the Sprint 3 README, kept for reference. Its links describe the Sprint 3 project
-# and are not rewritten, so the archive folder is left out of this check (the glob does not look inside it).
+# Until 2026-12-01 a folder docs/archive held the README and notes of the Sprint 3 project. The author removed it:
+# this repository now holds documents about this app only.
 DOCS = [ROOT / "README.md", *sorted((ROOT / "docs").glob("*.md"))]
 FULL = ROOT / "docs" / "README_full.md"
 LINK = re.compile(r"\]\(([^)\s#]+)(?:#[^)]*)?\)")
@@ -98,10 +98,13 @@ def test_the_readme_is_short_and_points_to_the_full_documentation():
     assert "not run with real models yet" in text.lower() or "Not run with real models yet" in text
 
 
-def test_the_sprint_3_readme_is_archived_with_a_note_and_not_left_in_docs():
-    assert not (ROOT / "docs" / "README_sprint3.md").exists()
-    archived = (ROOT / "docs" / "archive" / "README_sprint3.md").read_text(encoding="utf-8")
-    assert archived.startswith("> **Archive.**") and "no longer part of this app" in archived
+def test_no_document_of_the_sprint_3_project_is_left_in_this_repository():
+    """Removed by the author on 2026-12-01: the Sprint 3 task description, two test reports of the Sprint 3 app, and the archive
+    with its README and reviews. They described another app and sat beside this one's documents."""
+    for gone in ("135.md", "docs/README_sprint3.md", "docs/archive", "docs/feature_test_2026-11-04.md", "docs/security_test_2026-11-04.md"):
+        assert not (ROOT / gone).exists(), gone
+    for doc in DOCS:
+        assert "docs/archive" not in doc.read_text(encoding="utf-8") or doc.name in ("SIMULATION_AND_TESTING_LOG.md", "CHANGES_FROM_SPRINT3.md"), doc.name  # only the two histories may still name it
 
 
 def test_the_full_documentation_says_the_sales_assistant_was_removed():

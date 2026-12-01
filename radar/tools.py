@@ -97,10 +97,25 @@ def get_alert_details_impl(ctx: RadarContext, alert_id: str) -> str:
     )
 
 
+# THE CAUSE FINDER READS THE FACTORY'S OWN DATA. An alert that a loaded file raised was worked out from the rows of that file, and
+# those rows are not kept. Until 2026-12-01 the cause finder ran for such an alert all the same, on the factory's data for the same
+# vendor and material, and gave a cause that had nothing to do with the file (found when one answer said 14% and 15% for one alert).
+NO_CAUSE_FOR_A_LOADED_FILE = (
+    "No cause can be worked out for this alert. It comes from a loaded file, and the cause finder reads the factory's own data: "
+    "the rows of a loaded file are not kept. The numbers behind the alert are in its details."
+)
+
+
+def from_a_loaded_file(alert: dict) -> bool:
+    return str(alert.get("alert_id", "")).startswith("UPLOAD-")
+
+
 def investigate_alert_impl(ctx: RadarContext, alert_id: str) -> str:
     alert, error = _load_alert(ctx, alert_id)
     if error:
         return error
+    if from_a_loaded_file(alert):
+        return NO_CAUSE_FOR_A_LOADED_FILE
     _, graph = _investigator(str(config.EBIKE_DB_PATH))  # the cached graph
     run = graph_module.investigate(
         graph, alert
@@ -216,7 +231,7 @@ def send_alert_email_impl(ctx: RadarContext, alert_id: str, subject: str, body: 
         )  # the send failed: give it back so a person can try again
         raise
     store.log_event(ctx.user_id, "email sent", f"{alert_id} -> {recipient} ({mode})")
-    return f"Email sent to {recipient} ({'recorded in the outbox' if mode == 'outbox' else 'sent by SMTP'})."
+    return desk.sent_sentence("Email", recipient, mode)
 
 
 # ---------------------------------------------------------------------------

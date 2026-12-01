@@ -11,6 +11,7 @@ TWO STEPS FOR AN EMAIL (Sprint 3, Part 4: human-in-the-loop)
 The same thread_id is used for both steps: the checkpointer remembers where the run stopped.
 """
 
+import re
 import time  # to measure how long an answer takes
 
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
@@ -108,6 +109,9 @@ def saved_answer(agent, thread_id: str, question: str) -> str | None:
 
 
 MAX_RESULT_CHARS = 600  # a tool result is shortened to this many characters in the trace
+SHORTENED = (
+    " … (shortened here; the assistant read all of it)"  # so a cut is never mistaken for the end
+)
 STEP_LIMIT_MESSAGE = (
     f"I stopped because this took more than {MAX_AGENT_STEPS} steps without a clear answer. "
     "Please ask a more specific question."
@@ -134,6 +138,7 @@ def _trace(messages: list) -> dict:
     )  # after the last question
     steps, by_id = [], {}
     tokens_in = tokens_out = 0
+    tokens_team = 0  # tokens the team's specialists used for this answer
     reported = None
     for message in messages[start:]:
         if isinstance(message, AIMessage):
@@ -148,7 +153,21 @@ def _trace(messages: list) -> dict:
                 steps.append(step)
                 by_id[call["id"]] = step
         elif isinstance(message, ToolMessage) and message.tool_call_id in by_id:
-            by_id[message.tool_call_id]["result"] = str(message.content)[:MAX_RESULT_CHARS]
+            text = str(message.content)
+            step = by_id[message.tool_call_id]
+            step["result"] = (
+                text
+                if len(text) <= MAX_RESULT_CHARS
+                else text[:MAX_RESULT_CHARS].rstrip() + SHORTENED
+            )
+            # 12. a specialist of the team says in its last line what it used:
+            # add that to the answer's own count
+            if step["tool"].startswith("ask_") and step["tool"].endswith("_specialist"):
+                used = re.search(r"tokens: (\d+)(?:; cost: ([0-9.]+))?\]\s*$", text)
+                if used:
+                    tokens_team += int(used.group(1))
+                    if used.group(2):
+                        reported = (reported or 0.0) + float(used.group(2))
     try:  # the Sprint 3 cost rule: the reported cost, else the admin's token prices, else unknown
         from app.costs import calculate_cost
 
@@ -157,7 +176,10 @@ def _trace(messages: list) -> dict:
         cost_usd = None
     return {
         "steps": steps,
-        "tokens": tokens_in + tokens_out,
+        # the supervisor's own tokens plus those of the specialists it asked
+        # (the single assistant has none)
+        "tokens": tokens_in + tokens_out + tokens_team,
+        "tokens_team": tokens_team,
         "tokens_in": tokens_in,
         "tokens_out": tokens_out,
         "cost_usd": cost_usd,

@@ -344,7 +344,30 @@ def step_result(result: str | None) -> str:
     """What came back, as text a person can read. A dollar sign is escaped so the page does not read it as a formula."""
     if result is None:
         return "*Waiting for your approval.*"
-    return str(result).replace("$", "\\$")
+    # two spaces before a line break keep the break on the page: without them a draft e-mail ran together into one line
+    return str(result).replace("$", "\\$").replace("\n", "  \n")
+
+
+def plain_message(message: str) -> str:
+    """A message that was written for the assistant, shown to a person: without the leading "ERROR:" and with a capital letter."""
+    text = str(message).removeprefix("ERROR:").strip()
+    return text[:1].upper() + text[1:]
+
+
+def plain_problem(problem: str) -> str:
+    """A problem with a file's columns, in the words of the page. The check names the fields by their codes, because the AI that
+    proposes the columns needs those; a person reads "Unit price", not "unit_price"."""
+    start = "Required fields are not mapped: "
+    if not str(problem).startswith(start):
+        return str(problem)
+    codes = str(problem).removeprefix(start).rstrip(".").split(", ")
+    words = [FIELD_WORDS.get(code, code.replace("_", " ").capitalize()) for code in codes]
+    return "Needed and not found in the file: " + ", ".join(words) + "."
+
+
+def plain_source(note: str) -> str:
+    """Who matched the columns of a file, without the developer's note on which prompt was used."""
+    return "the AI" if str(note).startswith("AI, prompt variant") else str(note)
 
 
 TONES = (

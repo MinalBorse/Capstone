@@ -6,6 +6,60 @@ working MVP and was extended one step at a time.
 Format: newest version first. Each version lists what was **added**,
 **changed** or **fixed**, and why.
 
+## The manual test of the whole front end, and its fixes (2026-12-01)
+
+**The test.** The author went through the app by hand, in nine parts, with the real model. The app's promises held: nothing was sent without approval, no department saw another's data, no personal data got through. **26 things that were wrong or unclear were found and fixed**; the record is `docs/MANUAL_TEST.md`.
+
+**Fixed: an answer could be lost.** The question box and the team switch are now locked while the assistant is working. A question is put on the page first, the page is drawn again with the box locked, and then the assistant is asked. An interrupted run unlocks the box again and says that the answer is missing.
+
+**Fixed: "sent" after a dry run.** Without a mail server the tool now tells the assistant "recorded in the outbox as a DRY RUN. It was NOT sent to anyone".
+
+**Fixed: the assistant wrote an e-mail itself.** Its instructions now say never to write the text of an e-mail or a message itself, and to say whose job it is. Not tried again with the real model. **The test case for that question now reads the answer too** (an amendment written beside the case; the two runs on record stay as they were judged).
+
+**Fixed: a team answer showed too few tokens.** The count and the cost now include the specialists.
+
+**Fixed on the pages.** The help page lists all eleven pages and describes the app as it is. A message on the dark sign-in page gets a white card. The Purchasing desk no longer shows the word "None" under a refused note, nor "ERROR:" in a message to a person. The upload page names missing columns in plain words and no longer says which prompt was used. A shortened result in the steps says so, and a draft keeps its line breaks. The what-if names the worst effect. A rated answer is shown formatted. "1 orders" and "1 batch show" are corrected. The pop-ups of the charts say "Name" and "Order lines".
+
+**Checked.** A test for every fix, the whole suite, and a real browser for the sign-in page, the Purchasing desk and the help page.
+
+## Four changes after the author's look at the pages (2026-12-01)
+
+**No cause is worked out any more for an alert that a loaded file raised.** The cause finder reads the factory's own data, and the rows of a loaded file are not kept; until now it ran all the same and gave a cause from the wrong data. The Alerts page and the assistant now say so plainly, and the upload page no longer promises it.
+
+**The "Who is worst?" chart shows every name, in full.** Names were cut after about 25 characters. A look in a browser then showed a second fault: every second vendor had no name at all, because the rows were too narrow. Each row now has a fixed height.
+
+**The Alerts page says when its day is not the day of the other pages.** The alert check stops at the end of April unless an admin picks another day; the briefing and the desks start from the practice factory's today. I had told the author that "Check again" would bring the alerts up to date, which was wrong: it checks up to the same day again.
+
+**The team test and the AI judge work on throwaway records.** They had written to the app's own audit log and usage figures: the author's audit log showed 120 hand-offs that no person had made. Checked: both run, and the app's own audit log has the same number of rows before and after. The results on record were made on the app's own records and stay as they are.
+
+**No pop-up shows the code's own field names any more.** Hovering a percentage label of the "Who is worst?" chart showed "label_x 1.04, who ..., tag ...". Every layer that only writes a number or draws a line now has no pop-up, in all charts; the bars keep theirs, in plain words; a number in the heat map shows the pop-up of its cell. Checked by moving the mouse over the chart in a real browser.
+
+**The list on the upload page is called "Loaded files that raised alerts".** As "Files loaded earlier (0)" it looked wrong right after a file had been loaded: a file that raised no alert is not listed, because there is nothing of it to remove.
+
+**The author's upload test (part 8 of the guide):** a clean file and a German one loaded 150 of 150 rows; a file with an instruction hidden in a cell had that cell blanked before the AI saw anything; a file with personal data had those values masked.
+
+**Also seen in the author's pages:** the daily briefing, the desks, the approvals page and the admin page show what they should; an e-mail subject that says "1 orders" is an old record from before the wording was fixed.
+
+## What the author's manual test of the Ask page showed, and two fixes (2026-12-01)
+
+**The test.** The author asked the fourteen questions of the test guide by hand, signed in as admin, and sent the app's log and the page. **Every question was answered with the right tool**, no number was flagged, and the team's answers named their specialist.
+
+**Fixed: an earlier question could stay without its answer.** She sent the next question before the answer to "How is vendor V04 doing?" had appeared. The answer was made and saved, but the page looked for a lost answer only under the last question. It now looks under every question that has none.
+
+**Added: the alerts of a loaded file can be removed again.** A file loaded during earlier trials had raised the same alerts as the factory's own data, so problems were reported twice. On the upload page a steward or an admin can now remove the alerts of one loaded file, after ticking a box. The factory's own alerts cannot be removed this way, and the removal is in the audit log.
+
+**Found and not changed yet: the cause of an alert from a loaded file is worked out from the factory's data, not from the file.** That is why one answer gave 14% (the alert, from the file) and 15% (the cause finder, from the factory's data) for the same price rise. The author decides what to do about it.
+
+**The larger documents are not updated yet.** The README, the results table and the review guide will be brought up to date when the manual test is finished.
+
+## The documents of the Sprint 3 project removed (2026-12-01)
+
+**Removed, at the author's request.** The Sprint 3 task description (`135.md`), the two test reports of the Sprint 3 app (`docs/feature_test_2026-11-04.md`, `docs/security_test_2026-11-04.md`) and the folder `docs/archive` (the Sprint 3 README, two reviews, a tracker and a trace). They described another app and stood beside this one's documents.
+
+**What pointed at them was corrected:** a line of the README's reading list, a sentence of the full README, a comment in `app/security.py`, and a test that had checked the archive, which now checks that nothing of it is left.
+
+**Kept:** `src/sprint3dataanalyst`, because the project's own settings name it as its package, and `AE.CAP_afa.md`, the capstone task.
+
 ## Tracing seen working; two faults found by the browser tests (2026-11-30)
 
 **Tracing confirmed by the author.** With tracing switched on, each question is one entry in LangSmith, named "AI ERP Manager: one question", with its time, tokens, cost and the tags of role and department, and without the person's name. The first attempt was refused ("403 Forbidden"): the settings named the EU address and the account is in the US region. The app went on answering. `.env.example` now says how to tell the region and what that warning means.

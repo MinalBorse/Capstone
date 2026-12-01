@@ -21,7 +21,7 @@ radar_page.start(
 st.subheader("What the radar does")
 st.markdown(
     "- It looks through the factory data every day and raises an **alert** when something looks wrong: "
-    "late deliveries, a price jump, a scrap spike, stock below the safe level, or a missing lead time.\n"
+    "late deliveries, a price jump, a scrap spike, stock below the safe level, or a planned lead time that is set far too short.\n"
     "- It finds the **likely cause** of an alert and shows the numbers behind it.\n"
     "- It can draft messages, such as an e-mail or a note on a vendor. **Nothing is sent until a person approves it.**"
 )
@@ -30,14 +30,27 @@ st.subheader("Which page for what")
 st.markdown(
     "| Page | Use it to | Who sees it |\n"
     "|---|---|---|\n"
-    "| Alerts | See what needs attention and open one alert to see why | Everyone |\n"
-    "| Ask the radar | Ask a question in plain words. Every answer shows its steps | People with a department |\n"
-    "| Delivery performance | See how often orders arrive on time and in full | Purchasing, Logistics |\n"
-    "| Purchasing desk | See overdue purchase orders and draft a message to chase a vendor | Purchasing |\n"
-    "| Planning desk | See when a vendor's delay would make stock run short | Logistics |\n"
-    "| Upload a file | Add a vendor or order file: the AI proposes how its columns match, you approve | Purchasing |\n"
-    "| Approvals and audit | Approve or reject what the AI wants to do, and see who did what | Managers, stewards, admins |\n"
-    "| Admin | Manage people, the AI model, data and privacy | Admins |"
+    "| Alerts | See what needs attention, open one alert to see why, find its likely cause, and see whether something like it was seen before | Everyone |\n"
+    "| Daily briefing | See where to look first today: what needs a decision now, what to watch this week, and what is clear | People with a department |\n"
+    "| Ask the radar | Ask a question in plain words. Every answer shows its steps. You can rate an answer and open your earlier conversations again | People with a department |\n"
+    "| Delivery performance | See how often orders arrive on time and in full, who is worst, and what changed | Purchasing, Logistics |\n"
+    "| Purchasing desk | See overdue purchase orders, chase a vendor, read a vendor's scorecard and keep notes on a vendor | Purchasing |\n"
+    "| Planning desk | See which stocks will run low, who depends on a vendor, which customers to warn, and what a vendor's delay would do | Logistics |\n"
+    "| Production desk | See which batches look bad and which production orders are short of material | Production |\n"
+    "| Upload a file | Load a purchase-order file: the AI proposes which column is which, and you check it before anything is loaded | Purchasing |\n"
+    "| Approvals and audit | See what a person approved, how answers were rated, and a record of who did what | Managers, stewards, admins |\n"
+    "| Admin | Manage people, the AI model, data and privacy | Admins |\n"
+    "| How it works | This page | Everyone |"
+)
+
+st.subheader("Asking a question")
+st.markdown(
+    "- **The assistant** looks things up in the factory data and answers in plain words. It can draft an e-mail to a vendor or a note; "
+    "it asks you before anything is sent or saved.\n"
+    "- **The team of specialists** is a switch on the Ask page. A supervisor passes your question to a specialist for your department. "
+    "The team only reads: it never sends or saves anything.\n"
+    "- **While the assistant is working, the question box is locked.** It opens again when the answer is there.\n"
+    "- **Rating an answer** changes nothing by itself. An admin reads the ratings and may write one short rule for the assistant."
 )
 
 st.subheader("Words used in the radar")

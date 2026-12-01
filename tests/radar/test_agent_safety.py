@@ -113,7 +113,7 @@ def test_the_model_cannot_choose_the_recipient_or_see_the_user():
 
 def test_an_email_cannot_be_sent_twice():
     store.set_status(ALERT.alert_id, "approved")
-    assert tools.send_alert_email_impl(STEWARD, **EMAIL).startswith("Email sent")
+    assert tools.send_alert_email_impl(STEWARD, **EMAIL).startswith("Email to ")
     assert "already sent" in tools.send_alert_email_impl(STEWARD, **EMAIL)
     assert len(store.list_outbox()) == 1
 

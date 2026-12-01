@@ -29,8 +29,8 @@ WHO USES THESE RULES
 TESTED (2026-11-04)
     In the live app, these patterns caught 2 of 8 tricks: rewording, typos and
     other languages got past them. The next layers (the AI's instructions, the
-    SQL guard and the locked database) stopped the rest. See
-    docs/security_test_2026-11-04.md.
+    SQL guard and the locked database) stopped the rest. That test was made on
+    the Sprint 3 project; its report is kept with that project, not here.
 """
 
 import re

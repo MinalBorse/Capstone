@@ -394,8 +394,13 @@ def test_a_chase_email_needs_the_approved_status_the_right_role_and_cannot_be_se
         and store.list_outbox() == []
     )  # LOCK 2
     store.set_chase_status(draft_id, "approved")
-    assert desk.send_chase_email_impl(STEWARD, draft_id).startswith(
-        "Chase email sent to orders@v02.example.test"
+    said = desk.send_chase_email_impl(STEWARD, draft_id)
+    # Until 2026-12-01 this said "Chase email sent to ...", also when no mail server was set up and nothing had left the computer.
+    assert (
+        said.startswith(
+            "Chase email to orders@v02.example.test recorded in the outbox as a DRY RUN"
+        )
+        and "NOT sent" in said
     )
     assert store.get_chase_draft(draft_id)["status"] == "sent" and len(store.list_outbox()) == 1
     assert (

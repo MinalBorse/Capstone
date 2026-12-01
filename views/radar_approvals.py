@@ -145,7 +145,7 @@ if ctx.role == "admin":
             f"Not helpful · {str(item['question'])[:90]}", icon=":material/thumb_down:"
         ):
             st.caption("The answer that was rated")
-            st.text(str(item["answer"])[:1500])
+            st.markdown(radar_ui.step_result(str(item["answer"])[:1500]))
             if item.get("comment"):
                 st.caption(
                     f"The person's comment (shown to you only, never given to the assistant): {item['comment']}"

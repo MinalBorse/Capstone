@@ -65,6 +65,17 @@ def get_tables(db_path: str) -> dict:
     return detectors.prepare(db.load_tables(Path(db_path)))
 
 
+def sent_sentence(what: str, recipient: str, mode: str) -> str:
+    """What became of an approved e-mail, said truthfully. Without a mail server it is only RECORDED: nothing leaves the computer.
+
+    Until 2026-12-01 this said "sent to ... (recorded in the outbox)" in both cases, and the assistant repeated "sent" while the
+    approvals page said "dry run: went to nobody" (found in the author's manual test).
+    """
+    if mode == "outbox":
+        return f"{what} to {recipient} recorded in the outbox as a DRY RUN. It was NOT sent to anyone: no mail server is set up."
+    return f"{what} sent to {recipient} by the mail server."
+
+
 def _tables() -> dict:
     return get_tables(str(config.EBIKE_DB_PATH))
 
@@ -103,7 +114,7 @@ def list_overdue_orders_impl(ctx: RadarContext, as_of: str = "", vendor_id: str 
     ]
     for v in purchasing.overdue_by_vendor(late):
         lines.append(
-            f"- {v['vendor_id']}: {v['orders']} orders, worst {v['max_days_late']} days late, materials {', '.join(v['materials'])}"
+            f"- {v['vendor_id']}: {purchasing.count_of(v['orders'], 'order')}, worst {purchasing.count_of(v['max_days_late'], 'day')} late, materials {', '.join(v['materials'])}"
         )
     lines.append("Use draft_chase_email with a vendor id to prepare a chase email.")
     return "\n".join(lines)
@@ -163,7 +174,7 @@ def send_chase_email_impl(ctx: RadarContext, draft_id: str) -> str:
         raise
     store.set_chase_status(draft_id, "sent")
     store.log_event(ctx.user_id, "chase email sent", f"{draft_id} -> {recipient} ({mode})")
-    return f"Chase email sent to {recipient} ({'recorded in the outbox' if mode == 'outbox' else 'sent by SMTP'})."
+    return sent_sentence("Chase email", recipient, mode)
 
 
 def get_vendor_scorecard_impl(ctx: RadarContext, vendor_id: str, as_of: str = "") -> str:

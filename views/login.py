@@ -33,6 +33,13 @@ from radar import guests, store
 # colour, so both stay readable.
 NAVY = "#0A1030"
 NOTE = "#D5DBE1"
+# A message box is made for a light page: on the dark picture "Wrong username or password" was
+# dark red on dark red, hard to read (the author's screenshot of 2026-12-01). On this page it
+# gets a white card, like the form.
+ALERT_CSS = (
+    '[data-testid="stAlert"] { background: #FFFFFF; border-radius: 12px; '
+    "box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3); }"
+)
 _file = Path(__file__).resolve().parent.parent / "assets" / "login_background.svg"
 _picture = base64.b64encode(_file.read_bytes()).decode()
 _main = (
@@ -48,7 +55,8 @@ st.markdown(
     '[data-testid="stHeader"] { background: transparent; } '
     f'[data-testid="stMain"] {{ {_main} }} '
     f'[data-testid="stForm"] {{ {_card} }} '
-    f".login-note {{ color: {NOTE}; font-size: 0.875rem; margin: 0.4rem 0 0 0; }}"
+    f".login-note {{ color: {NOTE}; font-size: 0.875rem; margin: 0.4rem 0 0 0; }} "
+    f"{ALERT_CSS}"
     "</style>",
     unsafe_allow_html=True,
 )

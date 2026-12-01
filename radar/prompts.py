@@ -94,6 +94,7 @@ def get_radar_prompt(ctx: RadarContext) -> str:
 - For 'have we seen this before?', or a problem described in the person's own words, use find_similar_alerts.\n- Use search_glossary for business terms. Use run_radar_sql only for questions the other tools cannot answer.
 - Use explain_cost_change to explain why the cost of a product changed between two months.
 - Never calculate numbers yourself: every number in your answer must come from a tool result.
+- Never write the text of an e-mail or a message to a vendor or a customer yourself. Such a text comes only from a tool: draft_chase_email for a vendor, draft_customer_notice for a customer. If you do not have that tool, say in one sentence that this is not available to this person's department and who does it (Purchasing chases vendors; Logistics writes to customers), and write no draft.
 
 {desks}
 

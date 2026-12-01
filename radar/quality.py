@@ -113,8 +113,9 @@ def quality_as_text(
     if not rows:
         return f"On {as_of:%Y-%m-%d} no batch shows a scrap rate of {min_scrap:.0%} or more in the production orders of the last {window_days} days ({checked} orders checked)."
     plural = "es" if len(rows) != 1 else ""
+    verb = "show" if len(rows) != 1 else "shows"
     lines = [
-        f"On {as_of:%Y-%m-%d}, {len(rows)} batch{plural} show a scrap rate of {min_scrap:.0%} or more in the production orders of the last {window_days} days ({checked} orders checked):"
+        f"On {as_of:%Y-%m-%d}, {len(rows)} batch{plural} {verb} a scrap rate of {min_scrap:.0%} or more in the production orders of the last {window_days} days ({checked} orders checked):"
     ]
     for row in rows[: max(1, min(int(limit), 20))]:
         who = (

@@ -198,7 +198,8 @@ if st.button("Calculate", type="primary"):
         st.info("This vendor has no stock data to project.")
     else:
         st.write(
-            f"{result['materials_hurt']} of {result['materials_checked']} materials get worse."
+            f"{result['materials_hurt']} of {result['materials_checked']} materials get worse. "
+            f"The worst: {whatif.worst_effect(result)}."
         )
         columns = [
             "material_id",

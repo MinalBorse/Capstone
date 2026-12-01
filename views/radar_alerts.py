@@ -49,6 +49,12 @@ else:
     until = alert_check.checked_until() or max(a["first_detected"] for a in alerts)
     note, again = st.columns([4, 1], vertical_alignment="center")
     note.caption(f"Based on factory data up to {until}.")
+    if until != config.SIM_TODAY:
+        # The alert check stops at its own day (the end of April unless an admin picks another); the briefing and the desks
+        # start from the practice factory's today. Without this line the two looked like a fault (the author asked on 2026-12-01).
+        note.caption(
+            f"The other pages start from {config.SIM_TODAY}. An admin can check the alerts up to another day on the Admin page, under Radar checks."
+        )
     if again.button("Check again", help="Runs the daily rules over the factory data once more."):
         run_the_check()
     radar_ui.kpi_tiles(
@@ -177,7 +183,9 @@ else:
                         "No earlier alert of your department means the same.",
                         label="New",
                     )
-        if st.button(
+        if radar_tools.from_a_loaded_file(alert):
+            st.info(radar_tools.NO_CAUSE_FOR_A_LOADED_FILE, icon=":material/info:")
+        elif st.button(
             "Find the likely cause",
             help="Three specialists look at the data at the same time. No AI cost.",
         ):

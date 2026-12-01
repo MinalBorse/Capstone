@@ -5,6 +5,10 @@ been SENT, which switched off the "already sent" check, so a second click sent t
 (radar/service.py) did the same. The fix is in the store, so every path is covered at once.
 """
 
+# NOTE, 2026-12-01: an approved e-mail that is only RECORDED (no mail server) is no longer called "sent" in the sentence the
+# sender gets: it now starts "Chase email to ... recorded in the outbox as a DRY RUN". The STATUS of the draft is still "sent":
+# that word means "done, cannot be sent again", which is what these tests are about.
+
 import threading
 import time
 
@@ -62,7 +66,7 @@ def test_the_send_function_refuses_a_second_send_of_the_same_draft():
     store.set_chase_status(DRAFT["draft_id"], "approved")  # someone approves it again
     second = desk.send_chase_email_impl(ctx, DRAFT["draft_id"])
     assert (
-        first.startswith("Chase email sent")
+        first.startswith("Chase email to ")
         and second == "ERROR: this chase email was already sent."
     )
     assert len(store.list_outbox()) == 1
@@ -123,7 +127,7 @@ def test_two_simultaneous_approvals_of_one_chase_email_send_it_once(monkeypatch)
     slow_send(monkeypatch)
     answers = at_the_same_moment(desk.send_chase_email_impl, ctx, DRAFT["draft_id"])
     assert len(store.list_outbox()) == 1, answers
-    assert sorted(a.startswith("Chase email sent") for a in answers) == [False, True]
+    assert sorted(a.startswith("Chase email to ") for a in answers) == [False, True]
     assert store.get_chase_draft(DRAFT["draft_id"])["status"] == "sent"
 
 
@@ -160,7 +164,7 @@ def test_a_send_that_fails_can_be_tried_again_and_a_second_approval_cannot_slip_
         store.get_chase_draft(DRAFT["draft_id"])["status"] == "approved"
     )  # released: a person can click again
     monkeypatch.setattr(store, "send_email", original)
-    assert desk.send_chase_email_impl(ctx, DRAFT["draft_id"]).startswith("Chase email sent")
+    assert desk.send_chase_email_impl(ctx, DRAFT["draft_id"]).startswith("Chase email to ")
     assert len(store.list_outbox()) == 1
 
 
@@ -192,7 +196,7 @@ def test_an_item_left_sending_by_a_program_that_died_goes_back_to_approved_so_it
     assert store.get_chase_draft(DRAFT["draft_id"])["status"] == "approved"
     assert desk.send_chase_email_impl(
         RadarContext("maria", "Maria Keller", "steward", "Purchasing"), DRAFT["draft_id"]
-    ).startswith("Chase email sent")
+    ).startswith("Chase email to ")
 
 
 def test_an_item_left_sending_whose_email_is_already_in_the_outbox_is_marked_sent_not_sent_again():

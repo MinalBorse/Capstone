@@ -76,7 +76,7 @@ def test_a_person_sees_and_can_open_only_their_own_conversations():
 def test_the_ask_page_keeps_a_conversation_under_its_first_question_with_personal_data_hidden_and_checks_the_owner():
     page = (ROOT / "views" / "radar_ask.py").read_text(encoding="utf-8")
     assert (
-        "memory.save_conversation(" in page and "privacy.redact_text(question)[0]" in page
+        "memory.save_conversation(" in page and "privacy.redact_text(asked)[0]" in page
     )  # the title is the question without e-mail addresses or phone numbers
     assert (
         "pressed and memory.owns_conversation(" in page
@@ -373,12 +373,95 @@ def test_a_question_with_no_saved_answer_says_so_and_offers_to_look_again(monkey
     assert any(b.label == "Look for the answer" for b in at.button)
 
 
-def test_a_person_is_warned_not_to_press_anything_while_the_assistant_works():
+def test_the_question_box_and_the_switch_are_locked_while_the_assistant_works():
+    """Until 2026-12-01 the page only WARNED not to press anything. Two answers were lost in the author's test all the same:
+    the next question was sent while the assistant worked, and that cut the answer off before it was saved."""
     page = (ROOT / "views" / "radar_ask.py").read_text(encoding="utf-8")
-    assert "pressing a switch or a button now interrupts the answer" in page
+    assert "The question box is locked until the answer is here" in page
+    assert (
+        page.count("disabled=busy") == 2 and "busy = bool(pending) or bool(working)" in page
+    )  # the box and the team switch
+    assert "if question and not busy:" in page
     assert (
         '"thread": thread' in page
     )  # the question remembers its conversation, so its answer can be found again
+
+
+def test_a_question_is_put_on_the_page_first_and_answered_in_the_next_run(monkeypatch):
+    agent = agent_module.build_radar_agent(
+        model=ScriptedModel(replies=[AIMessage(content="V02 comes first.")]),
+        checkpointer=InMemorySaver(),
+    )
+    at = ask_page(monkeypatch, [], agent)
+    at.chat_input[0].set_value("Which vendors need attention first?").run()
+    assert not at.exception, at.exception
+    chat = at.session_state["radar_chat"]
+    assert [m["role"] for m in chat] == ["user", "assistant"] and chat[1][
+        "content"
+    ] == "V02 comes first."
+    assert (
+        at.session_state["radar_working"] is None and not at.chat_input[0].disabled
+    )  # unlocked again once the answer is there
+
+
+def test_while_a_question_is_being_answered_the_box_is_locked_and_no_notice_of_a_missing_answer_is_shown(
+    monkeypatch,
+):
+    """The page as it is drawn at the moment the assistant starts: the question is on it, the box is locked, and the question is not
+    reported as 'without an answer', because its answer is on the way."""
+
+    class Stuck:  # an assistant that is still working when the page is looked at: the run stops here, as it is drawn
+        def invoke(self, *args, **kwargs):
+            import streamlit as st
+
+            st.stop()
+
+    asking = {
+        "question": "Which vendors need attention first?",
+        "thread": "t-page",
+        "team": False,
+        "started": False,
+    }
+    memory.create_user("root", "Root", "secret12345", "admin")
+    at = AppTest.from_file(str(ROOT / "views" / "radar_ask.py"), default_timeout=30)
+    at.session_state["user_id"] = "root"
+    at.session_state["radar_thread"] = "t-page"
+    at.session_state["radar_chat"] = [
+        {"role": "user", "content": asking["question"], "thread": "t-page"}
+    ]
+    at.session_state["radar_working"] = asking
+    monkeypatch.setattr(agent_module, "build_radar_agent", lambda *a, **k: Stuck())
+    at.run()
+    assert at.chat_input[0].disabled and at.toggle[0].disabled
+    assert not at.warning and "unanswered" not in at.session_state["radar_chat"][0]
+
+
+def test_a_run_that_was_interrupted_unlocks_the_box_and_says_that_the_answer_is_missing(
+    monkeypatch,
+):
+    agent = agent_module.build_radar_agent(
+        model=ScriptedModel(replies=[AIMessage(content="unused")]), checkpointer=InMemorySaver()
+    )
+    memory.create_user("root", "Root", "secret12345", "admin")
+    monkeypatch.setattr(agent_module, "build_radar_agent", lambda *a, **k: agent)
+    at = AppTest.from_file(str(ROOT / "views" / "radar_ask.py"), default_timeout=30)
+    at.session_state["user_id"] = "root"
+    at.session_state["radar_thread"] = "t-page"
+    at.session_state["radar_chat"] = [
+        {"role": "user", "content": "a question that was cut off", "thread": "t-page"}
+    ]
+    at.session_state["radar_working"] = {
+        "question": "a question that was cut off",
+        "thread": "t-page",
+        "team": False,
+        "started": True,
+    }
+    at.run()
+    assert not at.exception, at.exception
+    assert (
+        at.session_state["radar_working"] is None and not at.chat_input[0].disabled
+    )  # never locked for good
+    assert any("This question has no answer yet" in w.value for w in at.warning)
 
 
 def test_not_helpful_asks_what_was_wrong_and_the_comment_is_saved_with_the_rating(monkeypatch):
@@ -425,3 +508,68 @@ def test_helpful_is_saved_at_once_and_a_not_helpful_rating_can_be_cancelled(monk
     assert store.feedback_summary() == {"up": 1, "down": 0} and any(
         "you rated this answer helpful" in c.value for c in at.caption
     )
+
+
+# ================================================================ an EARLIER question without an answer (2026-12-01)
+def test_an_earlier_question_whose_answer_never_reached_the_screen_gets_it_back_too(monkeypatch):
+    """Found in the author's manual test: she sent the next question before the answer to 'How is vendor V04 doing?' had appeared.
+    The answer was made and saved, but the page looked for a lost answer only under the LAST question, so this one stayed empty."""
+    replies = [
+        AIMessage(content="V04 is 9 days against promise."),
+        AIMessage(content="V02 comes first."),
+    ]
+    agent = agent_module.build_radar_agent(
+        model=ScriptedModel(replies=replies), checkpointer=InMemorySaver()
+    )
+    admin = RadarContext("root", "Root", "admin", "All")
+    service.ask(agent, "How is vendor V04 doing?", "t-page", admin)
+    service.ask(agent, "Which vendors need attention first?", "t-page", admin)
+    screen = [
+        {
+            "role": "user",
+            "content": "How is vendor V04 doing?",
+            "thread": "t-page",
+        },  # its answer was lost ...
+        {
+            "role": "user",
+            "content": "Which vendors need attention first?",
+            "thread": "t-page",
+        },  # ... because this was sent too early
+        {"role": "assistant", "content": "V02 comes first.", "steps": []},
+    ]
+    at = ask_page(monkeypatch, screen, agent)
+    chat = at.session_state["radar_chat"]
+    assert [m["role"] for m in chat] == ["user", "assistant", "user", "assistant"]
+    assert (
+        chat[1]["content"] == "V04 is 9 days against promise."
+        and chat[1]["recovered"]
+        and chat[3]["content"] == "V02 comes first."
+    )
+    assert not at.warning and "unanswered" not in chat[0]
+
+
+def test_an_earlier_question_with_no_saved_answer_says_so_and_the_page_stops_looking_after_three_times(
+    monkeypatch,
+):
+    agent = agent_module.build_radar_agent(
+        model=ScriptedModel(replies=[AIMessage(content="unused")]), checkpointer=InMemorySaver()
+    )
+    screen = [
+        {"role": "user", "content": "a question that was never answered", "thread": "t-page"},
+        {"role": "user", "content": "the next question", "thread": "t-page"},
+        {"role": "assistant", "content": "an answer", "steps": []},
+    ]
+    at = ask_page(monkeypatch, screen, agent)
+    assert [m["role"] for m in at.session_state["radar_chat"]] == [
+        "user",
+        "user",
+        "assistant",
+    ]  # no answer is invented
+    assert (
+        any("This question got no answer" in c.value for c in at.caption) and not at.warning
+    )  # a quiet line: the big notice is for the last question only
+    for _ in range(4):
+        at.run()
+    assert (
+        at.session_state["radar_chat"][0]["looked"] == 3
+    )  # it does not ask the saved conversation again on every click for ever

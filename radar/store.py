@@ -148,6 +148,44 @@ def save_alerts(alerts: list) -> int:
     return new
 
 
+UPLOAD_TAG = re.compile(
+    r"UPLOAD-[0-9a-f]{8}"
+)  # the name an uploaded file gets (radar/intake/rules.py)
+
+
+def list_uploads() -> list[dict]:
+    """The files that were loaded and still have alerts: {'tag', 'alerts', 'first', 'last'}, the newest first."""
+    con = _connect()
+    rows = con.execute(
+        "SELECT alert_id, created FROM alerts WHERE alert_id LIKE 'UPLOAD-%' ORDER BY created"
+    ).fetchall()
+    con.close()
+    found: dict = {}
+    for alert_id, created in rows:
+        tag = alert_id.split(":", 1)[0]
+        if UPLOAD_TAG.fullmatch(tag):
+            item = found.setdefault(
+                tag, {"tag": tag, "alerts": 0, "first": created, "last": created}
+            )
+            item["alerts"] += 1
+            item["last"] = created
+    return sorted(found.values(), key=lambda item: item["last"], reverse=True)
+
+
+def remove_upload(tag: str, user_id: str) -> int:
+    """Remove the alerts that ONE uploaded file raised. Returns how many. The factory's own alerts cannot be removed this way:
+    the tag must be the name of an upload. E-mails that were already sent about such an alert stay in the outbox as a record."""
+    if not UPLOAD_TAG.fullmatch(str(tag)):
+        return 0
+    con = _connect()
+    removed = con.execute("DELETE FROM alerts WHERE alert_id LIKE ?", (tag + ":%",)).rowcount
+    con.commit()
+    con.close()
+    if removed:
+        log_event(user_id, "upload removed", f"{tag}: {removed} alerts")
+    return removed
+
+
 def list_alerts(department: str | None = None, status: str | None = None) -> list[dict]:
     """Alerts, newest first. department=None means all departments (admins only)."""
     sql, params = (

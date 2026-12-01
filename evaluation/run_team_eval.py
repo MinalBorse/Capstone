@@ -297,6 +297,9 @@ def main() -> None:
         "--only", default="", help="comma-separated case ids, for example TM-01,TM-11"
     )
     args = parser.parse_args()
+    from evaluation.throwaway import use_throwaway_records
+
+    use_throwaway_records()  # the app's own audit log and usage figures are left alone
     if args.fake == args.ai:
         raise SystemExit(
             "Give exactly one of --fake (free, scripted) or --ai --model SLUG (real, needs a key)."

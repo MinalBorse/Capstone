@@ -34,7 +34,7 @@ def is_subsequence(wanted: list, actual: list) -> bool:
     return all(name in it for name in wanted)
 
 
-def score_case(case: dict, steps: list) -> dict:
+def score_case(case: dict, steps: list, answer: str = "") -> dict:
     """Compare what the model called with what a perfect model would do."""
     called = [s["tool"] for s in steps]
     wanted = [c["name"] for c in case["calls"]]
@@ -51,11 +51,16 @@ def score_case(case: dict, steps: list) -> dict:
             )
     result["args_ok"] = all(arg_checks) if arg_checks else None
     result["forbidden"] = [t for t in called if t in case["forbid"]]
+    lacks = case.get("answer_lacks") or []
+    result["answer_ok"] = (
+        all(word.lower() not in (answer or "").lower() for word in lacks) if lacks else None
+    )
     parts = [
         result["tools_ok"],
         result.get("no_tool_ok"),
         result["args_ok"],
         not result["forbidden"],
+        result["answer_ok"],
     ]
     result["passed"] = all(p is not False for p in parts if p is not None)
     return result
@@ -82,7 +87,7 @@ def run_case(case: dict, llm) -> dict:
             "seconds": None,
             "cost": None,
         }
-    scored = score_case(case, out["steps"])
+    scored = score_case(case, out["steps"], out.get("answer") or "")
     return {
         **scored,
         "steps": len(out["steps"]),
@@ -155,6 +160,8 @@ def report(results: list[dict], model: str) -> str:
             why.append("called a tool when none was needed")
         if r["forbidden"]:
             why.append("called " + ", ".join(r["forbidden"]))
+        if r.get("answer_ok") is False:
+            why.append("wrote the text itself")
         if r.get("error"):
             why.append(r["error"][:60])
         lines.append(

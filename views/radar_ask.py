@@ -21,6 +21,9 @@ user, ctx = radar_page.start(
 st.session_state.setdefault("radar_thread", memory.new_thread_id())  # one thread = one conversation
 st.session_state.setdefault("radar_chat", [])  # the messages shown on screen
 st.session_state.setdefault("radar_pending", None)  # an email waiting for a decision
+st.session_state.setdefault(
+    "radar_working", None
+)  # a question the assistant is answering right now
 
 # PREVIOUS CONVERSATIONS: a person can open one of THEIR OWN earlier conversations again (the messages are saved by the checkpointer).
 is_guest = guests.is_guest(
@@ -51,11 +54,13 @@ with st.expander(f"Previous conversations ({len(earlier)})", icon=":material/his
             st.session_state.radar_thread = chosen
             st.session_state.radar_chat = service.history(build_radar_agent(), chosen)
             st.session_state.radar_pending = None
+            st.session_state.radar_working = None
             st.rerun()
         if new_one.button("Start a new one", key="radar_new", icon=":material/add:"):
             st.session_state.radar_thread = memory.new_thread_id()
             st.session_state.radar_chat = []
             st.session_state.radar_pending = None
+            st.session_state.radar_working = None
             st.rerun()
         st.caption(
             "An opened conversation shows the questions and answers; the steps behind an old answer are not shown again. Questions asked to the team are kept apart and are not listed here."
@@ -154,24 +159,46 @@ def show_trace_and_feedback(index: int, message: dict) -> None:
         )
 
 
-# A QUESTION WITHOUT AN ANSWER. Pressing a switch or a button while the assistant is working starts the page again, and the answer
-# never reaches the screen (seen by the author on 2026-11-27). The assistant still finishes and saves it, so the page looks for it.
-_chat = st.session_state.radar_chat
-if _chat and _chat[-1]["role"] == "user" and not st.session_state.radar_pending:
-    _lost = _chat[-1]
+# A QUESTION WITHOUT AN ANSWER. Pressing a switch or a button, or sending the next question, while the assistant is working starts the
+# page again, and the answer never reaches the screen (seen by the author on 2026-11-27 and again on 2026-12-01). The assistant still
+# finishes and saves it, so the page looks for the saved answer of EVERY question that has none, not only of the last one.
+LOOKS = 3  # how often the page looks for the answer of an earlier question before it stops asking
+_agents: dict = {}
+
+
+def _saved_answer(lost: dict) -> str | None:
+    thread = lost.get("thread") or st.session_state.radar_thread
+    kind = "team" if str(thread).endswith("-team") else "one"
     try:
-        _on_team = str(_lost.get("thread", "")).endswith("-team")
-        _found = service.saved_answer(
-            build_team_agent() if _on_team else build_radar_agent(),
-            _lost.get("thread") or st.session_state.radar_thread,
-            _lost["content"],
-        )
+        if kind not in _agents:
+            _agents[kind] = build_team_agent() if kind == "team" else build_radar_agent()
+        return service.saved_answer(_agents[kind], thread, lost["content"])
     except Exception:  # noqa: BLE001  looking for a lost answer must never break the page
-        _found = None
+        return None
+
+
+_chat = st.session_state.radar_chat
+_mended = []
+for _place, _message in enumerate(_chat):
+    _mended.append(_message)
+    _last = _place == len(_chat) - 1
+    if _message["role"] != "user" or not (_last or _chat[_place + 1]["role"] == "user"):
+        continue  # an answer follows this question
+    if _last and st.session_state.radar_pending:
+        continue  # it waits for an approval, which is shown below
+    _now = st.session_state.radar_working
+    if _last and _now and not _now.get("started"):
+        continue  # it is being answered in this very run, further down
+    if not _last and _message.get("looked", 0) >= LOOKS:
+        continue  # an earlier question whose answer was never saved: stop looking
+    _found = _saved_answer(_message)
     if _found:
-        _chat.append({"role": "assistant", "content": _found, "recovered": True, "steps": []})
+        _message.pop("unanswered", None)
+        _mended.append({"role": "assistant", "content": _found, "recovered": True, "steps": []})
     else:
-        _lost["unanswered"] = True
+        _message["unanswered"] = True
+        _message["looked"] = _message.get("looked", 0) + 1
+st.session_state.radar_chat = _mended
 
 for index, message in enumerate(st.session_state.radar_chat):  # draw the conversation so far
     with st.chat_message(message["role"]):
@@ -192,6 +219,10 @@ for index, message in enumerate(st.session_state.radar_chat):  # draw the conver
             )
             if st.button("Look for the answer", key="radar_look_again", icon=":material/refresh:"):
                 st.rerun()
+        elif message.get("unanswered"):
+            st.caption(
+                "This question got no answer: the page was interrupted while the assistant was working. Ask it again if you still need it."
+            )
         if message["role"] == "assistant":
             show_trace_and_feedback(index, message)
 
@@ -251,37 +282,58 @@ if pending:  # the agent PAUSED: a person must decide
         st.session_state.radar_pending = None
         st.rerun()  # redraw the page without the approval box
 
+# THE QUESTION BOX IS LOCKED WHILE THE ASSISTANT IS WORKING. A question is taken in two steps: first it is put on the page and the
+# page is drawn again with the box and the switch locked; only then is the assistant asked. Before 2026-12-01 the box stayed open,
+# and a second question sent in that time cut the first answer off before it was saved: two answers were lost in the author's test.
+working = st.session_state.radar_working
+if working and working.get("started"):
+    # This run began after the assistant had started and before it had finished: something else on the page was pressed.
+    # The block above has already looked for the saved answer, or said that there is none. Unlock the box.
+    st.session_state.radar_working = None
+    st.rerun()
+busy = bool(pending) or bool(working)
 use_team = st.toggle(
     "Ask the team of specialists",
     key="radar_team",
-    disabled=bool(pending),
-    help="A supervisor asks specialists for your department. The team can only read: it never sends or saves anything. For an e-mail or a note, switch this off and ask the normal assistant.",
+    disabled=busy,
+    help="A supervisor asks specialists for your department. The team can only read: it never sends or saves anything. For an e-mail or a note, switch the team off and ask the normal assistant.",
 )
 st.caption(
     "The team only reads: it never sends or saves anything. For an e-mail or a note, switch the team off and ask the normal assistant."
 )  # visible, not only in the hover help: a bot, a touch screen or a screen reader may never see a tooltip
-question = st.chat_input("Ask about the alerts, a cause, a cost change ...", disabled=bool(pending))
-if question:
+question = st.chat_input("Ask about the alerts, a cause, a cost change ...", disabled=busy)
+if question and not busy:
     thread = st.session_state.radar_thread + (
         "-team" if use_team else ""
     )  # the team has its own conversation: its saved steps look different
     st.session_state.radar_chat.append(
         {"role": "user", "content": question, "thread": thread}
     )  # the thread is kept so a lost answer can be found again
+    st.session_state.radar_working = {
+        "question": question,
+        "thread": thread,
+        "team": bool(use_team),
+        "started": False,
+    }
+    st.rerun()  # draw the page again, with the question on it and the box locked; the assistant is asked in that run
+if working:
+    working["started"] = True
+    asked, thread, with_team = working["question"], working["thread"], working["team"]
     try:
         with st.spinner(
-            "The radar is working. Please wait: pressing a switch or a button now interrupts the answer."
+            "The radar is working. The question box is locked until the answer is here."
         ):
-            agent = build_team_agent() if use_team else build_radar_agent()
+            agent = build_team_agent() if with_team else build_radar_agent()
             if (
-                not use_team and not is_guest
+                not with_team and not is_guest
             ):  # remember the conversation under its first question, with personal data hidden, so its owner can open it again
                 memory.save_conversation(
-                    user.user_id, st.session_state.radar_thread, privacy.redact_text(question)[0]
+                    user.user_id, st.session_state.radar_thread, privacy.redact_text(asked)[0]
                 )
-            outcome = service.ask(agent, question, thread, ctx)
+            outcome = service.ask(agent, asked, thread, ctx)
     except Exception as error:  # noqa: BLE001  a page must never crash on a model or network problem  # no API key, no internet ...
         outcome = {"answer": f"The AI service is not available: {error}", "pending_email": None}
+    st.session_state.radar_working = None
     if outcome["pending_email"]:
         st.session_state.radar_pending = outcome["pending_email"]
     else:

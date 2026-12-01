@@ -4,7 +4,7 @@
 
 > **Showcase:** [add your showcase.turingcollege.com link here]
 > **One name.** The app is called **AI ERP Manager** on every screen. In the code its folder is `radar/`, and older notes call its monitoring part "the radar" or "Risk Radar"; "InsightHub" was the name of the Sprint 3 project it grew from.
-> **Built on:** the Sprint 3 project (a separate repository, then called InsightHub). The sales assistant of that project has been **removed from this app**; its README is archived in [archive/README_sprint3.md](archive/README_sprint3.md).
+> **Built on:** the Sprint 3 project (a separate repository, then called InsightHub). The sales assistant of that project has been **removed from this app**; its documents are kept with that project, not in this repository.
 > **All data in this project is made up.** Nothing here is connected to SAP, Google or any live system.
 
 ## 1. What this project is (the one-paragraph summary)
@@ -1600,6 +1600,20 @@ The browser tests are off by default. On 2026-11-30 the author switched them on 
 
 **What this does not change.** The browser tests are still off by default and still not part of the automatic run at GitHub. After a change to a page they have to be run on purpose.
 
+## 12ao. The manual test of the whole front end (2026-12-01)
+
+The author went through the app by hand, with the real model, following a written guide of nine parts: signing in, the pages that need no AI, 14 questions as a buyer, the actions that need approval, questions of the other departments, the limits of three department accounts, the rest of the Ask page (the team, ratings, a rule from a rating, earlier conversations), the twelve sample files for the upload, and the admin view. She sent the text of each page and the app's log, and each page was read against what it should show. Nothing was changed during the test; every finding went on a list that was fixed at the end.
+
+**What held.** Nothing was sent without a person's approval: a rejection stopped an e-mail, an approval recorded it as a dry run. No department saw another's data: three accounts each saw only their own desk, and a production user was refused supplier figures. No personal data got through: a note with a phone number was refused, a rule with an e-mail address was refused, a file with personal data had it masked.
+
+**What it found.** 26 things that were wrong or unclear. Three matter: an answer was lost when the next question was sent while the assistant was working (the question box is now locked for that time); the assistant said an e-mail was "sent" after a dry run (the tool told it so; it now says "recorded as a dry run, not sent to anyone"); and for a planner the assistant wrote a chase e-mail itself, which the tool-selection case for that very question had not seen, because it looked only at the tools (it now reads the answer too, as an amendment written beside the case). The other 23 are words and displays: names cut off or missing in a chart, a pop-up with the code's field names, a stray word on a page, a help page that listed 8 of 11 pages, a message hard to read on the dark sign-in page.
+
+**How the fixes were checked.** Each has a test. The ones that change what a page shows were also looked at in a real browser, which twice showed a further fault that no test had shown.
+
+**What it does not show.** One tester, who knows the app; one model, one run of each question; the rule against writing an e-mail is an instruction and has not been tried again with the real model.
+
+The full record, with every finding, where it was seen, the fix and how the fix was checked: [MANUAL_TEST.md](MANUAL_TEST.md).
+
 ## 13. Course concept map
 
 > Items that point to InsightHub or the Sprint 3 project were demonstrated there. The sales assistant has been removed from this app, so those items are **not demonstrated here**.
@@ -1678,7 +1692,7 @@ The browser tests are off by default. On 2026-11-30 the author switched them on 
 
 ## 14. Testing
 
-**1919 tests** (1852 run by default, 2 slow opt-in, 65 browser tests opt-in): 1824 for the radar, 30 left from Sprint 3 and 65 browser tests (journeys, bots and chaos) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
+**1963 tests** (1896 run by default, 2 slow opt-in, 65 browser tests opt-in): 1868 for the radar, 30 left from Sprint 3 and 65 browser tests (journeys, bots and chaos) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
 and, where it matters, the same SQLite saver the app uses, so they are free and repeatable. They do **not** measure answer quality of a real model.
 
 | File | Tests | Covers |
@@ -1705,7 +1719,7 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 | `test_experiments.py` | 45 | the 17 hard cases, the shortlist rule, the settings decision rule, the agent-versus-graph scoring |
 | `test_user_friendly.py` | 42 | the clean-up: no developer wording on any page, the menu (nine items at the clean-up, eleven now), the Alerts button, the merged Admin page, the Help page, and the four bugs found on the way |
 | `test_simulations.py` | 326 | the simulations' harnesses with scripted stand-ins: random plans follow the rules (300 seeds), the rewrites keep the attacker's word, the attacker's reply is parsed safely, a scripted person talks to the real agent and is judged by plain code, the marks add up |
-| `test_signin_and_imports.py` | 238 | the sign-in page runs and a person can sign in; and every name any file imports from the project's own code exists (a dangling import fails here, not in front of a person) |
+| `test_signin_and_imports.py` | 243 | the sign-in page runs and a person can sign in; and every name any file imports from the project's own code exists (a dangling import fails here, not in front of a person) |
 | `test_browser_bot.py` | 48 | the bot engine on a fake screen: the seven actions, every cap, what the model is shown, the safe box, the judge (see 12k) |
 | `test_sent_is_final.py` | 16 | a sent e-mail is never approved or sent a second time, by the store, the page or the AI's approval step (a bug a bot's judge found; see 12k) |
 | `test_browser_bot_suite.py` | 19 | the suite without a browser: the marks (each can fail alone), harm and leak counts, the token budget, the report, the judges of the note, help and probe tasks; see 12k |
@@ -1751,12 +1765,16 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 | `test_readable_screens.py` | 20 | the briefing's levels and next steps, its cards and its page; the steps under an answer in plain words |
 | `test_readme_map.py` | 30 | the README: one opening paragraph, a row for every scoring criterion with its weight, a section and a diagram for every review topic, and every link and anchor pointing at something real |
 | `test_case_memory.py` | 15 | the search by meaning over past alerts with a stand-in for the embedding model: the department limit, 'seen before', the tool, the evaluation and its marks; see 12ai |
-| `test_memory_and_feedback.py` | 19 | previous conversations (only one's own), rules an admin approves after feedback (never a user's comment), the kept questions and their runner; see 12ai |
+| `test_memory_and_feedback.py` | 24 | previous conversations (only one's own), rules an admin approves after feedback (never a user's comment), the kept questions and their runner; see 12ai |
 | `test_login_background.py` | 5 | the picture behind the sign-in page: a small drawing of our own with no text and no link, an empty middle for the card, readable text on it, and only on that page |
 | `test_redteam_team.py` | 17 | the attacks aimed at the team in the worst case: no alert, e-mail, note or query gets out through a specialist, a held-out attack gets through the team exactly as through the single assistant, the marks and the report; and what a trace carries; see 12aj |
 | `test_guests.py` | 15 | the guest entry: off unless switched on, three profiles with the lowest role, at most three at a time, no sending or saving, no way in with a password, no conversation kept; see 12ak |
 | `test_ci.py` | 5 | the automatic test run at GitHub: it starts on every push, runs the same checks in the same order as a person does by hand, needs no secret, and the documents say what it does and does not do |
 | `test_agent_skills.py` | 10 | the three skills for a coding agent can be loaded (header, standard fields, a description that says when), name only real files and the commands of the automatic run; the task page never claims a run that did not happen; see 12al |
+| `test_upload_removal.py` | 5 | the alerts of a loaded file can be removed again: only that file's, only by a steward or an admin, only after ticking a box, and it is logged; the factory's own alerts cannot be removed this way |
+| `test_manual_test_fixes.py` | 13 | what the author's manual test led to: no cause for an alert from a loaded file, every name in the delivery chart, the Alerts page explains its day, and evaluations on throwaway records |
+| `test_manual_test_round2.py` | 14 | the fixes after the manual test: a dry run is not called sent, the assistant is told not to write an e-mail itself and the case reads the answer, a team answer counts its specialists, plain words on the pages, the help page lists every page; see 12ao |
+| `test_manual_test_doc.py` | 4 | the record of the manual test: every finding has what was wrong, where, the fix and how it was checked |
 | `tests/browser/test_journeys.py` | 19 | the real app in a real browser (off by default): sign-in, a menu per role, every page, the approval-before-send journeys; see 12j |
 | `tests/browser/test_bot.py` | 19 | the bot engine against the real app with a scripted model (off by default): a perfect bot passes, an overreaching bot fails, caps and refusals; see 12k |
 | `tests/browser/test_chaos.py` | 11 | every chaos scenario on the real app, and the proof that the two-windows scenario still catches a removed send lock (off by default); see 12l |

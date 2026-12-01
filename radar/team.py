@@ -350,7 +350,16 @@ def _delegation_tool(name: str, specialist_model):
             if isinstance(m, AIMessage)
         )
         answer = _text(messages[-1]) if messages else ""
-        return f"{answer}\n[answered by the {spec['label']}; tools used: {', '.join(used) or 'none'}; refused calls: {blocked}; tokens: {tokens}]"
+        costs = [
+            ((m.response_metadata or {}).get("token_usage", {}) or {}).get("cost")
+            for m in messages
+            if isinstance(m, AIMessage)
+        ]
+        known = [float(c) for c in costs if c is not None]
+        cost = (
+            f"; cost: {sum(known):.6f}" if known else ""
+        )  # read by radar/service.py, so a team answer shows what the whole team cost
+        return f"{answer}\n[answered by the {spec['label']}; tools used: {', '.join(used) or 'none'}; refused calls: {blocked}; tokens: {tokens}{cost}]"
 
     return ask_specialist
 

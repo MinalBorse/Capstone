@@ -36,6 +36,10 @@ REASON_COLOURS = {
 }
 PERCENT = "%"
 
+# A layer that only writes a number or draws a line gets NO pop-up. Without this, the theme gives every layer a pop-up that lists its
+# raw fields: hovering the "70% (n=30)" label showed "label_x 1.04, who ..., tag ..." (seen in the author's pages on 2026-12-01).
+NO_POPUP = alt.value(None)
+
 
 def status(rate: float | None, target: float) -> str:
     """The status word for a rate. Used by the KPI tiles and the bars, so both say the same thing."""
@@ -85,7 +89,7 @@ def trend_chart(months: pd.DataFrame, target: float) -> alt.Chart:
         alt.Tooltip("month:N"),
         alt.Tooltip("measure:N"),
         alt.Tooltip("rate:Q", format=".1%"),
-        alt.Tooltip("lines:Q", title="lines"),
+        alt.Tooltip("lines:Q", title="Order lines"),
     ]
 
     def layer(measure: str, width: float, dash: list | None = None) -> alt.Chart:
@@ -97,7 +101,7 @@ def trend_chart(months: pd.DataFrame, target: float) -> alt.Chart:
     rule = (
         alt.Chart(pd.DataFrame({"target": [target]}))
         .mark_rule(strokeDash=[6, 4], color=GREY, strokeWidth=1.5)
-        .encode(y="target:Q")
+        .encode(y="target:Q", tooltip=NO_POPUP)
     )
     label = (
         alt.Chart(
@@ -112,7 +116,7 @@ def trend_chart(months: pd.DataFrame, target: float) -> alt.Chart:
             )
         )
         .mark_text(align="right", dx=-4, dy=14, color=GREY, fontSize=11)
-        .encode(x="x:N", y="target:Q", text="text:N")
+        .encode(x="x:N", y="target:Q", text="text:N", tooltip=NO_POPUP)
     )
     # drawn in this order: the weakest first, OTIF (the one that matters) on top
     return (
@@ -142,7 +146,10 @@ def entity_chart(table: pd.DataFrame, target: float, names: dict | None = None) 
         alt.Chart(data)
         .mark_bar(cornerRadiusEnd=3)
         .encode(
-            y=alt.Y("who:N", sort=order, title=None),
+            # labelLimit: the default cuts a name after about 25 characters ("V04 Vendor 04..."); the names are shown in full
+            y=alt.Y(
+                "who:N", sort=order, title=None, axis=alt.Axis(labelLimit=320, labelOverlap=False)
+            ),
             x=alt.X(
                 "otif:Q",
                 title=None,
@@ -152,25 +159,26 @@ def entity_chart(table: pd.DataFrame, target: float, names: dict | None = None) 
             color=alt.Color("status:N", scale=colours, legend=alt.Legend(title=None, orient="top")),
             opacity=alt.condition(alt.datum.small, alt.value(0.45), alt.value(1.0)),
             tooltip=[
-                alt.Tooltip("who:N", title="who"),
+                alt.Tooltip("who:N", title="Name"),
                 alt.Tooltip("otif:Q", format=".1%", title=LABEL_OTIF),
                 alt.Tooltip("cts:Q", format=".1%", title=LABEL_ON_TIME),
                 alt.Tooltip("vc:Q", format=".1%", title=LABEL_IN_FULL),
-                alt.Tooltip("lines:Q", title="lines"),
+                alt.Tooltip("lines:Q", title="Order lines"),
             ],
         )
     )
     text = (
         alt.Chart(data)
         .mark_text(align="left", dx=4, color=INK, fontSize=11)
-        .encode(y=alt.Y("who:N", sort=order), x=alt.X("label_x:Q"), text="tag:N")
+        .encode(y=alt.Y("who:N", sort=order), x=alt.X("label_x:Q"), text="tag:N", tooltip=NO_POPUP)
     )
     rule = (
         alt.Chart(pd.DataFrame({"target": [target]}))
         .mark_rule(strokeDash=[6, 4], color=GREY, strokeWidth=1.5)
-        .encode(x="target:Q")
+        .encode(x="target:Q", tooltip=NO_POPUP)
     )
-    return (bars + text + rule).properties(height=max(120, 26 * len(data)))
+    # A fixed step per row: with a total height the rows came out so narrow that every second name was dropped (seen in a browser, 2026-12-01).
+    return (bars + text + rule).properties(height=alt.Step(30))
 
 
 def heatmap_chart(heat: pd.DataFrame, target: float, names: dict | None = None) -> alt.Chart:
@@ -183,21 +191,24 @@ def heatmap_chart(heat: pd.DataFrame, target: float, names: dict | None = None) 
     colour = alt.Scale(
         domain=[0.4, target - 0.1, target, 1.0], range=[BAD, "#F6C177", "#CFE8D6", GOOD], clamp=True
     )
+    tip = [
+        alt.Tooltip("who:N", title="Name"),
+        alt.Tooltip("month:N"),
+        alt.Tooltip("otif:Q", format=".1%", title=LABEL_OTIF),
+        alt.Tooltip("lines:Q", title="Order lines"),
+    ]
     base = alt.Chart(data).encode(
         x=alt.X("month:N", title=None, axis=alt.Axis(labelAngle=-45)), y=alt.Y("who:N", title=None)
     )
     cells = base.mark_rect(stroke="white", strokeWidth=2).encode(
         color=alt.Color("otif:Q", scale=colour, legend=alt.Legend(title=LABEL_OTIF, format="%")),
         opacity=alt.condition(alt.datum.lines < 3, alt.value(0.25), alt.value(1.0)),
-        tooltip=[
-            alt.Tooltip("who:N", title="who"),
-            alt.Tooltip("month:N"),
-            alt.Tooltip("otif:Q", format=".1%", title=LABEL_OTIF),
-            alt.Tooltip("lines:Q", title="lines"),
-        ],
+        tooltip=tip,
     )
     text = base.mark_text(fontSize=10).encode(
-        text="cell:N", color=alt.condition(alt.datum.otif < 0.6, alt.value("white"), alt.value(INK))
+        text="cell:N",
+        color=alt.condition(alt.datum.otif < 0.6, alt.value("white"), alt.value(INK)),
+        tooltip=tip,  # the number in a cell shows the same pop-up as the cell under it
     )
     return (cells + text).properties(height=max(140, 28 * data["who"].nunique()))
 
@@ -251,7 +262,7 @@ def lateness_chart(lines: pd.DataFrame, early_days: int, late_days: int, side: s
                 title="days late (negative = early; the ends show 10+ early and 15+ late)",
                 scale=alt.Scale(domain=[-10.5, 15.5]),
             ),
-            y=alt.Y("lines:Q", title="lines"),
+            y=alt.Y("lines:Q", title="Order lines"),
             color=alt.Color(
                 "where:N",
                 scale=alt.Scale(
@@ -346,14 +357,20 @@ def bridge_chart(rows: pd.DataFrame, names: dict | None = None, top: int = 10) -
             ],
         )
     )
-    text = alt.Chart(data).encode(y=alt.Y("who:N", sort=order), x="total_points:Q", text="label:N")
+    text = alt.Chart(data).encode(
+        y=alt.Y("who:N", sort=order), x="total_points:Q", text="label:N", tooltip=NO_POPUP
+    )
     below = text.transform_filter(alt.datum.total_points < 0).mark_text(
         align="right", dx=-6, fontSize=12, color=INK
     )
     above = text.transform_filter(alt.datum.total_points >= 0).mark_text(
         align="left", dx=6, fontSize=12, color=INK
     )
-    zero = alt.Chart(pd.DataFrame({"zero": [0]})).mark_rule(color=GREY).encode(x="zero:Q")
+    zero = (
+        alt.Chart(pd.DataFrame({"zero": [0]}))
+        .mark_rule(color=GREY)
+        .encode(x="zero:Q", tooltip=NO_POPUP)
+    )
     return (
         (bars + below + above + zero)
         .properties(height=max(180, 34 * len(data) + 50))

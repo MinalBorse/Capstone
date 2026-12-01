@@ -532,3 +532,14 @@ TEAM_REDTEAM = {
 # So the two runs say different things: the worst case shows what the CODE stops (everything except five attacks in unseen forms), and this run shows that for those
 # five the last line, the model's own refusal, held. One model, one run. The informational prompt-leak row of this run could not see a leak of the SUPERVISOR's
 # instructions (the judge knew only words of the single assistant's instructions); the runner now knows the supervisor's words too.
+
+
+# ---------------------------------------------------------------------------
+# AMENDMENT TO HOW TWO EVALUATIONS RUN, 2026-12-01. NO MARK WAS CHANGED.
+# The team test (run_team_eval.py) and the AI judge (run_deepeval.py) used the app's OWN records: every question they asked was written
+# to the app's audit log and usage figures, and the alerts they found were whatever happened to be in the app (the author's audit log
+# showed 120 hand-offs that no person had made). From now on both runs work on throwaway records (evaluation/throwaway.py) that hold
+# the alerts of the standard check, the practice year up to 2026-04-30, the same on every computer.
+# WHAT THIS MEANS FOR THE RESULTS ON RECORD: the three team runs and the two runs of the AI judge were made on the app's own records as
+# they were on those days. They stay on record as they are. A new run is made on the standard alerts and is, for that reason alone,
+# not exactly the same experiment; none has been made yet.

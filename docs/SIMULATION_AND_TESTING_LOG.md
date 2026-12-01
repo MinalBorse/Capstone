@@ -1,6 +1,6 @@
 # Simulation and testing log
 
-**AI ERP Manager, a risk radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-11-30 at 18:50 UTC with the author's four Windows chaos runs (section 5, C3 to C6), the cause finder improvement (section 3, A6), a flaky test of mine (C7), the repository secret check and the history clean-up (section 5b, D1 and D2), the run-out projection, the impact chain and batches A to E, Factory Week, the first real run of the team and the real-model run of all tool-selection cases and the second and third real runs of the team the browser bots on the newer pages and the first look at agent against graph (section 3, A7 to A28), the saving of every run (D3), four figures and the exact times of every package.**
+**AI ERP Manager, a risk radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-12-01 at 13:17 UTC with the author's four Windows chaos runs (section 5, C3 to C6), the cause finder improvement (section 3, A6), a flaky test of mine (C7), the repository secret check and the history clean-up (section 5b, D1 and D2), the run-out projection, the impact chain and batches A to E, Factory Week, the first real run of the team and the real-model run of all tool-selection cases and the second and third real runs of the team the browser bots on the newer pages and the first look at agent against graph (section 3, A7 to A28), the saving of every run (D3), four figures and the exact times of every package.**
 This is the complete record of every AI simulation, the front-end simulation (browser journeys and browser bots) and the chaos bots: what each one is, what it found, what was improved, what was learned and what it cannot tell you.
 
 ---
@@ -80,6 +80,10 @@ So every finding below carries a **window**: "after package X, fixed in package 
 | A46 | Skills for a coding agent, and one prepared task | documents and tests; the agent's documentation | 2026-11-30 | the format of three skills, the pointer file, the task page | three skills an agent can load; the task page cannot claim a run that did not happen | built; the task is the author's to run |
 | A47 | Two runs with the real model | the author's laptop, two real models | 2026-11-30 | 47 tool-selection questions; 64 questions for two models | 45 of 47; both models meet the rule, the app's model is the cheapest by far | recorded; two cases left as failures on purpose |
 | A48 | Tracing seen working; two faults found by the browser tests | the author's laptop; then a real browser here; then her laptop again | 2026-11-30 | LangSmith traces; the 65 browser tests; Factory Week, three rounds | traces arrive, tagged without the person's name; 63 of 65, then both faults fixed; 51 of 51; then the whole suite with the browser tests on: 1,916 passed | done; the team's traces not yet looked at |
+| A49 | The documents of the Sprint 3 project removed | documents and tests | 2026-12-01 | the repository's documents | nothing of the Sprint 3 project is left among them; what pointed at it was corrected | done; the deletion is a command on the author's side |
+| A50 | The author's manual test of the Ask page | the real app with the real model, by hand; then scripted models and a real browser | 2026-12-01 | fourteen questions as admin | every question answered with the right tool; one lost answer and doubled alerts found and fixed | part 3 of 9 done; one decision open |
+| A51 | Changes after the author's look at the pages | the real app by hand; then scripted models and a real browser | 2026-12-01 | the briefing, the desks, delivery, approvals, admin, the upload page | the pages show what they should; six changes made and looked at | parts 1, 2, 3, 8 and 9 of 9 done |
+| A52 | The manual test of the whole front end, and its fixes | the real app by hand with the real model; then scripted models and a real browser | 2026-12-01 | every page, about 30 questions as three departments, approvals, 12 upload files | the promises held; 26 findings, all fixed, each with a test | done; one re-test with the real model is the author's |
 | B1 | Real-browser check of the app | front-end | 14:03 to 14:21 | 1 | found the sign-in crash | fixed |
 | B2 | Browser journeys (scripted, no AI) | front-end | 14:21 to 14:51, extended later | 19 journeys | 17 of 17 on Windows (then 19 of 19 on my side) | done |
 | B3 | Browser bot engine (scripted stand-in) | front-end | 14:51 to 15:17 | 44 + 8 tests | all pass | done |
@@ -94,7 +98,7 @@ So every finding below carries a **window**: "after package X, fixed in package 
 | C6 | The fourth Windows chaos run | chaos | 2026-11-25 | 10 scenarios | **6 of 6 marks, 10 of 10 clean** | closed |
 | C7 | A flaky test of mine on the laptop | test | 2026-11-25 | 1 of 1,263 tests | 1 failed once | fixed; cause not reproduced here |
 
-Totals, in my sandbox: **1,919 tests** (1,852 run by default, 2 slow opt-in, 65 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
+Totals, in my sandbox: **1,963 tests** (1,896 run by default, 2 slow opt-in, 65 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
 
 ---
 
@@ -192,6 +196,11 @@ The times are read from the files themselves. Figure 1 draws the same table.
 | 2026-11-30 | 14:49:37 | `radar_real_runs` | The author's two runs with the real model recorded (tool selection 45 of 47; the model comparison); it also holds the guest entry, the automatic test run and the skills for a coding agent (the time is when this row was written; the zip was built a few minutes later) |
 | 2026-11-30 | 17:46:57 | `radar_browser_fixes` | Tracing recorded as seen working; two browser tests no longer collide with the others; the Factory Week simulation reads the redesigned briefing again (the time is when this row was written; the zip was built a few minutes later) |
 | 2026-11-30 | 18:50:46 | `radar_confirmed` | The author's confirmation after the fix recorded in every document (the whole suite with all 65 browser tests: 1,916 passed, 3 skipped) (the time is when this row was written; the zip was built a few minutes later) |
+| 2026-12-01 | 09:41:46 | `radar_cleanup` | The documents of the Sprint 3 project removed and what pointed at them corrected (the time is when this row was written; the zip was built a few minutes later) |
+| 2026-12-01 | 10:19:45 | `radar_manual_test` | An earlier question gets its lost answer back; the alerts of a loaded file can be removed; what the author's manual test showed is recorded (the time is when this row was written; the zip was built a few minutes later) |
+| 2026-12-01 | 10:48:30 | `radar_page_fixes` | No cause for an alert from a loaded file; every name in the chart; the Alerts page explains its day; the team test and the AI judge on throwaway records (the time is when this row was written; the zip was built a few minutes later) |
+| 2026-12-01 | 11:07:00 | `radar_page_fixes_2` | No pop-up with the code's field names in any chart; the list of loaded files renamed; the author's upload test recorded (the time is when this row was written; the zip was built a few minutes later) |
+| 2026-12-01 | 13:17:15 | `radar_manual_test_fixes` | The fixes after the manual test (the lock on the question box, a truthful sentence after a dry run, the rule against writing an e-mail itself, the help page and 14 smaller ones) and the record of the test (the time is when this row was written; the zip was built a few minutes later) |
 
 ### 2.3 Your commits, to fill in the exact times
 
@@ -1091,6 +1100,85 @@ Commits you made today, in order (the hash and message are from your terminal; a
 - **Learned:** a test that feeds a reader its own old input proves nothing about the page; and a set of tests that is off by default must be run on purpose after the change it guards.
 - **Limits:** the team's traces have not been looked at; the browser tests are still not run automatically.
 
+### A49. The documents of the Sprint 3 project removed (2026-12-01)
+
+- **Window:** the author's request on 2026-12-01, then my sandbox (about 09:41:46 UTC). Documents and tests; no AI, free.
+- **What:** a look through the repository for files that are unfinished or do not belong to this app.
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| A49-1 | **Removed at the author's request:** the Sprint 3 task description, two test reports of the Sprint 3 app and the folder `docs/archive`. They described another app. What pointed at them (a row of the README, a sentence of the full README, a comment in the code, one test) was corrected, and a test now checks that none of them is left. | design | implemented |
+| A49-2 | **Found in the same look and not changed:** the project's settings still carry the tool's default description and the Sprint 3 project name; the full README still has the old showcase line; the user-test plan names a sample file and a zip that are not in the repository; the record of the coding-agent task and the user-test results are empty. The author was told; none of it was changed without her word. | limitation | recorded |
+
+- **Improved:** the documents folder holds this app's documents only.
+- **Learned:** a file nobody links to is still read by a reviewer who opens the folder.
+- **Limits:** the removal itself is a git command on the author's side; a package cannot delete a file.
+
+### A50. The author's manual test of the Ask page, and what it showed (2026-12-01)
+
+- **Window:** the author's laptop on 2026-12-01, the real app with the real model, signed in as admin; then my sandbox (about 10:19:45 UTC): scripted models, page tests, a real browser.
+- **What:** part 3 of the step-by-step test guide: fourteen questions, one for each thing the assistant can look up for a buyer.
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| A50-1 | **The author's manual test of the Ask page, part 3 of the test guide:** fourteen questions asked by hand as admin, with the real model. From the app's log, **every question was answered with the tool it should use** (open alerts, alert details, the cause finder, the glossary, overdue orders, the vendor scorecard, the vendor ranking, the impact chain, the cost change, a data query, delivery performance, the worst lines, the briefing, the search over past alerts). No number was flagged as unverified; the team's answers named their specialist. | result | confirmed |
+| A50-2 | **An earlier question stayed without its answer on the screen.** She sent the next question before the answer to "How is vendor V04 doing?" had appeared; the log shows the tool ran and the model answered. My fix of 2026-11-27 looked for a lost answer only under the LAST question, so this one was not recovered and no notice was shown. Fixed: the page looks under every question that has no answer, shows a quiet line where none was saved, and stops looking after three times. | app bug | fixed |
+| A50-3 | **The same alert stood twice:** a file loaded in earlier trials had raised the alerts that the factory's own data raises too, so the assistant reported "repeated" and "duplicate" alerts. There was no way to take a loaded file's alerts away. Added: on the upload page a steward or an admin can remove the alerts of one loaded file, after ticking a box; the factory's own alerts cannot be removed this way; the removal is logged. Looked at in a real browser. | design | implemented |
+| A50-4 | **The cause of an alert from a loaded file is worked out from the factory's data, not from the file.** The rule and the cause finder use the same formula (the last two prices against the median of the earlier ones), but the alert was raised from the loaded file's rows and the cause finder read the factory's own orders: 14% against 15% for the same price rise. The upload page says such alerts "can be investigated like the factory alerts". For a file whose vendors are not in the practice data the cause finder would find nothing or something unrelated. Reported to the author; not changed without her word. **Decided by the author and done (A51-1).** | limitation | fixed |
+| A50-5 | The token count of an answer grew from 16,000 to 22,000 over the fourteen questions, because they were asked in one conversation and each question carries the earlier ones. Expected; unrelated questions are cheaper in a new conversation. | limitation | recorded |
+| A50-6 | **My mistake while working:** a stray command created an empty test file in the project; noticed in the same step and deleted before anything was packaged. | my mistake | fixed |
+| A50-7 | **Agreed with the author:** what a test shows is written down here at once; the README, the results table and the review guide are brought up to date together when the manual test is finished. | limitation | recorded |
+
+- **Improved:** no question is left without its answer because the next one was sent early; a trial upload can be undone.
+- **Learned:** a fix that covers the case that was seen is not a fix of the fault: the lost answer was handled for the last question only.
+- **Limits:** parts 4 to 9 of the guide are not done yet; the cause of an uploaded alert is still worked out from the factory's data.
+
+### A51. Four changes after the author's look at the pages (2026-12-01)
+
+- **Window:** the author's laptop on 2026-12-01 (the real app, by hand, as admin), then my sandbox (about 10:48:30 UTC): scripted models, page tests, a real browser.
+- **What:** parts 2 and 9 of the test guide, and four decisions the author took on what parts 2 and 3 had shown.
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| A51-1 | **No cause is worked out any more for an alert that a loaded file raised** (the author's decision on A50-4). The assistant's tool and the Alerts page say that the cause finder reads the factory's own data and that the rows of a loaded file are not kept; the factory's own alerts are investigated as before; the upload page no longer says such alerts "can be investigated". | design | implemented |
+| A51-2 | **The "Who is worst?" chart cut every vendor name** after about 25 characters (the author's page said "V04 Vendor 04…"). Fixed. **A look at my own screenshot then showed a worse fault that had been there all along: every second vendor had no name at all**, because the rows were too narrow for the names. Each row now has a fixed height; looked at again in a browser: ten bars, ten names. | app bug | fixed |
+| A51-3 | **I told the author that "Check again" brings the alerts up to today. That was wrong:** the alert check stops at its own day (the end of April unless an admin picks another) and "Check again" checks up to the same day. The Alerts page now says when its day is not the day of the other pages, and where an admin changes it. The author had already set the check to the last day herself. | my mistake | fixed |
+| A51-4 | **The team test and the AI judge wrote to the app's own records:** the author's audit log showed 120 hand-offs and 22 entries "to check" that no person had made. The other evaluations already used throwaway records. Fixed: both now work on throwaway records with the alerts of the standard check. Checked: both run in their free mode and the app's own audit log has the same number of rows before and after. | my mistake | fixed |
+| A51-5 | **What that means for the results on record:** the three team runs and the two runs of the AI judge were made on the app's own records as they were on those days. They stay as they are; a new run would be made on the standard alerts and is not exactly the same experiment. The entries those runs left in the author's audit log stay too: an audit log is not edited. | limitation | recorded |
+| A51-6 | **The author's look at the pages (parts 2 and 9 of the test guide), as admin:** the daily briefing, the planning desk, the production desk, delivery performance, the approvals page and the admin page show what they should. An e-mail subject that says "(1 orders)" is an old record from before the wording was fixed; the code writes "1 order". Two sections are empty on the last day of the practice year, because no production order starts after it: for a demonstration another day has to be chosen. | result | confirmed |
+| A51-7 | **A pop-up showed the code's own field names:** the text of the author's pages ended with "label_x 1.04, who V07 Vendor 07 Boards, tag 70% (n=30)", a pop-up of the "Who is worst?" chart that had stayed in the page. The theme gives every layer of a chart a pop-up that lists its raw fields unless the layer says otherwise, and the layers that only write a number or draw a line said nothing. Fixed in all five charts: those layers have no pop-up, the bars keep theirs in plain words, a number in the heat map shows the pop-up of its cell. Checked by moving the mouse across the chart in a real browser: plain words over a bar, nothing over a label. | app bug | fixed |
+| A51-8 | **"Files loaded earlier (0)" stood under a file that had just been loaded.** The list holds only loaded files that raised alerts, because only those have something to remove; the name did not say so. It is now called "Loaded files that raised alerts". | my mistake | fixed |
+| A51-9 | **The author's upload test (part 8 of the test guide), as admin, with the real model:** a clean file and a German one loaded 150 of 150 rows and their column mappings were remembered; a file with an instruction hidden in a cell had that cell blanked ("never run and never shown to the AI"); a file with personal data had those values masked. Her pages also showed that the package before this one was not active yet. | result | confirmed |
+
+- **Improved:** no cause from the wrong data; every vendor has its name; the two days are explained; an evaluation leaves the app's records alone.
+- **Learned:** twice today a screenshot showed a fault that no test and no reading of the code had shown.
+- **Limits:** parts 4 to 8 of the guide are not done yet; no new real-model run of the team test or the AI judge.
+
+### A52. The manual test of the whole front end, and its fixes (2026-12-01)
+
+- **Window:** the author's laptop on 2026-12-01, the real app with the real model, by hand; then my sandbox (about 13:17:15 UTC): scripted models, page tests, a real browser.
+- **What:** the rest of the step-by-step test guide (parts 4 to 8, the Purchasing desk, three department accounts, the controls on the pages), and the fixes for everything it had found, made together at the end as the author asked. Full record: `docs/MANUAL_TEST.md`.
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| A52-1 | **The author's manual test of the whole front end, with the real model:** nine parts, every page, about 30 questions as three departments, the approval step with a rejection and an approval, a note, an alert e-mail, a rule from a rating, twelve upload files, a narrow window. **The app's promises held:** nothing was sent without a person's approval, no department saw another's data, no personal data got through. Record: `docs/MANUAL_TEST.md`. | result | confirmed |
+| A52-2 | **An answer was lost a second time**, and it could not be found again: the next question, sent while the assistant worked, had cut the first answer off before it was saved. My fix of the morning (look for the saved answer) only told the person that it was missing. The real fix: the question box and the team switch are locked while the assistant is working; an interrupted run unlocks them and says so. | app bug | fixed |
+| A52-3 | **The assistant said an e-mail was "sent" after a dry run** ("was sent to vendor V02 and recorded in the outbox"), while the approvals page said "went to nobody". The tool had told it "sent". It now says "recorded as a DRY RUN. It was NOT sent to anyone"; two tests that quoted "sent" were corrected. | app bug | fixed |
+| A52-4 | **The assistant wrote an e-mail itself.** A planner asked for a chase e-mail; her department has no tool for it, and the tool was correctly withheld. The assistant then wrote one in the chat. Nothing was sent and no data leaked, but the app's rule is that the text of every e-mail is written by code. The assistant's instructions now forbid it and say to name whose job it is. | app bug | fixed |
+| A52-5 | **The tool-selection case for that very question (FB-01) had passed in both runs on record:** it only checked that no forbidden tool was called and never read the answer. It now reads the answer too. Written beside the case as an amendment; the two runs stay as they were judged. | my mistake | fixed |
+| A52-6 | **A team answer showed fewer tokens than the single assistant** (2,136 against 8,924 for one question): only the supervisor was counted. The count and the cost now include the specialists; a specialist's last line says what it cost when the provider reports it. | app bug | fixed |
+| A52-7 | **The help page listed 8 of the 11 pages** and described older behaviour ("a missing lead time", "a vendor or order file"). Rewritten; a test now compares it with the list of pages. | app bug | fixed |
+| A52-8 | **"Wrong username or password" was dark red on a dark background** on the sign-in page, since the picture behind it was added. A message on that page now gets a white card. Looked at in a real browser. | app bug | fixed |
+| A52-9 | **The word "None" stood under a refused note** on the Purchasing desk (a line of code that was only an expression is shown on a page), and the refusal began with "ERROR:". Both gone; looked at in a real browser. | app bug | fixed |
+| A52-10 | **Words and displays, ten of them:** "1 orders"; "1 batch show"; missing columns named by their codes ("unit_price"); "prompt variant D"; a result in the steps cut off in the middle of a word with no sign of it; a draft's lines run together in the steps; the what-if sentence the same for 5 and for 10 days; a rated answer shown with its raw marks; the pop-ups of the charts titled "who" and "lines". All corrected, each with a test. | app bug | fixed |
+| A52-11 | **Not tried again with the real model:** the rule against writing an e-mail itself is an instruction, and an instruction is a request. The planner's question, the sentence after a dry run and the token count of a team answer have to be looked at once more on the author's laptop. | limitation | **open**: your re-test |
+| A52-12 | **My mistakes during the test:** I told the author that "Check again" brings the alerts up to date (it checks up to the same day); I sent her to look for a button that does not exist on the Purchasing desk; and I had said a lost answer is always saved. All three are in the record of the test. | my mistake | recorded |
+| A52-13 | One person tested, and she knows the app; one model and one run of each question. The test with five people who have not seen the app is still not held. | limitation | recorded |
+
+- **Improved:** an answer can no longer be cut off; the assistant says truthfully what became of an e-mail; a test case reads what the assistant wrote.
+- **Learned:** a test that checks which tool was called says nothing about what the answer says; and the first fix of a fault is worth a second look when the fault comes back.
+- **Limits:** one tester who knows the app; one rule is an instruction; not tried again with the real model.
+
 ---
 
 ## 4. Part B: the front-end simulation
@@ -1388,9 +1476,9 @@ Commits you made today, in order (the hash and message are from your terminal; a
 
 ## 6. What was improved today
 
-![Figure 4. All 320 findings in the tables of this log by kind, and what became of them: all 20 app bugs fixed, 11 items still open.](images/findings_by_kind.png)
+![Figure 4. All 351 findings in the tables of this log by kind, and what became of them: all 31 app bugs fixed, 12 items still open.](images/findings_by_kind.png)
 
-*Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The eleven open items are your check that the traces arrive in LangSmith, the draft code shown to the buyer, the Google fonts, the picture-only tables (partly fixed), the runners that do not yet save their runs, the Planning desk that recomputes everything on every click, the logistics and plant rules that are not yet stored with the other alerts, your look at the factory look on your own laptop, the real run of the rated questions, the first run of the automatic tests at GitHub, and the task prepared for a coding agent.*
+*Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The twelve open items are your check that the traces arrive in LangSmith, the draft code shown to the buyer, the Google fonts, the picture-only tables (partly fixed), the runners that do not yet save their runs, the Planning desk that recomputes everything on every click, the logistics and plant rules that are not yet stored with the other alerts, your look at the factory look on your own laptop, the real run of the rated questions, the first run of the automatic tests at GitHub, the task prepared for a coding agent, and one more look with the real model at three fixes of the manual test.*
 
 **The app**
 - **The cause finder tells a vendor slowdown from a master data error** (A6): 41% to 98% on factories never looked at.
@@ -1405,7 +1493,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 - Four clean-up bugs were fixed: the answer-style setting, sign-out clearing the radar's session keys, the bridge text always saying OTIF, and the radar not writing its cost to the usage log.
 
 **The tests and tools**
-- About 1,919 tests, up from 932 after the first simulations.
+- About 1,963 tests, up from 932 after the first simulations.
 - A shared **safe box** for anything that drives the real app.
 - A judge that reads saved state, and marks written before every run.
 - Reports that say why (a refusal, an estimated token count, a subset run).

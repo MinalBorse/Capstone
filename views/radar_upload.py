@@ -75,7 +75,7 @@ else:
         st.caption(
             f"{review['info']['rows']:,} rows and {review['info']['columns']} columns "
             f"(read as {review['info']['encoding']}, columns separated by '{review['info']['delimiter']}'). "
-            f"Columns matched by: {review['ai_note']}."
+            f"Columns matched by: {radar_ui.plain_source(review['ai_note'])}."
         )
         if findings["formula_cells"] or findings["injection_cells"]:
             st.warning(
@@ -112,7 +112,7 @@ else:
             key="intake_editor",
         )
         for problem in review["validation"]["problems"]:
-            st.warning(problem)
+            st.warning(radar_ui.plain_problem(problem))
         date_choice = {}
         for field in review["ambiguous_dates"]:
             pick = st.radio(
@@ -185,14 +185,50 @@ else:
                     width="stretch",
                 )
             st.caption(
-                "These alerts also appear on the Alerts page and can be investigated and e-mailed like the factory alerts."
+                "These alerts also appear on the Alerts page and can be e-mailed like the factory alerts. A likely cause cannot be worked out for them: the cause finder reads the factory's own data, and the rows of a loaded file are not kept."
             )
         elif result["status"] == "needs_date_decision":
             st.error(result["error"] + " Choose day first or month first and approve again.")
         elif result["status"] == "needs_fix":
-            st.error("The mapping is incomplete: " + " ".join(result["validation"]["problems"]))
+            st.error(
+                "The mapping is incomplete: "
+                + " ".join(radar_ui.plain_problem(p) for p in result["validation"]["problems"])
+            )
         else:
             st.error(result.get("error") or "The file was not loaded.")
+    # LOADED FILES THAT RAISED ALERTS (a file that raised none is not listed: there is nothing of it to remove). A loaded file raises alerts that stay on the Alerts page. After a trial or a demo they can be removed again
+    # here; otherwise the same problem can stand twice, once from the factory's data and once from the file (seen on 2026-12-01).
+    earlier_files = store.list_uploads()
+    with st.expander(
+        f"Loaded files that raised alerts ({len(earlier_files)})", icon=":material/folder_open:"
+    ):
+        if not earlier_files:
+            st.caption("No loaded file has alerts on the Alerts page.")
+        may_remove = ctx.role in ("steward", "admin")
+        for item in earlier_files:
+            count = item["alerts"]
+            st.markdown(
+                f"**{item['tag']}** · {count} alert{'' if count == 1 else 's'} · loaded {item['last'][:10]}"
+            )
+            if not may_remove:
+                st.caption("A steward or an admin can remove these alerts.")
+                continue
+            sure = st.checkbox(
+                f"Yes, remove the {count} alert{'' if count == 1 else 's'} of this file",
+                key=f"sure_{item['tag']}",
+            )
+            if st.button(
+                "Remove these alerts",
+                key=f"remove_{item['tag']}",
+                icon=":material/delete:",
+                disabled=not sure,
+            ):
+                store.remove_upload(item["tag"], user.user_id)
+                st.rerun()
+        if earlier_files:
+            st.caption(
+                "Only the alerts of the file are removed. The factory's own alerts stay, and so does every e-mail that was already sent."
+            )
     with st.expander("Remembered mappings (the next file with the same headers needs no AI call)"):
         remembered = store.list_mappings()
         if not remembered:
