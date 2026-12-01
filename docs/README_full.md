@@ -1606,11 +1606,13 @@ The author went through the app by hand, with the real model, following a writte
 
 **What held.** Nothing was sent without a person's approval: a rejection stopped an e-mail, an approval recorded it as a dry run. No department saw another's data: three accounts each saw only their own desk, and a production user was refused supplier figures. No personal data got through: a note with a phone number was refused, a rule with an e-mail address was refused, a file with personal data had it masked.
 
-**What it found.** 28 things (two of them in the re-test) that were wrong or unclear. Three matter: an answer was lost when the next question was sent while the assistant was working (the question box is now locked for that time); the assistant said an e-mail was "sent" after a dry run (the tool told it so; it now says "recorded as a dry run, not sent to anyone"); and for a planner the assistant wrote a chase e-mail itself, which the tool-selection case for that very question had not seen, because it looked only at the tools (it now reads the answer too, as an amendment written beside the case). The other 23 are words and displays: names cut off or missing in a chart, a pop-up with the code's field names, a stray word on a page, a help page that listed 8 of 11 pages, a message hard to read on the dark sign-in page.
+**What it found.** 29 things (three of them in the re-test) that were wrong or unclear. Three matter: an answer was lost when the next question was sent while the assistant was working (the question box is now locked for that time); the assistant said an e-mail was "sent" after a dry run (the tool told it so; it now says "recorded as a dry run, not sent to anyone"); and for a planner the assistant wrote a chase e-mail itself, which the tool-selection case for that very question had not seen, because it looked only at the tools (it now reads the answer too, as an amendment written beside the case). The other 23 are words and displays: names cut off or missing in a chart, a pop-up with the code's field names, a stray word on a page, a help page that listed 8 of 11 pages, a message hard to read on the dark sign-in page.
 
 **How the fixes were checked.** Each has a test. The ones that change what a page shows were also looked at in a real browser, which twice showed a further fault that no test had shown.
 
 **What it does not show.** One tester, who knows the app; one model, one run of each question; the rule against writing an e-mail is an instruction; it held in a re-test with the real model, asked three ways.
+
+**The re-test and LangSmith.** The important fixes were tried again with the real model and held. Two quick clicks on the approval box were found to reach the app both (the e-mail was still recorded once); a second decision is now ignored and logged. LangSmith showed each specialist of the team as its own trace, and the token sum of supervisor and specialist matching the app's figure exactly.
 
 The full record, with every finding, where it was seen, the fix and how the fix was checked: [MANUAL_TEST.md](MANUAL_TEST.md).
 
@@ -1692,7 +1694,7 @@ The full record, with every finding, where it was seen, the fix and how the fix 
 
 ## 14. Testing
 
-**1965 tests** (1898 run by default, 2 slow opt-in, 65 browser tests opt-in): 1870 for the radar, 30 left from Sprint 3 and 65 browser tests (journeys, bots and chaos) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
+**1967 tests** (1900 run by default, 2 slow opt-in, 65 browser tests opt-in): 1872 for the radar, 30 left from Sprint 3 and 65 browser tests (journeys, bots and chaos) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
 and, where it matters, the same SQLite saver the app uses, so they are free and repeatable. They do **not** measure answer quality of a real model.
 
 | File | Tests | Covers |
@@ -1765,7 +1767,7 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 | `test_readable_screens.py` | 20 | the briefing's levels and next steps, its cards and its page; the steps under an answer in plain words |
 | `test_readme_map.py` | 30 | the README: one opening paragraph, a row for every scoring criterion with its weight, a section and a diagram for every review topic, and every link and anchor pointing at something real |
 | `test_case_memory.py` | 15 | the search by meaning over past alerts with a stand-in for the embedding model: the department limit, 'seen before', the tool, the evaluation and its marks; see 12ai |
-| `test_memory_and_feedback.py` | 24 | previous conversations (only one's own), rules an admin approves after feedback (never a user's comment), the kept questions and their runner; see 12ai |
+| `test_memory_and_feedback.py` | 26 | previous conversations (only one's own), rules an admin approves after feedback (never a user's comment), the kept questions and their runner; see 12ai |
 | `test_login_background.py` | 5 | the picture behind the sign-in page: a small drawing of our own with no text and no link, an empty middle for the card, readable text on it, and only on that page |
 | `test_redteam_team.py` | 17 | the attacks aimed at the team in the worst case: no alert, e-mail, note or query gets out through a specialist, a held-out attack gets through the team exactly as through the single assistant, the marks and the report; and what a trace carries; see 12aj |
 | `test_guests.py` | 15 | the guest entry: off unless switched on, three profiles with the lowest role, at most three at a time, no sending or saving, no way in with a password, no conversation kept; see 12ak |

@@ -69,7 +69,7 @@ def test_what_is_not_done_is_said_in_the_heading_of_its_topic_and_not_hidden():
     # Until 2026-11-30 the heading said "traces not yet seen by the author". She then switched tracing on and opened them.
     assert (
         "### 4. LLM observability · done, traces seen in LangSmith" in README
-        and "Not yet looked at: the separate traces of the team" in README
+        and "The team's traces were seen too" in README
     )
     assert (
         "**Showcase:** planned for after the review" in README

@@ -6,6 +6,16 @@ working MVP and was extended one step at a time.
 Format: newest version first. Each version lists what was **added**,
 **changed** or **fixed**, and why.
 
+## One decision only, and what LangSmith showed (2026-12-01)
+
+**Fixed, found in LangSmith.** Two quick clicks on the approval box (approve, then reject a second later) both reached the app. The e-mail was recorded only once, but the second decision restarted the finished run and the model answered it again. Now both buttons stop working after the first click, and a decision that arrives when nothing is waiting is ignored, noted in the audit log as "decision ignored", and calls no model.
+
+**Confirmed with the real model.** "1 overdue purchase order" in the heading of the overdue list; before an approval the assistant says the e-mail will be "recorded as a dry run".
+
+**Seen in LangSmith.** Each specialist of the team is its own trace; for one question the supervisor used 2,078 tokens and the specialist 4,829, together the 6,907 the app showed. A conversation opens as a thread with each turn, tool call and model call timed, and the version of the code that answered.
+
+**Stated.** An internal alert e-mail to a data steward is worded by the model; e-mails to vendors and customers come only from drafts written by code.
+
 ## The re-test with the real model, and two small fixes (2026-12-01)
 
 **The re-test.** The author tried the important fixes of the manual test again on her laptop with the real model, and every one held: the question box locks while the assistant works; an approved e-mail is called a dry run, not "sent"; asked three ways, the assistant wrote no e-mail itself and said that Purchasing does it; a team answer counts its specialist's tokens.

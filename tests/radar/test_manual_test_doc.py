@@ -16,7 +16,7 @@ def test_every_finding_has_its_five_parts_and_they_are_numbered_without_a_gap():
         for line in table.splitlines()
         if re.match(r"\| \d+ \|", line)
     ]
-    assert [int(row[0]) for row in rows] == list(range(1, len(rows) + 1)) and len(rows) == 28
+    assert [int(row[0]) for row in rows] == list(range(1, len(rows) + 1)) and len(rows) == 29
     assert all(
         len(row) == 5 and all(row) for row in rows
     )  # what was wrong, where, the fix, how the fix was checked
@@ -34,7 +34,8 @@ def test_the_record_says_what_held_what_was_not_tried_again_and_what_one_tester_
     )
     assert (
         "## The re-test, with the real model" in DOC
-        and "Finding 28 has not been tried again" in DOC
+        and "## What LangSmith showed" in DOC
+        and "2,078 tokens and the purchasing specialist 4,829" in DOC
     )
     assert "One person tested, and she knows the app" in DOC and "planned and not held" in DOC
     assert (

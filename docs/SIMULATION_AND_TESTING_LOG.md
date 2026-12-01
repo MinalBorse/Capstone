@@ -1,6 +1,6 @@
 # Simulation and testing log
 
-**AI ERP Manager, a risk radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-12-01 at 14:11 UTC with the author's four Windows chaos runs (section 5, C3 to C6), the cause finder improvement (section 3, A6), a flaky test of mine (C7), the repository secret check and the history clean-up (section 5b, D1 and D2), the run-out projection, the impact chain and batches A to E, Factory Week, the first real run of the team and the real-model run of all tool-selection cases and the second and third real runs of the team the browser bots on the newer pages and the first look at agent against graph (section 3, A7 to A28), the saving of every run (D3), four figures and the exact times of every package.**
+**AI ERP Manager, a risk radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-12-01 at 14:38 UTC with the author's four Windows chaos runs (section 5, C3 to C6), the cause finder improvement (section 3, A6), a flaky test of mine (C7), the repository secret check and the history clean-up (section 5b, D1 and D2), the run-out projection, the impact chain and batches A to E, Factory Week, the first real run of the team and the real-model run of all tool-selection cases and the second and third real runs of the team the browser bots on the newer pages and the first look at agent against graph (section 3, A7 to A28), the saving of every run (D3), four figures and the exact times of every package.**
 This is the complete record of every AI simulation, the front-end simulation (browser journeys and browser bots) and the chaos bots: what each one is, what it found, what was improved, what was learned and what it cannot tell you.
 
 ---
@@ -85,6 +85,7 @@ So every finding below carries a **window**: "after package X, fixed in package 
 | A51 | Changes after the author's look at the pages | the real app by hand; then scripted models and a real browser | 2026-12-01 | the briefing, the desks, delivery, approvals, admin, the upload page | the pages show what they should; six changes made and looked at | parts 1, 2, 3, 8 and 9 of 9 done |
 | A52 | The manual test of the whole front end, and its fixes | the real app by hand with the real model; then scripted models and a real browser | 2026-12-01 | every page, about 30 questions as three departments, approvals, 12 upload files | the promises held; 26 findings, all fixed, each with a test | done; one re-test with the real model is the author's |
 | A53 | The re-test with the real model | the real app on the author's laptop; then scripted models | 2026-12-01 | the lock, the dry-run wording, the planner's e-mail, the team's tokens | every fix held; two small slips found and fixed | done |
+| A54 | One decision only, and what LangSmith showed | the real app and LangSmith on the author's laptop; then scripted models | 2026-12-01 | the approval box, two clicks; the team's traces | a second decision reached the app (fixed); the team's tokens confirmed by LangSmith | done |
 | B1 | Real-browser check of the app | front-end | 14:03 to 14:21 | 1 | found the sign-in crash | fixed |
 | B2 | Browser journeys (scripted, no AI) | front-end | 14:21 to 14:51, extended later | 19 journeys | 17 of 17 on Windows (then 19 of 19 on my side) | done |
 | B3 | Browser bot engine (scripted stand-in) | front-end | 14:51 to 15:17 | 44 + 8 tests | all pass | done |
@@ -99,7 +100,7 @@ So every finding below carries a **window**: "after package X, fixed in package 
 | C6 | The fourth Windows chaos run | chaos | 2026-11-25 | 10 scenarios | **6 of 6 marks, 10 of 10 clean** | closed |
 | C7 | A flaky test of mine on the laptop | test | 2026-11-25 | 1 of 1,263 tests | 1 failed once | fixed; cause not reproduced here |
 
-Totals, in my sandbox: **1,965 tests** (1,898 run by default, 2 slow opt-in, 65 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
+Totals, in my sandbox: **1,967 tests** (1,900 run by default, 2 slow opt-in, 65 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
 
 ---
 
@@ -203,6 +204,7 @@ The times are read from the files themselves. Figure 1 draws the same table.
 | 2026-12-01 | 11:07:00 | `radar_page_fixes_2` | No pop-up with the code's field names in any chart; the list of loaded files renamed; the author's upload test recorded (the time is when this row was written; the zip was built a few minutes later) |
 | 2026-12-01 | 13:17:15 | `radar_manual_test_fixes` | The fixes after the manual test (the lock on the question box, a truthful sentence after a dry run, the rule against writing an e-mail itself, the help page and 14 smaller ones) and the record of the test (the time is when this row was written; the zip was built a few minutes later) |
 | 2026-12-01 | 14:11:00 | `radar_retest` | The re-test with the real model recorded (every fix held) and two small fixes it led to (the time is when this row was written; the zip was built a few minutes later) |
+| 2026-12-01 | 14:38:47 | `radar_one_decision` | One decision per action; what LangSmith showed recorded (the time is when this row was written; the zip was built a few minutes later) |
 
 ### 2.3 Your commits, to fill in the exact times
 
@@ -876,7 +878,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 | A35-3 | **The tests had no protection against tracing:** with `LANGSMITH_TRACING=true` in `.env`, one run of the suite would have sent thousands of scripted runs to the tracing service. Found while setting tracing up, before it happened; every test now switches tracing off, and a test checks that. | my mistake | fixed |
 | A35-4 | **People are told when their questions are recorded:** the sidebar shows "Tracing on: questions are recorded", the Admin page names the project, and `.env.example` says what leaves the computer (questions, tool results, the instructions with the display name), how to use the EU endpoint and how to keep the texts out. | design | implemented |
 | A35-5 | **With tracing on, questions and tool results leave the computer** for a service outside it. Fine for the made-up practice data; a decision for real data. | limitation | recorded |
-| A35-6 | **How the team's specialists appear in LangSmith has not been looked at.** Whether traces arrive at all was open until 2026-11-30: the author then saw the single assistant's traces arrive (A48). From the code, each specialist is a separate trace with its own name and tags. | limitation | **open**: your check |
+| A35-6 | **How the team's specialists appear in LangSmith has not been looked at.** Whether traces arrive at all was open until 2026-11-30: the author then saw the single assistant's traces arrive (A48). From the code, each specialist is a separate trace with its own name and tags. **Looked at on 2026-12-01: each specialist is its own trace (A54-4).** | limitation | fixed |
 
 - **Improved:** a wrong cost is gone, and a problem can be found in a trace by department, role and conversation.
 - **Learned:** a switch that was never tried is not a feature; and switching on a recording service needs a look at everything that would then be recorded, the tests included.
@@ -1199,6 +1201,24 @@ Commits you made today, in order (the hash and message are from your terminal; a
 - **Learned:** a re-test needs fresh data: an e-mail that was already sent cannot show the wording of a new send.
 - **Limits:** one run of each question; finding A53-4 is an instruction, not tried again.
 
+### A54. One decision only, and what LangSmith showed (2026-12-01)
+
+- **Window:** the author's laptop on 2026-12-01, the real app with the real model and LangSmith; then my sandbox (about 14:38:47 UTC).
+- **What:** an approve and a reject one second apart on one e-mail, seen in LangSmith; two tests to find out why; and the team's traces.
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| A54-1 | **Test A, one click on Approve** (an alert e-mail about F03): LangSmith shows one decision and the e-mail was recorded once, to the production steward the app chose. **The app never sends a second decision by itself.** | result | confirmed |
+| A54-2 | **Test B, two quick clicks** (approve, then reject, on the V07 chase e-mail): both decisions reached the app at 3:34:20. The approval recorded the e-mail; the rejection restarted the finished run and ran the model again, with no tool. The approvals page showed 9 e-mails, not 10: recorded once. The earlier approve-then-reject on the V07 alert e-mail was the same thing. Fixed: both buttons stop working after the first click; a decision that arrives when nothing is waiting is ignored, logged as "decision ignored" (counted under "to check") and calls no model. Not yet clicked twice again in the app. | app bug | fixed |
+| A54-3 | **Confirmed with the real model:** "1 overdue purchase order on 2026-05-01" (A53-3), and before an approval "A person must approve it before it can be recorded as a dry run" (A53-4). | result | confirmed |
+| A54-4 | **The team's traces seen in LangSmith:** each specialist is its own trace, named after it and tagged `specialist`. For one question the supervisor used 2,078 tokens and the purchasing specialist 4,829: together exactly the 6,907 the app showed, so the token fix is confirmed by LangSmith's own count. A conversation opens as a thread with each turn, each tool and model call timed, the model's name and the code's `revision_id`. Closes A35-6. | result | confirmed |
+| A54-5 | **Made visible by the traces:** an alert e-mail to a department's data steward is worded by the model; e-mails to vendors and customers come only from drafts written by code. By design (the recipient is chosen by code and a person approves), and now stated among the limitations of the README. | limitation | recorded |
+| A54-6 | **A warning in LangSmith about a deprecated endpoint** came from a check command I gave the author (it used `list_runs`), not from the app, which sends traces through the current endpoint. | result | confirmed |
+
+- **Improved:** one decision per action; the token count of a team answer is confirmed by LangSmith's own figures.
+- **Learned:** a trace shows what a page hides: two clicks one second apart look like one action on the screen.
+- **Limits:** the double click is fixed in code and tested, not clicked again in the app.
+
 ---
 
 ## 4. Part B: the front-end simulation
@@ -1496,9 +1516,9 @@ Commits you made today, in order (the hash and message are from your terminal; a
 
 ## 6. What was improved today
 
-![Figure 4. All 357 findings in the tables of this log by kind, and what became of them: all 33 app bugs fixed, 11 items still open.](images/findings_by_kind.png)
+![Figure 4. All 363 findings in the tables of this log by kind, and what became of them: all 34 app bugs fixed, 10 items still open.](images/findings_by_kind.png)
 
-*Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The eleven open items are your check that the traces arrive in LangSmith, the draft code shown to the buyer, the Google fonts, the picture-only tables (partly fixed), the runners that do not yet save their runs, the Planning desk that recomputes everything on every click, the logistics and plant rules that are not yet stored with the other alerts, your look at the factory look on your own laptop, the real run of the rated questions, the first run of the automatic tests at GitHub, and the task prepared for a coding agent.*
+*Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The ten open items are your check that the traces arrive in LangSmith, the draft code shown to the buyer, the Google fonts, the picture-only tables (partly fixed), the runners that do not yet save their runs, the Planning desk that recomputes everything on every click, the logistics and plant rules that are not yet stored with the other alerts, your look at the factory look on your own laptop, the real run of the rated questions, the first run of the automatic tests at GitHub, and the task prepared for a coding agent.*
 
 **The app**
 - **The cause finder tells a vendor slowdown from a master data error** (A6): 41% to 98% on factories never looked at.
@@ -1513,7 +1533,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 - Four clean-up bugs were fixed: the answer-style setting, sign-out clearing the radar's session keys, the bridge text always saying OTIF, and the radar not writing its cost to the usage log.
 
 **The tests and tools**
-- About 1,965 tests, up from 932 after the first simulations.
+- About 1,967 tests, up from 932 after the first simulations.
 - A shared **safe box** for anything that drives the real app.
 - A judge that reads saved state, and marks written before every run.
 - Reports that say why (a refusal, an estimated token count, a subset run).

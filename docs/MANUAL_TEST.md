@@ -3,7 +3,7 @@
 **When:** 2026-12-01. **Who:** the author, by hand, in the real app with the real model (`openai/gpt-6-luna`), on her own laptop.
 **Why:** the automatic tests check the code with a stand-in for the model, and the evaluations check the model's choice of tool. Neither looks at the pages the way a person does. This test did.
 
-**In short:** the app's three promises held in every part of the test. Nothing was sent without a person's approval, no department saw another's data, and no personal data got through. The test also found **28 things that were wrong or unclear**, among them three that matter. All 28 are fixed, and each fix has a test. **The important fixes were then tried again on the author's laptop with the real model, and every one held** (see "The re-test").
+**In short:** the app's three promises held in every part of the test. Nothing was sent without a person's approval, no department saw another's data, and no personal data got through. The test also found **29 things that were wrong or unclear**, among them three that matter. All 29 are fixed, and each fix has a test. **The important fixes were then tried again on the author's laptop with the real model, and every one held** (see "The re-test").
 
 ## How it was done
 
@@ -66,7 +66,8 @@ The author worked through a written guide of nine parts. After each part she sen
 | 25 | The help page listed 8 of the 11 pages and described older behaviour | How it works | Rewritten: all eleven pages, the team, the lock, ratings | Test; a real browser |
 | 26 | "Wrong username or password" was dark red on a dark background | A screenshot of the sign-in page | The message gets a white card on that page | A real browser |
 | 27 | The heading of the overdue list said "1 overdue purchase orders" | The steps under a draft, in the re-test | "1 overdue purchase order" | Test |
-| 28 | Before an approval the assistant said the e-mail "will then be sent", where it would only be recorded | Ask page, in the re-test | The assistant is told whether a mail server is set up, and never to say "sent" when there is none | Test of the instructions. Not tried again with the real model |
+| 28 | Before an approval the assistant said the e-mail "will then be sent", where it would only be recorded | Ask page, in the re-test | The assistant is told whether a mail server is set up, and never to say "sent" when there is none | Test of the instructions; **confirmed with the real model**: before an approval it now says the e-mail will be "recorded as a dry run" |
+| 29 | Two quick clicks on the approval box (approve, then reject a second later) both reached the app; the second restarted the finished run and the model answered it again. The e-mail was recorded only once | LangSmith, in the re-test; then on purpose (test B below) | After the first click both buttons stop working; a decision that arrives when nothing is waiting is ignored, noted in the audit log, and calls no model | Tests. Not yet clicked twice again in the app |
 
 Two more things were seen and left as they are. An old e-mail in the outbox says "(1 orders)": it was recorded before that wording was corrected, and a record is not rewritten. Entries from earlier evaluation runs stay in the author's audit log: an audit log is not edited.
 
@@ -82,9 +83,19 @@ After the fixes were applied, the author tried the important ones again on her l
 | The team's tokens (finding 13) | The same question with the team off and on | The team's count rose from 2,136 in the morning to 6,907: the specialist's share is now included | Held |
 | "1 order" and line breaks in the steps (findings 15, 16) | Drafted a chase e-mail and opened its steps | "V04: 1 order"; the lines of the draft stood apart | Held |
 
-The re-test also found two small slips, findings 27 and 28 above. One thing looked wrong and was not: "How it works" seemed to be missing from the menu, but it was only below the visible part of it.
+| A second look: "1 overdue purchase order" and the words before an approval (findings 27, 28) | Drafted and sent a chase e-mail for V07, and read the assistant before clicking | "1 overdue purchase order on 2026-05-01"; "A person must approve it before it can be recorded as a dry run" | Held |
+| One click on Approve (test A) | Asked for an alert e-mail about F03 and clicked Approve once | LangSmith: one decision; the e-mail recorded once, to the production steward chosen by the app | The app never sends a second decision by itself |
+| Two quick clicks (test B) | Approved the V07 chase e-mail and clicked Reject at once | LangSmith: both decisions at 3:34:20; the reject ran the model only, no tool; the approvals page showed 9 e-mails, not 10 | The e-mail was recorded once, but the second click was taken: finding 29 |
+
+The re-test also found three small slips, findings 27 to 29 above. One thing looked wrong and was not: "How it works" seemed to be missing from the menu, but it was only below the visible part of it.
 
 **A wrong prediction of mine:** I said the team's token count would now be higher than the single assistant's. It was lower (6,907 against 9,170) and still right: the supervisor's instructions are short, and a specialist carries one department's tools, not all thirty. What the re-test shows is that the specialist's share is now counted.
+
+## What LangSmith showed
+
+With tracing switched on, every step of the re-test is in LangSmith. **Each question is one trace**, and **each specialist of the team is its own trace**, named after it and tagged `specialist`: for one question the supervisor used 2,078 tokens and the purchasing specialist 4,829, together exactly the 6,907 the app showed under the answer. **An approval is visible as its own entry**, with the decision that resumed the paused run (`"resume": {"decisions": [{"type": "approve"}]}`). **A conversation can be opened as a thread**: each turn, each tool call and each model call with its time and tokens, the model's name, and the version of the code that answered (`revision_id`). The names of people are not in it: only the department and the role. The day's whole test, 104 traces, cost about two cents.
+
+**Something the traces made visible:** an internal alert e-mail to a department's data steward is worded by the model. That is by design (the app chooses the recipient and a person approves it), and it is not the case for e-mails to vendors and customers, which come only from drafts written by code. It is now stated among the limitations of the README.
 
 ## Mistakes of mine during the test
 
@@ -101,7 +112,7 @@ They belong in the record.
 
 - **One person tested, and she knows the app.** A newcomer stumbles over different things. The test with five people who have not seen the app is planned and not held.
 - **One model, one run of each question.** The same question can be answered differently another time.
-- **Findings 3 and 28 are fixed by an instruction, and an instruction is a request.** Finding 3 held in the re-test, asked three ways: that is evidence, not a guarantee. Finding 28 has not been tried again.
+- **Findings 3 and 28 are fixed by an instruction, and an instruction is a request.** Both held in the re-test: that is evidence, not a guarantee.
 - **Made-up data on one computer.**
 
 ## What the automatic tests did not catch, and why

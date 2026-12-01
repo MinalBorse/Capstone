@@ -252,6 +252,15 @@ def ask(agent, question: str, thread_id: str, ctx: RadarContext) -> dict:
     return {**outcome, "redacted": redacted}
 
 
+IGNORED = {
+    "answer": (
+        "Nothing was waiting for a decision, so this one was ignored. The first decision stands."
+    ),
+    "pending_email": None,
+    "ignored": True,
+}
+
+
 def decide(
     agent, thread_id: str, ctx: RadarContext, approve: bool, reason: str = "Rejected by the user."
 ) -> dict:
@@ -267,6 +276,16 @@ def decide(
         if state.tasks and state.tasks[0].interrupts
         else None
     )
+    if pending is None:
+        # NOTHING IS WAITING. A second click (approve, then reject a second later) used to
+        # restart the finished run, and the model wrote another answer about it (seen in the
+        # author's re-test, 2026-12-01). The first decision stands; this one is noted.
+        store.log_event(
+            ctx.user_id,
+            "decision ignored",
+            f"{'approve' if approve else 'reject'}: nothing was waiting",
+        )
+        return {**IGNORED, "steps": [], "tokens": 0, "cost_usd": None, "elapsed_s": 0.0}
     tool = pending["name"] if pending else None
     label = {
         "send_alert_email": "email",

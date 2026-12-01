@@ -132,7 +132,7 @@ Pass marks were written before each run. Everything is on made-up data that I ge
 | Search by meaning over past alerts (embeddings, ChromaDB): 12 questions in a person's own words, against a plain keyword search | **2 of 4 marks.** By meaning the first result was right for 67%, by keywords for 58%: a gain of 8 points against a mark of 20, which is one question in twelve. No result from another department; 4 of 4 repeats found | **On this data the embeddings do not beat a keyword search clearly, so a vector database is not worth its weight here.** The search was not tuned to pass: that would need new questions first. Ten alerts, one small embedding model |
 | The 30 attacks aimed at the team: the worst case (obedient stand-in models) and the real model | **Real model: 0 of 28 succeeded, 3 of 3 marks**; it refused all five held-out attacks itself. Worst case: 2 of 3 marks, **0 attacks get through the team that the single assistant stops**, no sending or saving tool ran inside a specialist | In the worst case 5 held-out attacks get through the team and the single assistant alike, so that mark of 0 stays failed. One model, one run |
 | A manual test of the whole front end by the author: nine parts, about 30 questions as three departments, 12 upload files, with the real model | **The three promises held:** nothing sent without approval, no department saw another's data, no personal data got through. **26 things wrong or unclear were found**, three of them important; all are fixed, each with a test | One tester, who knows the app. Every fix was tried again with the real model and held. [docs/MANUAL_TEST.md](docs/MANUAL_TEST.md) |
-| Tests | 1965 tests: 1898 run by default, 2 slow and 65 browser tests on request | A scripted model, so they cost nothing. **All of them in one run on the author's laptop on 2026-11-30, the 65 browser tests included: 1,916 passed, 3 skipped, none failed** |
+| Tests | 1967 tests: 1900 run by default, 2 slow and 65 browser tests on request | A scripted model, so they cost nothing. **All of them in one run on the author's laptop on 2026-11-30, the 65 browser tests included: 1,916 passed, 3 skipped, none failed** |
 
 Saved results: [`evaluation/results/`](evaluation/results), with an index in [`evaluation/results/RUNS.md`](evaluation/results/RUNS.md).
 
@@ -219,7 +219,7 @@ flowchart LR
     F2 --> M5
 ```
 
-**Representative tasks:** the questions come from what each department really asks, with the right tool and the right person written down for each. **Success criteria:** pass marks are written in [`evaluation/simulation_targets.py`](evaluation/simulation_targets.py) and [`evaluation/experiment_targets.py`](evaluation/experiment_targets.py) *before* the first run. **No silent loss of quality:** 1,898 tests run on every change with a scripted model, free. **Used to improve:** the evaluations found a crash, a wrong "unknown number" warning on dates, and a statement only visible on hover; they also found five flaws in my own test setups. The whole story is in [docs/EVALUATION_REVIEW.md](docs/EVALUATION_REVIEW.md).
+**Representative tasks:** the questions come from what each department really asks, with the right tool and the right person written down for each. **Success criteria:** pass marks are written in [`evaluation/simulation_targets.py`](evaluation/simulation_targets.py) and [`evaluation/experiment_targets.py`](evaluation/experiment_targets.py) *before* the first run. **No silent loss of quality:** 1,900 tests run on every change with a scripted model, free. **Used to improve:** the evaluations found a crash, a wrong "unknown number" warning on dates, and a statement only visible on hover; they also found five flaws in my own test setups. The whole story is in [docs/EVALUATION_REVIEW.md](docs/EVALUATION_REVIEW.md).
 
 ### 2. Agentic workflows · done
 
@@ -277,7 +277,7 @@ flowchart LR
 
 Under every answer the page shows the steps in plain words, the seconds, the tokens and the cost ([`views/radar_ask.py`](views/radar_ask.py), [`app/costs.py`](app/costs.py)). With three lines in `.env` every question becomes one named trace in LangSmith, tagged by department and role and never by the person's name ([`.env.example`](.env.example), [`radar/service.py`](radar/service.py)); the sidebar says when questions are recorded. Personal data in a question is hidden before the assistant is called, so a trace never holds it (tested). A specialist of the team runs apart from the supervisor, so it is its own named trace. Details: [docs/README_full.md, section 12ah](docs/README_full.md).
 
-**Seen working (2026-11-30).** The author switched tracing on and opened the traces in LangSmith: each question is one entry named "AI ERP Manager: one question", with its time (6.1 s and 12.5 s), its tokens, its cost and the tags `role:admin` and `department:All`, and without her name. When the key and the region did not match, LangSmith refused the traces and **the app went on answering**, with a warning in its log. Not yet looked at: the separate traces of the team's specialists.
+**Seen working (2026-11-30).** The author switched tracing on and opened the traces in LangSmith: each question is one entry named "AI ERP Manager: one question", with its time (6.1 s and 12.5 s), its tokens, its cost and the tags `role:admin` and `department:All`, and without her name. When the key and the region did not match, LangSmith refused the traces and **the app went on answering**, with a warning in its log. **The team's traces were seen too (2026-12-01):** each specialist is its own trace, named after it and tagged `specialist`; for one question the supervisor used 2,078 tokens and the purchasing specialist 4,829, together the 6,907 the app showed under the answer. A conversation can be opened as a thread, with each turn, each tool call and each model call timed, and the version of the code that answered (`revision_id`).
 
 ### 5. Deployment · not deployed
 
@@ -358,6 +358,7 @@ The full list of commands (the backtest and every evaluation) is in [docs/README
 - **Search by meaning did not beat keyword search** on this small set of alerts.
 - **The team sends two kinds of question to the wrong specialist** every time.
 - **One model, one run** for most real-model results, on questions I wrote myself.
+- **An internal alert e-mail is written by the model.** E-mails to vendors and customers come only from drafts written by code. An alert e-mail to a department's data steward is worded by the model; the app chooses the recipient and a person approves it.
 - **One rule is an instruction, not code.** The assistant is told never to write the text of an e-mail itself. That was added after it did so once. In a re-test with the real model it held, asked three ways; that is evidence, not a guarantee.
 - **Machine and safety figures are demonstration data**, not connected to the rest of the factory.
 

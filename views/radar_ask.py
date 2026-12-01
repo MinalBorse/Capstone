@@ -21,6 +21,7 @@ user, ctx = radar_page.start(
 st.session_state.setdefault("radar_thread", memory.new_thread_id())  # one thread = one conversation
 st.session_state.setdefault("radar_chat", [])  # the messages shown on screen
 st.session_state.setdefault("radar_pending", None)  # an email waiting for a decision
+st.session_state.setdefault("radar_deciding", False)  # a decision on the waiting action was clicked
 st.session_state.setdefault(
     "radar_working", None
 )  # a question the assistant is answering right now
@@ -258,14 +259,19 @@ if pending:  # the agent PAUSED: a person must decide
         st.text_area("Body", args["body"], disabled=True, key="radar_email_body")
     approve_col, reject_col = st.columns(2)
     decision = None
+    # ONE DECISION ONLY: after the first click both buttons stop working. Two quick clicks
+    # (approve, then reject a second later) used to send both (the author's re-test, 2026-12-01).
+    deciding = st.session_state.radar_deciding
     if approve_col.button(
         "Approve" if pending["tool"] == "add_vendor_note" else "Approve and send",
         type="primary",
+        disabled=deciding,
     ):
         decision = True
-    if reject_col.button("Reject"):
+    if reject_col.button("Reject", disabled=deciding):
         decision = False
-    if decision is not None:  # the person clicked
+    if decision is not None and not deciding:  # the person clicked, for the first time
+        st.session_state.radar_deciding = True
         try:
             outcome = service.decide(
                 build_radar_agent(), st.session_state.radar_thread, ctx, approve=decision
@@ -278,8 +284,12 @@ if pending:  # the agent PAUSED: a person must decide
             meta = {k: outcome.get(k) for k in ("steps", "tokens", "cost_usd", "elapsed_s")}
         except NameError:  # the AI call failed before an outcome existed
             meta = {}
-        st.session_state.radar_chat.append({"role": "assistant", "content": text, **meta})
+        if not (
+            isinstance(outcome, dict) and outcome.get("ignored")
+        ):  # an ignored decision adds no answer
+            st.session_state.radar_chat.append({"role": "assistant", "content": text, **meta})
         st.session_state.radar_pending = None
+        st.session_state.radar_deciding = False
         st.rerun()  # redraw the page without the approval box
 
 # THE QUESTION BOX IS LOCKED WHILE THE ASSISTANT IS WORKING. A question is taken in two steps: first it is put on the page and the
@@ -336,6 +346,7 @@ if working:
     st.session_state.radar_working = None
     if outcome["pending_email"]:
         st.session_state.radar_pending = outcome["pending_email"]
+        st.session_state.radar_deciding = False  # a new action waits: its buttons work
     else:
         st.session_state.radar_chat.append(
             {

@@ -573,3 +573,62 @@ def test_an_earlier_question_with_no_saved_answer_says_so_and_the_page_stops_loo
     assert (
         at.session_state["radar_chat"][0]["looked"] == 3
     )  # it does not ask the saved conversation again on every click for ever
+
+
+# ================================================================ one decision only (the author's re-test, 2026-12-01)
+@pytest.mark.skipif(
+    not config.EBIKE_DB_PATH.exists(), reason="the practice data has not been generated"
+)
+def test_a_second_decision_after_the_first_is_ignored_logged_and_calls_no_model():
+    """Two quick clicks reached the app one second apart: approve, then reject. The approval recorded the e-mail; the rejection
+    then restarted the finished run and the model wrote another answer. Nothing was sent twice, but the second click was taken."""
+    call = AIMessage(
+        content="",
+        tool_calls=[
+            {
+                "name": "add_vendor_note",
+                "args": {"vendor_id": "V04", "note": "V04 promised weekly calls."},
+                "id": "c1",
+                "type": "tool_call",
+            }
+        ],
+    )
+    model = ScriptedModel(replies=[call, AIMessage(content="Saved.")])
+    agent = agent_module.build_radar_agent(model=model, checkpointer=InMemorySaver())
+    waiting = service.ask(
+        agent,
+        "remember that V04 promised weekly calls",
+        "t-twice",
+        RadarContext("maria", "Maria", "steward", "Purchasing"),
+    )
+    assert waiting["pending_email"]["tool"] == "add_vendor_note"
+    first = service.decide(
+        agent, "t-twice", RadarContext("maria", "Maria", "steward", "Purchasing"), approve=True
+    )
+    assert first["answer"] == "Saved." and len(store.list_vendor_notes("V04")) == 1
+    second = service.decide(
+        agent, "t-twice", RadarContext("maria", "Maria", "steward", "Purchasing"), approve=False
+    )  # the second click
+    assert (
+        second["ignored"]
+        and second["tokens"] == 0
+        and "The first decision stands" in second["answer"]
+    )
+    assert len(store.list_vendor_notes("V04")) == 1  # the approval stands
+    assert [e["detail"] for e in store.audit_events("decision ignored")] == [
+        "reject: nothing was waiting"
+    ]
+
+
+def test_the_approval_buttons_stop_working_after_the_first_click_and_an_ignored_decision_adds_no_answer():
+    page = (ROOT / "views" / "radar_ask.py").read_text(encoding="utf-8")
+    assert (
+        page.count("disabled=deciding") == 2 and "if decision is not None and not deciding:" in page
+    )
+    assert (
+        'outcome.get("ignored")' in page
+        and page.count("st.session_state.radar_deciding = False") == 2
+    )
+    from radar import ui as radar_ui
+
+    assert radar_ui.audit_kind("decision ignored") == "⚠ Check"
