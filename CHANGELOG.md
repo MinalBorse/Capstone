@@ -6,6 +6,12 @@ working MVP and was extended one step at a time.
 Format: newest version first. Each version lists what was **added**,
 **changed** or **fixed**, and why.
 
+## The re-test with the real model, and two small fixes (2026-12-01)
+
+**The re-test.** The author tried the important fixes of the manual test again on her laptop with the real model, and every one held: the question box locks while the assistant works; an approved e-mail is called a dry run, not "sent"; asked three ways, the assistant wrote no e-mail itself and said that Purchasing does it; a team answer counts its specialist's tokens.
+
+**Fixed, found in the re-test.** The heading of the overdue list says "1 overdue purchase order". The assistant is told whether a mail server is set up, so it never says an e-mail "will be sent" when it will only be recorded (not tried again with the real model).
+
 ## The manual test of the whole front end, and its fixes (2026-12-01)
 
 **The test.** The author went through the app by hand, in nine parts, with the real model. The app's promises held: nothing was sent without approval, no department saw another's data, no personal data got through. **26 things that were wrong or unclear were found and fixed**; the record is `docs/MANUAL_TEST.md`.

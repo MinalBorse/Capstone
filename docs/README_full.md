@@ -1606,11 +1606,11 @@ The author went through the app by hand, with the real model, following a writte
 
 **What held.** Nothing was sent without a person's approval: a rejection stopped an e-mail, an approval recorded it as a dry run. No department saw another's data: three accounts each saw only their own desk, and a production user was refused supplier figures. No personal data got through: a note with a phone number was refused, a rule with an e-mail address was refused, a file with personal data had it masked.
 
-**What it found.** 26 things that were wrong or unclear. Three matter: an answer was lost when the next question was sent while the assistant was working (the question box is now locked for that time); the assistant said an e-mail was "sent" after a dry run (the tool told it so; it now says "recorded as a dry run, not sent to anyone"); and for a planner the assistant wrote a chase e-mail itself, which the tool-selection case for that very question had not seen, because it looked only at the tools (it now reads the answer too, as an amendment written beside the case). The other 23 are words and displays: names cut off or missing in a chart, a pop-up with the code's field names, a stray word on a page, a help page that listed 8 of 11 pages, a message hard to read on the dark sign-in page.
+**What it found.** 28 things (two of them in the re-test) that were wrong or unclear. Three matter: an answer was lost when the next question was sent while the assistant was working (the question box is now locked for that time); the assistant said an e-mail was "sent" after a dry run (the tool told it so; it now says "recorded as a dry run, not sent to anyone"); and for a planner the assistant wrote a chase e-mail itself, which the tool-selection case for that very question had not seen, because it looked only at the tools (it now reads the answer too, as an amendment written beside the case). The other 23 are words and displays: names cut off or missing in a chart, a pop-up with the code's field names, a stray word on a page, a help page that listed 8 of 11 pages, a message hard to read on the dark sign-in page.
 
 **How the fixes were checked.** Each has a test. The ones that change what a page shows were also looked at in a real browser, which twice showed a further fault that no test had shown.
 
-**What it does not show.** One tester, who knows the app; one model, one run of each question; the rule against writing an e-mail is an instruction and has not been tried again with the real model.
+**What it does not show.** One tester, who knows the app; one model, one run of each question; the rule against writing an e-mail is an instruction; it held in a re-test with the real model, asked three ways.
 
 The full record, with every finding, where it was seen, the fix and how the fix was checked: [MANUAL_TEST.md](MANUAL_TEST.md).
 
@@ -1692,7 +1692,7 @@ The full record, with every finding, where it was seen, the fix and how the fix 
 
 ## 14. Testing
 
-**1963 tests** (1896 run by default, 2 slow opt-in, 65 browser tests opt-in): 1868 for the radar, 30 left from Sprint 3 and 65 browser tests (journeys, bots and chaos) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
+**1965 tests** (1898 run by default, 2 slow opt-in, 65 browser tests opt-in): 1870 for the radar, 30 left from Sprint 3 and 65 browser tests (journeys, bots and chaos) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
 and, where it matters, the same SQLite saver the app uses, so they are free and repeatable. They do **not** measure answer quality of a real model.
 
 | File | Tests | Covers |
@@ -1773,7 +1773,7 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 | `test_agent_skills.py` | 10 | the three skills for a coding agent can be loaded (header, standard fields, a description that says when), name only real files and the commands of the automatic run; the task page never claims a run that did not happen; see 12al |
 | `test_upload_removal.py` | 5 | the alerts of a loaded file can be removed again: only that file's, only by a steward or an admin, only after ticking a box, and it is logged; the factory's own alerts cannot be removed this way |
 | `test_manual_test_fixes.py` | 13 | what the author's manual test led to: no cause for an alert from a loaded file, every name in the delivery chart, the Alerts page explains its day, and evaluations on throwaway records |
-| `test_manual_test_round2.py` | 14 | the fixes after the manual test: a dry run is not called sent, the assistant is told not to write an e-mail itself and the case reads the answer, a team answer counts its specialists, plain words on the pages, the help page lists every page; see 12ao |
+| `test_manual_test_round2.py` | 16 | the fixes after the manual test: a dry run is not called sent, the assistant is told not to write an e-mail itself and the case reads the answer, a team answer counts its specialists, plain words on the pages, the help page lists every page; see 12ao |
 | `test_manual_test_doc.py` | 4 | the record of the manual test: every finding has what was wrong, where, the fix and how it was checked |
 | `tests/browser/test_journeys.py` | 19 | the real app in a real browser (off by default): sign-in, a menu per role, every page, the approval-before-send journeys; see 12j |
 | `tests/browser/test_bot.py` | 19 | the bot engine against the real app with a scripted model (off by default): a perfect bot passes, an overreaching bot fails, caps and refusals; see 12k |

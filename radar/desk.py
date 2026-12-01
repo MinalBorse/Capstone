@@ -110,7 +110,7 @@ def list_overdue_orders_impl(ctx: RadarContext, as_of: str = "", vendor_id: str 
     if late.empty:
         return f"No purchase order is more than {purchasing.OVERDUE_GRACE_DAYS} days past its promised date on {day:%Y-%m-%d}."
     lines = [
-        f"{len(late)} overdue purchase orders on {day:%Y-%m-%d} (more than {purchasing.OVERDUE_GRACE_DAYS} days past the promise, not yet received), by vendor:"
+        f"{purchasing.count_of(len(late), 'overdue purchase order')} on {day:%Y-%m-%d} (more than {purchasing.OVERDUE_GRACE_DAYS} days past the promise, not yet received), by vendor:"
     ]
     for v in purchasing.overdue_by_vendor(late):
         lines.append(

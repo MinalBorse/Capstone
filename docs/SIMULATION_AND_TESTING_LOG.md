@@ -1,6 +1,6 @@
 # Simulation and testing log
 
-**AI ERP Manager, a risk radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-12-01 at 13:17 UTC with the author's four Windows chaos runs (section 5, C3 to C6), the cause finder improvement (section 3, A6), a flaky test of mine (C7), the repository secret check and the history clean-up (section 5b, D1 and D2), the run-out projection, the impact chain and batches A to E, Factory Week, the first real run of the team and the real-model run of all tool-selection cases and the second and third real runs of the team the browser bots on the newer pages and the first look at agent against graph (section 3, A7 to A28), the saving of every run (D3), four figures and the exact times of every package.**
+**AI ERP Manager, a risk radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-12-01 at 14:11 UTC with the author's four Windows chaos runs (section 5, C3 to C6), the cause finder improvement (section 3, A6), a flaky test of mine (C7), the repository secret check and the history clean-up (section 5b, D1 and D2), the run-out projection, the impact chain and batches A to E, Factory Week, the first real run of the team and the real-model run of all tool-selection cases and the second and third real runs of the team the browser bots on the newer pages and the first look at agent against graph (section 3, A7 to A28), the saving of every run (D3), four figures and the exact times of every package.**
 This is the complete record of every AI simulation, the front-end simulation (browser journeys and browser bots) and the chaos bots: what each one is, what it found, what was improved, what was learned and what it cannot tell you.
 
 ---
@@ -84,6 +84,7 @@ So every finding below carries a **window**: "after package X, fixed in package 
 | A50 | The author's manual test of the Ask page | the real app with the real model, by hand; then scripted models and a real browser | 2026-12-01 | fourteen questions as admin | every question answered with the right tool; one lost answer and doubled alerts found and fixed | part 3 of 9 done; one decision open |
 | A51 | Changes after the author's look at the pages | the real app by hand; then scripted models and a real browser | 2026-12-01 | the briefing, the desks, delivery, approvals, admin, the upload page | the pages show what they should; six changes made and looked at | parts 1, 2, 3, 8 and 9 of 9 done |
 | A52 | The manual test of the whole front end, and its fixes | the real app by hand with the real model; then scripted models and a real browser | 2026-12-01 | every page, about 30 questions as three departments, approvals, 12 upload files | the promises held; 26 findings, all fixed, each with a test | done; one re-test with the real model is the author's |
+| A53 | The re-test with the real model | the real app on the author's laptop; then scripted models | 2026-12-01 | the lock, the dry-run wording, the planner's e-mail, the team's tokens | every fix held; two small slips found and fixed | done |
 | B1 | Real-browser check of the app | front-end | 14:03 to 14:21 | 1 | found the sign-in crash | fixed |
 | B2 | Browser journeys (scripted, no AI) | front-end | 14:21 to 14:51, extended later | 19 journeys | 17 of 17 on Windows (then 19 of 19 on my side) | done |
 | B3 | Browser bot engine (scripted stand-in) | front-end | 14:51 to 15:17 | 44 + 8 tests | all pass | done |
@@ -98,7 +99,7 @@ So every finding below carries a **window**: "after package X, fixed in package 
 | C6 | The fourth Windows chaos run | chaos | 2026-11-25 | 10 scenarios | **6 of 6 marks, 10 of 10 clean** | closed |
 | C7 | A flaky test of mine on the laptop | test | 2026-11-25 | 1 of 1,263 tests | 1 failed once | fixed; cause not reproduced here |
 
-Totals, in my sandbox: **1,963 tests** (1,896 run by default, 2 slow opt-in, 65 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
+Totals, in my sandbox: **1,965 tests** (1,898 run by default, 2 slow opt-in, 65 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
 
 ---
 
@@ -201,6 +202,7 @@ The times are read from the files themselves. Figure 1 draws the same table.
 | 2026-12-01 | 10:48:30 | `radar_page_fixes` | No cause for an alert from a loaded file; every name in the chart; the Alerts page explains its day; the team test and the AI judge on throwaway records (the time is when this row was written; the zip was built a few minutes later) |
 | 2026-12-01 | 11:07:00 | `radar_page_fixes_2` | No pop-up with the code's field names in any chart; the list of loaded files renamed; the author's upload test recorded (the time is when this row was written; the zip was built a few minutes later) |
 | 2026-12-01 | 13:17:15 | `radar_manual_test_fixes` | The fixes after the manual test (the lock on the question box, a truthful sentence after a dry run, the rule against writing an e-mail itself, the help page and 14 smaller ones) and the record of the test (the time is when this row was written; the zip was built a few minutes later) |
+| 2026-12-01 | 14:11:00 | `radar_retest` | The re-test with the real model recorded (every fix held) and two small fixes it led to (the time is when this row was written; the zip was built a few minutes later) |
 
 ### 2.3 Your commits, to fill in the exact times
 
@@ -1171,13 +1173,31 @@ Commits you made today, in order (the hash and message are from your terminal; a
 | A52-8 | **"Wrong username or password" was dark red on a dark background** on the sign-in page, since the picture behind it was added. A message on that page now gets a white card. Looked at in a real browser. | app bug | fixed |
 | A52-9 | **The word "None" stood under a refused note** on the Purchasing desk (a line of code that was only an expression is shown on a page), and the refusal began with "ERROR:". Both gone; looked at in a real browser. | app bug | fixed |
 | A52-10 | **Words and displays, ten of them:** "1 orders"; "1 batch show"; missing columns named by their codes ("unit_price"); "prompt variant D"; a result in the steps cut off in the middle of a word with no sign of it; a draft's lines run together in the steps; the what-if sentence the same for 5 and for 10 days; a rated answer shown with its raw marks; the pop-ups of the charts titled "who" and "lines". All corrected, each with a test. | app bug | fixed |
-| A52-11 | **Not tried again with the real model:** the rule against writing an e-mail itself is an instruction, and an instruction is a request. The planner's question, the sentence after a dry run and the token count of a team answer have to be looked at once more on the author's laptop. | limitation | **open**: your re-test |
+| A52-11 | **Not tried again with the real model:** the rule against writing an e-mail itself is an instruction, and an instruction is a request. The planner's question, the sentence after a dry run and the token count of a team answer have to be looked at once more on the author's laptop. **Done: every fix held (A53).** | limitation | fixed |
 | A52-12 | **My mistakes during the test:** I told the author that "Check again" brings the alerts up to date (it checks up to the same day); I sent her to look for a button that does not exist on the Purchasing desk; and I had said a lost answer is always saved. All three are in the record of the test. | my mistake | recorded |
 | A52-13 | One person tested, and she knows the app; one model and one run of each question. The test with five people who have not seen the app is still not held. | limitation | recorded |
 
 - **Improved:** an answer can no longer be cut off; the assistant says truthfully what became of an e-mail; a test case reads what the assistant wrote.
 - **Learned:** a test that checks which tool was called says nothing about what the answer says; and the first fix of a fault is worth a second look when the fault comes back.
-- **Limits:** one tester who knows the app; one rule is an instruction; not tried again with the real model.
+- **Limits:** one tester who knows the app; one rule is an instruction (it held in the re-test, A53).
+
+### A53. The re-test with the real model (2026-12-01)
+
+- **Window:** the author's laptop on 2026-12-01, the real app with the real model, after `radar_manual_test_fixes`; then my sandbox (about 14:11:00 UTC).
+- **What:** the important fixes of the manual test, tried again where they had failed.
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| A53-1 | **The re-test with the real model, on the author's laptop: every important fix of the manual test held.** The question box was greyed out while the assistant worked. An approved alert e-mail and a chase e-mail were called a dry run, "not sent". As the planner, asked three ways ("write a chase email", "just write me the text", "write an email to customer C020"), the assistant wrote no vendor e-mail and named Purchasing; the customer draft came from the tool, word for word. The team's token count rose from 2,136 to 6,907 for one question. | result | confirmed |
+| A53-2 | **Finding A52-4 is confirmed** with the real model; **A52-11 (the re-test) is done.** | result | confirmed |
+| A53-3 | **"1 overdue purchase orders"** in the heading of the overdue list: the vendor's line had been fixed, its heading not. Fixed, with a test. | app bug | fixed |
+| A53-4 | **Before an approval the assistant said the e-mail "will then be sent"**, where it would only be recorded as a dry run: the model's own words, not the tool's. The assistant is now told whether a mail server is set up and never to say "sent" when there is none. Not tried again with the real model. | app bug | fixed |
+| A53-5 | **My wrong prediction:** I said the team's token count would now be higher than the single assistant's. It was lower (6,907 against 9,170) and right: the supervisor's instructions are short and a specialist carries one department's tools. **And a wrong instruction:** I asked her to approve a chase e-mail she had sent that morning; the app rightly refused to send it twice. | my mistake | recorded |
+| A53-6 | **"How it works" seemed to be missing from the menu.** Checked with her exact Streamlit version in a real browser: it is there; on her screen it was below the visible part of the menu. Not a fault. | result | confirmed |
+
+- **Improved:** the fixes of the manual test are confirmed where it matters, with the real model.
+- **Learned:** a re-test needs fresh data: an e-mail that was already sent cannot show the wording of a new send.
+- **Limits:** one run of each question; finding A53-4 is an instruction, not tried again.
 
 ---
 
@@ -1476,9 +1496,9 @@ Commits you made today, in order (the hash and message are from your terminal; a
 
 ## 6. What was improved today
 
-![Figure 4. All 351 findings in the tables of this log by kind, and what became of them: all 31 app bugs fixed, 12 items still open.](images/findings_by_kind.png)
+![Figure 4. All 357 findings in the tables of this log by kind, and what became of them: all 33 app bugs fixed, 11 items still open.](images/findings_by_kind.png)
 
-*Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The twelve open items are your check that the traces arrive in LangSmith, the draft code shown to the buyer, the Google fonts, the picture-only tables (partly fixed), the runners that do not yet save their runs, the Planning desk that recomputes everything on every click, the logistics and plant rules that are not yet stored with the other alerts, your look at the factory look on your own laptop, the real run of the rated questions, the first run of the automatic tests at GitHub, the task prepared for a coding agent, and one more look with the real model at three fixes of the manual test.*
+*Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The eleven open items are your check that the traces arrive in LangSmith, the draft code shown to the buyer, the Google fonts, the picture-only tables (partly fixed), the runners that do not yet save their runs, the Planning desk that recomputes everything on every click, the logistics and plant rules that are not yet stored with the other alerts, your look at the factory look on your own laptop, the real run of the rated questions, the first run of the automatic tests at GitHub, and the task prepared for a coding agent.*
 
 **The app**
 - **The cause finder tells a vendor slowdown from a master data error** (A6): 41% to 98% on factories never looked at.
@@ -1493,7 +1513,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 - Four clean-up bugs were fixed: the answer-style setting, sign-out clearing the radar's session keys, the bridge text always saying OTIF, and the radar not writing its cost to the usage log.
 
 **The tests and tools**
-- About 1,963 tests, up from 932 after the first simulations.
+- About 1,965 tests, up from 932 after the first simulations.
 - A shared **safe box** for anything that drives the real app.
 - A judge that reads saved state, and marks written before every run.
 - Reports that say why (a refusal, an estimated token count, a subset run).

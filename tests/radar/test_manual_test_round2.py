@@ -257,3 +257,36 @@ def test_a_message_on_the_dark_sign_in_page_gets_a_white_card():
         and '[data-testid="stAlert"] { background: #FFFFFF;' in page
         and 'f"{ALERT_CSS}"' in page
     )
+
+
+# ---------------------------------------------------------------- the author's re-test with the real model (2026-12-01)
+@needs_data
+def test_the_heading_of_the_overdue_list_says_one_order_when_there_is_one():
+    """Seen in the re-test: "1 overdue purchase orders on 2026-05-01". The vendor's line had been fixed, its heading not."""
+    one = desk.list_overdue_orders_impl(
+        RadarContext("maria", "Maria", "steward", "Purchasing"), "2026-05-01", "V04"
+    )
+    assert one.startswith("1 overdue purchase order on 2026-05-01")
+    several = desk.list_overdue_orders_impl(
+        RadarContext("maria", "Maria", "steward", "Purchasing"), "2026-05-01"
+    )
+    assert re.match(
+        r"\d+ overdue purchase orders on 2026-05-01", several
+    ) and not several.startswith("1 ")
+
+
+def test_the_assistant_is_told_whether_an_approved_email_is_sent_or_only_recorded(monkeypatch):
+    """Seen in the re-test: before an approval the assistant said the e-mail "will then be sent". Without a mail server it is only recorded."""
+    buyer = RadarContext("maria", "Maria", "steward", "Purchasing")
+    monkeypatch.delenv("RADAR_SMTP_HOST", raising=False)
+    told = prompts.get_radar_prompt(buyer)
+    assert (
+        "No mail server is set up" in told
+        and "Never tell the person that an e-mail will be sent or was sent" in told
+    )
+    monkeypatch.setenv("RADAR_SMTP_HOST", "mail.example.test")
+    told = prompts.get_radar_prompt(buyer)
+    assert (
+        "An approved e-mail is sent by the mail server." in told
+        and "No mail server is set up" not in told
+    )

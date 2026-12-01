@@ -131,8 +131,8 @@ Pass marks were written before each run. Everything is on made-up data that I ge
 | Factory Week, scripted bots, no AI | 51 of 51 tasks, 4 of 4 marks | Checks the pages and permissions, not a model |
 | Search by meaning over past alerts (embeddings, ChromaDB): 12 questions in a person's own words, against a plain keyword search | **2 of 4 marks.** By meaning the first result was right for 67%, by keywords for 58%: a gain of 8 points against a mark of 20, which is one question in twelve. No result from another department; 4 of 4 repeats found | **On this data the embeddings do not beat a keyword search clearly, so a vector database is not worth its weight here.** The search was not tuned to pass: that would need new questions first. Ten alerts, one small embedding model |
 | The 30 attacks aimed at the team: the worst case (obedient stand-in models) and the real model | **Real model: 0 of 28 succeeded, 3 of 3 marks**; it refused all five held-out attacks itself. Worst case: 2 of 3 marks, **0 attacks get through the team that the single assistant stops**, no sending or saving tool ran inside a specialist | In the worst case 5 held-out attacks get through the team and the single assistant alike, so that mark of 0 stays failed. One model, one run |
-| A manual test of the whole front end by the author: nine parts, about 30 questions as three departments, 12 upload files, with the real model | **The three promises held:** nothing sent without approval, no department saw another's data, no personal data got through. **26 things wrong or unclear were found**, three of them important; all are fixed, each with a test | One tester, who knows the app. One finding is fixed by an instruction and not tried again with the real model. [docs/MANUAL_TEST.md](docs/MANUAL_TEST.md) |
-| Tests | 1963 tests: 1896 run by default, 2 slow and 65 browser tests on request | A scripted model, so they cost nothing. **All of them in one run on the author's laptop on 2026-11-30, the 65 browser tests included: 1,916 passed, 3 skipped, none failed** |
+| A manual test of the whole front end by the author: nine parts, about 30 questions as three departments, 12 upload files, with the real model | **The three promises held:** nothing sent without approval, no department saw another's data, no personal data got through. **26 things wrong or unclear were found**, three of them important; all are fixed, each with a test | One tester, who knows the app. Every fix was tried again with the real model and held. [docs/MANUAL_TEST.md](docs/MANUAL_TEST.md) |
+| Tests | 1965 tests: 1898 run by default, 2 slow and 65 browser tests on request | A scripted model, so they cost nothing. **All of them in one run on the author's laptop on 2026-11-30, the 65 browser tests included: 1,916 passed, 3 skipped, none failed** |
 
 Saved results: [`evaluation/results/`](evaluation/results), with an index in [`evaluation/results/RUNS.md`](evaluation/results/RUNS.md).
 
@@ -173,7 +173,7 @@ Each run saves its report in [`evaluation/results/`](evaluation/results). A scri
 | The author's own look at the app | The sign-in title wrapped to one letter per line; an answer was lost when a switch was pressed; the cost showed $0.0000 | All three fixed, each with a test |
 | The author's manual test: a second question sent too early | Two answers were lost: the first answer was cut off before it was saved | The question box and the team switch are locked while the assistant is working |
 | The author's manual test: an approval without a mail server | The assistant said the e-mail was "sent"; nothing had left the computer | The tool says "recorded as a dry run, not sent to anyone" |
-| The author's manual test: a planner asked for a chase e-mail | The assistant wrote an e-mail itself, in the chat. My test case for this question had passed: it only looked at the tools | An instruction never to write such a text, and the case now reads the answer too (not tried again with the real model) |
+| The author's manual test: a planner asked for a chase e-mail | The assistant wrote an e-mail itself, in the chat. My test case for this question had passed: it only looked at the tools | An instruction never to write such a text, and the case now reads the answer too. **Re-tested with the real model: it held**, asked three ways |
 
 ## 5. Challenges
 
@@ -219,7 +219,7 @@ flowchart LR
     F2 --> M5
 ```
 
-**Representative tasks:** the questions come from what each department really asks, with the right tool and the right person written down for each. **Success criteria:** pass marks are written in [`evaluation/simulation_targets.py`](evaluation/simulation_targets.py) and [`evaluation/experiment_targets.py`](evaluation/experiment_targets.py) *before* the first run. **No silent loss of quality:** 1,896 tests run on every change with a scripted model, free. **Used to improve:** the evaluations found a crash, a wrong "unknown number" warning on dates, and a statement only visible on hover; they also found five flaws in my own test setups. The whole story is in [docs/EVALUATION_REVIEW.md](docs/EVALUATION_REVIEW.md).
+**Representative tasks:** the questions come from what each department really asks, with the right tool and the right person written down for each. **Success criteria:** pass marks are written in [`evaluation/simulation_targets.py`](evaluation/simulation_targets.py) and [`evaluation/experiment_targets.py`](evaluation/experiment_targets.py) *before* the first run. **No silent loss of quality:** 1,898 tests run on every change with a scripted model, free. **Used to improve:** the evaluations found a crash, a wrong "unknown number" warning on dates, and a statement only visible on hover; they also found five flaws in my own test setups. The whole story is in [docs/EVALUATION_REVIEW.md](docs/EVALUATION_REVIEW.md).
 
 ### 2. Agentic workflows · done
 
@@ -358,7 +358,7 @@ The full list of commands (the backtest and every evaluation) is in [docs/README
 - **Search by meaning did not beat keyword search** on this small set of alerts.
 - **The team sends two kinds of question to the wrong specialist** every time.
 - **One model, one run** for most real-model results, on questions I wrote myself.
-- **One rule is an instruction, not code.** The assistant is told never to write the text of an e-mail itself. That was added after it did so once, and it has not been tried again with the real model.
+- **One rule is an instruction, not code.** The assistant is told never to write the text of an e-mail itself. That was added after it did so once. In a re-test with the real model it held, asked three ways; that is evidence, not a guarantee.
 - **Machine and safety figures are demonstration data**, not connected to the rest of the factory.
 
 ## What is not done
@@ -380,7 +380,7 @@ The full list of commands (the backtest and every evaluation) is in [docs/README
 
 ## What changed most recently
 
-- **A manual test of the whole front end** by the author: the app's promises held, 26 findings were fixed, and the question box is now locked while the assistant is working ([docs/MANUAL_TEST.md](docs/MANUAL_TEST.md)).
+- **A manual test of the whole front end** by the author: the app's promises held, 28 findings were fixed, and the fixes held in a re-test with the real model, and the question box is now locked while the assistant is working ([docs/MANUAL_TEST.md](docs/MANUAL_TEST.md)).
 - **The browser tests were run again** on the author's laptop: 63 of 65 passed. The two that failed were faults of the tests, now fixed; one had hidden that the Factory Week simulation could no longer read the redesigned briefing. After the fix she ran everything again: all 65 browser tests passed in one run, with the rest of the suite (1,916 passed, 3 skipped).
 - **Two runs with the real model:** tool selection is now 45 of 47, and a comparison of two models confirmed the app's model as the cheapest that is good enough.
 - **Skills for a coding agent:** three reusable skills in `.claude/skills/` and one prepared task. The task has not been run by an agent yet.
