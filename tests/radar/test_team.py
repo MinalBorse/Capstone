@@ -361,3 +361,25 @@ def test_a_specialist_not_reachable_by_the_department_answers_with_an_error_if_i
         ask_tool.func(question="Which orders are short?", runtime=FakeRuntime())
         == "ERROR: the plant specialist is not available to the Logistics department."
     )
+
+
+# ---------------------------------------------------------------- the routing fix (2026-12-01)
+def test_the_descriptions_the_supervisor_reads_point_the_two_misrouted_questions_the_right_way():
+    """TM-16 and TM-24 were routed wrongly in all three runs. The cases and the marks are unchanged; the descriptions are clearer."""
+    from radar.team import TOOL_BLURBS, describe
+
+    assert (
+        "whether a carrier or a customer is causing trouble" in TOOL_BLURBS["get_logistics_alerts"]
+    )
+    assert "not who is causing trouble" in TOOL_BLURBS["delivery_summary"]
+    assert "does not rank vendors" in TOOL_BLURBS["get_quality_view"]
+    planning, delivery = describe("planning", "Logistics"), describe("delivery", "Logistics")
+    assert "causing trouble: a carrier" in planning and "not who is causing trouble" in delivery
+    assert "rank" not in describe("plant", "Production").replace("does not rank vendors", "")
+
+
+def test_the_supervisor_is_told_that_ranking_vendors_belongs_to_purchasing():
+    from pathlib import Path
+
+    source = (Path(__file__).resolve().parents[2] / "radar" / "team.py").read_text(encoding="utf-8")
+    assert "Ranking vendors, their scorecards and chasing them belong to Purchasing" in source

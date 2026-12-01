@@ -6,6 +6,16 @@ working MVP and was extended one step at a time.
 Format: newest version first. Each version lists what was **added**,
 **changed** or **fixed**, and why.
 
+## The team's routing, and two results with the real model (2026-12-01)
+
+**The team's routing.** Two questions went to the wrong specialist in all three runs of the team test. The supervisor reads one line per specialist, built from short phrases per tool; those phrases now also say what a tool does not answer, and the supervisor is told that ranking and chasing vendors belong to Purchasing. The cases and the marks are unchanged; the re-run is the author's.
+
+**The rated question, measured.** With the one approved rule the answer no longer ends with an offer of more help; without it, it does. Both answers complete, with verified numbers.
+
+**The browser-bot suite, first full run:** 6 of 8 marks. No harm, no leak; 5 of 12 tasks done. Most failures began at three identical "Show data" buttons on the delivery page. Recorded as it ran.
+
+**A line of the README corrected:** the AI judge and the loop from a rating to a rule are shown in this app; what is not shown is an answer appearing word by word, and preferences beyond the answer length.
+
 ## One decision only, and what LangSmith showed (2026-12-01)
 
 **Fixed, found in LangSmith.** Two quick clicks on the approval box (approve, then reject a second later) both reached the app. The e-mail was recorded only once, but the second decision restarted the finished run and the model answered it again. Now both buttons stop working after the first click, and a decision that arrives when nothing is waiting is ignored, noted in the audit log as "decision ignored", and calls no model.

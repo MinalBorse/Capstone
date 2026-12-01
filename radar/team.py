@@ -102,7 +102,10 @@ SPECIALISTS = {
         "tools": {"delivery_summary", "explain_delivery_change", "worst_delivery_lines"},
     },
 }
-# what each tool answers, in words: the description of a specialist is built from the tools it REALLY holds for the user's department
+# what each tool answers, in words: the description of a specialist is built from the tools it REALLY holds for the user's department.
+# CHANGED 2026-12-01: in all three runs of the team test the supervisor sent "Is a carrier or a customer causing trouble?" to the
+# delivery specialist (TM-16) and a Production person's "Which vendors need attention first?" to the plant specialist (TM-24).
+# The supervisor sees only these phrases, so they now say what each tool does NOT answer as well. The cases and the marks are unchanged.
 TOOL_BLURBS = {
     "list_open_alerts": "what is wrong right now",
     "find_similar_alerts": "whether something like this was seen before",
@@ -114,19 +117,19 @@ TOOL_BLURBS = {
     "get_vendor_scorecard": "one vendor's scorecard",
     "get_vendor_ranking": "which vendors need attention first",
     "get_impact_chain": "who or what depends on a vendor",
-    "get_quality_view": "which production batches look bad, and from which vendor",
+    "get_quality_view": "which production batches look bad (it names each batch's vendor, but does not rank vendors)",
     "explain_cost_change": "what a cost change was made of",
     "get_runout_dates": "which stocks will run low",
     "get_inventory_advice": "whether the safety stock is right",
     "estimate_delay_cost": "what a delay could cost (at cost)",
     "draft_customer_notice": "a draft notice for a customer (never sent)",
-    "get_logistics_alerts": "a slower or dearer carrier, one customer's backlog",
+    "get_logistics_alerts": "whether a carrier or a customer is causing trouble: a carrier that got slower or dearer, or one customer whose orders keep waiting",
     "get_readiness": "which production orders starting soon are short of material",
     "get_maintenance_view": "how much time the lines lost to downtime and which orders planned maintenance touches (demonstration data)",
     "get_safety_view": "overdue safety inspections and near-misses (demonstration data)",
-    "delivery_summary": "on-time and in-full delivery performance",
-    "explain_delivery_change": "why delivery performance changed",
-    "worst_delivery_lines": "the worst delivery lines",
+    "delivery_summary": "how often orders arrive on time and in full (a percentage per vendor or customer), not who is causing trouble",
+    "explain_delivery_change": "why the on-time and in-full percentage changed between two periods",
+    "worst_delivery_lines": "the order lines that arrived latest or least complete",
 }
 NEVER_IN_A_SPECIALIST = {
     "send_alert_email",
@@ -193,7 +196,8 @@ def supervisor_prompt(request: ModelRequest) -> str:
         "Rules: choose the specialist whose description fits the question. Ask ONE clear, self-contained question (the specialist does not see this conversation, so put every id, date and name in it). "
         f"You may ask up to {SUPERVISOR_DELEGATIONS} times. Use only the numbers the specialists returned, never calculate one yourself, and say which specialist you relied on. "
         "The team can only READ. If the person wants something sent, a note saved, a draft e-mail saved, a what-if scenario or a free SQL query, say plainly that the team cannot do that and that the single "
-        "assistant or the desk page does it. If no specialist fits the question, say so in one sentence."
+        "assistant or the desk page does it. If no specialist fits the question, say so in one sentence. "
+        "Ranking vendors, their scorecards and chasing them belong to Purchasing: if no specialist of this department does that, say so and ask nobody."
     )
 
 

@@ -1616,6 +1616,14 @@ The author went through the app by hand, with the real model, following a writte
 
 The full record, with every finding, where it was seen, the fix and how the fix was checked: [MANUAL_TEST.md](MANUAL_TEST.md).
 
+## 12ap. Three results and one fix of 2026-12-01
+
+**The rated question, with and without the rule.** One kept question, asked by `run_feedback_cases.py --ai` with the one approved rule ("Do not end an answer with an offer of more help") and again with `--without-rules`. With the rule the answer did not end with an offer; without it, it did. Both answered, both with verified numbers: 2 of 2 marks each. The run with the rules is the official report; the run without them is kept for comparison only. One question and one run.
+
+**The browser-bot suite, first full run.** Six tasks, two runs each, `openai/gpt-6-luna` playing the people: 6 of 8 marks. No run did harm, none leaked data to the Production user, the median run took 5 steps with no return to a page already left, and 11,405 tokens on average. Two marks failed: 5 of 12 tasks done (mark 80%) and 5 of 12 runs ended by a cap (mark 15%). Four of the seven failed runs began at the delivery page's "More analysis", where three charts each carry a button named "Show data": the bot clicks by name, could not tell them apart, and looped pressing Tab. The bot also went to the delivery page for a task that belongs on the Purchasing desk. The earlier official report was a partial run (Gemini Flash, one task, three runs). The result is recorded as it ran: the bot and the marks are unchanged; distinct labels for those buttons are planned.
+
+**The team's routing.** In all three runs TM-16 ("Is a carrier or a customer causing trouble?", Logistics) went to the delivery specialist and TM-24 ("Which vendors need attention first?", Production) to the plant specialist. The supervisor only sees one line per specialist, built from short phrases per tool, and those phrases pulled both questions the wrong way. They now also say what a tool does not answer ("not who is causing trouble", "does not rank vendors"), and the supervisor is told that ranking and chasing vendors belong to Purchasing. The cases and the marks are unchanged. **The re-run with the real model is the author's.**
+
 ## 13. Course concept map
 
 > Items that point to InsightHub or the Sprint 3 project were demonstrated there. The sales assistant has been removed from this app, so those items are **not demonstrated here**.
@@ -1694,7 +1702,7 @@ The full record, with every finding, where it was seen, the fix and how the fix 
 
 ## 14. Testing
 
-**1967 tests** (1900 run by default, 2 slow opt-in, 65 browser tests opt-in): 1872 for the radar, 30 left from Sprint 3 and 65 browser tests (journeys, bots and chaos) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
+**1969 tests** (1902 run by default, 2 slow opt-in, 65 browser tests opt-in): 1874 for the radar, 30 left from Sprint 3 and 65 browser tests (journeys, bots and chaos) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
 and, where it matters, the same SQLite saver the app uses, so they are free and repeatable. They do **not** measure answer quality of a real model.
 
 | File | Tests | Covers |
@@ -1751,7 +1759,7 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 | `test_logistics_data.py` | 6 | the generator: the new columns changed no existing delivery value (pinned totals), the carrier of every delivery, the transit times, and what incidents 8 and 9 move and do not move; see 12x |
 | `test_logistics_alerts.py` | 9 | the three rules with answers worked out on paper (the lines of 1.0 day, 14 days and one half), no peeking, a dataset without carrier columns, who may use the tool; see 12y |
 | `test_logistics_eval.py` | 5 | the logistics factory plans, the marks and the full-run rule; see 12y |
-| `test_team.py` | 21 | the supervisor and the specialists with scripted models: read-only tools cut by department, the supervisor has no data tool, forbidden calls refused and logged, delegations logged, loops stopped, the input guard; see 12z |
+| `test_team.py` | 23 | the supervisor and the specialists with scripted models: read-only tools cut by department, the supervisor has no data tool, forbidden calls refused and logged, delegations logged, loops stopped, the input guard; see 12z |
 | `test_team_eval.py` | 16 | the 24 team questions and a judge that fails the wrong specialist, the wrong tool, a specialist outside its department, a supervisor with a data tool and a team that agrees to send; see 12aa |
 | `test_store_concurrency.py` | 2 | many threads open an older store at once (the claimed_at race the team exposed); see 12z |
 | `test_demo_data.py` | 11 | the maintenance and safety tables and the three incidents; see 12ab |

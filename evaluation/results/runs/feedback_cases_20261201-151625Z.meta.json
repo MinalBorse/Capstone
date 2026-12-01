@@ -1,0 +1,18 @@
+{
+ "time_utc": "2026-12-01 15:16:25",
+ "script": "feedback_cases",
+ "mode": "openai/gpt-6-luna; rules: on",
+ "model": "openai/gpt-6-luna",
+ "commit": "d43475d",
+ "verdict": "2 of 2 marks passed",
+ "official": true,
+ "reason": "",
+ "files": [
+  "feedback_cases_20261201-151625Z.md",
+  "feedback_cases_20261201-151625Z.json"
+ ],
+ "official_files": [
+  "feedback_cases.md",
+  "feedback_cases.json"
+ ]
+}

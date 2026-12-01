@@ -95,7 +95,7 @@ def test_the_readme_is_short_and_points_to_the_full_documentation():
     assert len(text.splitlines()) <= 480, "the README has grown past what its three parts need"
     assert "docs/README_full.md" in text and "docs/SECURITY_ASSESSMENT.md" in text
     assert "Only two of the eleven pages use a language model" in text
-    assert "not run with real models yet" in text.lower() or "Not run with real models yet" in text
+    assert "not run with a real model yet" in text.lower()  # since 2026-12-01 only the settings experiment is left
 
 
 def test_no_document_of_the_sprint_3_project_is_left_in_this_repository():

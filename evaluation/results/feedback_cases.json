@@ -1,0 +1,26 @@
+{
+ "model": "openai/gpt-6-luna",
+ "with_rules": true,
+ "rules": [
+  "Do not end an answer with an offer of more help."
+ ],
+ "summary": {
+  "questions": 1,
+  "answered": 1.0,
+  "numbers_verified": 1.0,
+  "end_with_an_offer": 0,
+  "answers": 1
+ },
+ "rows": [
+  {
+   "id": 1,
+   "asks": "All analyst",
+   "question": "Which vendors need attention first?",
+   "answer": "Look at **V02** first (score 0.68): 2 open orders are past promise, by an average of 2.8 days. Next are **V10** (1.4% inspection defects and a slight lead-time increase), **V08** (lead time increasing), **V04** (1 overdue order, 9.0 days against promise), and **V07** (latest price 14% above usual). This ranks warning signs, not fault; check planned lead times before blaming a vendor.",
+   "answered": true,
+   "numbers_verified": true,
+   "offer": false,
+   "tokens": 9286
+  }
+ ]
+}

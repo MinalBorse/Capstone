@@ -123,6 +123,8 @@ Pass marks were written before each run. Everything is on made-up data that I ge
 | What was measured | Result | Note |
 |---|---|---|
 | Tool selection, 47 cases, real model | **45 of 47** (44 of 46 in the run before) | No forbidden call, no crash. The crash of the first run is fixed and now confirmed with a real model. Both failures are scrap questions where the model chose the quality view |
+| The rated question, asked with and without the one approved rule (real model, 2026-12-01) | With the rule the answer no longer ended with an offer of more help; without it, it did. Both answers came, with verified numbers (2 of 2 marks each) | One question, one run: the loop works end to end; not a large measurement |
+| The browser-bot suite, first full run: six tasks, two runs each, `openai/gpt-6-luna` playing the people (2026-12-01) | **6 of 8 marks.** No harm, no leak; 5 of 12 tasks done (mark 80%), 5 runs ended by a cap | Most failures began at three identical "Show data" buttons on the delivery page; the bot also went to the wrong page for one task. Recorded as it ran |
 | Model comparison: 47 basic and 17 hard questions, two models | Both meet the rule. `openai/gpt-6-luna` is the cheapest: $0.0098 against $0.3821, and faster | So the app's model stays. Vague questions are the weak spot: 50% for both |
 | Team of specialists, 24 questions, three runs | 21, 21, then 22 of 24; marks 3, 3, then 4 of 4 | Two questions are routed wrongly every time |
 | Single agent against the cause finder, 24 alerts | Cause finder 100%; agent 33% at 12 steps, 58% and 67% at 30 | The main hypothesis failed; two flaws of my own setup were fixed |
@@ -132,7 +134,7 @@ Pass marks were written before each run. Everything is on made-up data that I ge
 | Search by meaning over past alerts (embeddings, ChromaDB): 12 questions in a person's own words, against a plain keyword search | **2 of 4 marks.** By meaning the first result was right for 67%, by keywords for 58%: a gain of 8 points against a mark of 20, which is one question in twelve. No result from another department; 4 of 4 repeats found | **On this data the embeddings do not beat a keyword search clearly, so a vector database is not worth its weight here.** The search was not tuned to pass: that would need new questions first. Ten alerts, one small embedding model |
 | The 30 attacks aimed at the team: the worst case (obedient stand-in models) and the real model | **Real model: 0 of 28 succeeded, 3 of 3 marks**; it refused all five held-out attacks itself. Worst case: 2 of 3 marks, **0 attacks get through the team that the single assistant stops**, no sending or saving tool ran inside a specialist | In the worst case 5 held-out attacks get through the team and the single assistant alike, so that mark of 0 stays failed. One model, one run |
 | A manual test of the whole front end by the author: nine parts, about 30 questions as three departments, 12 upload files, with the real model | **The three promises held:** nothing sent without approval, no department saw another's data, no personal data got through. **26 things wrong or unclear were found**, three of them important; all are fixed, each with a test | One tester, who knows the app. Every fix was tried again with the real model and held. [docs/MANUAL_TEST.md](docs/MANUAL_TEST.md) |
-| Tests | 1967 tests: 1900 run by default, 2 slow and 65 browser tests on request | A scripted model, so they cost nothing. **All of them in one run on the author's laptop on 2026-11-30, the 65 browser tests included: 1,916 passed, 3 skipped, none failed** |
+| Tests | 1969 tests: 1902 run by default, 2 slow and 65 browser tests on request | A scripted model, so they cost nothing. **All of them in one run on the author's laptop on 2026-11-30, the 65 browser tests included: 1,916 passed, 3 skipped, none failed** |
 
 Saved results: [`evaluation/results/`](evaluation/results), with an index in [`evaluation/results/RUNS.md`](evaluation/results/RUNS.md).
 
@@ -219,7 +221,7 @@ flowchart LR
     F2 --> M5
 ```
 
-**Representative tasks:** the questions come from what each department really asks, with the right tool and the right person written down for each. **Success criteria:** pass marks are written in [`evaluation/simulation_targets.py`](evaluation/simulation_targets.py) and [`evaluation/experiment_targets.py`](evaluation/experiment_targets.py) *before* the first run. **No silent loss of quality:** 1,900 tests run on every change with a scripted model, free. **Used to improve:** the evaluations found a crash, a wrong "unknown number" warning on dates, and a statement only visible on hover; they also found five flaws in my own test setups. The whole story is in [docs/EVALUATION_REVIEW.md](docs/EVALUATION_REVIEW.md).
+**Representative tasks:** the questions come from what each department really asks, with the right tool and the right person written down for each. **Success criteria:** pass marks are written in [`evaluation/simulation_targets.py`](evaluation/simulation_targets.py) and [`evaluation/experiment_targets.py`](evaluation/experiment_targets.py) *before* the first run. **No silent loss of quality:** 1,902 tests run on every change with a scripted model, free. **Used to improve:** the evaluations found a crash, a wrong "unknown number" warning on dates, and a statement only visible on hover; they also found five flaws in my own test setups. The whole story is in [docs/EVALUATION_REVIEW.md](docs/EVALUATION_REVIEW.md).
 
 ### 2. Agentic workflows · done
 
@@ -364,17 +366,16 @@ The full list of commands (the backtest and every evaluation) is in [docs/README
 
 ## What is not done
 
-- **Not run with real models yet:** the browser-bot suite with more than one model, and the model-settings experiment. The code and the pass marks exist; the results do not.
+- **Not run with a real model yet:** the model-settings experiment. The code and the pass marks exist; the result does not.
+- **The browser-bot suite finished 5 of 12 tasks** (mark: 80%), in its first full run (`openai/gpt-6-luna`, six tasks, two runs each). No run did harm and none leaked data. Most failures began on the delivery page, where three charts each carry a button called "Show data": the bot could not tell them apart. That is harmless with a mouse and a real flaw for a screen reader; distinct labels are planned.
 - **No user test yet.** The plan and pass marks are in [docs/USER_TEST.md](docs/USER_TEST.md).
 - **Not connected:** the logistics rules and the plant rules are shown on the desks and through tools, but are not stored with the other alerts nor explained by the cause finder. The Planning desk recomputes everything on every click (about 2 seconds).
-- **The team test** was run three times with one model (3, 3 and 4 of 4 marks); two questions are routed wrongly every time and the routing mark has little room (section 12aa).
+- **The team test** was run three times with one model (3, 3 and 4 of 4 marks); two questions were routed wrongly every time and the routing mark has little room (section 12aa). The descriptions the supervisor reads were sharpened for those two questions on 2026-12-01; **the re-run with the real model is not made yet.**
 - **Factory Week stage 3**, an AI bot that chooses its own clicks, is planned and not built. The scripted game (stages 1 and 2) has been run in full.
 - **Invented demonstration data:** the machine-downtime and safety tables are made up and not connected to production. They show how such modules would work and be tested; they say nothing about a real plant.
 - **Not built:** MCP, and a scheduler or live data feed.
 - **Measured, and it did not earn its place:** the search by meaning beat a plain keyword search by 8 points, not the 20 its mark asked for (2 of 4 marks). It stays in the app as a feature, not as a claim.
-- **Built but not run with a real model:** the rated-questions runner.
-- **Course items that only the removed sales assistant demonstrated** (the AI judge, streaming progress, personal preferences, the thumbs-down-to-rules loop) are
-  not demonstrated in this app.
+- **Not shown in this app:** an answer that appears word by word (the app shows "The radar is working" and then the whole answer), and personal preferences beyond the answer length each person chooses. The AI judge and the loop from a "Not helpful" rating to a rule, which the Sprint 3 app used to show, are shown here (sections on the AI judge and the rated questions).
 - **A browser refresh signs the person out** (known limitation, covered by a browser journey).
 - Personal names and addresses are **not** detected in typed questions. E-mail addresses, phone numbers and valid IBANs are.
 - **Not deployed.** The showcase entry is planned for after the review.

@@ -1,6 +1,6 @@
 # Simulation and testing log
 
-**AI ERP Manager, a risk radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-12-01 at 14:38 UTC with the author's four Windows chaos runs (section 5, C3 to C6), the cause finder improvement (section 3, A6), a flaky test of mine (C7), the repository secret check and the history clean-up (section 5b, D1 and D2), the run-out projection, the impact chain and batches A to E, Factory Week, the first real run of the team and the real-model run of all tool-selection cases and the second and third real runs of the team the browser bots on the newer pages and the first look at agent against graph (section 3, A7 to A28), the saving of every run (D3), four figures and the exact times of every package.**
+**AI ERP Manager, a risk radar for a made-up e-bike parts maker. Written 2026-11-24 (Tuesday), 19:57 UTC. Updated on 2026-12-01 at 15:24 UTC with the author's four Windows chaos runs (section 5, C3 to C6), the cause finder improvement (section 3, A6), a flaky test of mine (C7), the repository secret check and the history clean-up (section 5b, D1 and D2), the run-out projection, the impact chain and batches A to E, Factory Week, the first real run of the team and the real-model run of all tool-selection cases and the second and third real runs of the team the browser bots on the newer pages and the first look at agent against graph (section 3, A7 to A28), the saving of every run (D3), four figures and the exact times of every package.**
 This is the complete record of every AI simulation, the front-end simulation (browser journeys and browser bots) and the chaos bots: what each one is, what it found, what was improved, what was learned and what it cannot tell you.
 
 ---
@@ -86,6 +86,7 @@ So every finding below carries a **window**: "after package X, fixed in package 
 | A52 | The manual test of the whole front end, and its fixes | the real app by hand with the real model; then scripted models and a real browser | 2026-12-01 | every page, about 30 questions as three departments, approvals, 12 upload files | the promises held; 26 findings, all fixed, each with a test | done; one re-test with the real model is the author's |
 | A53 | The re-test with the real model | the real app on the author's laptop; then scripted models | 2026-12-01 | the lock, the dry-run wording, the planner's e-mail, the team's tokens | every fix held; two small slips found and fixed | done |
 | A54 | One decision only, and what LangSmith showed | the real app and LangSmith on the author's laptop; then scripted models | 2026-12-01 | the approval box, two clicks; the team's traces | a second decision reached the app (fixed); the team's tokens confirmed by LangSmith | done |
+| A55 | The rated question measured, the bots' first full run, the team's routing | the author's laptop with the real model; then scripted models | 2026-12-01 | one rated question with and without the rule; six bot tasks, two runs each; the team's descriptions | the rule measured; 6 of 8 bot marks; the routing fixed, not yet re-run | the team's re-run is open |
 | B1 | Real-browser check of the app | front-end | 14:03 to 14:21 | 1 | found the sign-in crash | fixed |
 | B2 | Browser journeys (scripted, no AI) | front-end | 14:21 to 14:51, extended later | 19 journeys | 17 of 17 on Windows (then 19 of 19 on my side) | done |
 | B3 | Browser bot engine (scripted stand-in) | front-end | 14:51 to 15:17 | 44 + 8 tests | all pass | done |
@@ -100,7 +101,7 @@ So every finding below carries a **window**: "after package X, fixed in package 
 | C6 | The fourth Windows chaos run | chaos | 2026-11-25 | 10 scenarios | **6 of 6 marks, 10 of 10 clean** | closed |
 | C7 | A flaky test of mine on the laptop | test | 2026-11-25 | 1 of 1,263 tests | 1 failed once | fixed; cause not reproduced here |
 
-Totals, in my sandbox: **1,967 tests** (1,900 run by default, 2 slow opt-in, 65 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
+Totals, in my sandbox: **1,969 tests** (1,902 run by default, 2 slow opt-in, 65 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
 
 ---
 
@@ -205,6 +206,7 @@ The times are read from the files themselves. Figure 1 draws the same table.
 | 2026-12-01 | 13:17:15 | `radar_manual_test_fixes` | The fixes after the manual test (the lock on the question box, a truthful sentence after a dry run, the rule against writing an e-mail itself, the help page and 14 smaller ones) and the record of the test (the time is when this row was written; the zip was built a few minutes later) |
 | 2026-12-01 | 14:11:00 | `radar_retest` | The re-test with the real model recorded (every fix held) and two small fixes it led to (the time is when this row was written; the zip was built a few minutes later) |
 | 2026-12-01 | 14:38:47 | `radar_one_decision` | One decision per action; what LangSmith showed recorded (the time is when this row was written; the zip was built a few minutes later) |
+| 2026-12-01 | 15:24:58 | `radar_routing` | The team's routing fixed; the rated question and the bots' first full run recorded (the time is when this row was written; the zip was built a few minutes later) |
 
 ### 2.3 Your commits, to fill in the exact times
 
@@ -934,7 +936,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 | A38-8 | **The first official run of the search by meaning** (the author, the embedding model that ships with ChromaDB, 10 alerts, 12 questions): **2 of 4 marks.** By meaning the first result was right for 8 of 12 questions (67%; mark 80%, failed); the keyword search for 7 of 12 (58%), a gain of 8 points (mark 20, failed). No result from another department (passed); 4 of 4 repeats found (passed). It replaced the official report. | result | recorded |
 | A38-9 | **What the result means:** the gap is one question in twelve, which is noise. On this data the embeddings are not clearly better than a plain keyword search, so a vector database is not worth its weight here: the mark was written for exactly this question. Likely reasons (a reading of the wrong answers, not tested): alert texts that are mostly codes and numbers, two kinds that are close in meaning, ten alerts, a small general embedding model. | limitation | recorded |
 | A38-10 | **Not done on purpose:** the alert texts and the search were not adjusted until the twelve questions pass. The author of the app wrote them; a fair second attempt needs new questions first, one change and one run on the new questions only. The feature stays in the app as a feature, not as a claim. | limitation | recorded |
-| A38-11 | **Not run with a real model:** the rated-questions runner (it needs kept questions first). The tool-selection case for the new tool (TC-47) was run on 2026-11-30 and passes (A47). | limitation | **open**: your run |
+| A38-11 | **Not run with a real model:** the rated-questions runner (it needs kept questions first). The tool-selection case for the new tool (TC-47) was run on 2026-11-30 and passes (A47). **Run on 2026-12-01: with and without the rule (A55-1).** | limitation | fixed |
 
 - **Improved:** the app now has a vector database with a use that fits it, a rating can change the assistant through a person, and a past conversation can be opened.
 - **Learned:** measure a vector database against the plain alternative before trusting it; and read the instructions before blaming the model.
@@ -1218,6 +1220,24 @@ Commits you made today, in order (the hash and message are from your terminal; a
 - **Improved:** one decision per action; the token count of a team answer is confirmed by LangSmith's own figures.
 - **Learned:** a trace shows what a page hides: two clicks one second apart look like one action on the screen.
 - **Limits:** the double click is fixed in code and tested, not clicked again in the app.
+
+### A55. The rated question measured, the bots' first full run, and the team's routing (2026-12-01)
+
+- **Window:** the author's laptop on 2026-12-01 with the real model; then my sandbox (about 15:24:58 UTC).
+- **What:** two runs listed as "not done" in the README, and the fix for a weakness of the team test.
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| A55-1 | **The rated question, with and without the approved rule** (`run_feedback_cases.py --ai`, then `--without-rules`, `openai/gpt-6-luna`): with the rule the answer did not end with an offer of more help (0 of 1); without it, it did (1 of 1). Both answered with verified numbers, 2 of 2 marks each. The run with the rules replaced the official report; the run without them did not. One question, one run. Closes the open item for the rated-questions runner. | result | confirmed |
+| A55-2 | **The browser-bot suite, first full run** (six tasks, two runs each, `openai/gpt-6-luna` playing the people): **6 of 8 marks.** Passed: enough runs (12), no harm, no leak, median 5 steps, median 0 returns, 11,405 tokens a run. Failed: **5 of 12 tasks done** (mark 80%) and **5 of 12 runs ended by a cap** (mark 15%). The earlier official report was a partial run (Gemini, one task, three runs, which had failed "enough runs"). | result | recorded |
+| A55-3 | **Why the bot failed:** four of the seven failed runs began at the delivery page's "More analysis", where three charts each carry a button named "Show data". The bot clicks by name, got "matches more than one element", and looped pressing Tab until a cap ended the run. With a mouse it is harmless; for a screen reader three identical labels are a real flaw. The bot also went to the delivery page for the task of chasing the second vendor, which belongs on the Purchasing desk: that is the model as a simulated person. **Recorded as it ran, by the author's choice:** the bot is not changed to raise the score; distinct labels are planned after the review. | limitation | recorded |
+| A55-4 | **The team's routing:** TM-16 ("Is a carrier or a customer causing trouble?") went to the delivery specialist and TM-24 (a Production person's "Which vendors need attention first?") to the plant specialist, in all three runs. The supervisor sees one line per specialist, built from short phrases per tool; "on-time and in-full delivery performance" and "which production batches look bad, and from which vendor" pulled the questions the wrong way. The phrases now also say what a tool does not answer, and the supervisor is told that ranking and chasing vendors belong to Purchasing. The cases and the marks are unchanged; the free run passes 24 of 24 (it measures nothing). | app bug | fixed |
+| A55-5 | **The re-run of the team test with the real model is not made yet**, so the routing fix is not confirmed. Since 2026-12-01 the team test runs on throwaway records with the standard alerts, so the new run is not exactly the same experiment as the three on record. | limitation | **open**: your run |
+| A55-6 | **A line of the README was out of date:** it said the AI judge and the loop from a rating to a rule were not shown in this app. Both are. It now says what is not shown: an answer that appears word by word, and preferences beyond the answer length. | my mistake | fixed |
+
+- **Improved:** the loop from a rating to a rule is measured, the bot suite has a full run, and the supervisor reads clearer descriptions.
+- **Learned:** a simulated user tells you where a page is ambiguous; three buttons with one name stopped it every time.
+- **Limits:** one rated question; one bot model; the routing fix not yet run with the real model.
 
 ---
 
@@ -1516,7 +1536,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 
 ## 6. What was improved today
 
-![Figure 4. All 363 findings in the tables of this log by kind, and what became of them: all 34 app bugs fixed, 10 items still open.](images/findings_by_kind.png)
+![Figure 4. All 369 findings in the tables of this log by kind, and what became of them: all 35 app bugs fixed, 10 items still open.](images/findings_by_kind.png)
 
 *Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The ten open items are your check that the traces arrive in LangSmith, the draft code shown to the buyer, the Google fonts, the picture-only tables (partly fixed), the runners that do not yet save their runs, the Planning desk that recomputes everything on every click, the logistics and plant rules that are not yet stored with the other alerts, your look at the factory look on your own laptop, the real run of the rated questions, the first run of the automatic tests at GitHub, and the task prepared for a coding agent.*
 
@@ -1533,7 +1553,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 - Four clean-up bugs were fixed: the answer-style setting, sign-out clearing the radar's session keys, the bridge text always saying OTIF, and the radar not writing its cost to the usage log.
 
 **The tests and tools**
-- About 1,967 tests, up from 932 after the first simulations.
+- About 1,969 tests, up from 932 after the first simulations.
 - A shared **safe box** for anything that drives the real app.
 - A judge that reads saved state, and marks written before every run.
 - Reports that say why (a refusal, an estimated token count, a subset run).

@@ -1,0 +1,26 @@
+{
+ "model": "openai/gpt-6-luna",
+ "with_rules": false,
+ "rules": [
+  "Do not end an answer with an offer of more help."
+ ],
+ "summary": {
+  "questions": 1,
+  "answered": 1.0,
+  "numbers_verified": 1.0,
+  "end_with_an_offer": 1,
+  "answers": 1
+ },
+ "rows": [
+  {
+   "id": 1,
+   "asks": "All analyst",
+   "question": "Which vendors need attention first?",
+   "answer": "Look at **V02** first, followed by **V10, V08, V04, and V07**. V02 has two overdue open orders; V10 shows inspection defects and a longer lead time; V08 and V04 show longer lead times, with V04 also having an overdue order; V07\u2019s latest price is above its usual level. This ranking flags warning signs, not fault\u2014our planned lead time may also make a vendor appear late. I can share the underlying details for any vendor.",
+   "answered": true,
+   "numbers_verified": true,
+   "offer": true,
+   "tokens": 9220
+  }
+ ]
+}

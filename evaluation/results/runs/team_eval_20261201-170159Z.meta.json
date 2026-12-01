@@ -1,0 +1,18 @@
+{
+ "time_utc": "2026-12-01 17:01:59",
+ "script": "team_eval",
+ "mode": "openai/gpt-6-luna",
+ "model": "openai/gpt-6-luna",
+ "commit": "d43475d",
+ "verdict": "see the report",
+ "official": true,
+ "reason": "",
+ "files": [
+  "team_eval_20261201-170159Z.md",
+  "team_eval_20261201-170159Z.json"
+ ],
+ "official_files": [
+  "team_eval.md",
+  "team_eval.json"
+ ]
+}
