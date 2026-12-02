@@ -1,0 +1,18 @@
+{
+ "time_utc": "2026-12-02 11:28:01",
+ "script": "confirmation",
+ "mode": "the AI reader and the reader without AI",
+ "model": "openai/gpt-6-luna",
+ "commit": "07f8374",
+ "verdict": "10 of 10 marks",
+ "official": true,
+ "reason": "",
+ "files": [
+  "confirmation_20261202-112801Z.md",
+  "confirmation_20261202-112801Z.json"
+ ],
+ "official_files": [
+  "confirmation.md",
+  "confirmation.json"
+ ]
+}

@@ -11,7 +11,7 @@ import json  # evidence values that are lists or dictionaries
 import pandas as pd  # tables for display
 import streamlit as st  # the front-end library
 
-from radar import alert_check, case_memory, config, store
+from radar import alert_check, case_memory, config, store, writeups
 from radar import investigation_graph as graph_module
 from radar import page as radar_page
 from radar import tools as radar_tools
@@ -183,6 +183,20 @@ else:
                         "No earlier alert of your department means the same.",
                         label="New",
                     )
+        # what this alert means for the person reading it (added 2026-12-02): code collects, the AI writes, code checks every number
+        reader = writeups.reader_for(ctx) or writeups.READERS.get(alert["department"], "buyer")
+        if st.button(
+            f"Explain what this means for a {reader}",
+            key=f"explain_{alert['alert_id']}",
+            help="The AI explains the alert in plain words for you. Code checks every number against the alert.",
+        ):
+            explain_facts = writeups.alert_facts(alert, reader)
+            with st.spinner("Writing..."):
+                writeups.show(
+                    st,
+                    writeups.for_person(ctx, explain_facts, writeups.model_or_none()),
+                    explain_facts,
+                )
         if radar_tools.from_a_loaded_file(alert):
             st.info(radar_tools.NO_CAUSE_FOR_A_LOADED_FILE, icon=":material/info:")
         elif st.button(

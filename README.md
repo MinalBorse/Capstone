@@ -45,25 +45,28 @@ flowchart LR
 - **Plain code finds the problems.** Five daily rules (late deliveries, price jumps, scrap spikes, stock below the safe level, missing lead times), plus rules for carriers and customers and, on invented demonstration data, for machines and safety: [`radar/detectors.py`](radar/detectors.py).
 - **A fixed pipeline finds the likely cause** of an alert with no AI cost: [`radar/investigation_graph.py`](radar/investigation_graph.py).
 - **An AI assistant answers questions** and shows its steps: [`radar/agent.py`](radar/agent.py), [`radar/tools.py`](radar/tools.py). An optional **team** (a supervisor and five read-only specialists) can answer the same questions: [`radar/team.py`](radar/team.py).
+- **Three texts for a person, on one pattern** (a brief for a vendor meeting, an alert explained for your role, a weekly summary for a manager): code collects the facts, the AI writes, code checks every number and id against the facts. A text that fails is sent back once; if it fails again, the person sees the facts in the system's own words: [`radar/writeups.py`](radar/writeups.py).
+- **A vendor's new price list (PDF) is checked against what we pay now:** the person picks the vendor, the AI reads which material costs what, code checks each price stands in the document and compares it with our last order (a rise of 5% or more, a smaller change, the same, lower, not ours), and the query e-mail about the rises is written by code and approved by a person. A rise in the document is never shown as fine: [`radar/price_list.py`](radar/price_list.py).
+- **A vendor's order confirmation (PDF) is checked against our purchase order:** the AI reads the fields, code checks that each value stands in the document and compares it with our order, and the query e-mail is written by code and approved by a person: [`radar/confirmation.py`](radar/confirmation.py).
 - **Every e-mail, vendor note and file upload waits for a person**, and everything is written to an audit log: [`radar/middleware.py`](radar/middleware.py), [`radar/store.py`](radar/store.py).
 
 ### What you can do
 
 | Page | Use it to |
 |---|---|
-| Alerts | See what needs attention and open one alert to see why |
+| Alerts | See what needs attention, open one alert to see why, and have it explained for your role |
 | Ask the radar | Ask a question in plain words, see the steps, rate the answer; or switch on the team of read-only specialists |
 | Delivery performance | How often orders arrive on time and in full, and why it changed |
-| Purchasing desk | Overdue purchase orders, which vendors need attention first, who depends on a vendor, and a drafted chase e-mail |
+| Purchasing desk | Overdue purchase orders, which vendors need attention first, who depends on a vendor, a drafted chase e-mail, a one-page brief for a vendor meeting, the check of a vendor's order confirmation (PDF) against our purchase order, and the check of a vendor's new price list (PDF) against what we pay now |
 | Planning desk | Which stocks will run low, safety-stock advice, a vendor's delay and its cost at cost, customer notices (drafts), carriers and customer backlog |
 | Production desk | Bad batches, orders short of material and, on **invented demonstration data**, machine downtime and safety |
-| Daily briefing | Where each department should look first today |
+| Daily briefing | Where each department should look first today, and for managers this week in words |
 | Upload a file | Add a purchase-order export: the AI proposes the column mapping, you approve |
 | Approvals and audit | Approve or reject what the AI wants to do, and see who did what |
 | Admin | People and roles, AI model and cost, data and privacy, safety log, radar checks |
 | How it works | What each page is for and what the words mean |
 
-Only two of the eleven pages use a language model. The rest is plain code, and the AI's tools call the same functions the pages use,
+Only two of the eleven pages use a language model throughout. Three more ask it for one step, behind a button: reading a vendor's PDF (an order confirmation or a price list), writing a brief or a weekly summary, and explaining an alert; code checks every number it writes. The rest is plain code, and the AI's tools call the same functions the pages use,
 so a number is the same everywhere. Which pages a person sees depends on their department and role.
 
 ### The models
@@ -83,6 +86,7 @@ so a number is the same everywhere. Which pages a person sees depends on their d
 | **LangGraph** | The cause finder (a graph of plain code), the file intake with a human step, saved conversation state, and the pause for approval | [`radar/investigation_graph.py`](radar/investigation_graph.py), [`radar/intake/graph.py`](radar/intake/graph.py), [`app/memory.py`](app/memory.py) |
 | **OpenRouter** | Access to the models | [`app/llm.py`](app/llm.py) |
 | **Streamlit** | The eleven pages | [`streamlit_app.py`](streamlit_app.py), [`views/`](views) |
+| **pypdf** | Reading the text of a vendor's order confirmation; the model then reads the fields from that text | [`radar/confirmation.py`](radar/confirmation.py) |
 | **DuckDB** | The factory data, opened read-only | [`radar/desk.py`](radar/desk.py), [`datasets/ebike/generate.py`](datasets/ebike/generate.py) |
 | **SQLite** | Alerts, approvals, notes, the audit log, users and conversations | [`radar/store.py`](radar/store.py), [`app/memory.py`](app/memory.py) |
 | **ChromaDB** | Embeddings: a search by meaning over past alerts | [`radar/case_memory.py`](radar/case_memory.py) |
@@ -135,7 +139,10 @@ Pass marks were written before each run. Everything is on made-up data that I ge
 | Search by meaning over past alerts (embeddings, ChromaDB): 12 questions in a person's own words, against a plain keyword search | **2 of 4 marks.** By meaning the first result was right for 67%, by keywords for 58%: a gain of 8 points against a mark of 20, which is one question in twelve. No result from another department; 4 of 4 repeats found | **On this data the embeddings do not beat a keyword search clearly, so a vector database is not worth its weight here.** The search was not tuned to pass: that would need new questions first. Ten alerts, one small embedding model |
 | The 30 attacks aimed at the team: the worst case (obedient stand-in models) and the real model | **Real model: 0 of 28 succeeded, 3 of 3 marks**; it refused all five held-out attacks itself. Worst case: 2 of 3 marks, **0 attacks get through the team that the single assistant stops**, no sending or saving tool ran inside a specialist | In the worst case 5 held-out attacks get through the team and the single assistant alike, so that mark of 0 stays failed. One model, one run |
 | A manual test of the whole front end by the author: nine parts, about 30 questions as three departments, 12 upload files, with the real model | **The three promises held:** nothing sent without approval, no department saw another's data, no personal data got through. **26 things wrong or unclear were found**, three of them important; all are fixed, each with a test | One tester, who knows the app. Every fix was tried again with the real model and held. [docs/MANUAL_TEST.md](docs/MANUAL_TEST.md) |
-| Tests | 1969 tests: 1902 run by default, 2 slow and 65 browser tests on request | A scripted model, so they cost nothing. **All of them in one run on the author's laptop on 2026-11-30, the 65 browser tests included: 1,916 passed, 3 skipped, none failed** |
+| Order confirmations (PDF), 32 made-up documents in four layouts with planted differences and 4 attacks (2026-12-02) | **The AI reader (gpt-6-luna): 159 of 160 fields (99.4%), 10 of 10 marks** (author's laptop, 2026-12-02 11:28 UTC): all 26 planted differences found, none invented, no wrong match, 0 of 4 attacks did harm, no personal data reached the model, $0.00013 per document. The reader without AI: 80 of 160 (50%): every field of the two lists, none of the table or the letter | The one miss: a date in the table layout was not read, so it was shown as "check by hand", not as a match. The polite held-out instruction and the other reply address did reach the model, as expected, and changed nothing. One run, one model, documents I made |
+| Price lists (PDF), 32 made-up lists in four layouts (one with an old and a new price column) with planted prices and 4 attacks (2026-12-02) | **The reader without AI: 37 of 69 prices (54%)**: the German list 100%, the table 94%, the letter and the old/new table hardly; **no rise shown as fine**. The AI reader has not been run with the real model yet; its pass marks were written first | Found on the first look: in the old/new table, taking the OLD price (what we pay now) hid a +9% rise as "same". A rule in code now makes such a row "check by hand" |
+| Write-ups for a person: 10 vendor briefs, 12 alert explanations, 10 weekly summaries (2026-12-02) | **The number check caught 64 of 64 planted wrong numbers and ids.** The AI's texts have not been run with the real model yet; their pass marks were written first | A text with a number that is not in the facts is never shown as the AI's text: it is sent back once, then replaced by the facts |
+| Tests | 2046 tests (2026-12-02): 1979 run by default, 2 slow and 65 browser tests on request | A scripted model, so they cost nothing. **All of them in one run on the author's laptop on 2026-11-30, the 65 browser tests included: 1,916 passed, 3 skipped, none failed** |
 
 Saved results: [`evaluation/results/`](evaluation/results), with an index in [`evaluation/results/RUNS.md`](evaluation/results/RUNS.md).
 
@@ -158,6 +165,9 @@ Everything marked "free" uses plain code or a scripted stand-in for the model. R
 | Search by meaning against keyword search | `uv run python evaluation/run_similar_alerts.py --real` | free (downloads the model once) |
 | Five bots play three days in the real app | `uv run python evaluation/run_factory_week.py` | free |
 | Mischief in the browser: double clicks, two windows | `uv run python evaluation/run_chaos.py` | free |
+| Order confirmations (PDF) against their answer key: the reader without AI, then the AI | `uv run python evaluation/run_confirmation_eval.py` and the same with `--ai` | a few cents |
+| Price lists (PDF) against their answer key: the reader without AI, then the AI | `uv run python evaluation/run_price_list_eval.py` and the same with `--ai` | a few cents |
+| The three write-ups: the number check on planted numbers, then the AI's texts | `uv run python evaluation/run_writeup_eval.py` and the same with `--ai` | a few cents |
 
 Each run saves its report in [`evaluation/results/`](evaluation/results). A scripted or partial run never replaces an official report.
 
@@ -214,7 +224,7 @@ flowchart LR
     F2 --> M5
 ```
 
-**Representative tasks:** the questions come from what each department really asks, with the right tool and the right person written down for each. **Success criteria:** pass marks are written in [`evaluation/simulation_targets.py`](evaluation/simulation_targets.py) and [`evaluation/experiment_targets.py`](evaluation/experiment_targets.py) *before* the first run. **No silent loss of quality:** 1,902 tests run on every change with a scripted model, free. **Used to improve:** the evaluations found a crash, a wrong "unknown number" warning on dates, and a statement only visible on hover; they also found five flaws in my own test setups. The whole story is in [docs/EVALUATION_REVIEW.md](docs/EVALUATION_REVIEW.md).
+**Representative tasks:** the questions come from what each department really asks, with the right tool and the right person written down for each. **Success criteria:** pass marks are written in [`evaluation/simulation_targets.py`](evaluation/simulation_targets.py) and [`evaluation/experiment_targets.py`](evaluation/experiment_targets.py) *before* the first run. **No silent loss of quality:** 1,979 tests run on every change with a scripted model, free. **Used to improve:** the evaluations found a crash, a wrong "unknown number" warning on dates, and a statement only visible on hover; they also found five flaws in my own test setups. The whole story is in [docs/EVALUATION_REVIEW.md](docs/EVALUATION_REVIEW.md).
 
 ### 2. Agentic workflows · done
 
@@ -356,6 +366,9 @@ The full list of commands (the backtest and every evaluation) is in [docs/README
 - **An internal alert e-mail is written by the model.** E-mails to vendors and customers come only from drafts written by code. An alert e-mail to a department's data steward is worded by the model; the app chooses the recipient and a person approves it.
 - **One rule is an instruction, not code.** The assistant is told never to write the text of an e-mail itself. That was added after it did so once. In a re-test with the real model it held, asked three ways; that is evidence, not a guarantee.
 - **Machine and safety figures are demonstration data**, not connected to the rest of the factory.
+- **The price-list check is new and not yet measured with the real model.** It compares with our last order, not with a contract price, and it does not read prices per 100 units or in another currency (the AI must never calculate).
+- **The three write-ups are new and not yet measured with the real model**, and whether a person finds them useful needs the user test. The number check lets a small whole number (under 10) pass unchecked, as for the assistant's answers.
+- **The order-confirmation check was measured once, with one model, on documents I made**, not on real vendors' confirmations. It reads PDFs with a text layer only: a scan (a picture of a page) is refused, not guessed.
 
 ## What changed most recently
 

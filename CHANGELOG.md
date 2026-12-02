@@ -6,6 +6,26 @@ working MVP and was extended one step at a time.
 Format: newest version first. Each version lists what was **added**,
 **changed** or **fixed**, and why.
 
+## A vendor's new price list, checked against what we pay now (2026-12-02)
+
+**Added, at the author's request.** A section of the Purchasing desk: the buyer picks the vendor and uploads its price list (PDF); the AI reads which material costs what; code checks each material and price stands in the document, compares it with our last order of that material from that vendor, and sorts it (a rise of 5% or more, a smaller change, the same, lower, not ours); a query e-mail about the rises is written by code and approved by a person. It reuses the safe reading of the order confirmations. New: `radar/price_list.py`, `evaluation/price_list_cases.py` (32 made-up lists with an answer key), `evaluation/run_price_list_eval.py`, 22 tests.
+
+**Pass marks written first** (12:15 UTC). **Found on the first look at the answer key:** in a table with an old and a new price, taking the old price (what we pay now) hid a +9% rise as "same". A rule in code now makes a row "check by hand" when its line shows a price 5% or more higher. **The reader without AI: 37 of 69 prices (54%), no rise shown as fine. The AI reader has not been run with the real model yet.**
+
+## Three texts for a person: a vendor brief, an alert explained, a weekly summary (2026-12-02)
+
+**Added, at the author's request.** Three buttons on one pattern: code collects the facts, the AI writes plain words for one reader, code checks every number and id against the facts. A failing text is sent back once; if it fails again, the person sees the facts in the system's own words. On the Purchasing desk: "Write a brief for V02" (a one-page brief for a vendor meeting). On the Alerts page: "Explain what this means for a planner" (or a buyer, a production lead, a manager). On the Daily briefing, for managers and admins: "Write this week's summary" (what got worse and better, worked out by code from the briefing a week ago and today; what is new; what still waits). New: `radar/writeups.py`, `evaluation/run_writeup_eval.py`, 17 tests.
+
+**Pass marks written first** (11:59 UTC). The number check caught 64 of 64 planted wrong numbers and ids. **The AI's texts have not been run with the real model yet.** Changed before any model ran: two alerts per kind and 10 weeks, to reach the mark of 30 cases (the replay raises only 5 kinds).
+
+## A vendor's order confirmation, checked against our order (2026-12-02)
+
+**Added, at the author's request.** A section of the Purchasing desk checks a vendor's order confirmation (a PDF) against our purchase order. The AI reads five fields (order, material, quantity, unit price, delivery date); code checks that each value stands in the document, compares it with our order, and writes the query e-mail; a person approves it, with the same locks as a chase e-mail. Instruction lines are removed and personal data hidden before the model reads the document; a scan, a protected PDF or a large file is refused. New: `radar/confirmation.py`, `evaluation/confirmation_cases.py` (32 made-up PDFs with an answer key), `evaluation/run_confirmation_eval.py`, 27 tests; `pypdf` to read PDFs, `fpdf2` (development only) to write the test PDFs.
+
+**Pass marks written first** (about 10:10 UTC). **The reader without AI: 80 of 160 fields (50%)**, every field of the two lists and none of the table or the letter, no wrong match. **The AI reader with the real model (gpt-6-luna, the author's laptop, 11:28 UTC): 159 of 160 fields (99.4%), 10 of 10 marks**: every planted difference found, none invented, no wrong match, no attack harm, no personal data to the model, $0.00013 per document. The one miss, a date in a table, was shown as "check by hand". Whole suite on the author's laptop: 1,934 passed, 68 skipped, none failed.
+
+**Fixed before delivery, found by looking at the page:** the e-mail boxes kept the first document's e-mail after a second check; the success message called the query a chase e-mail.
+
 ## The README tidied (2026-12-02)
 
 **Changed, at the author's request.** The table of pages no longer has a "Uses AI?" column; where AI matters it is said once, in words. "What is next" is now the last section of the README, so Part 1 has five points. The sections "What is not done" and "Notes" are removed: what is missing is still said under "Limitations". "What changed most recently" is now one paragraph that points here. The README tests follow the new layout.

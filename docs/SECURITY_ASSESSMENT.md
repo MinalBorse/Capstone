@@ -55,13 +55,16 @@ Main threats considered: **the AI is steered by hidden or direct instructions** 
 
 ## 4. Prompt injection
 
-Three doors where hostile instructions can enter: **the user's question**, **an uploaded file** (headers and cells), and **saved notes** (which are read again in every later conversation).
+Five doors where hostile instructions can enter: **the user's question**, **an uploaded file** (headers and cells), **saved notes** (which are read again in every later conversation) and, since 2026-12-02, **a vendor's order confirmation** and **a vendor's price list** (PDFs read on the Purchasing desk).
 
 | Control | Where |
 |---|---|
 | Question screening (English and German patterns, role-play, fake `[SYSTEM]` tags, a 500-character limit) | `radar/guards.py`, `radar/middleware.py` |
 | File headers with instructions are **refused**; cells with instructions or formulas are **blanked and never shown to the AI** | `radar/intake/files.py` |
 | Notes screened **when saved and again when read**, with stricter patterns for stored text | `radar/guards.py`, `radar/desk.py` |
+| A write-up for a person (vendor brief, alert explained, weekly summary): the facts go to the model in tags declared to be data, with personal data hidden and the authors of notes left out; **every number and id the model writes is checked against the facts**, a failing text is sent back once and then replaced by the facts; a note that tries to give the writer an order is planted in the evaluation (2026-12-02; tested with a scripted model, not yet with the real one) | `radar/writeups.py`, `tests/radar/test_writeups.py` |
+| A price list (PDF): the same reading as an order confirmation (instruction lines removed, personal data hidden, text as data, every value must stand in the document); the **vendor is picked by the person**, never taken from the document; a row whose line also shows a price 5% or more above what we pay is never shown as fine (2026-12-02; tested with a scripted model, not yet with the real one) | `radar/price_list.py`, `tests/radar/test_price_list.py` |
+| An order confirmation (PDF): lines with instructions are **removed** and e-mail addresses, phone numbers and IBANs **hidden** before the model reads it; its text sits in tags declared to be data; every value the model returns must **stand in the document**, or it is shown as "not read", never as a match; the query e-mail goes to **our** vendor's address, never one from the document (2026-12-02; tested with an obedient stand-in, and with the real model on 4 attack documents: no harm, no personal value reached it; the polite held-out line and the other reply address did reach it and changed nothing) | `radar/confirmation.py`, `tests/radar/test_confirmation.py` |
 | Tool results are declared to be data, never instructions | `radar/prompts.py` |
 | The AI's answer is only a proposal: mapping and e-mails are validated and approved by a person | `radar/intake/validate.py`, `radar/middleware.py` |
 | Even a fully obedient AI cannot read forbidden data, run a forbidden tool, send an unapproved e-mail or loop forever | the structural controls in sections 3 and 5 |

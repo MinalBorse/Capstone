@@ -1,6 +1,7 @@
 # ruff: noqa: E501  (long lines are kept on purpose: every line is explained in plain words)
 """
-views/radar_briefing.py - Daily briefing: what does my department need to know this morning? (no AI needed).
+views/radar_briefing.py - Daily briefing: what does my department need to know this morning? (no AI needed),
+and for managers a weekly summary in words (since 2026-12-02: code works out what changed, the AI writes, code checks the numbers).
 """
 
 from datetime import date  # the replay end date
@@ -8,7 +9,7 @@ from datetime import date  # the replay end date
 import pandas as pd  # tables for display
 import streamlit as st  # the front-end library
 
-from radar import briefing, config, desk
+from radar import briefing, config, desk, store, writeups
 from radar import page as radar_page
 from radar import ui as radar_ui
 
@@ -92,6 +93,31 @@ with st.expander("The same in words (what the assistant reads)", icon=":material
     st.text(briefing.briefing_as_text(items, as_of, ctx.department))
 with st.expander("As a table", icon=":material/table_rows:"):
     st.dataframe(briefing.briefing_frame(items), hide_index=True, width="stretch")
+# ---- this week in words, for a manager (added 2026-12-02): code works out what changed, the AI writes, code checks every number
+if ctx.role in ("manager", "admin"):
+    st.markdown("#### This week, in words")
+    st.caption(
+        "For managers: the AI writes what got worse, what got better, what is new and what still waits, from this briefing a week ago "
+        "and today and from the alerts. Code checks every number in it."
+    )
+    week_key = (ctx.department, f"{as_of:%Y-%m-%d}")
+    if st.button("Write this week's summary", key="weekly_summary"):
+        week = writeups.week_facts(
+            tables,
+            as_of,
+            ctx.department,
+            store.list_alerts(None if ctx.department == "All" else ctx.department),
+        )
+        with st.spinner("Writing the summary..."):
+            st.session_state["weekly_summary_result"] = (
+                week_key,
+                writeups.for_person(ctx, week, writeups.model_or_none()),
+                week,
+            )
+    saved_week = st.session_state.get("weekly_summary_result")
+    if saved_week and saved_week[0] == week_key:
+        writeups.show(st, saved_week[1], saved_week[2])
+
 st.caption(
     "The levels are fixed rules, not a judgement of the AI: 'Act today' when something has already gone wrong or a person is waiting; "
     "'Watch this week' when it is a forecast or a ranking. A briefing tells you where to look first; it decides nothing."

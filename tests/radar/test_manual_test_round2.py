@@ -173,7 +173,8 @@ def test_a_message_written_for_the_assistant_is_shown_to_a_person_without_error_
     )
     assert radar_ui.plain_message("Note #1 saved.") == "Note #1 saved."
     page = source("views/radar_purchasing.py")
-    assert page.count("radar_ui.plain_message(message)") == 2
+    # 3 since 2026-12-02 (the query e-mail of the order-confirmation check), 4 since the price-list check the same day: both show refusals the same plain way
+    assert page.count("radar_ui.plain_message(message)") == 4
     # the stray word None came from a line that was only an expression
     assert not re.search(r"^\s*st\.rerun\(\) if ", page, flags=re.M)
 

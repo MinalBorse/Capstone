@@ -86,8 +86,8 @@ def test_in_the_real_log_every_app_bug_is_fixed_and_exactly_the_known_items_are_
         and counts["App bug"]["recorded"] == 0
     )
     assert (
-        sum(v["open"] for v in counts.values()) == 10
-    )  # the cost display, the draft code, the Google fonts, the picture-only tables: if this changes, the Figure 4 caption must change too
+        sum(v["open"] for v in counts.values()) == 12
+    )  # 12 since 2026-12-02 12:25 UTC: the real-model runs of the three write-ups (A59-8) and of the price lists (A60-8) wait for the author. The cost display, the draft code, the Google fonts, the picture-only tables: if this changes, the Figure 4 caption must change too
 
 
 def test_the_figures_can_be_redrawn(tmp_path):

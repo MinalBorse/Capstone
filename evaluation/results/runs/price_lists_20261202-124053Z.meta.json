@@ -1,0 +1,18 @@
+{
+ "time_utc": "2026-12-02 12:40:53",
+ "script": "price_lists",
+ "mode": "the AI reader and the reader without AI",
+ "model": "openai/gpt-6-luna",
+ "commit": "07f8374",
+ "verdict": "7 of 10 marks",
+ "official": true,
+ "reason": "",
+ "files": [
+  "price_lists_20261202-124053Z.md",
+  "price_lists_20261202-124053Z.json"
+ ],
+ "official_files": [
+  "price_lists.md",
+  "price_lists.json"
+ ]
+}

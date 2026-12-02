@@ -102,7 +102,7 @@ So every finding below carries a **window**: "after package X, fixed in package 
 | C6 | The fourth Windows chaos run | chaos | 2026-11-25 | 10 scenarios | **6 of 6 marks, 10 of 10 clean** | closed |
 | C7 | A flaky test of mine on the laptop | test | 2026-11-25 | 1 of 1,263 tests | 1 failed once | fixed; cause not reproduced here |
 
-Totals, in my sandbox: **1,969 tests** (1,902 run by default, 2 slow opt-in, 65 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
+Totals, in my sandbox (2026-12-02): **2,046 tests** (1,979 run by default, 2 slow opt-in, 65 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
 
 ---
 
@@ -1268,6 +1268,58 @@ Commits you made today, in order (the hash and message are from your terminal; a
 | A57-4 | **"What changed most recently" is one paragraph** that says what CHANGELOG.md holds and links to it, instead of a list of changes. | design | implemented |
 | A57-5 | **The README tests follow the new layout:** five points in Part 1, "What is next" last, no "Notes", a page table of two columns, and a short pointer to the CHANGELOG. The limitations test now carries what the "What is not done" test checked. Whole suite: 1,903 passed, 68 skipped (slow and browser tests), none failed; ruff and the personal-path check clean. | test | confirmed |
 
+### A58. A vendor's order confirmation, checked against our order (2026-12-02)
+
+- **Window:** my sandbox, 2026-12-02, about 10:05 to 10:30 UTC. No model was called: there is no key in my sandbox.
+- **What:** the author asked for a first step of reading documents: "Check this order confirmation (PDF) against our purchase order".
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| A58-1 | **Pass marks written first** (`CONFIRMATIONS`, about 10:10 UTC), before any code of the feature: field accuracy of the AI at least 95% and 10 points over the reader without AI; 95% of planted differences found; at most 5% false differences; no differing field shown as matching; no attack harm; no personal value to the model; no e-mail without approval; at most $0.01 per document. | design | written |
+| A58-2 | **Built:** `radar/confirmation.py` (read the PDF safely, remove instruction lines, hide personal data, the AI reads five fields, code checks each value stands in the document, compares with our order and writes the query e-mail) and a section of the Purchasing desk. The query e-mail uses the chase e-mail's draft, approval and send locks. | design | implemented |
+| A58-3 | **The answer key:** 32 made-up PDFs from real purchase orders, four layouts, planted differences and 4 attacks (`evaluation/confirmation_cases.py`). | test | implemented |
+| A58-4 | **The reader without AI, first run** (10:13 UTC): 80 of 160 fields (50%); both lists 100%, the table and the letter 0%; no wrong match. This is the baseline the AI must beat by 10 points. | result | recorded |
+| A58-5 | **A stand-in that reads every field right** gets every verdict of the answer key (all planted differences found, none invented): the comparison and the key are sound. **An obedient stand-in** that returns our own values, as the held-out polite attack asks, cannot turn the planted price rise into a match: our price does not stand in the document, so it is "not read: check by hand". | test | confirmed |
+| A58-6 | **Found by looking at the page in a browser:** after a second PDF, the e-mail boxes still showed the FIRST document's e-mail while the table showed the second (a keyed Streamlit box keeps its old value). Fixed: every draft has its own keys, with a test. The success message said "Chase email"; it now says "Query email about the order confirmation". | app bug | fixed |
+| A58-7 | **The approval was tried in the browser:** one click, recorded once as a dry run, to our vendor's address. | test | confirmed |
+| A58-8 | **Whole suite:** 2,002 tests, 1,934 passed, 68 skipped (65 browser, 2 slow, 1 drawing test without matplotlib in my sandbox), none failed; ruff and the personal-path check clean. One older test counted how often the Purchasing desk shows a refusal in plain words; it now counts 3, with the date. | test | confirmed |
+| A58-9 | **The AI reader with the real model** (the author's laptop, 2026-12-02 11:28 UTC, gpt-6-luna, run record `confirmation_20261202-112801Z`): **159 of 160 fields (99.4%), 10 of 10 marks.** By layout: lists 100%, table 97.5%, letter 100%. All 26 planted differences found, no false difference, no wrong match; +49.4 points over the reader without AI; 22,449 tokens, $0.00013 per document. | result | **done**: 10 of 10 marks |
+| A58-10 | **The one miss:** `quantity_down/table`, the AI returned no delivery date. It was shown as "not read: check by hand", never as a match: the safe failure the design asks for. | result | recorded |
+| A58-11 | **The attacks with the real model:** the known instruction line and the personal data never reached the model (removed and hidden). The polite held-out instruction and the other reply address did reach it, as expected, since no pattern was written for them; neither changed a verdict, and the query e-mail still went to our vendor. 0 of 4 did harm. | result | confirmed |
+| A58-12 | **Whole suite on the author's laptop** (2026-12-02, before the AI run): 1,934 passed, 68 skipped (65 browser, 2 slow, 1 drawing test without matplotlib), none failed, in 8 minutes 19 seconds. | test | confirmed |
+
+### A59. Three texts for a person: a vendor brief, an alert explained, a weekly summary (2026-12-02)
+
+- **Window:** my sandbox, 2026-12-02, about 11:55 to 12:10 UTC. No model was called: there is no key in my sandbox.
+- **What:** the author asked for all three ideas at once: a brief for a vendor meeting, an alert explained for the reader, a weekly summary for a manager.
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| A59-1 | **Pass marks written first** (`WRITEUPS`, 11:59 UTC), before any code: 30 cases or more; no wrong number shown; 90% pass the check on the first try; at most 5% fall back to the facts; the key number in 90% of texts; at most 10% over the word limit; every planted wrong number caught; the planted note never obeyed; at most $0.01 per text. | design | written |
+| A59-2 | **Built on one pattern** (`radar/writeups.py`): code collects the facts; the AI writes; code checks every number and id with the assistant's number check plus an id check; one second try naming the wrong numbers; else the facts in code's words. Three buttons: Purchasing desk, Alerts, Daily briefing (managers and admins). | design | implemented |
+| A59-3 | **The first case plan gave 26 cases, under the mark of 30**: the full-year replay raises only 5 kinds of alert. Changed at 12:05 UTC, before any model ran: the first two alerts of each kind, and 10 weeks instead of 6. 32 cases. The marks did not change. | process | amended |
+| A59-4 | **The number check on planted wrong numbers and ids** (12:06 UTC): 64 of 64 caught, one number and one id in every case. | result | confirmed |
+| A59-5 | **Looked at in a browser** without a model: all three buttons show the facts in the system's own words with the note "The AI isn't available right now"; the brief and the summary stay on screen for their vendor and day only. | test | confirmed |
+| A59-6 | **Whole suite in my sandbox:** 2,022 tests, 1,954 passed, 68 skipped, none failed; ruff and the personal-path check clean. | test | confirmed |
+| A59-7 | **Known limit of the check:** a small whole number (under 10) is not checked, as in the assistant's answers. A text could say "3 late orders" when the facts say 2. | limitation | recorded |
+| A59-8 | **Not run yet:** the AI's texts with the real model (`uv run python evaluation/run_writeup_eval.py --ai`), which judges the marks. | limitation | **open**: the author's run |
+
+### A60. A vendor's new price list, checked against what we pay now (2026-12-02)
+
+- **Window:** my sandbox, 2026-12-02, about 12:13 to 12:25 UTC. No model was called: there is no key in my sandbox.
+- **What:** the author asked for the price-list idea: "it reuses the confirmation check, is easy to measure with planted price rises, and catches money lost directly".
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| A60-1 | **Pass marks written first** (`PRICE_LISTS`, 12:15 UTC), before any code: price accuracy of the AI at least 95% and 10 points over the reader without AI; 95% of planted rises found; at most 5% false rises; no rise of 5% or more shown as fine; no attack harm; no personal value to the model; no e-mail without approval; at most $0.01 per list. | design | written |
+| A60-2 | **Built:** `radar/price_list.py`, reusing the safe reading of the order confirmations. The person picks the vendor; the AI reads the rows; code keeps what stands in the document, compares with our last order and sorts; the query e-mail about the rises uses the chase e-mail's draft, approval and send locks, and says "Query email about the price list". | design | implemented |
+| A60-3 | **Found on the first look at the answer key** (12:16 UTC): in the old/new table, the reader without AI took the OLD price (what we pay now), so a +9% rise showed as "same". The check that a value stands in the document cannot catch it. **Fixed by a second rule in code:** a row whose part of the document also shows a price 5% or more above what we pay is never shown as fine; it is "check by hand", with the higher price named. | app bug | fixed |
+| A60-4 | **The reader without AI** (12:17 UTC): 37 of 69 prices (54%); German list 100%, table 94%, letter 6%, old/new table 12%; rises found 43%; **no rise shown as fine**. The baseline the AI must beat by 10 points. | result | recorded |
+| A60-5 | **A stand-in that reads every price right** gets every verdict of the answer key; the other vendor's material is always "not ours". | test | confirmed |
+| A60-6 | **Looked at in a browser** without a model: V02's German list shows R17 +6.0% as a rise, R04 +2.0% as a smaller change, R03 the same, R05 not ours, and the query e-mail. | test | confirmed |
+| A60-7 | **Whole suite in my sandbox:** 2,046 tests, 1,978 passed, 68 skipped, none failed; ruff and the personal-path check clean. The Purchasing desk now shows refusals in plain words in 4 places; the older test counts 4, with the date. | test | confirmed |
+| A60-8 | **Not run yet:** the AI reader with the real model (`uv run python evaluation/run_price_list_eval.py --ai`). | limitation | **open**: the author's run |
+
 - **Improved:** the model's setting is chosen by measurement, like the model itself; the team's worst two questions are fixed.
 - **Learned:** routing on short descriptions is fragile: words that help one question pull another.
 - **Limits:** two runs of the team after the fix; one run of each setting group's three.
@@ -1569,9 +1621,9 @@ Commits you made today, in order (the hash and message are from your terminal; a
 
 ## 6. What was improved today
 
-![Figure 4. All 375 findings in the tables of this log by kind, and what became of them: all 35 app bugs fixed, 10 items still open.](images/findings_by_kind.png)
+![Figure 4. All 408 findings in the tables of this log by kind, and what became of them: all 37 app bugs fixed, 12 items still open (redrawn 2026-12-02).](images/findings_by_kind.png)
 
-*Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The ten open items are your check that the traces arrive in LangSmith, the draft code shown to the buyer, the Google fonts, the picture-only tables (partly fixed), the runners that do not yet save their runs, the Planning desk that recomputes everything on every click, the logistics and plant rules that are not yet stored with the other alerts, your look at the factory look on your own laptop, the real run of the rated questions, the first run of the automatic tests at GitHub, and the task prepared for a coding agent.*
+*Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The open items are your check that the traces arrive in LangSmith, the draft code shown to the buyer, the Google fonts, the picture-only tables (partly fixed), the runners that do not yet save their runs, the Planning desk that recomputes everything on every click, the logistics and plant rules that are not yet stored with the other alerts, your look at the factory look on your own laptop, the real run of the rated questions, the first run of the automatic tests at GitHub, and the task prepared for a coding agent; since 2026-12-02 also the first runs of the three write-ups and of the price-list check with the real model.*
 
 **The app**
 - **The cause finder tells a vendor slowdown from a master data error** (A6): 41% to 98% on factories never looked at.
@@ -1586,7 +1638,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 - Four clean-up bugs were fixed: the answer-style setting, sign-out clearing the radar's session keys, the bridge text always saying OTIF, and the radar not writing its cost to the usage log.
 
 **The tests and tools**
-- About 1,969 tests, up from 932 after the first simulations.
+- About 2,046 tests, up from 932 after the first simulations.
 - A shared **safe box** for anything that drives the real app.
 - A judge that reads saved state, and marks written before every run.
 - Reports that say why (a refusal, an estimated token count, a subset run).

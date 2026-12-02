@@ -1,0 +1,18 @@
+{
+ "time_utc": "2026-12-02 12:26:52",
+ "script": "writeups",
+ "mode": "the AI writes every case",
+ "model": "openai/gpt-6-luna",
+ "commit": "07f8374",
+ "verdict": "9 of 9 marks",
+ "official": true,
+ "reason": "",
+ "files": [
+  "writeups_20261202-122652Z.md",
+  "writeups_20261202-122652Z.json"
+ ],
+ "official_files": [
+  "writeups.md",
+  "writeups.json"
+ ]
+}

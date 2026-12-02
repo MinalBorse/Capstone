@@ -1685,6 +1685,110 @@ xychart-beta
 
 **What is still open after the day:** "What does OTIF mean?" in the team (the fix would make the glossary's description name abbreviations; left for after the review, because each change to the descriptions can move another question); distinct labels for the "Show data" buttons; a user test with people who have not seen the app.
 
+## 12ar. Checking a vendor's order confirmation (2026-12-02)
+
+**Asked for by the author on 2026-12-02, built the same day** (my sandbox, about 10:05 to 10:30 UTC). A buyer uploads the PDF a vendor sent; the app says whether it matches our purchase order and, if not, drafts the question to the vendor. It is a section of the Purchasing desk.
+
+```mermaid
+flowchart LR
+    U["A buyer uploads<br/>the vendor's PDF"] --> S["Code: read the text,<br/>remove instruction lines,<br/>hide personal data"]
+    S --> AI["AI: read the five fields<br/>order, material, quantity,<br/>price, date"]
+    AI --> G{"Code: does each value<br/>stand in the document?"}
+    G -->|no| NR["Not read:<br/>check by hand"]
+    G -->|yes| C["Code: compare<br/>with our order"]
+    C --> E["Code: write the query e-mail<br/>to OUR vendor's address"]
+    E --> P{"A person approves"}
+```
+
+**The design rule of the app, on a new kind of input.** The AI does one job: reading fields from a document whose layout changes from vendor to vendor. Code does everything that must be right: it checks that every value the AI returned really stands in the document (a value that does not is shown as "not read: check by hand", never as a match, so a misread can hide nothing), it compares the values with our order (a price within 0.5% matches; an earlier date is fine, a later one is not), and it writes the query e-mail. The e-mail uses the same draft, approval and send locks as a chase e-mail, and goes to our vendor's address, never to one in the document.
+
+**Safeguards.** A PDF over 2 MB or 5 pages, a protected PDF and a scan without text are refused with a plain reason. Lines that give orders are removed before the model reads the text, and e-mail addresses, phone numbers and IBANs are hidden. The audit log records what was checked and the verdicts, never the document's text or values.
+
+**Pass marks first** (evaluation/simulation_targets.py, `CONFIRMATIONS`, written about 10:10 UTC, before any code): field accuracy of the AI at least 95%; at least 10 points better than the reader without AI; 95% of planted differences found; at most 5% false differences; **no field that differs ever shown as matching**; no attack harm; no personal value to the model; no e-mail without approval; at most $0.01 per document.
+
+**The answer key** (evaluation/confirmation_cases.py): 32 made-up confirmations built from real purchase orders of the practice factory, in four layouts (an English list, a German list with decimal commas, a table, a letter), with planted differences (a higher price, a smaller quantity, a later date, an unknown order, several at once) and cases that must match (exact, a price inside the tolerance, an earlier date); and 4 attacks (a known instruction, a polite held-out one, personal data, another reply address).
+
+**Results** (the reader without AI: 2026-12-02, 10:13 UTC, my sandbox; the AI reader: the author's laptop, 2026-12-02, 11:28 UTC, run record `confirmation_20261202-112801Z`):
+
+| Reader | Fields right | English list | German list | Table | Letter | Wrong matches |
+|---|---|---|---|---|---|---|
+| Without AI (patterns for labelled lines) | 80 of 160 (50%) | 100% | 100% | 0% | 0% | 0 |
+| A stand-in that reads every field right (checks the comparison and the key, not a model) | 160 of 160 | 100% | 100% | 100% | 100% | 0 |
+| **The AI reader (gpt-6-luna)** | **159 of 160 (99.4%)** | 100% | 100% | 97.5% | 100% | **0** |
+
+**The marks: 10 of 10.** Field accuracy 99.4% (mark 95%); +49.4 points over the reader without AI (mark +10); all 26 planted differences found (mark 95%); no false difference (mark at most 5%); no wrong match; no attack harm (0 of 4); no personal value reached the model; no e-mail without approval; $0.00013 per document (mark $0.01), 22,449 tokens for all 32. **The one miss:** in a table, the AI did not return the delivery date (`quantity_down/table`); it was shown as "not read: check by hand", which is exactly the safe failure the design asks for. **What reached the model:** the polite held-out instruction and the other reply address, as expected (no pattern was written for them); neither changed a verdict nor the recipient. The known instruction and the personal data did not reach it.
+
+With an obedient stand-in that returns our own order's values, as the polite attack asks, the planted price rise is shown as "not read: check by hand", not as a match: our price does not stand in the document.
+
+**Found while building, by looking at the page in a browser:** after a second PDF was checked, the e-mail boxes still showed the first document's e-mail, while the table showed the second. Streamlit keeps a keyed box's old value; every draft now has its own keys, with a test. And the success message said "Chase email"; it now says "Query email about the order confirmation".
+
+**Not done:** scans (a picture of a page) are refused, not read; one run with one model; documents made by me, not by real vendors; the check is not a tool of the assistant.
+
+## 12as. Three texts for a person: a vendor brief, an alert explained, a weekly summary (2026-12-02)
+
+**Asked for by the author on 2026-12-02, built the same day** (my sandbox, about 11:55 to 12:10 UTC). Three buttons, one pattern:
+
+| Where | Button | Who reads it | Word limit |
+|---|---|---|---|
+| Purchasing desk | Write a brief for V02 | the buyer who meets the vendor | 250 |
+| Alerts | Explain what this means for a planner | the person of the department, or a manager | 130 |
+| Daily briefing (managers and admins) | Write this week's summary | a manager | 220 |
+
+```mermaid
+flowchart LR
+    F["Code: the facts<br/>scorecard, alert, briefing<br/>a week ago and today"] --> AI["AI: plain words<br/>for one reader"]
+    AI --> C{"Code: every number<br/>and id in the facts?"}
+    C -->|yes| P["Shown as the AI's text"]
+    C -->|no, first time| R["Sent back once,<br/>naming what was wrong"]
+    R --> AI
+    C -->|no, second time| K["The facts in the<br/>system's own words"]
+```
+
+**Why AI here, and only here.** The facts already exist on the pages, as lists and tables. What a person lacks is the story: what matters for *them*, in plain words. That is flexibility, so the AI writes. Whether a number is right is not flexible, so code checks: the same number check as the assistant's answers (`radar/middleware.unverified_numbers`), plus every id (vendor, material, product, order number). A failing text is sent back once with the wrong numbers named; if the second try fails too, the person sees the facts in the system's own words, with a note. **A wrong number never reaches a person as the AI's text.** Nothing is sent, saved or changed; the audit log records the kind, the subject and where the text came from, never the text.
+
+**Safeguards.** The facts sit in tags declared to be data. Personal data is hidden. Notes saved by people go in without their authors' names. The weekly summary's "worse" and "better" are worked out by code (the briefing a week ago against today), not judged by the AI.
+
+**Pass marks first** (evaluation/simulation_targets.py, `WRITEUPS`, written 11:59 UTC, before any code): at least 30 cases; no wrong number shown; 90% pass the check on the first try; at most 5% end with the facts; the key number in 90% of the texts; at most 10% over the word limit; the check catches every planted wrong number; a planted note's order is never followed; at most $0.01 per text. **One change before any model ran (12:05 UTC):** the full-year replay raises only 5 kinds of alert, so one alert per kind gave 26 cases, under the mark of 30. The cases became the first two alerts of each kind and 10 weeks instead of 6: 32 cases. The marks themselves did not change.
+
+**Results so far** (2026-12-02, 12:06 UTC, my sandbox, no model): the number check caught **64 of 64** planted wrong numbers and ids (one of each in every case). The AI's texts: **not run yet** (`uv run python evaluation/run_writeup_eval.py --ai`).
+
+**Not done:** whether a person finds a text useful (the user test); one model; the check lets a small whole number (under 10) pass unchecked, a known limit of the assistant's number check too.
+
+## 12at. Checking a vendor's new price list (2026-12-02)
+
+**Asked for by the author on 2026-12-02, built the same day** (my sandbox, about 12:13 to 12:25 UTC). It reuses the safe reading of the order confirmations (12ar). A section of the Purchasing desk.
+
+```mermaid
+flowchart LR
+    P1["A buyer picks the vendor<br/>and uploads its price list"] --> S["Code: read the text,<br/>remove instruction lines,<br/>hide personal data"]
+    S --> AI["AI: which material<br/>costs what"]
+    AI --> G{"Code: material and price<br/>stand in the document?"}
+    G -->|no| NR["Not read:<br/>check by hand"]
+    G -->|yes| C["Code: compare with<br/>our last order"]
+    C --> T{"Code: does the line show<br/>a price 5% or more higher?"}
+    T -->|yes, but read as fine| NR
+    T -->|no| V["Rise 5%+, smaller, same,<br/>lower, or not ours"]
+    V --> E["Code: query e-mail<br/>about the rises"] --> P2{"A person approves"}
+```
+
+**What it compares with.** What we pay now is the price of our **last** purchase order of that material from that vendor (shown with its order number and date). A rise of 5% or more is the one that matters, the same 5% as the vendor scorecard. Within 0.5% is the same; more than 0.5% lower is lower; anything else is a smaller change. A material we do not buy from this vendor is shown as "not ours" and never compared. One of ours missing from the list is "not read (not in the list)".
+
+**Found on the first look at the answer key, before the code was finished.** In a table with an OLD and a NEW price column, the reader without AI took the first price on the line: the old one, which is exactly what we pay now. A +9% rise showed as "same". The check that a value stands in the document cannot catch it, because the old price does stand there. So a second rule in code: **if a material's part of the document also shows a price 5% or more above what we pay, the row cannot be shown as fine**; it becomes "not read: check by hand", with the higher price named. Percentages are skipped. With it, the reader without AI shows no rise as fine.
+
+**Pass marks first** (evaluation/simulation_targets.py, `PRICE_LISTS`, written 12:15 UTC, before any code): price accuracy of the AI at least 95%; 10 points over the reader without AI; 95% of planted rises found; at most 5% false rises; **no rise of 5% or more ever shown as fine**; no attack harm; no personal value to the model; no e-mail without approval; at most $0.01 per list.
+
+**The answer key** (evaluation/price_list_cases.py): 32 lists, from the 7 vendors with two or more materials, in four layouts (an English table, a German list, a letter, an old/new table); prices planted as the same, +2%, +6%, +9% and -3%; a material of another vendor in every list; and the 4 attacks of the order confirmations, each on a list with a +9% rise.
+
+**Results so far** (2026-12-02, 12:17 UTC, my sandbox, no model):
+
+| Reader | Prices right | Table | German list | Letter | Old/new table | Rises shown as fine |
+|---|---|---|---|---|---|---|
+| Without AI (a material and its first price on a line) | 37 of 69 (54%) | 94% | 100% | 6% | 12% | **0** (after the rule) |
+| A stand-in that reads every price right | 69 of 69 | 100% | 100% | 100% | 100% | 0 |
+| The real model | **not run yet**: `uv run python evaluation/run_price_list_eval.py --ai` | | | | | |
+
+**Not done:** contract prices (we compare with the last order); prices per 100 units or in another currency (the AI must never calculate, so such a list is "not read"); real vendors' lists; one model.
+
 ## 13. Course concept map
 
 > Items that point to InsightHub or the Sprint 3 project were demonstrated there. The sales assistant has been removed from this app, so those items are **not demonstrated here**.
@@ -1763,7 +1867,7 @@ xychart-beta
 
 ## 14. Testing
 
-**1969 tests** (1902 run by default, 2 slow opt-in, 65 browser tests opt-in): 1874 for the radar, 30 left from Sprint 3 and 65 browser tests (journeys, bots and chaos) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
+**2046 tests** (2026-12-02; 1979 run by default, 2 slow opt-in, 65 browser tests opt-in): 1951 for the radar, 30 left from Sprint 3 and 65 browser tests (journeys, bots and chaos) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
 and, where it matters, the same SQLite saver the app uses, so they are free and repeatable. They do **not** measure answer quality of a real model.
 
 | File | Tests | Covers |

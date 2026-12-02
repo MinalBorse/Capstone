@@ -174,7 +174,12 @@ def send_chase_email_impl(ctx: RadarContext, draft_id: str) -> str:
         raise
     store.set_chase_status(draft_id, "sent")
     store.log_event(ctx.user_id, "chase email sent", f"{draft_id} -> {recipient} ({mode})")
-    return sent_sentence("Chase email", recipient, mode)
+    # Since 2026-12-02 the order-confirmation and price-list checks use the same draft and its locks.
+    what = {
+        "CONFIRM": "Query email about the order confirmation",
+        "PRICES": "Query email about the price list",
+    }.get(draft_id.split(":", 1)[0], "Chase email")
+    return sent_sentence(what, recipient, mode)
 
 
 def get_vendor_scorecard_impl(ctx: RadarContext, vendor_id: str, as_of: str = "") -> str:
