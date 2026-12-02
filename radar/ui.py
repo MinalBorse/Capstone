@@ -236,7 +236,10 @@ def audit_kind(action: str) -> str:
     text = str(action).lower()
     if any(word in text for word in ("blocked", "rejected", "refused")):
         return "✕ Blocked"
-    if any(word in text for word in ("unverified", "limit", "redacted", "ignored")):
+    if any(
+        word in text
+        for word in ("unverified", "limit", "redacted", "ignored", "hidden instruction")
+    ):  # the last since 2026-12-02
         return "⚠ Check"
     if "delegated" in text:
         return "→ Hand-off"

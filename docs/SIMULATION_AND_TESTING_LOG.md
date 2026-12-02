@@ -1326,6 +1326,23 @@ Commits you made today, in order (the hash and message are from your terminal; a
 | A60-12 | **The price lists re-run after the fix** (the author's laptop, 2026-12-02 13:07 UTC, run record `price_lists_20261202-130707Z`): **10 of 10 marks.** 69 of 69 prices right in every layout (the old/new table included); +46.4 points over the reader without AI; all 30 planted rises found; no false rise; no rise shown as fine; no attack harm; no personal value to the model; no e-mail without approval; 18,712 tokens, $0.00010 per list. The marks did not move between the runs. | result | **done**: 10 of 10 marks |
 | A60-14 | **The order confirmations re-run under the stricter reading** (13:09 UTC, `confirmation_20261202-130917Z`): 10 of 10 again, 159 of 160 fields, the same one miss (a date in a table, shown as "check by hand"). | result | confirmed |
 | A60-15 | **Whole suite on the author's laptop** before both runs: 1,982 passed, 68 skipped, none failed, in 8 minutes 56 seconds. | test | confirmed |
+
+### A61. The hand test of the new features, and four fixes (2026-12-02)
+
+- **Window:** the author's laptop, 2026-12-02, about 13:50 to 14:05 UTC (the test, the real model, LangSmith on); my sandbox, about 14:05 to 14:15 UTC (the fixes). The full record: docs/MANUAL_TEST.md, findings 30 to 33.
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| A61-1 | **Every number on every page matched its facts** in the hand test: two confirmations, two price lists (the old-price trap included), two briefs, two explanations, two weekly summaries. Every e-mail a dry run, approved once, to an address from our own data; the audit log held counts only. | positive result | confirmed |
+| A61-2 | **The brief said "10 of 10" for the vendor with the fewest warning signs** (finding 30): right number, misleading meaning, invisible to a number check. Code now writes the meaning into the facts. | app bug | fixed |
+| A61-3 | **The new calls were unnamed in LangSmith** ("RunnableSequence", "ChatOpenAI"), without department and role tags, and evaluation runs mixed with real use (finding 31). `trace_config` names and tags every call; evaluation runs carry the tag `evaluation`. | app bug | fixed |
+| A61-4 | **A removed instruction was logged as "· Other"** and "1 instruction lines" (finding 32). Its own line, "hidden instruction removed", counts as "⚠ To check"; singular fixed. | app bug | fixed |
+| A61-5 | **An explanation said "cause not known yet" next to a 99% cause** the person had just found (finding 33). The cause finder's sentence goes into the facts once it has run; checked in a browser ("Demand rose (100% confidence)"). | app bug | fixed |
+| A61-6 | **Temperature 0, yet two weekly summaries were worded differently.** A provider does not promise the same words; the design never relies on them, since every number is checked. | finding | recorded |
+| A61-7 | **LangSmith warns that the app's LangSmith package calls an endpoint that stops on 2027-01-31.** Upgrading changes the lock file, so after the review. | limitation | **open**: after the review |
+| A61-8 | **Not tried by hand:** a file that is not a PDF, the other roles, the app without a key. The automatic tests cover each. | limitation | recorded |
+| A61-9 | **My mistakes:** I predicted R04 +6% in the old/new list (it is +9.0%, and the app was right); I told the author to keep `evaluation/results/` out of her commit, while those files are tracked on purpose as evidence. | process | corrected |
+| A61-10 | **Whole suite in my sandbox after the fixes:** 2,056 tests, 1,988 passed, 68 skipped, none failed; ruff and the personal-path check clean; the readers without AI unchanged (80 of 160, 37 of 69); the number check 64 of 64. The changed write-ups (30, 33) have not been re-run with the real model. | test | confirmed |
 | A60-13 | **The write-ups, run a second time** (the author's laptop, 12:45 UTC, run record `writeups_20261202-124522Z`): 9 of 9 marks again, 25,509 tokens, $0.00023 per text. | result | confirmed |
 
 - **Improved:** the model's setting is chosen by measurement, like the model itself; the team's worst two questions are fixed.
@@ -1629,9 +1646,9 @@ Commits you made today, in order (the hash and message are from your terminal; a
 
 ## 6. What was improved today
 
-![Figure 4. All 416 findings in the tables of this log by kind, and what became of them: all 38 app bugs fixed, 10 items still open (redrawn 2026-12-02).](images/findings_by_kind.png)
+![Figure 4. All 426 findings in the tables of this log by kind, and what became of them: all 42 app bugs fixed, 11 items still open (redrawn 2026-12-02).](images/findings_by_kind.png)
 
-*Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The open items are your check that the traces arrive in LangSmith, the draft code shown to the buyer, the Google fonts, the picture-only tables (partly fixed), the runners that do not yet save their runs, the Planning desk that recomputes everything on every click, the logistics and plant rules that are not yet stored with the other alerts, your look at the factory look on your own laptop, the real run of the rated questions, the first run of the automatic tests at GitHub, and the task prepared for a coding agent.*
+*Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The open items are your check that the traces arrive in LangSmith, the draft code shown to the buyer, the Google fonts, the picture-only tables (partly fixed), the runners that do not yet save their runs, the Planning desk that recomputes everything on every click, the logistics and plant rules that are not yet stored with the other alerts, your look at the factory look on your own laptop, the real run of the rated questions, the first run of the automatic tests at GitHub, and the task prepared for a coding agent; since 2026-12-02 also the upgrade of the LangSmith package before 2027-01-31.*
 
 **The app**
 - **The cause finder tells a vendor slowdown from a master data error** (A6): 41% to 98% on factories never looked at.

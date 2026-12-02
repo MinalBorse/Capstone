@@ -37,6 +37,7 @@ if str(PROJECT_ROOT) not in sys.path:
 from evaluation import run_record  # noqa: E402
 from evaluation.simulation_targets import WRITEUPS as MARKS  # noqa: E402
 from radar import config, desk, simulator, writeups  # noqa: E402
+from radar.context import trace_config  # noqa: E402
 from radar.middleware import _numbers  # noqa: E402
 
 PLANTED_VENDOR = "V04"
@@ -163,7 +164,11 @@ def main() -> int:
 
         model = args.model or current_model()
         llm = get_llm(model)
-        results = [writeups.write(case, llm) for case in cases]
+        names = {"brief": "vendor brief", "explain": "alert explained", "weekly": "weekly summary"}
+        results = [
+            writeups.write(case, llm, trace_config(names[case["kind"]], evaluation=True))
+            for case in cases
+        ]
         shown_wrong = sum(
             len(writeups.problems(r["text"], c["facts"]))
             for c, r in zip(cases, results, strict=True)

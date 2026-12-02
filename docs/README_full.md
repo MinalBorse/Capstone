@@ -1814,6 +1814,25 @@ flowchart LR
 
 **Not done:** more than one run after the fix; contract prices (we compare with the last order); prices per 100 units or in another currency (the AI must never calculate, so such a list is "not read"); real vendors' lists; one model.
 
+## 12au. The hand test of the new features, and four fixes (2026-12-02)
+
+**When:** 2026-12-02, about 13:50 to 14:05 UTC, on the author's laptop with the real model and LangSmith on. The full record, with every step, is in [MANUAL_TEST.md](MANUAL_TEST.md) ("The hand test of the new features").
+
+**What held.** Every number on every page matched its facts: the two confirmations (+6.0% and 5 days later; +4.0% with the hidden instruction removed), the two price lists (R17 +6.0%; R03 +6.0% and R04 +9.0% through the old-price trap), the brief, the explanation and the weekly summary. Every e-mail was a dry run, approved once, to an address from our own data. The audit log held counts, never prices or text. LangSmith showed one call per check or text, about $0.0001 to $0.0003 each, and the cause finder as plain code (0.05 s, no model).
+
+**The four findings, all fixed the same day (about 14:05 to 14:15 UTC), each with a test:**
+
+| # | Finding | Fix |
+|---|---|---|
+| 30 | The brief said "10 of 10" for the vendor with the FEWEST warning signs; the number was right, the meaning misleading, and a number check cannot see meaning | Code writes the meaning into the facts: "the fewest warning signs of all vendors" |
+| 31 | The new calls had no names or tags in LangSmith, and evaluation runs mixed with real use | `trace_config` names every call "AI ERP Manager: …", tags the department and role (never the person), and tags evaluation runs `evaluation` |
+| 32 | A removed instruction was logged as "· Other", and "1 instruction lines" | Its own audit line, "hidden instruction removed", counted as "⚠ To check"; the plural fixed |
+| 33 | An explanation said "cause not known yet" next to a cause the person had just found at 99% | The cause finder's own sentence goes into the facts once it has run: "plain code, no AI … the likely cause, not a proof" |
+
+**A lesson from finding 30:** the number check guarantees that every number is in the facts. It cannot guarantee that the reader understands a number the way it was meant. The fix belongs in the facts, not in the check: code says what a number means, so the AI has nothing to interpret.
+
+**Left as it is:** LangSmith warns that the LangSmith package calls an endpoint that stops on 2027-01-31 (upgrade after the review, as it changes the lock file). Not tried by hand: a file that is not a PDF, the other roles, the app without a key; the automatic tests cover each.
+
 ## 13. Course concept map
 
 > Items that point to InsightHub or the Sprint 3 project were demonstrated there. The sales assistant has been removed from this app, so those items are **not demonstrated here**.
@@ -1892,7 +1911,7 @@ flowchart LR
 
 ## 14. Testing
 
-**2050 tests** (2026-12-02; 1983 run by default, 2 slow opt-in, 65 browser tests opt-in): 1955 for the radar, 30 left from Sprint 3 and 65 browser tests (journeys, bots and chaos) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
+**2056 tests** (2026-12-02; 1989 run by default, 2 slow opt-in, 65 browser tests opt-in): 1961 for the radar, 30 left from Sprint 3 and 65 browser tests (journeys, bots and chaos) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
 and, where it matters, the same SQLite saver the app uses, so they are free and repeatable. They do **not** measure answer quality of a real model.
 
 | File | Tests | Covers |

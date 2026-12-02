@@ -6,6 +6,12 @@ working MVP and was extended one step at a time.
 Format: newest version first. Each version lists what was **added**,
 **changed** or **fixed**, and why.
 
+## The hand test of the new features, and four fixes (2026-12-02)
+
+**Tested by the author by hand** (about 13:50 to 14:05 UTC, the real model, LangSmith on): both confirmations, both price lists, the brief, an alert explained, the weekly summary, the approvals page, the audit log and the traces. Every number matched its facts; every e-mail was a dry run, approved once, to an address from our own data. Recorded in docs/MANUAL_TEST.md, findings 30 to 33.
+
+**Fixed (about 14:05 to 14:15 UTC), each with a test:** (30) the brief says what a ranking place means in words, worked out by code ("the fewest warning signs of all vendors"); (31) every model call of the new features is named and tagged in LangSmith like the assistant's ("AI ERP Manager: price list check", department and role, never the person), and evaluation runs carry the tag `evaluation`; (32) a removed hidden instruction gets its own audit line under "⚠ To check", and "1 instruction line" is singular; (33) once the cause finder has run for an alert, its result goes into the facts of the explanation. New: `trace_config` in `radar/context.py`; 8 tests.
+
 ## A vendor's new price list, checked against what we pay now (2026-12-02)
 
 **Added, at the author's request.** A section of the Purchasing desk: the buyer picks the vendor and uploads its price list (PDF); the AI reads which material costs what; code checks each material and price stands in the document, compares it with our last order of that material from that vendor, and sorts it (a rise of 5% or more, a smaller change, the same, lower, not ours); a query e-mail about the rises is written by code and approved by a person. It reuses the safe reading of the order confirmations. New: `radar/price_list.py`, `evaluation/price_list_cases.py` (32 made-up lists with an answer key), `evaluation/run_price_list_eval.py`, 22 tests.

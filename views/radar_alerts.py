@@ -190,7 +190,9 @@ else:
             key=f"explain_{alert['alert_id']}",
             help="The AI explains the alert in plain words for you. Code checks every number against the alert.",
         ):
-            explain_facts = writeups.alert_facts(alert, reader)
+            explain_facts = writeups.alert_facts(
+                alert, reader, st.session_state.get(f"cause_of_{alert['alert_id']}")
+            )
             with st.spinner("Writing..."):
                 writeups.show(
                     st,
@@ -205,6 +207,10 @@ else:
         ):
             _, graph = radar_tools._investigator(str(config.EBIKE_DB_PATH))  # the cached graph
             run = graph_module.investigate(graph, alert)
+            card = radar_ui.cause_card(run["ranking"], graph_module.CONFIDENT)
+            st.session_state[f"cause_of_{alert['alert_id']}"] = (
+                f"{card['title']} ({card['number']} confidence). {card['detail']}".strip()
+            )
             radar_ui.verdict(**radar_ui.cause_card(run["ranking"], graph_module.CONFIDENT))
             st.caption("Every possible cause that was checked, the strongest first")
             st.dataframe(

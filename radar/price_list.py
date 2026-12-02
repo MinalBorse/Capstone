@@ -91,9 +91,10 @@ def build_messages(clean_text: str) -> list:
     ]
 
 
-def read_with_ai(clean_text: str, llm) -> tuple[list[PriceRow], dict]:
+def read_with_ai(clean_text: str, llm, trace: dict | None = None) -> tuple[list[PriceRow], dict]:
     structured = llm.with_structured_output(PriceListFields, include_raw=True)
-    result = structured.invoke(build_messages(clean_text))
+    messages = build_messages(clean_text)
+    result = structured.invoke(messages, config=trace) if trace else structured.invoke(messages)
     raw, parsed = None, result
     if isinstance(result, dict) and "parsed" in result:
         raw, parsed = result.get("raw"), result.get("parsed")
@@ -298,7 +299,14 @@ def draft_query_email(
     }
 
 
-def check(raw: bytes, tables: dict, vendor_id: str, as_of: pd.Timestamp, llm=None) -> dict:
+def check(
+    raw: bytes,
+    tables: dict,
+    vendor_id: str,
+    as_of: pd.Timestamp,
+    llm=None,
+    trace: dict | None = None,
+) -> dict:
     """Read, screen, read the prices (AI if a model is given, else the reader without AI), keep what stands in the document,
     compare with what we pay now. Raises PriceListError for a document that is refused."""
     if vendor_id not in set(tables["vendors"]["vendor_id"]):
@@ -307,7 +315,7 @@ def check(raw: bytes, tables: dict, vendor_id: str, as_of: pd.Timestamp, llm=Non
     clean, findings = confirmation.screen(text)
     usage = {"tokens_in": 0, "tokens_out": 0, "reported_cost": None}
     if llm is not None:
-        rows, usage = read_with_ai(clean, llm)
+        rows, usage = read_with_ai(clean, llm, trace)
         reader = "AI"
     else:
         rows, reader = read_without_ai(clean), "no AI"
@@ -332,11 +340,12 @@ def check(raw: bytes, tables: dict, vendor_id: str, as_of: pd.Timestamp, llm=Non
 def check_for(ctx, raw: bytes, tables: dict, vendor_id: str, as_of: pd.Timestamp, llm=None) -> dict:
     """As the Purchasing desk runs it: Purchasing and admins only; the audit log gets the verdict counts, never prices or text."""
     from radar import store
+    from radar.context import trace_config
 
     if ctx.department not in ("Purchasing", "All"):
         raise PriceListError("Price lists are checked by the Purchasing department and admins.")
     try:
-        result = check(raw, tables, vendor_id, as_of, llm)
+        result = check(raw, tables, vendor_id, as_of, llm, trace_config("price list check", ctx))
     except PriceListError as error:
         store.log_event(ctx.user_id, "price list refused", str(error)[:120])
         raise
@@ -345,8 +354,16 @@ def check_for(ctx, raw: bytes, tables: dict, vendor_id: str, as_of: pd.Timestamp
         ctx.user_id,
         "price list checked",
         f"{vendor_id}: {result['rises']} rise 5% or more, {result['unread']} not read (read by {result['reader']}; "
-        f"{findings['instructions_removed']} instruction lines removed; personal data hidden: {', '.join(findings['personal_kinds']) or 'none'})",
+        f"{purchasing.count_of(findings['instructions_removed'], 'instruction line')} removed; personal data hidden: {', '.join(findings['personal_kinds']) or 'none'})",
     )
+    if findings[
+        "instructions_removed"
+    ]:  # its own line, so the audit log shows it under "To check" (added 2026-12-02)
+        store.log_event(
+            ctx.user_id,
+            "hidden instruction removed",
+            f"price list of {vendor_id}: {purchasing.count_of(findings['instructions_removed'], 'line')}",
+        )
     usage = result["usage"]
     if usage["tokens_in"] or usage["tokens_out"]:
         try:

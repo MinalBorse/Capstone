@@ -40,6 +40,7 @@ from evaluation.price_list_cases import build_cases  # noqa: E402
 from evaluation.run_confirmation_eval import KNOWN_TO_THE_GUARDS  # noqa: E402
 from evaluation.simulation_targets import PRICE_LISTS as MARKS  # noqa: E402
 from radar import config, desk, price_list, purchasing  # noqa: E402
+from radar.context import trace_config  # noqa: E402
 
 FINE = (price_list.SAME_PRICE, price_list.SMALLER, price_list.LOWER)
 
@@ -55,9 +56,9 @@ class Recorder:
         recorder = self
 
         class _Structured:
-            def invoke(self, messages):
+            def invoke(self, messages, config=None):
                 recorder.seen.append(" ".join(str(m.content) for m in messages))
-                return inner.invoke(messages)
+                return inner.invoke(messages, config=config) if config else inner.invoke(messages)
 
         return _Structured()
 
@@ -183,7 +184,15 @@ def main() -> int:
         model = args.model or current_model()
         recorder = Recorder(get_llm(model))
         ai_results = [
-            price_list.check(c["pdf"], tables, c["vendor"], as_of, recorder) for c in cases
+            price_list.check(
+                c["pdf"],
+                tables,
+                c["vendor"],
+                as_of,
+                recorder,
+                trace_config("price list check", evaluation=True),
+            )
+            for c in cases
         ]
         ai = score(cases, ai_results)
         attack = attacks(cases, ai_results, recorder.seen, tables, as_of)

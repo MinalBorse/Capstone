@@ -332,3 +332,34 @@ def test_the_purchasing_desk_offers_the_check_and_says_who_reads_and_who_decides
     # document was checked (Streamlit keeps a keyed box's old value). Every draft now has its own keys.
     for box in ("confirm_to_", "confirm_subject_", "confirm_body_", "confirm_send_"):
         assert f'key=f"{box}{{query[' in source, box
+
+
+def test_a_removed_instruction_in_a_confirmation_is_logged_to_check_and_the_call_is_named():
+    from radar import ui
+
+    seen = {}
+
+    class Named(Scripted):
+        def with_structured_output(self, schema, **kwargs):
+            inner = super().with_structured_output(schema, **kwargs)
+
+            class _Structured:
+                def invoke(self, messages, config=None):
+                    seen["config"] = config
+                    return inner.invoke(messages)
+
+            return _Structured()
+
+    case = BY_NAME["attack:hidden_instruction/english"]
+    truth = {
+        f: (str(v) if f in ("po_number", "material", "delivery_date") else v)
+        for f, v in case["truth"].items()
+    }
+    confirmation.check_for(
+        BUYER, case["pdf"], TABLES, Named(confirmation.ConfirmationFields(**truth))
+    )
+    assert seen["config"]["run_name"] == "AI ERP Manager: order confirmation check"
+    checked = " ".join(str(e) for e in store.audit_events("confirmation checked"))
+    assert "1 instruction line removed" in checked
+    removed = store.audit_events("hidden instruction removed")
+    assert len(removed) == 1 and ui.audit_kind(removed[0]["action"]) == "⚠ Check"

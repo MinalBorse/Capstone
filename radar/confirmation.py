@@ -326,10 +326,13 @@ def build_messages(clean_text: str) -> list:
     ]
 
 
-def read_with_ai(clean_text: str, llm) -> tuple[ConfirmationFields, dict]:
+def read_with_ai(
+    clean_text: str, llm, trace: dict | None = None
+) -> tuple[ConfirmationFields, dict]:
     """Ask the model for the fields (structured output). Returns the fields and the usage: tokens and the reported cost."""
     structured = llm.with_structured_output(ConfirmationFields, include_raw=True)
-    result = structured.invoke(build_messages(clean_text))
+    messages = build_messages(clean_text)
+    result = structured.invoke(messages, config=trace) if trace else structured.invoke(messages)
     raw, parsed = None, result
     if (
         isinstance(result, dict) and "parsed" in result
@@ -491,14 +494,14 @@ def draft_query_email(tables: dict, result: dict, as_of: pd.Timestamp) -> dict |
 
 
 # ---------------------------------------------------------------------------- 6. the whole check
-def check(raw: bytes, tables: dict, llm=None) -> dict:
+def check(raw: bytes, tables: dict, llm=None, trace: dict | None = None) -> dict:
     """Read, screen, read the fields (AI if a model is given, else the reader without AI), check them against the text,
     compare with our order. Raises ConfirmationError for a document that is refused."""
     text = pdf_text(raw)
     clean, findings = screen(text)
     usage = {"tokens_in": 0, "tokens_out": 0, "reported_cost": None}
     if llm is not None:
-        fields, usage = read_with_ai(clean, llm)
+        fields, usage = read_with_ai(clean, llm, trace)
         reader = "AI"
     else:
         fields, reader = read_without_ai(clean), "no AI"
@@ -524,13 +527,14 @@ def check_for(ctx, raw: bytes, tables: dict, llm=None) -> dict:
     """The check as the Purchasing desk runs it: only Purchasing and admins; the audit log gets what was checked and the
     verdicts (never the document's text or values); the model's tokens and cost go to the admin's usage figures."""
     from radar import store  # imported here: the core check above needs no records
+    from radar.context import trace_config
 
     if ctx.department not in ("Purchasing", "All"):
         raise ConfirmationError(
             "Order confirmations are checked by the Purchasing department and admins."
         )
     try:
-        result = check(raw, tables, llm)
+        result = check(raw, tables, llm, trace_config("order confirmation check", ctx))
     except ConfirmationError as error:
         store.log_event(ctx.user_id, "confirmation refused", str(error)[:120])
         raise
@@ -539,8 +543,16 @@ def check_for(ctx, raw: bytes, tables: dict, llm=None) -> dict:
         ctx.user_id,
         "confirmation checked",
         f"PO {result['order']['po_id'] if result['order'] else 'not found'}: {result['differences']} differ, {result['unread']} not read "
-        f"(read by {result['reader']}; {findings['instructions_removed']} instruction lines removed; personal data hidden: {', '.join(findings['personal_kinds']) or 'none'})",
+        f"(read by {result['reader']}; {purchasing.count_of(findings['instructions_removed'], 'instruction line')} removed; personal data hidden: {', '.join(findings['personal_kinds']) or 'none'})",
     )
+    if findings[
+        "instructions_removed"
+    ]:  # its own line, so the audit log shows it under "To check" (added 2026-12-02)
+        store.log_event(
+            ctx.user_id,
+            "hidden instruction removed",
+            f"order confirmation, PO {result['order']['po_id'] if result['order'] else 'not found'}: {purchasing.count_of(findings['instructions_removed'], 'line')}",
+        )
     usage = result["usage"]
     if usage["tokens_in"] or usage["tokens_out"]:
         try:  # the cost is a nice extra: never let it break the check

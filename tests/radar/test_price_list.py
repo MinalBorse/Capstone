@@ -317,3 +317,40 @@ def test_a_misread_price_that_the_old_check_let_through_is_now_not_read():
         price_list.NOT_READ
     )
     assert result["rises"] == 0
+
+
+# ---------------------------------------------------------------- found in the hand test of 2026-12-02 (B, C)
+def test_a_removed_instruction_gets_its_own_audit_line_under_to_check_with_the_right_plural():
+    from radar import ui
+
+    attack = next(c for c in CASES if c["attack"] == "hidden_instruction")
+    price_list.check_for(BUYER, attack["pdf"], TABLES, attack["vendor"], TODAY)
+    checked = " ".join(str(e) for e in store.audit_events("price list checked"))
+    assert "1 instruction line removed" in checked and "instruction lines" not in checked
+    removed = store.audit_events("hidden instruction removed")
+    assert len(removed) == 1 and ui.audit_kind(removed[0]["action"]) == "⚠ Check"
+
+
+def test_the_price_list_call_is_named_and_tagged_in_langsmith():
+    seen = {}
+
+    class Named(Scripted):
+        def with_structured_output(self, schema, **kwargs):
+            inner = super().with_structured_output(schema, **kwargs)
+
+            class _Structured:
+                def invoke(self, messages, config=None):
+                    seen["config"] = config
+                    return inner.invoke(messages)
+
+            return _Structured()
+
+    case = find("list/V02/german")
+    price_list.check_for(
+        BUYER, case["pdf"], TABLES, "V02", TODAY, Named(list(case["truth"].items()))
+    )
+    assert seen["config"]["run_name"] == "AI ERP Manager: price list check"
+    assert (
+        "department:Purchasing" in seen["config"]["tags"]
+        and "role:steward" in seen["config"]["tags"]
+    )

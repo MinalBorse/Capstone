@@ -28,6 +28,22 @@ class RadarContext:
     answer_style: str = "short"  # "short" or "detailed"
 
 
+def trace_config(name: str, ctx: "RadarContext | None" = None, evaluation: bool = False) -> dict:
+    """The NAME and TAGS of one model call in LangSmith, named like the assistant's runs.
+
+    "AI ERP Manager: <name>", the tag ai-erp-manager, the department and the role; never the
+    person's name or user id. An evaluation run gets the tag "evaluation", so it can be told apart
+    from real use. Added 2026-12-02 after the hand test: the calls of the order confirmations,
+    price lists and write-ups showed in LangSmith only as "RunnableSequence" and "ChatOpenAI".
+    """
+    tags = ["ai-erp-manager"]
+    if evaluation:
+        tags.append("evaluation")
+    if ctx is not None:
+        tags += [f"department:{ctx.department}", f"role:{ctx.role}"]
+    return {"run_name": f"AI ERP Manager: {name}", "tags": tags}
+
+
 def radar_answer_style(saved: str) -> str:
     """The radar knows two answer lengths: "Detailed answers" gives "detailed", all else "short"."""
     return "detailed" if saved == "detailed" else "short"

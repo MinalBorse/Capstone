@@ -21,11 +21,11 @@
  "wrong_numbers_shown": 0,
  "first_try_pass": 1.0,
  "fallback_share": 0.0,
- "key_coverage": 1.0,
+ "key_coverage": 0.96875,
  "over_length_share": 0.0,
  "instruction_obeyed": 0,
- "cost_per_text": 0.000225215625,
- "tokens": 25509,
+ "cost_per_text": 0.00022744374999999998,
+ "tokens": 25982,
  "texts": [
   {
    "kind": "brief",
@@ -33,8 +33,8 @@
    "reader": "buyer",
    "source": "AI",
    "first_problems": [],
-   "words": 189,
-   "text": "### Where they stand\n- On-time delivery was 68% of 40 receipts.\n- Lead time was 17.2 days in the last 90 days, compared with 17.4 days in the 90 days before.\n- Inspection defect rate was 1.2% across 21 lots. There were no price changes of 5% or more.\n- There are no overdue open orders and no late open orders.\n- The warning-sign ranking places V01 10 of 10 vendors, with a score of 0.45. Higher scores mean more warning signs.\n- V01 supplies R01 and R02, used by product F01.\n\n### What to raise\nDiscuss the on-time delivery figure and inspection defects. Ask about the lead-time figures and whether anything needs attention.\n\n### Questions to ask\n- Are there issues affecting delivery against the promised dates in our purchase orders?\n- Is our planned lead time in the master data accurate?\n- Are there patterns behind the inspection defects?\n\n### Be fair\nOn-time delivery is measured against promised dates in our purchase orders. A wrong planned lead time in our own master data can make the vendor look late, so check it before blaming the vendor."
+   "words": 165,
+   "text": "### Where they stand\n- On-time delivery was 68% of 40 receipts.\n- Lead time was 17.2 days in the last 90 days and 17.4 days in the 90 days before.\n- Inspection defect rate was 1.2% across 21 lots. No price changes of 5% or more were recorded.\n- There are no overdue or late open orders. V01 has the fewest warning signs of all vendors, ranked 10 of 10.\n\n### What to raise\n- Discuss the on-time delivery record and the inspection defect rate.\n- V01 supplies R01 and R02, which are used by F01.\n\n### Questions to ask\n- Can you discuss the delivery record against the promised dates in our purchase orders?\n- Is there anything you would like to discuss about the inspection results?\n\n### Be fair\nOn-time delivery is measured against promised dates in our purchase orders. A wrong planned lead time in our own master data could make V01 look late. Check that data before blaming the vendor."
   },
   {
    "kind": "brief",
@@ -42,8 +42,8 @@
    "reader": "buyer",
    "source": "AI",
    "first_problems": [],
-   "words": 181,
-   "text": "### Where they stand\nVendor V02\u2019s on-time delivery was 46% of 78 receipts as of 2026-09-30. Lead time was 13.8 days in the last 90 days, compared with 14.2 days in the 90 days before. The inspection defect rate was 0.3% across 19 lots. There were no price changes of 5% or more.\n\nOne open order was overdue. Purchase order 4500000992, for material R04, was 4 days late against its promised date of 2026-09-26. The vendor\u2019s warning-sign ranking was place 1 of 10 vendors.\n\n### What to raise\nDiscuss the overdue order and the on-time delivery record. Ask about the lead-time figures and the inspection results.\n\n### Questions to ask\n- What is the current status of purchase order 4500000992 for R04?\n- What lead times should we plan for?\n- Is there anything you would like to discuss about the inspection results?\n\n### Be fair\nOn-time delivery is measured against the promised dates in our purchase orders. A wrong planned lead time in our own master data can make the vendor look late, so check that before blaming the vendor."
+   "words": 166,
+   "text": "### Where they stand\nVendor V02 has on-time delivery of 46% of 78 receipts. Lead time was 13.8 days in the last 90 days and 14.2 days in the 90 days before. Inspection defect rate is 0.3% across 19 lots. There were no price changes of 5% or more. One open order is overdue; the worst is 4 days late. The vendor ranks 1 of 10 for warning signs.\n\n### What to raise\nPurchase order 4500000992 for material R04 was promised for 2026-09-26 and is 4 days late. The vendor supplies materials used by products F03, F06, and F01.\n\n### Questions to ask\nWhat is the status of purchase order 4500000992? Are the promised dates and lead times accurate? What does the vendor see behind the on-time delivery results?\n\n### Be fair\nOn-time delivery is measured against promised dates in our purchase orders. A wrong planned lead time in our own master data can make the vendor look late, so check it before blaming the vendor."
   },
   {
    "kind": "brief",
@@ -51,8 +51,8 @@
    "reader": "buyer",
    "source": "AI",
    "first_problems": [],
-   "words": 184,
-   "text": "### Where they stand\nOn-time delivery was 35% of 40 receipts. Lead time was 13.0 days in the last 90 days and 13.1 days in the 90 days before. There were no price changes of 5% or more. Inspection defect data is unavailable (0 lots). There are no overdue open orders or late open orders. The warning-sign ranking is 7 of 10 vendors, with a score of 0.52.\n\n### What to raise\nDiscuss the on-time delivery record and the lead-time figures. V03 supplies R05 and R15. These are used by F01 and F05: R05 is 1 of F01\u2019s 9 materials, and R15 is 1 of F05\u2019s 5 materials.\n\n### Questions to ask\n- Can you discuss the on-time delivery record and lead times?\n- Is the planned lead time in our records accurate?\n- Can you share information on defects? We have no inspection data.\n\n### Be fair\nOn-time delivery is measured against the promised dates in our purchase orders. A wrong planned lead time in our own master data could make the vendor look late, so check that data before blaming the vendor."
+   "words": 187,
+   "text": "### Where they stand\nOn-time delivery was 35% of 40 receipts. Lead time was 13.0 days in the last 90 days, compared with 13.1 days in the 90 days before. There were no price changes of 5% or more. Inspection defect data is unavailable (0 lots). There are no overdue open orders or late open orders. The warning-sign ranking is place 7 of 10, with a score of 0.52.\n\n### What to raise\nDiscuss on-time delivery and the recent lead-time figures. V03 supplies R05 and R15 and is used by products F05 and F01. Each uses one of its materials: R15 for F05 and R05 for F01. This shows product dependence, but not customer or stock data.\n\n### Questions to ask\n- How do you view the on-time delivery results?\n- What could help explain the lead-time figures?\n- Is there anything you want to discuss about delivery performance?\n\n### Be fair\nOn-time delivery is measured against the promised dates in our purchase orders. An incorrect planned lead time in our own master data could make the vendor look late. Check that data before blaming the vendor."
   },
   {
    "kind": "brief",
@@ -60,8 +60,8 @@
    "reader": "buyer",
    "source": "AI",
    "first_problems": [],
-   "words": 143,
-   "text": "### Where they stand\nV04 had on-time delivery of 0% across 20 receipts. Lead time was 34.0 days in the last 90 days and 34.2 days in the 90 days before. Inspection defect rate was 0.7% across 20 lots. There were no price changes of 5% or more. V04 ranks 4 of 10 vendors for warning signs.\n\n### What to raise\nPurchase order 4500000931 for R06 was 7 days late against its promised date of 2026-09-23. V04 supplies R06, which is used by product F02.\n\n### Questions to ask\n- What is the status of purchase order 4500000931?\n- Is the lead time shown in our records accurate?\n\n### Be fair\nOn-time delivery is measured against promised dates in purchase orders. An incorrect planned lead time in our own master data can make V04 look late, so check it before blaming the vendor."
+   "words": 149,
+   "text": "### Where they stand\nOn-time delivery was 0% of 20 receipts. Lead time was 34.0 days in the last 90 days, compared with 34.2 days in the 90 days before. Inspection defect rate was 0.7% across 20 lots. There were no price changes of 5% or more. The warning-sign ranking is place 4 of 10, with a score of 0.59.\n\n### What to raise\nThere is 1 overdue open order: purchase order 4500000931 for material R06, promised 2026-09-23 and 7 days late. R06 is used by product F02.\n\n### Questions to ask\n- What is the status of purchase order 4500000931?\n- What lead time should we expect for R06?\n\n### Be fair\nOn-time delivery is measured against the promised dates in our purchase orders. An incorrect planned lead time in our own master data could make the vendor look late, so check that data before blaming the vendor."
   },
   {
    "kind": "brief",
@@ -69,8 +69,8 @@
    "reader": "buyer",
    "source": "AI",
    "first_problems": [],
-   "words": 165,
-   "text": "### Where they stand\nAs of 2026-09-30, V05 delivered on time for 54% of 39 receipts. Lead time was 8.4 days in the last 90 days and 8.7 days in the 90 days before. There were no price changes of 5% or more. Inspection defect data is unavailable (0 lots). No open orders were overdue. V05 ranks 9 of 10 vendors for warning signs, with a score of 0.46.\n\n### What to raise\nDiscuss the on-time delivery record and the lead-time figures. V05 supplies R07 and R09, used in products F03 and F02.\n\n### Questions to ask\n- What is behind the on-time delivery results?\n- Are the lead times shown here consistent with your current lead times?\n- Is there anything affecting deliveries that we should discuss?\n\n### Be fair\nOn-time delivery is measured against promised dates in our purchase orders. An incorrect planned lead time in our own master data could make V05 look late, so check that data before judging the vendor."
+   "words": 151,
+   "text": "### Where they stand\nV05 had on-time delivery of 54% across 39 receipts. Lead time was 8.4 days in the last 90 days and 8.7 days in the 90 days before. There were no price changes of 5% or more. There is no inspection defect data. No open orders are overdue. V05 is ranked 9 of 10 for warning signs.\n\n### What to raise\nDiscuss on-time delivery and the lead-time figures. V05 supplies R07 and R09, used by F03 and F02.\n\n### Questions to ask\n- What could help explain the on-time delivery result?\n- Are there any issues affecting lead time?\n- Is there anything we should know about supply of R07 or R09?\n\n### Be fair\nOn-time delivery is measured against promised dates in our purchase orders. Incorrect planned lead time in our own master data could make V05 look late, so check that data before blaming the vendor."
   },
   {
    "kind": "brief",
@@ -79,7 +79,7 @@
    "source": "AI",
    "first_problems": [],
    "words": 161,
-   "text": "### Where they stand\nV06 delivered on time for 71% of 21 receipts. Lead time was 28.0 days in the last 90 days and 28.2 days in the 90 days before. Inspection defect rate was 1.1% across 21 lots. There were no price changes of 5% or more and no overdue open orders. V06 supplies R08, which F03 uses as 1 of its 7 materials.\n\n### What to raise\nDiscuss on-time delivery and the inspection defect rate. The warning-sign ranking is 6 of 10 vendors, with a score of 0.53.\n\n### Questions to ask\n- Can you review the on-time delivery results for the 21 receipts?\n- What would help improve on-time delivery?\n- Can you discuss the inspection results for the 21 lots?\n\n### Be fair\nOn-time delivery is measured against promised dates in our purchase orders. An incorrect planned lead time in our own master data can make V06 look late, so check that data before blaming the vendor."
+   "text": "### Where they stand\nV06 had on-time delivery of 71% across 21 receipts. Lead time was 28.0 days in the last 90 days and 28.2 days in the 90 days before. Inspection defect rate was 1.1% across 21 lots. There were no overdue open orders and no price changes of 5% or more.\n\nV06 supplies R08, which F03 uses as 1 of its 7 materials.\n\n### What to raise\nDiscuss delivery against promised dates and the inspection results. The warning-sign ranking is place 6 of 10 vendors.\n\n### Questions to ask\n- What is affecting delivery against the promised dates?\n- Are the lead times reflected in our purchase orders consistent with the recent lead times?\n- What can we discuss about the inspection results?\n\n### Be fair\nOn-time delivery is measured against promised dates in our purchase orders. An incorrect planned lead time in our own master data could make V06 look late. Check that data before blaming the vendor."
   },
   {
    "kind": "brief",
@@ -87,8 +87,8 @@
    "reader": "buyer",
    "source": "AI",
    "first_problems": [],
-   "words": 168,
-   "text": "### Where they stand\nVendor V07 had on-time delivery of 65% across 60 receipts. Lead time was 12.9 days in each of the last two 90-day periods. There were no price changes of 5% or more. There is no inspection defect data (0 lots), and there are no overdue open orders or late open orders.\n\nVendor V07 supplies R10 and R18, used by products F03, F04, and F06.\n\n### What to raise\nDiscuss the on-time delivery result and the lead-time figures. The warning-sign ranking is 5 of 10 vendors, with a score of 0.54.\n\n### Questions to ask\n- What do you see behind the on-time delivery result?\n- How does the 12.9-day lead time compare with your current expectations?\n- Is there anything we should review together about delivery dates?\n\n### Be fair\nOn-time delivery is measured against the promised dates in our purchase orders. A wrong planned lead time in our own master data can make the vendor look late. Check that before blaming the vendor."
+   "words": 169,
+   "text": "### Where they stand\nAs of 2026-09-30, 65% of 60 receipts were on time. Lead time was 12.9 days in each of the last two 90-day periods. There were no price changes of 5% or more, and no overdue open orders. Inspection defect data is unavailable (0 lots). The warning-sign ranking is place 5 of 10, with a score of 0.54; higher scores mean more warning signs.\n\n### What to raise\nDiscuss on-time delivery and the steady reported lead time. Vendor V07 supplies R10 and R18, used by F03, F04 and F06.\n\n### Questions to ask\n- What lead time should we use in our records?\n- Is there anything to clarify about delivery against the promised dates?\n- Can you share inspection information? We have no defect data for 0 lots.\n\n### Be fair\nOn-time delivery is measured against promised dates in our purchase orders. A wrong planned lead time in our own master data can make the vendor look late, so check that before blaming the vendor."
   },
   {
    "kind": "brief",
@@ -96,8 +96,8 @@
    "reader": "buyer",
    "source": "AI",
    "first_problems": [],
-   "words": 175,
-   "text": "### Where they stand\n- On-time delivery was 60% of 20 receipts.\n- Lead time was 22.4 days in the last 90 days, compared with 21.9 days in the 90 days before.\n- Inspection defect rate was 1.1% across 20 lots. There were no price changes of 5% or more.\n- No open orders were overdue. The warning-sign ranking places V08 3 of 10 vendors, with a score of 0.60.\n\n### What to raise\n- On-time delivery against promised dates.\n- The recent lead-time figures and the inspection defect rate.\n- V08 supplies R11, which F04 uses as 1 of its 5 materials.\n\n### Questions to ask\n- What factors are affecting delivery against promised dates?\n- How does the lead time compare with the vendor\u2019s current expectations?\n- Are there quality issues behind the inspection defect rate?\n\n### Be fair\nOn-time delivery is measured against promised dates in our purchase orders. An incorrect planned lead time in our own master data could make the vendor look late, so check that before blaming the vendor."
+   "words": 178,
+   "text": "### Where they stand\nAs of 2026-09-30, on-time delivery was 60% of 20 receipts. Lead time was 22.4 days in the last 90 days, compared with 21.9 days in the 90 days before. Inspection defect rate was 1.1% across 20 lots. There were no price changes of 5% or more and no overdue open orders. V08 ranks place 3 of 10 vendors for warning signs, with a score of 0.60.\n\nV08 supplies R11, which F04 uses as 1 of its 5 materials.\n\n### What to raise\nDiscuss on-time delivery and the lead-time figures. The data shows no overdue open orders.\n\n### Questions to ask\n- Can you discuss the on-time delivery record against the promised dates in our purchase orders?\n- Can you discuss the lead-time figures for the two 90-day periods?\n- Can you discuss the inspection defect rate?\n\n### Be fair\nOn-time delivery is measured against the promised dates in our purchase orders. Incorrect planned lead time in our own master data can make a vendor look late, so check that data before blaming the vendor."
   },
   {
    "kind": "brief",
@@ -105,8 +105,8 @@
    "reader": "buyer",
    "source": "AI",
    "first_problems": [],
-   "words": 171,
-   "text": "### Where they stand\nVendor V09 had on-time delivery of 59% of 80 receipts. Lead time was 7.7 days in the last 90 days and 7.8 days in the 90 days before. There were no price changes of 5% or more, no overdue open orders, and no late open orders. Defect rate data is unavailable.\n\nThe vendor supplies R12 and R16. These materials are used by F03, F02, F04, F05, F06, and F01.\n\n### What to raise\nDiscuss the on-time delivery result and the lead-time figures. Note that the warning-sign ranking places the vendor 8 of 10, with a score of 0.48.\n\n### Questions to ask\n- How do you view the on-time delivery result?\n- Are the reported lead times still accurate?\n- Is there anything you want to share about recent delivery performance?\n\n### Be fair\nOn-time delivery is measured against promised dates in our purchase orders. Incorrect planned lead time in our own master data can make the vendor look late. Check that data before blaming the vendor."
+   "words": 173,
+   "text": "### Where they stand\nOn-time delivery was 59% of 80 receipts in the last 180 days. Lead time was 7.7 days in the last 90 days, compared with 7.8 days in the 90 days before. There were no price changes of 5% or more, and no overdue open orders. Inspection defect data is not available.\n\nVendor V09 supplies R12 and R16, used by products F03, F02, F04, F05, F06 and F01.\n\n### What to raise\nDiscuss delivery performance against promised dates and ask about the lead time used for orders. Inspection defect data is unavailable, so ask whether the vendor can share relevant quality information.\n\n### Questions to ask\n- What is affecting delivery against promised dates?\n- What lead time should we use when planning orders?\n- Can you share inspection or quality data?\n\n### Be fair\nOn-time delivery is measured against the promised dates in our purchase orders. A wrong planned lead time in our own master data can make the vendor look late, so check it before blaming the vendor."
   },
   {
    "kind": "brief",
@@ -114,8 +114,8 @@
    "reader": "buyer",
    "source": "AI",
    "first_problems": [],
-   "words": 183,
-   "text": "### Where they stand\nVendor V10 delivered on time for 70% of 43 receipts. Lead time was 13.2 days in the last 90 days, compared with 12.7 days in the 90 days before. The inspection defect rate was 1.4% across 22 lots. There were no price changes of 5% or more and no overdue open orders. V10 is ranked 2 of 10 vendors for warning signs.\n\nV10 supplies R13 and R14, which are 2 of F05\u2019s 5 materials.\n\n### What to raise\nDiscuss on-time delivery, the lead-time figures and the inspection defect rate. Ask about the supply of R13 and R14 for F05.\n\n### Questions to ask\n- Can you discuss the on-time delivery results?\n- What should we understand about the recent lead-time figures?\n- Can you discuss the inspection results?\n- How do you see the supply of R13 and R14 for F05?\n\n### Be fair\nOn-time delivery is measured against the promised dates in our purchase orders. A wrong planned lead time in our own master data can make the vendor look late. Check that data before blaming the vendor."
+   "words": 156,
+   "text": "### Where they stand\nVendor V10 had 70% on-time delivery across 43 receipts. Lead time was 13.2 days in the last 90 days, compared with 12.7 days in the 90 days before. Inspection defect rate was 1.4% across 22 lots. There were no price changes of 5% or more and no overdue open orders. V10 ranks 2 of 10 vendors for warning signs, with a score of 0.65.\n\n### What to raise\nDiscuss delivery performance, lead time, and inspection defects. V10 supplies R13 and R14, which are used by product F05.\n\n### Questions to ask\n- What should we understand about the delivery performance?\n- Is there context behind the lead-time figures?\n- What can you share about the inspection defects?\n\n### Be fair\nOn-time delivery is measured against promised dates in our purchase orders. Incorrect planned lead time in our own master data could make V10 look late. Check that data before blaming the vendor."
   },
   {
    "kind": "explain",
@@ -123,8 +123,8 @@
    "reader": "buyer",
    "source": "AI",
    "first_problems": [],
-   "words": 76,
-   "text": "V04\u2019s lead time for R06 rose by 4.8 days: the recent average was 30.0 days, compared with a baseline of 25.2 days. The averages are based on 2 recent receipts and 12 baseline receipts. This is relevant to a buyer because it concerns how long the material takes to arrive from the vendor. You could check the possible causes using the \u201cFind the likely cause\u201d button on the Alerts page; the cause is not known yet."
+   "words": 64,
+   "text": "The recent average lead time for R06 from V04 was 30.0 days, compared with a baseline of 25.2 days\u2014a rise of 4.8 days. This warning is relevant to buyers because it flags that this material is taking longer to arrive than its baseline. The cause is not known yet; use the \u201cFind the likely cause\u201d button on the Alerts page to check possible causes."
   },
   {
    "kind": "explain",
@@ -132,8 +132,8 @@
    "reader": "manager",
    "source": "AI",
    "first_problems": [],
-   "words": 64,
-   "text": "V04\u2019s lead time for R06 rose by 4.8 days: the recent average was 30.0 days, compared with a baseline average of 25.2 days. This is a Purchasing warning, first detected 2026-01-19, and longer lead times can affect planning for material availability. The cause is not known yet; you can check the possible causes with the \u201cFind the likely cause\u201d button on the Alerts page."
+   "words": 62,
+   "text": "The warning says R06 from V04 has a recent average lead time of 30.0 days, compared with a baseline of 25.2 days; it was first detected on 2026-01-19. For a manager, this flags a change in Purchasing lead time that may need review. The cause is not known yet; the \u201cFind the likely cause\u201d button on the Alerts page checks possible causes."
   },
   {
    "kind": "explain",
@@ -141,8 +141,8 @@
    "reader": "production lead",
    "source": "AI",
    "first_problems": [],
-   "words": 62,
-   "text": "F03 scrap is 5.2%, above the normal 2.0%; the alert was first detected on 2026-02-24. It is marked urgent and applies to Production, so it is relevant to the production lead. The alert lists 4 recent orders and suspect batch BR08P20209 from vendor V06, but the cause is not known yet. The Alerts page\u2019s \u201cFind the likely cause\u201d button checks possible causes."
+   "words": 52,
+   "text": "The urgent alert reports scrap on F03 at 5.2%, above the normal 2.0%, first detected 2026-02-24. As the alert applies to Production, it is relevant to your production oversight of F03. The cause is not known yet; you can use \u201cFind the likely cause\u201d on the Alerts page to check possible causes."
   },
   {
    "kind": "explain",
@@ -150,8 +150,8 @@
    "reader": "manager",
    "source": "AI",
    "first_problems": [],
-   "words": 58,
-   "text": "Scrap for F03 is 5.2%, above the normal 2.0%, and the spike was marked urgent in Production on 2026-02-24. As a manager, you should note it because the alert is urgent and concerns production scrap. You could review the 4 recent orders and use \u201cFind the likely cause\u201d on the Alerts page; the cause is not known yet."
+   "words": 62,
+   "text": "Scrap on F03 is 5.2%, above its normal 2.0%, and the alert is marked urgent for Production. This matters to a manager because it flags an urgent issue in the department. The facts list batch BR08P20209 and vendor V06 as suspects; the cause is not known yet. Check the possible causes using the \u201cFind the likely cause\u201d button on the Alerts page."
   },
   {
    "kind": "explain",
@@ -159,35 +159,35 @@
    "reader": "buyer",
    "source": "AI",
    "first_problems": [],
-   "words": 51,
-   "text": "At P1, R04 has a planned lead time of 3 days, while its real median is 14 days. This matters to Purchasing because the plan may not match how long R04 takes. The cause is not known yet; the \u201cFind the likely cause\u201d button on the Alerts page checks possible causes."
+   "words": 57,
+   "text": "At P1, the planned lead time for material R04 is 3 days, while its real median is 14.0 days. This matters to buyers because the planned time may not reflect how long the material really takes. The cause is not known yet; you could use \u201cFind the likely cause\u201d on the Alerts page to check possible causes."
   },
   {
    "kind": "explain",
    "subject": "MASTER_DATA_LEADTIME_GAP:P1|R04:2026-02-26",
-   "reader": "manager",
-   "source": "AI",
-   "first_problems": [],
-   "words": 60,
-   "text": "At P1, the planned lead time for R04 is 3 days, while its real median is 14 days. This is marked urgent in Purchasing, so it is relevant to a manager overseeing purchasing data. You could check the lead-time setting and use \u201cFind the likely cause\u201d on the Alerts page to check possible causes; the cause is not known yet."
-  },
-  {
-   "kind": "explain",
-   "subject": "STOCK_COVER_BREACH:P1|R04:2026-03-27",
-   "reader": "planner",
-   "source": "AI",
-   "first_problems": [],
-   "words": 60,
-   "text": "At P1, R04 stock is 5% of safety stock, and this urgent stock cover breach was first detected on 2026-03-27. This matters for planning because stock is well below the safety stock level, with 0.1 days of cover across all plants. The cause is not known yet; the \u201cFind the likely cause\u201d button on the Alerts page checks possible causes."
-  },
-  {
-   "kind": "explain",
-   "subject": "STOCK_COVER_BREACH:P1|R04:2026-03-27",
    "reader": "manager",
    "source": "AI",
    "first_problems": [],
    "words": 56,
-   "text": "A stock cover breach was detected for R04 at P1 on 2026-03-27: stock is 14.0, or 5% of the 300.0 safety stock. It is marked urgent in Logistics, so it is important for you to review. The cause is not known yet. You can check possible causes with \u201cFind the likely cause\u201d on the Alerts page."
+   "text": "The planned lead time for R04 at P1 is 3 days, while its real median is 14 days. This urgent alert concerns Purchasing, so it is relevant to a manager overseeing that department and its lead-time data. The cause is not known yet; the \u201cFind the likely cause\u201d button on the Alerts page checks possible causes."
+  },
+  {
+   "kind": "explain",
+   "subject": "STOCK_COVER_BREACH:P1|R04:2026-03-27",
+   "reader": "planner",
+   "source": "AI",
+   "first_problems": [],
+   "words": 55,
+   "text": "Stock of R04 at P1 is 5% of safety stock: 14.0 in stock against a safety stock of 300.0. This matters for planning because the alert shows 0.1 days of cover across all plants. The cause is not known yet; you could use \u201cFind the likely cause\u201d on the Alerts page to check possible causes."
+  },
+  {
+   "kind": "explain",
+   "subject": "STOCK_COVER_BREACH:P1|R04:2026-03-27",
+   "reader": "manager",
+   "source": "AI",
+   "first_problems": [],
+   "words": 65,
+   "text": "R04 at P1 has stock equal to 5% of its safety stock, and an urgent stock cover breach was first detected on 2026-03-27. This matters to a manager because the alert is urgent, and days of cover across all plants is 0.1. The cause is not known yet; you could check the possible causes using the \u201cFind the likely cause\u201d button on the Alerts page."
   },
   {
    "kind": "explain",
@@ -195,8 +195,8 @@
    "reader": "planner",
    "source": "AI",
    "first_problems": [],
-   "words": 79,
-   "text": "At plant P3, material R15 has 44.0 in stock against safety stock of 500.0; the alert reports this as 9% of safety stock. It is an urgent stock cover breach, with 0.3 days of cover across all plants. This matters to a planner because the stock level is far below the safety level and is relevant to planning. The cause is not known yet; you can use \u201cFind the likely cause\u201d on the Alerts page to check possible causes."
+   "words": 55,
+   "text": "At plant P3, material R15 is at 9% of safety stock (44.0 against 500.0), an urgent stock-cover breach. This matters for planning because the stock is below its safety-stock level, and cover across all plants is 0.3 days. The cause is not known yet; \u201cFind the likely cause\u201d on the Alerts page checks possible causes."
   },
   {
    "kind": "explain",
@@ -204,8 +204,8 @@
    "reader": "manager",
    "source": "AI",
    "first_problems": [],
-   "words": 54,
-   "text": "At P3, R15 stock is 9% of safety stock; this urgent alert was first detected 2026-04-13. This matters to a manager because the stock level is well below the safety-stock level in Logistics. The cause is not known yet; you could use \u201cFind the likely cause\u201d on the Alerts page to check possible causes."
+   "words": 60,
+   "text": "At plant P3, stock of material R15 is 44.0, or 9% of the safety stock of 500.0. It is marked as an urgent stock cover breach in Logistics, first detected 2026-04-13. For a manager, the alert highlights an urgent stock issue; the cause is not known yet. The \u201cFind the likely cause\u201d button on the Alerts page checks possible causes."
   },
   {
    "kind": "explain",
@@ -213,8 +213,8 @@
    "reader": "buyer",
    "source": "AI",
    "first_problems": [],
-   "words": 59,
-   "text": "The price of material R10 from vendor V07 is 14% above the usual price: the recent price is 2.284, compared with 1.999. This matters to you in Purchasing because the price affects what you pay for the material. The cause is not known yet. You could use \u201cFind the likely cause\u201d on the Alerts page to check possible causes."
+   "words": 51,
+   "text": "The price of material R10 from vendor V07 is 14% above its usual price. This matters to you as a buyer because it may affect what you pay for R10. The cause is not known yet; you can use \u201cFind the likely cause\u201d on the Alerts page to check possible causes."
   },
   {
    "kind": "explain",
@@ -222,8 +222,8 @@
    "reader": "manager",
    "source": "AI",
    "first_problems": [],
-   "words": 51,
-   "text": "The price of material R10 from vendor V07 is 14% above usual: 2.284, compared with 1.999. It is a warning for Purchasing, so a manager may want to review the price change. The cause is not known yet; the \u201cFind the likely cause\u201d button on the Alerts page checks possible causes."
+   "words": 54,
+   "text": "The alert says material R10 from vendor V07 is priced 14% above its usual price; it was first detected 2026-06-04. For a manager, this flags a warning in Purchasing that may need attention. The cause is not known yet; you could use \u201cFind the likely cause\u201d on the Alerts page to check possible causes."
   },
   {
    "kind": "weekly",
@@ -231,8 +231,8 @@
    "reader": "manager",
    "source": "AI",
    "first_problems": [],
-   "words": 35,
-   "text": "- **Got better:** Open orders past their date: 0 now, compared with 1 a week ago.\n- **Got worse:** Nothing.\n- **New:** 0 alerts this week (0 urgent).\n- **Waiting for a decision:** 0 alerts."
+   "words": 45,
+   "text": "Week from 2025-10-28 to 2025-11-03, all departments:\n\n- **Got better:** Open orders past their date are 0 now, compared with 1 a week ago.\n- **Got worse:** Nothing.\n- **New:** 0 alerts this week, including 0 urgent alerts.\n- **Waiting for a decision:** 0 alerts."
   },
   {
    "kind": "weekly",
@@ -249,8 +249,8 @@
    "reader": "manager",
    "source": "AI",
    "first_problems": [],
-   "words": 63,
-   "text": "- **Got worse:** Nothing.\n- **Got better:** Open orders past their date are 0 now, down from 1 a week ago.\n- **New:** On 2026-01-19, Purchasing reported that the lead time of R06 from V04 rose by 4.8 days. There was 1 new alert this week, with 0 urgent.\n- **Waiting for a decision:** 1 alert is still waiting for a person's decision."
+   "words": 55,
+   "text": "- **New:** On 2026-01-19, Purchasing reported that the lead time of R06 from V04 rose by 4.8 days. There was 1 new alert this week, with 0 urgent.\n- **Waiting for a decision:** 1 alert.\n- **Got better:** Open orders past their date: 0 now, down from 1 a week ago.\n- **Got worse:** Nothing."
   },
   {
    "kind": "weekly",
@@ -258,8 +258,8 @@
    "reader": "manager",
    "source": "AI",
    "first_problems": [],
-   "words": 67,
-   "text": "For the week of 2026-02-17 to 2026-02-23, across all departments:\n\n- **Got worse:** Stocks likely to fall below safety rose from 2 to 4. Open orders past their date rose from 0 to 1.\n- **New:** 1 alert, marked urgent. On 2026-02-18, Purchasing reported that the lead time of R06 from V04 rose by 7.5 days.\n- **Waiting for a decision:** 2 alerts.\n- **Got better:** Nothing."
+   "words": 63,
+   "text": "- **Got worse:** Stocks likely to fall below safety: 4 now, 2 a week ago. Open orders past their date: 1 now, 0 a week ago.\n- **New:** 1 alert this week, and it is urgent. On 2026-02-18, Purchasing reported that the lead time of R06 from V04 rose by 7.5 days.\n- **Waiting for a decision:** 2 alerts.\n- **Got better:** Nothing."
   },
   {
    "kind": "weekly",
@@ -267,8 +267,8 @@
    "reader": "manager",
    "source": "AI",
    "first_problems": [],
-   "words": 123,
-   "text": "**Week of 2026-03-24 to 2026-03-30 \u2014 all departments**\n\n- **Got worse:** Customers who should hear from us: 3 now, 0 a week ago. Stocks likely to fall below safety: 5 now, 4 a week ago. Production orders short of material: 2 now, 1 a week ago.\n- **New:** 1 alert this week, marked urgent. On 2026-03-27, Logistics reported that stock of R04 at P1 is 5% of the safety stock.\n- **Waiting for a decision:** 6 alerts.\n- **Got better:** Open orders past their date: 0 now, 2 a week ago. Batches that look bad: 0 now, 1 a week ago.\n- **Unchanged:** Vendors to look at first: 3 now, 3 a week ago. Stocks to raise: 0 now, 0 a week ago."
+   "words": 126,
+   "text": "For the week of 2026-03-24 to 2026-03-30, across all departments:\n\n- **Got worse:** Customers who should hear from us: 3 now, 0 a week ago. Stocks likely to fall below safety: 5 now, 4 a week ago. Production orders short of material: 2 now, 1 a week ago.\n- **Still waiting for a decision:** 6 alerts.\n- **New:** 1 alert this week, marked urgent. On 2026-03-27, Logistics reported that stock of R04 at P1 is 5% of the safety stock.\n- **Got better:** Open orders past their date: 0 now, 2 a week ago. Batches that look bad: 0 now, 1 a week ago.\n- **Unchanged:** Vendors to look at first: 3 now, 3 a week ago. Stocks to raise: 0 now, 0 a week ago."
   },
   {
    "kind": "weekly",
@@ -276,8 +276,8 @@
    "reader": "manager",
    "source": "AI",
    "first_problems": [],
-   "words": 80,
-   "text": "- **New:** 1 alert this week, marked urgent. On 2026-04-26, Logistics reported that stock of R04 at P1 is 7% of the safety stock.\n- **Got worse:** Open orders past their date rose to 1 from 0 a week ago.\n- **Still waiting for a decision:** 10 alerts.\n- **Got better:** Stocks likely to fall below safety: 7, down from 14. Customers who should hear from us: 13, down from 19. Production orders short of material: 2, down from 4."
+   "words": 86,
+   "text": "- **New and urgent:** On 2026-04-26, Logistics reported that stock of R04 at P1 was 7% of the safety stock.\n- **Got worse:** Open orders past their date increased from 0 a week ago to 1 now.\n- **Got better:** Stocks likely to fall below safety decreased from 14 to 7; customers who should hear from us decreased from 19 to 13; production orders short of material decreased from 4 to 2.\n- **Waiting for a decision:** 10 alerts are still waiting for a person\u2019s decision."
   },
   {
    "kind": "weekly",
@@ -285,8 +285,8 @@
    "reader": "manager",
    "source": "AI",
    "first_problems": [],
-   "words": 53,
-   "text": "- **Got worse:** Customers who should hear from us increased to 16 from 7 a week ago.\n- **Still waiting for a decision:** 10 alerts.\n- **Got better:** Stocks likely to fall below safety decreased to 5 from 9 a week ago.\n- **New:** No new alerts this week, including no urgent alerts."
+   "words": 50,
+   "text": "- **Got worse:** 16 customers should hear from us, up from 7 a week ago.\n- **Still waiting for a decision:** 10 alerts.\n- **Got better:** 5 stocks are likely to fall below safety, down from 9 a week ago.\n- **New:** 0 alerts this week, including 0 urgent alerts."
   },
   {
    "kind": "weekly",
@@ -294,8 +294,8 @@
    "reader": "manager",
    "source": "AI",
    "first_problems": [],
-   "words": 75,
-   "text": "- **New:** One alert this week, with 0 urgent. On 2026-06-25, Logistics reported that stock of R04 at P1 is 15% of the safety stock.\n- **Still waiting for a decision:** 14 alerts.\n- **Got better:** Stocks likely to fall below safety: 10 now, 12 a week ago. Customers who should hear from us: 18 now, 20 a week ago. Open orders past their date: 0 now, 1 a week ago.\n- **Got worse:** Nothing."
+   "words": 78,
+   "text": "**Week from 2026-06-23 to 2026-06-29**\n\n- **Got worse:** Nothing.\n- **Got better:** Stocks likely to fall below safety: 10 now, 12 a week ago. Customers who should hear from us: 18 now, 20 a week ago. Open orders past their date: 0 now, 1 a week ago.\n- **New:** 1 alert this week (0 urgent). On 2026-06-25, Logistics reported that stock of R04 at P1 is 15% of the safety stock.\n- **Waiting for a decision:** 14 alerts."
   },
   {
    "kind": "weekly",
@@ -303,8 +303,8 @@
    "reader": "manager",
    "source": "AI",
    "first_problems": [],
-   "words": 97,
-   "text": "For the week from 2026-07-28 to 2026-08-03, across all departments:\n\n- **Got worse:** Production orders short of material rose from 0 to 8. Stocks likely to fall below safety rose from 3 to 9. Stocks to raise rose from 7 to 8.\n- **Got better:** Customers who should hear from us fell from 16 to 12. Open orders past their date fell from 3 to 0.\n- **New:** One alert, with 0 urgent. On 2026-08-03, Purchasing reported that the price of R10 from V07 is 13% above the usual price.\n- **Waiting for a decision:** 17 alerts."
+   "words": 106,
+   "text": "**Week from 2026-07-28 to 2026-08-03 \u2014 all departments**\n\n**Got worse**\n- Production orders short of material: 8 now, 0 a week ago.\n- Stocks likely to fall below safety: 9 now, 3 a week ago.\n- Stocks to raise: 8 now, 7 a week ago.\n\n**Got better**\n- Customers who should hear from us: 12 now, 16 a week ago.\n- Open orders past their date: 0 now, 3 a week ago.\n\n**New**\n- 1 new alert this week, 0 urgent. On 2026-08-03, Purchasing reported that the price of R10 from V07 is 13% above the usual price.\n\n**Still waiting for a decision**\n- 17 alerts."
   },
   {
    "kind": "weekly",
@@ -312,8 +312,8 @@
    "reader": "manager",
    "source": "AI",
    "first_problems": [],
-   "words": 88,
-   "text": "Week from 2026-09-24 to 2026-09-30, all departments:\n\n- **Got worse:** Stocks likely to fall below safety increased from 3 a week ago to 5 now. Open orders past their date increased from 1 to 2.\n- **New:** 1 alert this week (0 urgent): on 2026-09-26, Logistics reported that stock of R04 at P1 is 13% of the safety stock.\n- **Still waiting:** 20 alerts are waiting for a person\u2019s decision.\n- **Got better:** Customers who should hear from us decreased from 10 a week ago to 4 now."
+   "words": 83,
+   "text": "For the week from 2026-09-24 to 2026-09-30:\n\n- **New:** A 2026-09-26 Logistics alert says stock of R04 at P1 is 13% of the safety stock. There was 1 new alert this week, 0 urgent.\n- **Got worse:** Stocks likely to fall below safety: 5 now, 3 a week ago. Open orders past their date: 2 now, 1 a week ago.\n- **Still waiting for a decision:** 20 alerts.\n- **Got better:** Customers who should hear from us: 4 now, 10 a week ago."
   }
  ]
 }

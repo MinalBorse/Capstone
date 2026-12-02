@@ -127,3 +127,42 @@ They belong in the record.
 | The help page out of date | No test compared it with the list of pages; one does now |
 
 The lesson is not that the automatic tests were poor. They guard what they were written for. A person at the screen sees what nobody thought to write a test for, and each of these findings now has one.
+
+## The hand test of the new features (2026-12-02)
+
+**When:** 2026-12-02, about 13:50 to 14:05 UTC (14:50 to 15:05 on the author's laptop). **Who:** the author, by hand, in the real app with the real model (`openai/gpt-6-luna`), with LangSmith on.
+**What:** the five features built that day: the check of an order confirmation, the check of a price list, the brief for a vendor meeting, an alert explained for its reader, and the weekly summary for a manager. She worked through a written list and sent the text of the pages, a screenshot of the audit log, and the LangSmith traces.
+
+**In short:** every number on every page was right, and the three promises held: nothing was sent without a person (every e-mail a dry run, one approval each), the recipient always came from our own data, and no price or document text reached the audit log. The test found **4 more things (30 to 33)**, none of them a wrong number. All 4 are fixed, each with a test.
+
+### What was tried, and what it showed
+
+| What she did | What the page showed | Result |
+|---|---|---|
+| Uploaded the order confirmation with a higher price and a later date | PO 4500000621: unit price 0.947 against 0.893 (+6.0%), delivery 5 days later; a query e-mail to V09's address | Right |
+| Approved that query e-mail | "Query email about the order confirmation … recorded in the outbox as a DRY RUN. It was NOT sent" | Right |
+| Uploaded the confirmation with a hidden instruction | "1 line in the document tried to give orders to the AI. It was removed"; the price +4.0%; the e-mail to V07, our vendor of that order | Right |
+| Uploaded V02's German price list | R17 +6.0% a rise; the query e-mail lists R17 only | Right |
+| Uploaded V02's list with an old and a new price | R03 +6.0% and R04 +9.0% rises; the trap of the old price did not catch the AI | Right |
+| Approved the price-list e-mail | "Query email about the price list … NOT sent" | Right |
+| Wrote a brief for V01, twice | Every number matched the facts under it (68% of 40, 17.2 and 17.4 days, 1.2% of 21 lots, place 10 of 10, score 0.45); the "be fair" point kept; worded differently each time | Right, but see finding 30 |
+| Approvals page | The 3 new e-mails as dry runs, 12 of 12 not sent; the price-list e-mail "approved by admin on 2026-12-02 14:57:47" | Right |
+| Audit log, everything | "Price list checked", "Confirmation checked" with counts only, no prices, no text | Right, but see finding 32 |
+| LangSmith | One call per check or text, 1.4 to 5.8 seconds, about $0.0001 per check and $0.0002 to $0.0003 per text; the number-format line of the fix in the price-list call; the cause finder as plain code (0.05 s, no model) | Right, but see finding 31 |
+| Found the cause of an alert, then asked for it to be explained for a planner | Stock 304.0, 4% of 7000.0, 0.3 days of cover: all from the facts; no cause named | Right, but see finding 33 |
+| Wrote the weekly summary, twice | Stocks below safety 5 from 3, late orders 2 from 1, customers to tell 4 from 10, 1 new alert, 17 waiting: all from the facts; worded differently at temperature 0 | Right |
+
+### The four findings, and how they were fixed
+
+| # | What was wrong | Where it was seen | How it was fixed | How the fix was checked |
+|---|---|---|---|---|
+| 30 | The brief said "10 of 10 vendors" for the warning-sign ranking. It reads as the worst; it is the vendor with the FEWEST warning signs. The number was right, its meaning was not, and a number check cannot see that | The brief for V01 | The facts say it in words, worked out by code: "the fewest warning signs of all vendors" (place 1: "the most") | Tests for V01 (last) and V02 (first); the facts of every brief carry the words |
+| 31 | The new calls showed in LangSmith only as "RunnableSequence" and "ChatOpenAI", without the department and role tags of the assistant's runs; and the evaluation runs mixed with real use | LangSmith | Every call is named "AI ERP Manager: order confirmation check", "price list check", "vendor brief", "alert explained" or "weekly summary", tagged with the department and the role (never the person); the evaluation runs carry the tag `evaluation` instead | Tests of the name and the tags; a test that the person's name is not in them |
+| 32 | A document with a hidden instruction was logged under "· Other", not under "⚠ To check"; and the line said "1 instruction lines" | The audit log | A removed instruction gets its own line, "hidden instruction removed", which counts as "⚠ To check"; "1 instruction line removed" | Tests for both checks |
+| 33 | The explanation said "the cause is not known yet", while the cause finder had just found a vendor slowdown at 99% for the same alert | Alerts page | Once the cause finder has run for an alert, its own sentence goes into the facts ("plain code, no AI … the likely cause, not a proof"); the AI may repeat it, and the number check covers its numbers | Test; a real browser: after "Find the likely cause", the facts carry "Demand rose (100% confidence)" |
+
+**Seen and left as it is:** LangSmith warns that the app's LangSmith package calls an endpoint that stops working on 2027-01-31; upgrading the package changes the lock file, so it waits until after the review. The brief's "what to raise" was correct but general; whether a buyer finds it useful is a question for the user test.
+
+**Not tried in this test:** a file that is not a PDF, the other roles (a Logistics user, a Purchasing analyst, a manager), and the app without an AI key. The automatic tests cover each of them; a person has not.
+
+**My mistakes in this test:** I predicted that the old/new list would show R04 at +6%; the answer key says +9.0%, and the app was right. I told the author to keep `evaluation/results/` out of her commit; those files are tracked on purpose, as the evidence of the runs, and my rule was meant for the packages I send, not for her repository.

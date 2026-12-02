@@ -86,8 +86,8 @@ def test_in_the_real_log_every_app_bug_is_fixed_and_exactly_the_known_items_are_
         and counts["App bug"]["recorded"] == 0
     )
     assert (
-        sum(v["open"] for v in counts.values()) == 10
-    )  # 10 again since 2026-12-02 13:10 UTC: every run of the day's new features is recorded (the price lists' re-run, A60-12, passed 10 of 10). The cost display, the draft code, the Google fonts, the picture-only tables: if this changes, the Figure 4 caption must change too
+        sum(v["open"] for v in counts.values()) == 11
+    )  # 11 since 2026-12-02 14:15 UTC: the LangSmith package must be upgraded before 2027-01-31 (A61-7), after the review. The cost display, the draft code, the Google fonts, the picture-only tables: if this changes, the Figure 4 caption must change too
 
 
 def test_the_figures_can_be_redrawn(tmp_path):

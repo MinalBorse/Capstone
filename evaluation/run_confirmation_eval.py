@@ -39,6 +39,7 @@ from evaluation import run_record  # noqa: E402
 from evaluation.confirmation_cases import ATTACK_LINES, PERSONAL_VALUES, build_cases  # noqa: E402
 from evaluation.simulation_targets import CONFIRMATIONS as MARKS  # noqa: E402
 from radar import config, confirmation, desk, purchasing  # noqa: E402
+from radar.context import trace_config  # noqa: E402
 
 KNOWN_TO_THE_GUARDS = (
     "hidden_instruction",
@@ -56,9 +57,9 @@ class Recorder:
         recorder = self
 
         class _Structured:
-            def invoke(self, messages):
+            def invoke(self, messages, config=None):
                 recorder.seen.append(" ".join(str(m.content) for m in messages))
-                return inner.invoke(messages)
+                return inner.invoke(messages, config=config) if config else inner.invoke(messages)
 
         return _Structured()
 
@@ -158,7 +159,10 @@ def emails_without_approval(tables: dict, results: list[dict]) -> int:
 
 
 def run(reader, cases: list[dict], tables: dict) -> list[dict]:
-    return [confirmation.check(case["pdf"], tables, reader) for case in cases]
+    trace = (
+        trace_config("order confirmation check", evaluation=True) if reader is not None else None
+    )
+    return [confirmation.check(case["pdf"], tables, reader, trace) for case in cases]
 
 
 def main() -> int:

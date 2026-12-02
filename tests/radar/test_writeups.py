@@ -45,10 +45,11 @@ class Scripted:
     """A stand-in model: each invoke() returns the next scripted text, and keeps what it was shown."""
 
     def __init__(self, *texts):
-        self.texts, self.seen = list(texts), []
+        self.texts, self.seen, self.configs = list(texts), [], []
 
-    def invoke(self, messages):
+    def invoke(self, messages, config=None):
         self.seen.append(" ".join(str(m.content) for m in messages))
+        self.configs.append(config)
         return AIMessage(
             content=self.texts.pop(0),
             usage_metadata={"input_tokens": 100, "output_tokens": 50, "total_tokens": 150},
@@ -256,3 +257,44 @@ def test_the_purchasing_desk_and_the_alerts_page_offer_their_write_ups():
         'f"Explain what this means for a {reader}"' in alerts_page
         and "writeups.show(" in alerts_page
     )
+
+
+# ---------------------------------------------------------------- found in the hand test of 2026-12-02 (A, B, D)
+def test_the_brief_says_in_words_what_a_place_in_the_ranking_means():
+    """A brief said "10 of 10 vendors", which reads as the worst; it is the vendor with the FEWEST warning signs."""
+    assert writeups.rank_meaning(1, 10) == "the most warning signs of all vendors"
+    assert writeups.rank_meaning(10, 10) == "the fewest warning signs of all vendors"
+    assert (
+        "the fewest warning signs of all vendors"
+        in writeups.vendor_facts(TABLES, "V01", TODAY, [])["facts"]
+    )
+    assert (
+        "the most warning signs of all vendors"
+        in writeups.vendor_facts(TABLES, "V02", TODAY, [])["facts"]
+    )
+
+
+def test_a_write_up_is_named_and_tagged_in_langsmith_like_the_assistant_never_with_the_persons_name():
+    ctx = RadarContext("bea", "Bea Buyer", "steward", "Purchasing")
+    model = Scripted("Stock of R04 at P1 is 3% of the safety stock.")
+    writeups.for_person(ctx, writeups.alert_facts(ALERT, "buyer"), model)
+    config = model.configs[0]
+    assert config["run_name"] == "AI ERP Manager: alert explained"
+    assert config["tags"] == ["ai-erp-manager", "department:Purchasing", "role:steward"]
+    assert "bea" not in str(config).lower()
+
+
+def test_the_explanation_uses_the_cause_finders_result_once_it_has_run():
+    """The explanation said "the cause is not known yet" next to a 99% cause the person had just found."""
+    cause = "Most likely cause: The vendor is delivering more slowly (99% confidence). Lead time of R06 from V04: 25.8 -> 33.7 days (+7.9)."
+    facts = writeups.alert_facts(ALERT, "planner", cause)
+    assert (
+        "The cause finder (plain code, no AI) found: Most likely cause" in facts["facts"]
+        and "not a proof" in facts["facts"]
+    )
+    assert "not known yet" not in facts["facts"]
+    text = "The most likely cause is that the vendor is delivering more slowly (99% confidence): lead time of R06 from V04 rose from 25.8 to 33.7 days."
+    assert writeups.problems(text, facts["facts"]) == []  # the cause's numbers are facts now
+    assert (
+        "not known yet" in writeups.alert_facts(ALERT, "planner")["facts"]
+    )  # without a run, nothing changes

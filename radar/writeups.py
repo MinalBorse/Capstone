@@ -53,6 +53,16 @@ def _key_values(text: str) -> list[float]:
     return _numbers(text, only_checkable=False)
 
 
+def rank_meaning(place: int, count: int) -> str:
+    """What a place in the warning-sign ranking MEANS, in words, worked out by code. Added 2026-12-02 after the hand test: a brief
+    said "10 of 10 vendors", which reads as the worst, while it is the vendor with the FEWEST warning signs."""
+    if place == 1:
+        return "the most warning signs of all vendors"
+    if place == count:
+        return "the fewest warning signs of all vendors"
+    return "place 1 has the most warning signs"
+
+
 def vendor_facts(
     tables: dict, vendor_id: str, as_of: pd.Timestamp, notes: list[dict]
 ) -> dict | None:
@@ -69,7 +79,7 @@ def vendor_facts(
         (i for i, row in enumerate(ranking, start=1) if row["vendor_id"] == vendor_id), None
     )
     rank_line = (
-        f"Warning-sign ranking: place {place} of {len(ranking)} vendors (score {ranking[place - 1]['score']:.2f}, from 0 to 1; higher means more warning signs)."
+        f"Warning-sign ranking: place {place} of {len(ranking)} vendors ({rank_meaning(place, len(ranking))}; score {ranking[place - 1]['score']:.2f}, from 0 to 1; higher means more warning signs)."
         if place
         else "Warning-sign ranking: not ranked."
     )
@@ -119,8 +129,9 @@ def reader_for(ctx) -> str:
     )  # an admin (department All) gets the reader of the alert's own department
 
 
-def alert_facts(alert: dict, reader: str) -> dict:
-    """The facts of one alert, for one reader."""
+def alert_facts(alert: dict, reader: str, cause: str | None = None) -> dict:
+    """The facts of one alert, for one reader. cause: the cause finder's own sentence, when a person has already run it for this
+    alert (added 2026-12-02 after the hand test: the explanation said "the cause is not known yet" next to a 99% cause)."""
     reader = reader or READERS.get(alert["department"], "buyer")
     lines = [
         f"Alert: {alert['message']}",
@@ -130,7 +141,9 @@ def alert_facts(alert: dict, reader: str) -> dict:
             f"- {str(name).replace('_', ' ')}: {value if isinstance(value, (str, int, float)) else json.dumps(value, default=str)}"
             for name, value in alert["evidence"].items()
         ],
-        "The cause is not known yet: the 'Find the likely cause' button on the Alerts page checks the possible causes.",
+        f"The cause finder (plain code, no AI) found: {cause} This is the likely cause, not a proof."
+        if cause
+        else "The cause is not known yet: the 'Find the likely cause' button on the Alerts page checks the possible causes.",
     ]
     numbers = _key_values(alert["message"])
     return {
@@ -194,7 +207,8 @@ TASKS = {
     "brief": "Write a one-page brief for a buyer who meets this vendor tomorrow. Use four short parts with these headings: "
     "'Where they stand', 'What to raise', 'Questions to ask', 'Be fair'. Under 'Be fair', say what in our own data could make the vendor look worse than it is.",
     "explain": "Explain this alert to a {reader}: what happened, why it matters to a {reader} in particular, and what they could check next. "
-    "Three or four sentences. Do not say what the cause is: it is not known yet.",
+    "Three or four sentences. If the facts name what the cause finder found, say it as the likely cause, in its own words; "
+    "if they do not, do not say what the cause is: it is not known yet.",
     "weekly": "Write a weekly summary for a manager: what got worse, what got better, what is new, and what still waits for a decision. "
     "Most important first. Short paragraphs or a few bullet points.",
 }
@@ -241,13 +255,14 @@ def _usage(reply) -> dict:
     }
 
 
-def write(facts: dict, llm) -> dict:
+def write(facts: dict, llm, trace: dict | None = None) -> dict:
     """The AI's text, checked; one second try; else the facts in code's words. Never raises because of the text itself."""
     usage = {"tokens_in": 0, "tokens_out": 0, "reported_cost": None}
     tries, first_problems = [], None
     feedback = ""
     for attempt in (1, 2):
-        reply = llm.invoke(_messages(facts, feedback))
+        messages = _messages(facts, feedback)
+        reply = llm.invoke(messages, config=trace) if trace else llm.invoke(messages)
         step = _usage(reply)
         usage["tokens_in"] += step["tokens_in"]
         usage["tokens_out"] += step["tokens_out"]
@@ -294,7 +309,10 @@ def for_person(ctx, facts: dict, llm) -> dict:
             "tries": [],
             "note": "The AI isn't available right now, so here are the facts in the system's own words.",
         }
-    result = write(facts, llm)
+    from radar.context import trace_config
+
+    names = {"brief": "vendor brief", "explain": "alert explained", "weekly": "weekly summary"}
+    result = write(facts, llm, trace_config(names[facts["kind"]], ctx))
     store.log_event(
         ctx.user_id, f"write-up: {facts['kind']}", f"{facts['subject']}: {result['source']}"
     )
