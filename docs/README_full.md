@@ -1831,6 +1831,10 @@ flowchart LR
 
 **A lesson from finding 30:** the number check guarantees that every number is in the facts. It cannot guarantee that the reader understands a number the way it was meant. The fix belongs in the facts, not in the check: code says what a number means, so the AI has nothing to interpret.
 
+**The write-ups re-run after the fixes** (the author's laptop, 14:52 UTC, `writeups_20261202-145244Z`): **9 of 9 marks again**; all 32 passed the number check on the first try; the key number in 97% (one explanation for a manager left out the 4.8-day rise); the V01 brief now says "the fewest warning signs of all vendors, ranked 10 of 10". Whole suite on the author's laptop: 1,988 passed, none failed.
+
+**The author's decision, 14:47 UTC: the code is frozen until the review.** Nothing new is built unless it is broken or urgent; the open items wait for after the review, on purpose.
+
 **Left as it is:** LangSmith warns that the LangSmith package calls an endpoint that stops on 2027-01-31 (upgrade after the review, as it changes the lock file). Not tried by hand: a file that is not a PDF, the other roles, the app without a key; the automatic tests cover each.
 
 ## 13. Course concept map
