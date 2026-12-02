@@ -154,5 +154,6 @@ Every commit with its exact time, from `git log`. Local time is the time zone of
 | `078b9a9` | 2026-12-02 | 14:57:35 | 2026-12-02 15:57:35 +0100 | Hand test of the new features: findings 30-33 fixed and re-run (write-ups 9 of 9); code frozen until the review |
 | `387aecc` | 2026-12-02 | 15:06:47 | 2026-12-02 16:06:47 +0100 | README brought up to date with today's features; outdated lines corrected |
 | `90cbdf2` | 2026-12-02 | 15:21:43 | 2026-12-02 16:21:43 +0100 | Every document brought in line: outdated statements corrected and dated, today's features added |
+| `1b65b10` | 2026-12-02 | 15:29:53 | 2026-12-02 16:29:53 +0100 | Every document brought in line; the help page names the new features |
 
-150 commits. Written by `evaluation/git_timeline.py`; run it again after new commits.
+151 commits. Written by `evaluation/git_timeline.py`; run it again after new commits.
