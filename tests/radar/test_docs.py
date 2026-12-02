@@ -95,8 +95,9 @@ def test_the_readme_is_short_and_points_to_the_full_documentation():
     assert len(text.splitlines()) <= 480, "the README has grown past what its three parts need"
     assert "docs/README_full.md" in text and "docs/SECURITY_ASSESSMENT.md" in text
     assert "Only two of the eleven pages use a language model" in text
-    # Since 2026-12-01 every experiment has been run with a real model; the README's list of what is not done stays honest about the rest
-    assert "## What is not done" in text and "No user test yet" in text and "Not deployed" in text
+    # The section "What is not done" was removed at the author's request on 2026-12-02; the limitations still say plainly what is missing
+    limits = text.split("## Limitations", 1)[1].split("\n## ", 1)[0]
+    assert "No real user has tested it" in limits and "Not deployed" in limits
 
 
 def test_no_document_of_the_sprint_3_project_is_left_in_this_repository():

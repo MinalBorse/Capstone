@@ -1255,6 +1255,19 @@ Commits you made today, in order (the hash and message are from your terminal; a
 | A56-5 | **TM-09 is left for after the review, by the author's choice.** The fix would make the glossary's description name abbreviations such as OTIF. Not made now: the descriptions compete, and each change can move another question, as run 1 showed. | limitation | **open**: after the review |
 | A56-6 | **The whole day is summed up** in one table with the times of the runs and two diagrams (the day's flow, and the hard questions by setting) in section 12aq of the full documentation; the diagrams were checked with the Mermaid command-line tool. | result | recorded |
 
+### A57. The README tidied, at the author's request (2026-12-02)
+
+- **Window:** my sandbox, 2026-12-02, about 09:55 to 10:05 UTC. No model was called.
+- **What:** the author asked for a shorter, calmer README: say whether a page uses AI only where it matters, and end with what is next.
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| A57-1 | **The "Uses AI?" column is gone** from the table of pages. Where AI matters it is said once, in words: "Only two of the eleven pages use a language model", and the upload row still says the AI proposes the mapping. | design | implemented |
+| A57-2 | **"What is next" moved to the very end** of the README. Part 1 is now the project in five points; the "Find it fast" line links to the new place. | design | implemented |
+| A57-3 | **The sections "What is not done" and "Notes" are removed.** What is missing is still said in "Limitations" (no real user test, not deployed, made-up data) and in the headings of the review topics; the showcase plan stays in the criteria table. | design | implemented |
+| A57-4 | **"What changed most recently" is one paragraph** that says what CHANGELOG.md holds and links to it, instead of a list of changes. | design | implemented |
+| A57-5 | **The README tests follow the new layout:** five points in Part 1, "What is next" last, no "Notes", a page table of two columns, and a short pointer to the CHANGELOG. The limitations test now carries what the "What is not done" test checked. Whole suite: 1,903 passed, 68 skipped (slow and browser tests), none failed; ruff and the personal-path check clean. | test | confirmed |
+
 - **Improved:** the model's setting is chosen by measurement, like the model itself; the team's worst two questions are fixed.
 - **Learned:** routing on short descriptions is fragile: words that help one question pull another.
 - **Limits:** two runs of the team after the fix; one run of each setting group's three.

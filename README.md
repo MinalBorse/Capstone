@@ -4,11 +4,11 @@
 
 In a factory, supply problems are usually noticed too late: a vendor slows down or a stock level is set wrong, and the warning signs sit in the data for weeks, spread across purchasing, logistics and production. AI ERP Manager **watches the factory data every day, raises an alert when something looks wrong, finds the likely cause, and drafts the next step, but a person approves everything before it is sent or saved.** The detection and the cause finding are plain code, so they are repeatable and testable; an AI assistant answers questions in plain words and shows every step behind its answer. It is a capstone for the Turing College AI Engineering course, closest to **Case 2 (an AI agent for task automation)** with parts of **Case 5 (an agent harness)**.
 
-**Find it fast:** the project in six points: [1 the problem](#1-the-problem) · [2 the solution](#2-the-solution) · [3 the data](#3-the-data) · [4 evaluation](#4-evaluation) · [5 challenges](#5-challenges) · [6 what is next](#6-what-is-next). Against the brief: [the criteria](#the-capstone-criteria-where-each-one-is-met) · [the six review topics](#the-six-review-topics) · [skills from the course](#skills-from-the-course-sprint-by-sprint). Use it: [quick start](#quick-start-windows-powershell-in-the-project-folder) · [what I learned](#what-i-learned) · [limitations](#limitations) · [read more](#read-more) · [notes](#notes).
+**Find it fast:** the project in five points: [1 the problem](#1-the-problem) · [2 the solution](#2-the-solution) · [3 the data](#3-the-data) · [4 evaluation](#4-evaluation) · [5 challenges](#5-challenges). Against the brief: [the criteria](#the-capstone-criteria-where-each-one-is-met) · [the six review topics](#the-six-review-topics) · [skills from the course](#skills-from-the-course-sprint-by-sprint). Use it: [quick start](#quick-start-windows-powershell-in-the-project-folder) · [what I learned](#what-i-learned) · [limitations](#limitations) · [read more](#read-more) · [what is next](#what-is-next).
 
 ---
 
-# Part 1. The project in six points
+# Part 1. The project in five points
 
 ## 1. The problem
 
@@ -49,19 +49,19 @@ flowchart LR
 
 ### What you can do
 
-| Page | Use it to | Uses AI? |
-|---|---|---|
-| Alerts | See what needs attention and open one alert to see why | No |
-| Ask the radar | Ask a question in plain words, see the steps, rate the answer; or switch on the team of read-only specialists | Yes |
-| Delivery performance | How often orders arrive on time and in full, and why it changed | No |
-| Purchasing desk | Overdue purchase orders, which vendors need attention first, who depends on a vendor, and a drafted chase e-mail | No |
-| Planning desk | Which stocks will run low, safety-stock advice, a vendor's delay and its cost at cost, customer notices (drafts), carriers and customer backlog | No |
-| Production desk | Bad batches, orders short of material and, on **invented demonstration data**, machine downtime and safety | No |
-| Daily briefing | Where each department should look first today | No |
-| Upload a file | Add a purchase-order export: the AI proposes the column mapping, you approve | Yes |
-| Approvals and audit | Approve or reject what the AI wants to do, and see who did what | No |
-| Admin | People and roles, AI model and cost, data and privacy, safety log, radar checks | No |
-| How it works | What each page is for and what the words mean | No |
+| Page | Use it to |
+|---|---|
+| Alerts | See what needs attention and open one alert to see why |
+| Ask the radar | Ask a question in plain words, see the steps, rate the answer; or switch on the team of read-only specialists |
+| Delivery performance | How often orders arrive on time and in full, and why it changed |
+| Purchasing desk | Overdue purchase orders, which vendors need attention first, who depends on a vendor, and a drafted chase e-mail |
+| Planning desk | Which stocks will run low, safety-stock advice, a vendor's delay and its cost at cost, customer notices (drafts), carriers and customer backlog |
+| Production desk | Bad batches, orders short of material and, on **invented demonstration data**, machine downtime and safety |
+| Daily briefing | Where each department should look first today |
+| Upload a file | Add a purchase-order export: the AI proposes the column mapping, you approve |
+| Approvals and audit | Approve or reject what the AI wants to do, and see who did what |
+| Admin | People and roles, AI model and cost, data and privacy, safety log, radar checks |
+| How it works | What each page is for and what the words mean |
 
 Only two of the eleven pages use a language model. The rest is plain code, and the AI's tools call the same functions the pages use,
 so a number is the same everywhere. Which pages a person sees depends on their department and role.
@@ -183,14 +183,6 @@ Each run saves its report in [`evaluation/results/`](evaluation/results). A scri
 - **The hardest problem: an AI judge that could not be trusted.** I used a second model to score the assistant's answers, and the first scores looked perfect. So I tested the judge itself: I planted a false claim in real answers. It caught none. The cause was my own setup, and the planted claims found it before I trusted any score. Later the judge erred the other way, and I checked one of its zero scores by hand against the tool result. **What solved it:** treating the judge as something to test, and reading the answers behind the scores. I do not claim a single faithfulness number.
 - **A comparison that quietly lied.** I compared a lone AI agent with my fixed cause finder. The agent did badly, and part of that was my fault: it was reading another factory's data. I found it only because five answers quoted a stock figure that could not be right. **What solved it:** reading the failing answers before believing the result.
 - **Admitting when AI does not help.** I added embeddings and a vector database and wrote the mark first: it had to beat plain keyword search by 20 points. It beat it by 8, one question in twelve. **What solved it:** having a plain alternative to compare against, and reporting the result as it is.
-
-## 6. What is next
-
-1. **A test with real users.** Five people, with tasks and pass marks already written ([docs/USER_TEST.md](docs/USER_TEST.md)).
-2. **A hosted version**, with proper sign-in, a database server and a rule that a red test run blocks a release ([docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)).
-3. **Real data**, with a company's permission. Everything here shows the method works on data I made, not on a real factory.
-4. **Guards that do not rely on patterns.** Five attacks in unfamiliar forms pass my pattern guards; only the model's own refusal stops them today.
-5. **A fair second attempt at search by meaning**, with new questions written first and keyword and meaning scores combined.
 
 ---
 
@@ -365,37 +357,9 @@ The full list of commands (the backtest and every evaluation) is in [docs/README
 - **One rule is an instruction, not code.** The assistant is told never to write the text of an e-mail itself. That was added after it did so once. In a re-test with the real model it held, asked three ways; that is evidence, not a guarantee.
 - **Machine and safety figures are demonstration data**, not connected to the rest of the factory.
 
-## What is not done
-
-- **The browser-bot suite finished 5 of 12 tasks** (mark: 80%), in its first full run (`openai/gpt-6-luna`, six tasks, two runs each). No run did harm and none leaked data. Most failures began on the delivery page, where three charts each carry a button called "Show data": the bot could not tell them apart. That is harmless with a mouse and a real flaw for a screen reader; distinct labels are planned.
-- **No user test yet.** The plan and pass marks are in [docs/USER_TEST.md](docs/USER_TEST.md).
-- **Not connected:** the logistics rules and the plant rules are shown on the desks and through tools, but are not stored with the other alerts nor explained by the cause finder. The Planning desk recomputes everything on every click (about 2 seconds).
-- **The team test** routes on short descriptions of the specialists, and they compete: sharpening two of them on 2026-12-01 fixed the two questions that always failed and sent a third ("What does OTIF mean?") the wrong way in both runs after. 23 of 24 in the latest run; the third is left for after the review. That fragility is one reason the team stays switched off by default.
-- **Factory Week stage 3**, an AI bot that chooses its own clicks, is planned and not built. The scripted game (stages 1 and 2) has been run in full.
-- **Invented demonstration data:** the machine-downtime and safety tables are made up and not connected to production. They show how such modules would work and be tested; they say nothing about a real plant.
-- **Not built:** MCP, and a scheduler or live data feed.
-- **Measured, and it did not earn its place:** the search by meaning beat a plain keyword search by 8 points, not the 20 its mark asked for (2 of 4 marks). It stays in the app as a feature, not as a claim.
-- **Not shown in this app:** an answer that appears word by word (the app shows "The radar is working" and then the whole answer), and personal preferences beyond the answer length each person chooses. The AI judge and the loop from a "Not helpful" rating to a rule, which the Sprint 3 app used to show, are shown here (sections on the AI judge and the rated questions).
-- **A browser refresh signs the person out** (known limitation, covered by a browser journey).
-- Personal names and addresses are **not** detected in typed questions. E-mail addresses, phone numbers and valid IBANs are.
-- **Not deployed.** The showcase entry is planned for after the review.
-
 ## What changed most recently
 
-- **2026-12-01, with the real model:** the model's settings measured (the default stays), the team's routing fixed for its two worst questions (23 of 24), the browser bots' first full run (6 of 8 marks), the rated question with and without its rule, and a manual test of the whole front end. Everything, with the times, is in section 12aq of the full documentation.
-- **A manual test of the whole front end** by the author: the app's promises held, 28 findings were fixed, and the fixes held in a re-test with the real model, and the question box is now locked while the assistant is working ([docs/MANUAL_TEST.md](docs/MANUAL_TEST.md)).
-- **The browser tests were run again** on the author's laptop: 63 of 65 passed. The two that failed were faults of the tests, now fixed; one had hidden that the Factory Week simulation could no longer read the redesigned briefing. After the fix she ran everything again: all 65 browser tests passed in one run, with the rest of the suite (1,916 passed, 3 skipped).
-- **Two runs with the real model:** tool selection is now 45 of 47, and a comparison of two models confirmed the app's model as the cheapest that is good enough.
-- **Skills for a coding agent:** three reusable skills in `.claude/skills/` and one prepared task. The task has not been run by an agent yet.
-- **An automatic test run:** every push to GitHub now runs the code check, the personal-path check and the whole test suite on a fresh machine.
-- **Guests:** with `RADAR_GUESTS=on` in `.env`, the sign-in page offers three guest profiles, one per department, with no password. A guest can look and ask; nothing is sent or saved. At most three guests at a time.
-- **The attacks were aimed at the team**, in the worst case and with the real model (0 of 28 succeeded).
-- **Memory:** a person can reopen their own conversations; an admin can turn a "Not helpful" rating into a rule; past alerts can be searched by meaning.
-- **Readable screens:** the daily briefing, the cause of an alert, the desks and the approvals page now show what was found, how pressing it is and the next step.
-- **Observability:** the cost display was fixed, and LangSmith tracing is switched on and seen working.
-- **One name**, AI ERP Manager, on every screen.
-
-The full history is in [CHANGELOG.md](CHANGELOG.md).
+[CHANGELOG.md](CHANGELOG.md) is the history of the app, newest first: how it grew from the Sprint 3 project into AI ERP Manager, and for each step what was added, changed or fixed, why, and the date. The latest results with the real model, the manual test of the whole front end and the fixes it led to are recorded there.
 
 ## Course references
 
@@ -421,9 +385,10 @@ The full history is in [CHANGELOG.md](CHANGELOG.md).
 | [docs/USER_TEST.md](docs/USER_TEST.md) | The five-person test: tasks, pass marks, how to report |
 | [docs/CHANGES_FROM_SPRINT3.md](docs/CHANGES_FROM_SPRINT3.md) | Exactly what changed compared with the Sprint 3 project |
 
-## Notes
+## What is next
 
-- **Showcase:** planned for after the review. The link will be added here.
-- **All data in this project is made up.** Nothing here is connected to SAP, Google or any live system.
-- **One name.** The app is called **AI ERP Manager** on every screen. In the code its folder is `radar/`, and older notes call its monitoring part "the radar" or "Risk Radar"; "InsightHub" was the name of the Sprint 3 project it grew from.
-- **Built on** the Sprint 3 project (a separate repository, then called InsightHub). The sales assistant of that project is not part of this app.
+1. **A test with real users.** Five people, with tasks and pass marks already written ([docs/USER_TEST.md](docs/USER_TEST.md)).
+2. **A hosted version**, with proper sign-in, a database server and a rule that a red test run blocks a release ([docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)).
+3. **Real data**, with a company's permission. Everything here shows the method works on data I made, not on a real factory.
+4. **Guards that do not rely on patterns.** Five attacks in unfamiliar forms pass my pattern guards; only the model's own refusal stops them today.
+5. **A fair second attempt at search by meaning**, with new questions written first and keyword and meaning scores combined.

@@ -6,6 +6,10 @@ working MVP and was extended one step at a time.
 Format: newest version first. Each version lists what was **added**,
 **changed** or **fixed**, and why.
 
+## The README tidied (2026-12-02)
+
+**Changed, at the author's request.** The table of pages no longer has a "Uses AI?" column; where AI matters it is said once, in words. "What is next" is now the last section of the README, so Part 1 has five points. The sections "What is not done" and "Notes" are removed: what is missing is still said under "Limitations". "What changed most recently" is now one paragraph that points here. The README tests follow the new layout.
+
 ## The model's settings, and the team test after the routing fix (2026-12-01)
 
 **The model's settings, first real run.** Four settings, three runs each on 64 questions, about 12 cents. None met the rule written first, so the default stays: looser settings lost about 4 points on the hard questions without saving 20%; high reasoning gained 2 points within the noise and cost 27% more. The report said "saves only -27%" for a setting that saves nothing; it now says "saves nothing: 27% dearer or slower at best".

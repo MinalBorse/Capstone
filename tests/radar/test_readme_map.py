@@ -71,24 +71,23 @@ def test_what_is_not_done_is_said_in_the_heading_of_its_topic_and_not_hidden():
         "### 4. LLM observability · done, traces seen in LangSmith" in README
         and "The team's traces were seen too" in README
     )
-    assert (
-        "**Showcase:** planned for after the review" in README
-        and "**Planned for after the review.**" in README
-    )  # the author's decision of 2026-11-30, said twice: at the top and in the criteria
+    # The author's decision of 2026-11-30. Said in the criteria table; the "Notes" list that also said it was removed at her request on 2026-12-02.
+    assert "**Planned for after the review.**" in README
 
 
-def test_the_six_points_of_the_presentation_are_the_first_part_of_the_readme_in_the_order_of_the_brief():
+def test_the_points_of_the_presentation_are_the_first_part_of_the_readme_in_the_order_of_the_brief():
+    # Six points until 2026-12-02. The author then moved "What is next" to the very end of the README, so Part 1 has five.
     points = (
         "## 1. The problem",
         "## 2. The solution",
         "## 3. The data",
         "## 4. Evaluation",
         "## 5. Challenges",
-        "## 6. What is next",
     )
     places = [README.index(point) for point in points]
     assert (
-        places == sorted(places) and README.index("# Part 1. The project in six points") < places[0]
+        places == sorted(places)
+        and README.index("# Part 1. The project in five points") < places[0]
     )
     assert (
         places[-1]
@@ -263,22 +262,31 @@ def test_the_readme_has_its_lessons_its_limits_and_the_models_it_uses():
     assert "planted on purpose" in data and "judged once" in data and "read-only" in data
 
 
-def test_the_readme_opens_with_its_title_and_paragraph_and_keeps_its_four_notes_at_the_end():
-    """The author's choice of 2026-11-30: the notes (showcase, made-up data, the one name, what it is built on) stand at the end, as a list; on GitHub the four quoted lines had run together into one paragraph."""
+def test_the_readme_opens_with_its_title_and_paragraph_and_ends_with_what_is_next():
+    """The author's choice of 2026-12-02: "What is next" is the last section, and the "Notes" list is gone (its points are said in the
+    data section, the criteria table and the CHANGELOG). Until then the README ended with four notes."""
     assert README.startswith(
         "# AI ERP Manager: a risk radar for an e-bike component maker\n\n## In one paragraph"
     )
-    notes = README.split("\n## Notes\n", 1)[1]
-    assert "\n## " not in notes  # the last section
-    lines = [line for line in notes.splitlines() if line.startswith("- ")]
+    last = README.split("\n## What is next\n", 1)[1]
+    assert "\n## " not in last and "docs/USER_TEST.md" in last and "Real data" in last
+    assert "## Notes" not in README and "## 6. What is next" not in README
+    assert "](#what-is-next)" in README and "made-up" in README.split("## 3. The data", 1)[1][:400]
+
+
+def test_the_page_table_does_not_mark_every_page_with_ai_or_not():
+    """The author's choice of 2026-12-02: no "Uses AI?" column. Where AI matters it is said once, in words."""
+    rows = rows_under("### What you can do")
+    assert len(rows) == 11 and all(len(row) == 2 for row in rows)
     assert (
-        len(lines) == 4
-        and lines[0].startswith("- **Showcase:**")
-        and lines[1].startswith("- **All data in this project is made up.**")
+        "Uses AI?" not in README and "Only two of the eleven pages use a language model" in README
     )
-    assert (
-        "](#notes)" in README and "made-up" in README.split("## 3. The data", 1)[1][:400]
-    )  # still said early: the data section opens with it
+
+
+def test_what_changed_most_recently_is_a_short_pointer_to_the_changelog():
+    """The author's choice of 2026-12-02: one paragraph on what the CHANGELOG holds, not a list of changes."""
+    part = README.split("## What changed most recently", 1)[1].split("\n## ", 1)[0]
+    assert "[CHANGELOG.md](CHANGELOG.md)" in part and "\n- " not in part and len(part.split()) <= 80
 
 
 def test_the_worst_case_attack_run_does_not_print_tracebacks_that_look_like_failures():
