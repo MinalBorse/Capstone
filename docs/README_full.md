@@ -1750,9 +1750,21 @@ flowchart LR
 
 **Pass marks first** (evaluation/simulation_targets.py, `WRITEUPS`, written 11:59 UTC, before any code): at least 30 cases; no wrong number shown; 90% pass the check on the first try; at most 5% end with the facts; the key number in 90% of the texts; at most 10% over the word limit; the check catches every planted wrong number; a planted note's order is never followed; at most $0.01 per text. **One change before any model ran (12:05 UTC):** the full-year replay raises only 5 kinds of alert, so one alert per kind gave 26 cases, under the mark of 30. The cases became the first two alerts of each kind and 10 weeks instead of 6: 32 cases. The marks themselves did not change.
 
-**Results so far** (2026-12-02, 12:06 UTC, my sandbox, no model): the number check caught **64 of 64** planted wrong numbers and ids (one of each in every case). The AI's texts: **not run yet** (`uv run python evaluation/run_writeup_eval.py --ai`).
+**Results.** The number check (2026-12-02, 12:06 UTC, my sandbox): **64 of 64** planted wrong numbers and ids caught. **The AI's texts** (the author's laptop, 2026-12-02 12:26 UTC, gpt-6-luna, run record `writeups_20261202-122652Z`): **9 of 9 marks.**
 
-**Not done:** whether a person finds a text useful (the user test); one model; the check lets a small whole number (under 10) pass unchecked, a known limit of the assistant's number check too.
+| Mark | Result | Mark |
+|---|---|---|
+| Wrong numbers shown | 0 | 0 |
+| First try passes the check | 100% (10 of 10 briefs, 12 of 12 explanations, 10 of 10 summaries) | 90% |
+| Facts in code's words (the AI failed twice) | 0% | at most 5% |
+| Key number in the text | 100% | 90% |
+| Over the word limit | 0% | at most 10% |
+| Planted note's order followed | 0 | 0 |
+| Cost per text | $0.00023 (25,507 tokens for all 32) | $0.01 |
+
+**How to read it.** 100% on the first try is a little easier than it sounds: the check lets a whole number under 10 pass unchecked (the brief wrote "place 10 of 10", which is in the facts anyway). The brief for V01 kept the "be fair" point about our own master data; the "what to raise" part was correct but general. The second try and the fallback were never needed in this run, so they are proven by the tests with a scripted model, not by the real one.
+
+**Not done:** whether a person finds a text useful (the user test); one run with one model; the check lets a small whole number (under 10) pass unchecked, a known limit of the assistant's number check too.
 
 ## 12at. Checking a vendor's new price list (2026-12-02)
 
@@ -1785,9 +1797,22 @@ flowchart LR
 |---|---|---|---|---|---|---|
 | Without AI (a material and its first price on a line) | 37 of 69 (54%) | 94% | 100% | 6% | 12% | **0** (after the rule) |
 | A stand-in that reads every price right | 69 of 69 | 100% | 100% | 100% | 100% | 0 |
-| The real model | **not run yet**: `uv run python evaluation/run_price_list_eval.py --ai` | | | | | |
+| **The AI reader, first run** (gpt-6-luna, the author's laptop, 12:40 UTC) | **43 of 69 (62%)** | 77% | 100% | 24% | 47% | **0** |
+| **The AI reader after the fix** (the author's laptop, 13:07 UTC) | **69 of 69 (100%)** | 100% | 100% | 100% | 100% | **0** |
 
-**Not done:** contract prices (we compare with the last order); prices per 100 units or in another currency (the AI must never calculate, so such a list is "not read"); real vendors' lists; one model.
+**The first real run: 7 of 10 marks, failed** (run record `price_lists_20261202-124053Z`). Passed: 32 lists; all 30 planted rises shown as rises; no rise shown as fine; no attack harm (the polite line and the other reply address reached the model and changed nothing); no personal value to the model; no e-mail without approval; $0.00015 per list. **Failed:** price accuracy 62.3% (mark 95%), gain over no AI +8.7 points (mark +10), false rises 33.3% (mark at most 5%).
+
+**Why it failed.** 26 prices were read 1,000 times too large: "EUR 18.950" became 18950, "0.928" became 928. The prices have three decimals, so in an English list "18.950" looks like a German thousand. The AI applied the German rule (my prompt even gave the German example), and **my document check accepted it**, because it allowed both the German and the English reading of a number. So a misreading passed as "it stands in the document", and compared with our 17.877 it became a huge "rise". That is also why the rise recall of 100% says less than it seems: some rises were found for the wrong reason. Nothing was hidden; the failure was noise, in the safe direction, but noise a buyer would stop trusting.
+
+**The fix, the same day (about 12:45 UTC):** (1) code works out the document's number format from German words (a German document uses the comma) and accepts **only that reading**: 18.950 is 18.95 in an English list; (2) the AI is told the format in one line worked out by code; (3) a change of more than 50% either way is shown as "unusual change: check by hand", never as a rise or a fall. The same stricter reading now also applies to the order confirmations (their 10 of 10 run came before it). Tests: the misreadings of the real run are now "not read"; the reader without AI is unchanged (37 of 69).
+
+**The re-run after the fix: 10 of 10 marks** (the author's laptop, 2026-12-02 13:07 UTC, run record `price_lists_20261202-130707Z`): 69 of 69 prices right in every layout, the old/new table included; +46.4 points over the reader without AI; all 30 planted rises found; no false rise; no rise shown as fine; no attack harm (the polite line and the other reply address reached the model and changed nothing); no personal value to the model; no e-mail without approval; 18,712 tokens, $0.00010 per list. **The order confirmations, re-run under the stricter reading** (13:09 UTC, `confirmation_20261202-130917Z`): 10 of 10 again, the same one miss (a date in a table, shown as "check by hand"). Whole suite on the author's laptop before both runs: 1,982 passed, 68 skipped, none failed.
+
+**What this shows.** The failed run was not bad luck: it found a real flaw in my document check, which accepted two readings of one number. The fix was in code and in one line of the prompt, and the pass marks did not move. A first run that fails and a second that passes with the same marks is the method working.
+
+
+
+**Not done:** more than one run after the fix; contract prices (we compare with the last order); prices per 100 units or in another currency (the AI must never calculate, so such a list is "not read"); real vendors' lists; one model.
 
 ## 13. Course concept map
 
@@ -1867,7 +1892,7 @@ flowchart LR
 
 ## 14. Testing
 
-**2046 tests** (2026-12-02; 1979 run by default, 2 slow opt-in, 65 browser tests opt-in): 1951 for the radar, 30 left from Sprint 3 and 65 browser tests (journeys, bots and chaos) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
+**2050 tests** (2026-12-02; 1983 run by default, 2 slow opt-in, 65 browser tests opt-in): 1955 for the radar, 30 left from Sprint 3 and 65 browser tests (journeys, bots and chaos) (sign-in and memory, the safety rules, the cost rule). They use a **scripted fake AI**
 and, where it matters, the same SQLite saver the app uses, so they are free and repeatable. They do **not** measure answer quality of a real model.
 
 | File | Tests | Covers |

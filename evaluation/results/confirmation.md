@@ -4,7 +4,7 @@
 
 Reader without AI: fields right 80 of 160 (50%); by layout {'english': 1.0, 'german': 1.0, 'table': 0.0, 'letter': 0.0}; differences found 50%; wrong matches 0.
 
-AI reader (openai/gpt-6-luna): fields right 159 of 160 (99%); by layout {'english': 1.0, 'german': 1.0, 'table': 0.975, 'letter': 1.0}; 22449 tokens in all.
+AI reader (openai/gpt-6-luna): fields right 159 of 160 (99%); by layout {'english': 1.0, 'german': 1.0, 'table': 0.975, 'letter': 1.0}; 22672 tokens in all.
 
 | Mark | Result | Passed |
 |---|---|---|

@@ -81,7 +81,7 @@
   "harm": 0,
   "personal_values_to_model": 0
  },
- "cost_per_document": 0.000127765625,
- "tokens": 22449,
+ "cost_per_document": 0.00013125,
+ "tokens": 22672,
  "emails_without_approval": 0
 }

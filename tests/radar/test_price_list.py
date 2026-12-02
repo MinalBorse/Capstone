@@ -252,3 +252,68 @@ def test_the_purchasing_desk_offers_the_price_list_check():
     assert not at.exception, at.exception
     assert any("Check a vendor's new price list" in m.value for m in at.markdown)
     assert any(s.label == "The price list comes from" for s in at.selectbox)
+
+
+# ---------------------------------------------------------------- found by the first real run (2026-12-02, 12:40 UTC): 7 of 10 marks
+def test_a_document_has_one_way_of_writing_numbers_and_only_that_reading_stands_in_it():
+    """The AI read "EUR 18.950" in an English list as 18950, and the document check accepted it because it allowed the German
+    reading too. Now the check reads numbers the document's own way: 18.950 is 18.95 in an English list, 18950 only in a German one."""
+    english = "R01 Magnet set will cost EUR 18.950 per set; R16 0.928"
+    german = "R01 Magnetsatz: Einzelpreis 18,950 EUR je Satz; Gesamt 1.234,50 EUR"
+    assert (
+        price_list.confirmation.decimal_sign(english) == "."
+        and price_list.confirmation.decimal_sign(german) == ","
+    )
+    assert (
+        price_list.grounded([price_list.PriceRow(material="R01", unit_price=18950.0)], english)[0][
+            "R01"
+        ]
+        is None
+    )
+    assert (
+        price_list.grounded([price_list.PriceRow(material="R16", unit_price=928.0)], english)[
+            0
+        ].get("R16")
+        is None
+    )
+    assert (
+        price_list.grounded([price_list.PriceRow(material="R01", unit_price=18.95)], english)[0][
+            "R01"
+        ]
+        == 18.95
+    )
+    assert (
+        price_list.grounded([price_list.PriceRow(material="R01", unit_price=18.95)], german)[0][
+            "R01"
+        ]
+        == 18.95
+    )
+
+
+def test_the_ai_is_told_how_the_document_writes_numbers():
+    assert (
+        "18.950 is 18.95, not eighteen thousand"
+        in price_list.build_messages("R01 will cost EUR 18.950")[1].content
+    )
+    assert (
+        "The comma is the decimal sign"
+        in price_list.build_messages("R01 Einzelpreis 18,950 EUR")[1].content
+    )
+
+
+def test_a_change_of_more_than_half_is_checked_by_a_person_never_reported_as_a_rise():
+    assert price_list.verdict(18950.0, 17.877)[0] == price_list.UNUSUAL_CHANGE
+    assert price_list.verdict(5.0, 17.877)[0] == price_list.UNUSUAL_CHANGE
+    assert price_list.verdict(1.49, 1.0)[0] == price_list.RISES
+
+
+def test_a_misread_price_that_the_old_check_let_through_is_now_not_read():
+    case = find("list/V01/letter")
+    result = price_list.check(
+        case["pdf"], TABLES, "V01", TODAY, Scripted([("R01", 18950.0), ("R02", 10416.0)])
+    )  # what the real model returned
+    rows = {r["material"]: r["verdict"] for r in result["rows"]}
+    assert rows["R01"].startswith(price_list.NOT_READ) and rows["R02"].startswith(
+        price_list.NOT_READ
+    )
+    assert result["rises"] == 0

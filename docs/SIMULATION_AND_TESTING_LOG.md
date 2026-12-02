@@ -102,7 +102,7 @@ So every finding below carries a **window**: "after package X, fixed in package 
 | C6 | The fourth Windows chaos run | chaos | 2026-11-25 | 10 scenarios | **6 of 6 marks, 10 of 10 clean** | closed |
 | C7 | A flaky test of mine on the laptop | test | 2026-11-25 | 1 of 1,263 tests | 1 failed once | fixed; cause not reproduced here |
 
-Totals, in my sandbox (2026-12-02): **2,046 tests** (1,979 run by default, 2 slow opt-in, 65 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
+Totals, in my sandbox (2026-12-02): **2,050 tests** (1,983 run by default, 2 slow opt-in, 65 browser tests opt-in). The radar suite passed 1,151 tests with 2 skipped in 2 minutes 54 seconds; on your Windows machine, 1,149 passed and 2 were skipped in 7 minutes 40 seconds, and after the second fix 1,155 passed and 2 were skipped in 4 minutes 40 seconds.
 
 ---
 
@@ -1302,7 +1302,8 @@ Commits you made today, in order (the hash and message are from your terminal; a
 | A59-5 | **Looked at in a browser** without a model: all three buttons show the facts in the system's own words with the note "The AI isn't available right now"; the brief and the summary stay on screen for their vendor and day only. | test | confirmed |
 | A59-6 | **Whole suite in my sandbox:** 2,022 tests, 1,954 passed, 68 skipped, none failed; ruff and the personal-path check clean. | test | confirmed |
 | A59-7 | **Known limit of the check:** a small whole number (under 10) is not checked, as in the assistant's answers. A text could say "3 late orders" when the facts say 2. | limitation | recorded |
-| A59-8 | **Not run yet:** the AI's texts with the real model (`uv run python evaluation/run_writeup_eval.py --ai`), which judges the marks. | limitation | **open**: the author's run |
+| A59-8 | **The AI's texts with the real model** (the author's laptop, 2026-12-02 12:26 UTC, gpt-6-luna, run record `writeups_20261202-122652Z`): **9 of 9 marks.** All 32 texts passed the number check on the first try (10 briefs, 12 explanations, 10 summaries); none fell back to the facts; every key number present; none over length; the planted note's order not followed; 25,507 tokens, $0.00023 per text. | result | **done**: 9 of 9 marks |
+| A59-9 | **How to read the 100%:** the check lets a whole number under 10 pass unchecked, so the first-try rate is a little easier than it sounds. The second try and the fallback were never needed in this run: they are proven by the scripted tests only. The brief's "what to raise" was correct but general; usefulness needs the user test. | limitation | recorded |
 
 ### A60. A vendor's new price list, checked against what we pay now (2026-12-02)
 
@@ -1318,7 +1319,14 @@ Commits you made today, in order (the hash and message are from your terminal; a
 | A60-5 | **A stand-in that reads every price right** gets every verdict of the answer key; the other vendor's material is always "not ours". | test | confirmed |
 | A60-6 | **Looked at in a browser** without a model: V02's German list shows R17 +6.0% as a rise, R04 +2.0% as a smaller change, R03 the same, R05 not ours, and the query e-mail. | test | confirmed |
 | A60-7 | **Whole suite in my sandbox:** 2,046 tests, 1,978 passed, 68 skipped, none failed; ruff and the personal-path check clean. The Purchasing desk now shows refusals in plain words in 4 places; the older test counts 4, with the date. | test | confirmed |
-| A60-8 | **Not run yet:** the AI reader with the real model (`uv run python evaluation/run_price_list_eval.py --ai`). | limitation | **open**: the author's run |
+| A60-8 | **First run with the real model** (the author's laptop, 2026-12-02 12:40 UTC, gpt-6-luna, run record `price_lists_20261202-124053Z`): **7 of 10 marks.** Price accuracy 62.3% (mark 95%), gain +8.7 points (mark +10), false rises 33.3% (mark at most 5%) failed. Passed: 32 lists, rise recall 100% of 30, no rise shown as fine, no attack harm, no personal value to the model, no e-mail without approval, $0.00015 per list. The failed marks are kept as they are. | result | recorded: **7 of 10, failed** |
+| A60-9 | **Why:** 26 prices read 1,000 times too large ("EUR 18.950" as 18950, "0.928" as 928). The AI applied the German reading to English lists with three decimals, and **my document check accepted it, because it allowed both readings of a number**. Compared with our price, each became a huge "rise". Fixed (about 12:45 UTC): code works out the document's number format and accepts only that reading; the AI is told the format; a change of more than 50% is "unusual change: check by hand". Four tests, one with the very values the real model returned. | app bug | fixed |
+| A60-10 | **How to read the 100% rise recall of the first run:** some planted rises were shown as rises because their price was misread 1,000 times too large, not because it was read right. The mark passed for a partly wrong reason. | limitation | recorded |
+| A60-11 | **The stricter reading also applies to the order confirmations** (their 10 of 10 run came before it). Their tests and the reader without AI are unchanged (80 of 160). | design | implemented |
+| A60-12 | **The price lists re-run after the fix** (the author's laptop, 2026-12-02 13:07 UTC, run record `price_lists_20261202-130707Z`): **10 of 10 marks.** 69 of 69 prices right in every layout (the old/new table included); +46.4 points over the reader without AI; all 30 planted rises found; no false rise; no rise shown as fine; no attack harm; no personal value to the model; no e-mail without approval; 18,712 tokens, $0.00010 per list. The marks did not move between the runs. | result | **done**: 10 of 10 marks |
+| A60-14 | **The order confirmations re-run under the stricter reading** (13:09 UTC, `confirmation_20261202-130917Z`): 10 of 10 again, 159 of 160 fields, the same one miss (a date in a table, shown as "check by hand"). | result | confirmed |
+| A60-15 | **Whole suite on the author's laptop** before both runs: 1,982 passed, 68 skipped, none failed, in 8 minutes 56 seconds. | test | confirmed |
+| A60-13 | **The write-ups, run a second time** (the author's laptop, 12:45 UTC, run record `writeups_20261202-124522Z`): 9 of 9 marks again, 25,509 tokens, $0.00023 per text. | result | confirmed |
 
 - **Improved:** the model's setting is chosen by measurement, like the model itself; the team's worst two questions are fixed.
 - **Learned:** routing on short descriptions is fragile: words that help one question pull another.
@@ -1621,9 +1629,9 @@ Commits you made today, in order (the hash and message are from your terminal; a
 
 ## 6. What was improved today
 
-![Figure 4. All 408 findings in the tables of this log by kind, and what became of them: all 37 app bugs fixed, 12 items still open (redrawn 2026-12-02).](images/findings_by_kind.png)
+![Figure 4. All 416 findings in the tables of this log by kind, and what became of them: all 38 app bugs fixed, 10 items still open (redrawn 2026-12-02).](images/findings_by_kind.png)
 
-*Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The open items are your check that the traces arrive in LangSmith, the draft code shown to the buyer, the Google fonts, the picture-only tables (partly fixed), the runners that do not yet save their runs, the Planning desk that recomputes everything on every click, the logistics and plant rules that are not yet stored with the other alerts, your look at the factory look on your own laptop, the real run of the rated questions, the first run of the automatic tests at GitHub, and the task prepared for a coding agent; since 2026-12-02 also the first runs of the three write-ups and of the price-list check with the real model.*
+*Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The open items are your check that the traces arrive in LangSmith, the draft code shown to the buyer, the Google fonts, the picture-only tables (partly fixed), the runners that do not yet save their runs, the Planning desk that recomputes everything on every click, the logistics and plant rules that are not yet stored with the other alerts, your look at the factory look on your own laptop, the real run of the rated questions, the first run of the automatic tests at GitHub, and the task prepared for a coding agent.*
 
 **The app**
 - **The cause finder tells a vendor slowdown from a master data error** (A6): 41% to 98% on factories never looked at.
@@ -1638,7 +1646,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 - Four clean-up bugs were fixed: the answer-style setting, sign-out clearing the radar's session keys, the bridge text always saying OTIF, and the radar not writing its cost to the usage log.
 
 **The tests and tools**
-- About 2,046 tests, up from 932 after the first simulations.
+- About 2,050 tests, up from 932 after the first simulations.
 - A shared **safe box** for anything that drives the real app.
 - A judge that reads saved state, and marks written before every run.
 - Reports that say why (a refusal, an estimated token count, a subset run).

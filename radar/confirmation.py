@@ -162,26 +162,40 @@ MONTHS = {
 }
 
 
-def number_readings(token: str) -> set[float]:
-    """Every value a number in a document can mean. "1.200" is 1200 in German and 1.2 in English; both are kept,
-    because this is used to check that a value STANDS in the document, not to decide which one it is."""
+GERMAN_WORDS = re.compile(
+    r"\b(preis|preise|einzelpreis|menge|liefertermin|lieferdatum|stück|gültig|bestellung|bestellnummer|auftrags\w*|je|zuzüglich|netto)\b",
+    re.IGNORECASE,
+)
+
+
+def decimal_sign(text: str) -> str:
+    """The decimal sign of a document: "," for a German one, "." otherwise. Worked out by code, from German words.
+    Added 2026-12-02 after the first real run of the price lists: "EUR 18.950" in an English list was read as 18950 (the German
+    way), and the document check accepted it because it allowed both readings. A document has ONE way of writing numbers."""
+    return "," if GERMAN_WORDS.search(text) else "."
+
+
+def number_readings(token: str, decimal: str | None = None) -> set[float]:
+    """The values a number in a document can mean. With decimal="." or ",", only that document's way of writing numbers counts
+    ("18.950" is 18.95 in an English document and 18950 in a German one). Without it, both readings are kept."""
     token = token.replace("'", "").replace(" ", "")
     readings = set()
-    for decimal in (".", ","):
-        thousands = "," if decimal == "." else "."
+    for sign in (decimal,) if decimal else (".", ","):
+        thousands = "," if sign == "." else "."
         candidate = token.replace(thousands, "")
-        if candidate.count(decimal) <= 1:
+        if candidate.count(sign) <= 1:
             try:
-                readings.add(round(float(candidate.replace(decimal, ".")), 6))
+                readings.add(round(float(candidate.replace(sign, ".")), 6))
             except ValueError:
                 continue
     return readings
 
 
-def numbers_in(text: str) -> set[float]:
+def numbers_in(text: str, decimal: str | None = None) -> set[float]:
+    """Every number in a text. Pass decimal_sign(text) to read them the document's own way (the checks of a value do)."""
     found = set()
     for token in NUMBER_PATTERN.findall(text):
-        found |= number_readings(token)
+        found |= number_readings(token, decimal)
     return found
 
 
@@ -211,7 +225,7 @@ def stands_in(field: str, value, text: str) -> bool:
     if value is None:
         return False
     if field in ("quantity", "unit_price"):
-        return round(float(value), 6) in numbers_in(text)
+        return round(float(value), 6) in numbers_in(text, decimal_sign(text))
     if field == "delivery_date":
         return str(value)[:10] in dates_in(text)
     return (
