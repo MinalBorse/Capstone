@@ -50,6 +50,7 @@ Every commit with its exact time, from `git log`. Local time is the time zone of
 | `f75f433` | 2026-11-18 | 12:38:55 | 2026-11-18 13:38:55 +0100 | Tracker: judge feedback from the Gemini run; new evidence for R3-4 |
 | `5901d7f` | 2026-11-18 | 12:43:51 | 2026-11-18 13:43:51 +0100 | AI critique: three reviews in order; Gemini review fills the empty section |
 | `087cac4` | 2026-11-18 | 12:44:33 | 2026-11-18 13:44:33 +0100 | README: 96 tests, Python 3.12; AI critique: three reviews in order |
+| `6dd24e9` | 2026-11-19 | 12:57:00 | 2026-11-19 12:57:00 +0000 | Initial commit |
 | `f797365` | 2026-11-21 | 20:19:49 | 2026-11-21 21:19:49 +0100 | fix(ui): use the new Streamlit width argument and silence one known library warning |
 | `a1a3b45` | 2026-11-23 | 08:46:39 | 2026-11-23 09:46:39 +0100 | docs: correct overstated course-concept claims and list what is not implemented |
 | `06021c4` | 2026-11-23 | 09:18:25 | 2026-11-23 10:18:25 +0100 | feat(ui): add the Upload a file tab |
@@ -101,5 +102,57 @@ Every commit with its exact time, from `git log`. Local time is the time zone of
 | `da4c1da` | 2026-11-25 | 11:27:07 | 2026-11-25 12:27:07 +0100 | Repository hygiene |
 | `5298e0f` | 2026-11-25 | 11:39:46 | 2026-11-25 12:39:46 +0100 | Figures and git timeline |
 | `988b197` | 2026-11-25 | 11:46:27 | 2026-11-25 12:46:27 +0100 | Git timeline after the rewrite |
+| `d0bc745` | 2026-11-25 | 12:11:31 | 2026-11-25 13:11:31 +0100 | Git timeline after publishing |
+| `805b34a` | 2026-11-25 | 12:27:45 | 2026-11-25 13:27:45 +0100 | History clean-up notes and updated figures |
+| `e017e1f` | 2026-11-25 | 14:37:35 | 2026-11-25 15:37:35 +0100 | Run-out projection |
+| `38df144` | 2026-11-25 | 15:11:04 | 2026-11-25 16:11:04 +0100 | Record every run and polish the Planning table |
+| `4dd7596` | 2026-11-25 | 18:14:23 | 2026-11-25 19:14:23 +0100 | Batch A: vendor ranking, quality view, customer notice, cost of delay |
+| `45e0fdd` | 2026-11-25 | 18:15:00 | 2026-11-25 19:15:00 +0100 | Batch B: readiness, inventory advice, daily briefing |
+| `e195dca` | 2026-11-25 | 18:43:02 | 2026-11-25 19:43:02 +0100 | Batch C: logistics data and three logistics alerts |
+| `c7d7465` | 2026-11-25 | 18:50:14 | 2026-11-25 19:50:14 +0100 | Batch D: supervisor and specialist agents, team test |
+| `d2a0481` | 2026-11-25 | 19:28:15 | 2026-11-25 20:28:15 +0100 | Batch D: supervisor and specialist agents, team test |
+| `28d001d` | 2026-11-25 | 19:35:18 | 2026-11-25 20:35:18 +0100 | Batch E: maintenance and safety demonstrations |
+| `8995322` | 2026-11-26 | 08:05:47 | 2026-11-26 09:05:47 +0100 | Documentation update after batch E |
+| `76d07e9` | 2026-11-26 | 09:31:49 | 2026-11-26 10:31:49 +0100 | Factory Week: five scripted bots play the real app |
+| `3457369` | 2026-11-26 | 09:44:06 | 2026-11-26 10:44:06 +0100 | Factory Week: five scripted bots play the real app, full run |
+| `a5154e6` | 2026-11-26 | 09:44:37 | 2026-11-26 10:44:37 +0100 | Documentation: Factory Week full run recorded |
+| `c9ced36` | 2026-11-26 | 10:02:11 | 2026-11-26 11:02:11 +0100 | Team test: first real-model run |
+| `5e8d913` | 2026-11-26 | 10:03:07 | 2026-11-26 11:03:07 +0100 | Team test: record the real run, fix the number judge |
+| `f2b3521` | 2026-11-26 | 10:18:16 | 2026-11-26 11:18:16 +0100 | Fix: two what-ifs in one step; record the tool-selection run |
+| `d44b0c8` | 2026-11-26 | 11:41:00 | 2026-11-26 12:41:00 +0100 | Fix: the number check compares dates written in words as dates |
+| `14ed13f` | 2026-11-26 | 12:01:15 | 2026-11-26 13:01:15 +0100 | Team test: third real run, all four marks |
+| `7a15474` | 2026-11-26 | 12:01:30 | 2026-11-26 13:01:30 +0100 | Documentation: the third team run recorded |
+| `8f16f18` | 2026-11-26 | 12:57:42 | 2026-11-26 13:57:42 +0100 | Browser bots on the newer pages: real run, 8 of 8 marks |
+| `6a27b32` | 2026-11-26 | 12:58:00 | 2026-11-26 13:58:00 +0100 | Documentation: the browser bot run recorded |
+| `281da55` | 2026-11-26 | 13:29:07 | 2026-11-26 14:29:07 +0100 | Agent against graph: per-alert report, optional step limit, the registered run recorded |
+| `746f012` | 2026-11-26 | 14:06:35 | 2026-11-26 15:06:35 +0100 | Agent against graph: the agent arm is no longer told about a tool it lacks |
+| `7d5de1f` | 2026-11-26 | 14:54:02 | 2026-11-26 15:54:02 +0100 | Agent against graph: the agent reads the database of its own dataset; heldout agent numbers marked void |
+| `641d1a7` | 2026-11-26 | 15:33:02 | 2026-11-26 16:33:02 +0100 | The factory look in the app |
+| `0ab0c97` | 2026-11-26 | 20:11:13 | 2026-11-26 21:11:13 +0100 | AI ERP Manager banner and factory look; readable Delivery section; first valid agent-against-graph result |
+| `7658f71` | 2026-11-27 | 08:31:56 | 2026-11-27 09:31:56 +0100 | An AI judge with DeepEval: faithfulness and answer relevancy, with controls |
+| `d582321` | 2026-11-27 | 11:09:17 | 2026-11-27 12:09:17 +0100 | AI judge with DeepEval: two official runs, two amendments, and the evaluation review notes |
+| `931a731` | 2026-11-27 | 11:33:13 | 2026-11-27 12:33:13 +0100 | One name everywhere: AI ERP Manager |
+| `9cc79e9` | 2026-11-27 | 13:31:32 | 2026-11-27 14:31:32 +0100 | Memory, search by meaning (measured: 2 of 4 marks), readable screens, README by capstone criteria, AGENTS.md and deployment page |
+| `8b2379d` | 2026-11-27 | 14:08:10 | 2026-11-27 15:08:10 +0100 | Memory and search by meaning (2 of 4 marks), readable screens, sign-in picture, README by capstone criteria, AGENTS.md, deployment page, Ask page fixes |
+| `c53c0cf` | 2026-11-30 | 10:03:32 | 2026-11-30 11:03:32 +0100 | The 30 attacks aimed at the team: worst case 2 of 3 marks, real model 0 of 28 succeeded |
+| `72fdd67` | 2026-11-30 | 10:25:14 | 2026-11-30 11:25:14 +0100 | README rebuilt for the review; worst-case attack on the team recorded |
+| `1447e8b` | 2026-11-30 | 10:31:11 | 2026-11-30 11:31:11 +0100 | Merge the starter files of the Turing submission repository; keep the project's README |
+| `604a99f` | 2026-11-30 | 10:38:54 | 2026-11-30 11:38:54 +0100 | README: the notes moved to the end; the worst-case attack run prints no tracebacks |
+| `9d925e9` | 2026-11-30 | 14:23:55 | 2026-11-30 15:23:55 +0100 | Guest entry; the tests run automatically on every push; three findings of the pinned code check fixed |
+| `770eb1f` | 2026-11-30 | 15:05:07 | 2026-11-30 16:05:07 +0100 | Two runs with the real model recorded: tool selection 45 of 47; the model comparison |
+| `1cb12c1` | 2026-11-30 | 18:48:47 | 2026-11-30 19:48:47 +0100 | Tracing seen working; two browser tests no longer collide; Factory Week reads the redesigned briefing again |
+| `dab566d` | 2026-11-30 | 18:52:31 | 2026-11-30 19:52:31 +0100 | Tracing seen working; browser test faults fixed and confirmed: 1,916 passed with all 65 browser tests |
+| `fd78713` | 2026-12-01 | 13:46:13 | 2026-12-01 14:46:13 +0100 | The manual test of the whole front end: 26 findings fixed, the question box locked while the assistant works, the record in docs/MANUAL_TEST.md |
+| `bba73c0` | 2026-12-01 | 14:27:51 | 2026-12-01 15:27:51 +0100 | The manual test and its re-test with the real model: 28 findings fixed, every important fix confirmed |
+| `d43475d` | 2026-12-01 | 14:57:54 | 2026-12-01 15:57:54 +0100 | One decision per action; the re-test and what LangSmith showed |
+| `e8933b1` | 2026-12-01 | 17:03:01 | 2026-12-01 18:03:01 +0100 | The team's routing fixed; the settings experiment, the bot suite and the rated question run with the real model |
+| `5f54703` | 2026-12-01 | 17:36:07 | 2026-12-01 18:36:07 +0100 | The model's settings and the team after the routing fix; the whole day recorded with times and diagrams |
+| `07f8374` | 2026-12-02 | 10:11:14 | 2026-12-02 11:11:14 +0100 | README tidied: no Uses AI column, What is next at the end, Notes and What is not done removed |
+| `b7ab9f7` | 2026-12-02 | 12:55:36 | 2026-12-02 13:55:36 +0100 | Price lists, order confirmations and three write-ups: AI reads or writes, code checks, a person approves; results with the real model |
+| `ae771a2` | 2026-12-02 | 13:20:51 | 2026-12-02 14:20:51 +0100 | Price lists, order confirmations and three write-ups: AI reads or writes, code checks, a person approves. Real-model runs recorded, incl. a failed first run, its fix and the 10 of 10 re-run |
+| `76e8b3e` | 2026-12-02 | 14:55:08 | 2026-12-02 15:55:08 +0100 | Hand test of the new features: findings 30-33 fixed (ranking meaning, named traces, audit 'to check', cause in explanations); all recorded |
+| `078b9a9` | 2026-12-02 | 14:57:35 | 2026-12-02 15:57:35 +0100 | Hand test of the new features: findings 30-33 fixed and re-run (write-ups 9 of 9); code frozen until the review |
+| `387aecc` | 2026-12-02 | 15:06:47 | 2026-12-02 16:06:47 +0100 | README brought up to date with today's features; outdated lines corrected |
+| `90cbdf2` | 2026-12-02 | 15:21:43 | 2026-12-02 16:21:43 +0100 | Every document brought in line: outdated statements corrected and dated, today's features added |
 
-97 commits. Written by `evaluation/git_timeline.py`; run it again after new commits.
+150 commits. Written by `evaluation/git_timeline.py`; run it again after new commits.

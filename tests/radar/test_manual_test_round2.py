@@ -248,6 +248,15 @@ def test_the_help_page_lists_every_page_of_the_app_and_says_what_changed():
         and "the question box is locked" in page
         and "Load a purchase-order file" in page
     )
+    # Since 2026-12-02 the page also names the day's features: the document checks and the texts for a person
+    assert (
+        "order confirmation or new price list (PDF)" in page
+        and "have it explained for your role" in page
+    )
+    assert (
+        "this week written up in words" in page
+        and "Every number is checked against the facts" in page
+    )
 
 
 # ---------------------------------------------------------------- 18. the sign-in page

@@ -23,18 +23,20 @@ st.markdown(
     "- It looks through the factory data every day and raises an **alert** when something looks wrong: "
     "late deliveries, a price jump, a scrap spike, stock below the safe level, or a planned lead time that is set far too short.\n"
     "- It finds the **likely cause** of an alert and shows the numbers behind it.\n"
-    "- It can draft messages, such as an e-mail or a note on a vendor. **Nothing is sent until a person approves it.**"
+    "- It can draft messages, such as an e-mail or a note on a vendor. **Nothing is sent until a person approves it.**\n"
+    "- It can check a vendor's **order confirmation** or **new price list** (a PDF) against our own data, and write a short text for you: "
+    "a brief for a vendor meeting, an alert explained for your role, or this week in words."
 )
 
 st.subheader("Which page for what")
 st.markdown(
     "| Page | Use it to | Who sees it |\n"
     "|---|---|---|\n"
-    "| Alerts | See what needs attention, open one alert to see why, find its likely cause, and see whether something like it was seen before | Everyone |\n"
-    "| Daily briefing | See where to look first today: what needs a decision now, what to watch this week, and what is clear | People with a department |\n"
+    "| Alerts | See what needs attention, open one alert to see why, find its likely cause, see whether something like it was seen before, and have it explained for your role | Everyone |\n"
+    "| Daily briefing | See where to look first today: what needs a decision now, what to watch this week, and what is clear. Managers can also have this week written up in words | People with a department |\n"
     "| Ask the radar | Ask a question in plain words. Every answer shows its steps. You can rate an answer and open your earlier conversations again | People with a department |\n"
     "| Delivery performance | See how often orders arrive on time and in full, who is worst, and what changed | Purchasing, Logistics |\n"
-    "| Purchasing desk | See overdue purchase orders, chase a vendor, read a vendor's scorecard and keep notes on a vendor | Purchasing |\n"
+    "| Purchasing desk | See overdue purchase orders, chase a vendor, check a vendor's order confirmation or new price list (PDF), read a vendor's scorecard, keep notes on a vendor, and get a brief for a meeting with it | Purchasing |\n"
     "| Planning desk | See which stocks will run low, who depends on a vendor, which customers to warn, and what a vendor's delay would do | Logistics |\n"
     "| Production desk | See which batches look bad and which production orders are short of material | Production |\n"
     "| Upload a file | Load a purchase-order file: the AI proposes which column is which, and you check it before anything is loaded | Purchasing |\n"
@@ -51,6 +53,19 @@ st.markdown(
     "The team only reads: it never sends or saves anything.\n"
     "- **While the assistant is working, the question box is locked.** It opens again when the answer is there.\n"
     "- **Rating an answer** changes nothing by itself. An admin reads the ratings and may write one short rule for the assistant."
+)
+
+st.subheader("When the AI reads a document or writes a text for you")
+st.markdown(
+    "- **A vendor's PDF** (an order confirmation or a price list): the AI reads the values. The system then checks that each value "
+    "really stands in the document and compares it with our own order. Anything it cannot read is shown as **check by hand**, never as fine. "
+    "For a price list, you pick the vendor; the document never decides it.\n"
+    "- **A brief, an explanation or a weekly summary**: the system collects the facts and the AI writes them in plain words. "
+    "**Every number is checked against the facts**; open *The facts it was written from* under the text to compare. "
+    "If the AI gets a number wrong twice, you see the facts instead.\n"
+    "- **E-mails to a vendor** about a document are written by the system, not the AI, and go to the address in our own data. "
+    "They wait for your approval like every other e-mail.\n"
+    "- Lines in a document that try to give the AI orders are removed before it reads, and are noted in the audit log."
 )
 
 st.subheader("Words used in the radar")
