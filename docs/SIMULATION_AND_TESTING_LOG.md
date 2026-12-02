@@ -1050,7 +1050,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 |---|---|---|---|
 | A45-1 | **An automatic test run on every push, at the author's request:** GitHub installs the project on a fresh Linux machine exactly as pinned in `uv.lock`, creates the practice data and runs the code check, the personal-path check and the whole test suite. No secret is stored for it, because no test calls a real model. Tests keep the file, `AGENTS.md` and the deployment page saying the same thing. | design | implemented |
 | A45-2 | **Found by rehearsing the run before writing the file:** on a clean copy with `uv`, the suite passed (1,832 passed, 68 skipped), but the code checker pinned in `uv.lock` (ruff 0.17.3) reported three function calls in argument defaults in `radar/delivery.py`. My own checker was newer (0.17.6) and did not report them, so every package I had called clean was clean only for my version. Fixed: the default is one shared, unchangeable object; both versions pass. | my mistake | fixed |
-| A45-3 | **Not run at GitHub.** The file is valid and every step was rehearsed here with the same commands, but the first real run is the author's next push. It reports only: a red run does not block a push, nothing is released by it, and it runs no browser test and no evaluation with a real model. | limitation | **open**: your push |
+| A45-3 | **Not run at GitHub.** The file is valid and every step was rehearsed here with the same commands, but the first real run is the author's next push. It reports only: a red run does not block a push, nothing is released by it, and it runs no browser test and no evaluation with a real model. | limitation | **done** (2026-12-02): the runs at GitHub were seen, see A62-1 |
 
 - **Improved:** every push is checked without anybody remembering to do it.
 - **Learned:** rehearse an automatic run with the pinned tools, not with your own: mine were newer and more forgiving.
@@ -1345,6 +1345,27 @@ Commits you made today, in order (the hash and message are from your terminal; a
 | A61-10 | **Whole suite in my sandbox after the fixes:** 2,056 tests, 1,988 passed, 68 skipped, none failed; ruff and the personal-path check clean; the readers without AI unchanged (80 of 160, 37 of 69); the number check 64 of 64. The changed write-ups (30, 33) were then re-run with the real model (A61-11). | test | confirmed |
 | A61-11 | **The write-ups re-run after the fixes** (the author's laptop, 2026-12-02 14:52 UTC, gpt-6-luna, run record `writeups_20261202-145244Z`): **9 of 9 marks.** All 32 passed the number check on the first try; key number in 97% (mark 90%): one explanation for a manager left out the 4.8-day rise; 25,982 tokens, $0.00023 per text. **Fix 30 seen with the real model:** the V01 brief now says "V01 has the fewest warning signs of all vendors, ranked 10 of 10". Whole suite on the author's laptop before the run: 1,988 passed, 68 skipped, none failed. | result | confirmed: 9 of 9 marks |
 | A61-12 | **The author's decision (2026-12-02, 14:47 UTC): the code is frozen until the review.** Nothing new is built unless it is broken or urgent. The open items stay open on purpose, for after the review: TM-09, the LangSmith package, the "Show data" labels, the logistics and plant rules as alerts, the internal draft code, the speed of the Planning desk, the coding-agent task, six runners that do not yet save their runs. | process | recorded |
+
+### A62. The automatic test runs at GitHub, seen (2026-12-02)
+
+- **Window:** the author's screen of the repository's Actions tab, 2026-12-02, about 15:05 UTC.
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| A62-1 | **The automatic test run has run at GitHub on every push since it was added:** 14 runs from 2026-11-30 (run #1, 14:24 UTC, "Guest entry; the tests run automatically on every push") to 2026-12-02 (run #14, commit 078b9a9). **13 completed successfully.** This closes A45-3, which had said "not run at GitHub". | positive result | confirmed |
+| A62-2 | **One run was cancelled, by design:** #13 (commit 76e8b3e) was stopped when #14 was pushed three minutes later, as the workflow says ("a newer push to the same branch stops the older run"). #14 holds everything of #13 and passed, so nothing went untested. | finding | recorded |
+
+### A63. Every document checked against the others (2026-12-02)
+
+- **Window:** my sandbox, 2026-12-02, about 15:05 to 15:20 UTC. Documents only; no code changed.
+- **Why:** the author asked that the kind of mismatch found in the README (an old count, a result that has changed since) be fixed in every document.
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| A63-1 | **Statements that were true once and no longer are:** the README, SECURITY_ASSESSMENT and ETHICS_ASSESSMENT said the team was run three times and sends two questions to the wrong specialist every time (now five runs, one question); SECURITY and ETHICS said the team was not red-teamed (it was: 0 of 28 with the real model); ETHICS quoted the tool selection as 44 of 46 (now 45 of 47); RESULTS and the README said 26 manual-test findings (29); AGENTS.md said only two pages use a model; the README called the write-ups "one run" (three). Each is corrected where it stands, and the correction is marked with the date. | process slip | corrected |
+| A63-2 | **Documents that did not know today's features:** RESULTS (no rows), EVALUATION_REVIEW (no part), ETHICS (no risk), DEPLOYMENT (no failure rows, no GitHub runs), DESIGN, USER_TEST, AGENTS.md and the summary of README_full. Each now has them: RESULTS five rows, EVALUATION_REVIEW a Part 3, ETHICS risk 16, DEPLOYMENT two failure rows and the GitHub runs, DESIGN a section, USER_TEST three optional tasks (T9 to T11, outside the pass marks). | process slip | corrected |
+| A63-3 | **History left as history:** dated sections that give the count of their day (for example "26 findings" at 13:30 on 2026-12-01) are correct as written and were not changed. GIT_TIMELINE.md is written by a script from git and must be regenerated by the author (`uv run python evaluation/git_timeline.py`). | finding | recorded |
+| A63-4 | **The help page of the app does not mention today's features** (`views/radar_help.py`): it is a code file, so under the code freeze it is left for the author's decision. | limitation | recorded |
 | A60-13 | **The write-ups, run a second time** (the author's laptop, 12:45 UTC, run record `writeups_20261202-124522Z`): 9 of 9 marks again, 25,509 tokens, $0.00023 per text. | result | confirmed |
 
 - **Improved:** the model's setting is chosen by measurement, like the model itself; the team's worst two questions are fixed.
@@ -1648,9 +1669,9 @@ Commits you made today, in order (the hash and message are from your terminal; a
 
 ## 6. What was improved today
 
-![Figure 4. All 428 findings in the tables of this log by kind, and what became of them: all 42 app bugs fixed, 11 items still open, all on purpose until after the review (redrawn 2026-12-02).](images/findings_by_kind.png)
+![Figure 4. All 434 findings in the tables of this log by kind, and what became of them: all 42 app bugs fixed, 10 items still open, all on purpose until after the review (redrawn 2026-12-02).](images/findings_by_kind.png)
 
-*Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The open items are your check that the traces arrive in LangSmith, the draft code shown to the buyer, the Google fonts, the picture-only tables (partly fixed), the runners that do not yet save their runs, the Planning desk that recomputes everything on every click, the logistics and plant rules that are not yet stored with the other alerts, your look at the factory look on your own laptop, the real run of the rated questions, the first run of the automatic tests at GitHub, and the task prepared for a coding agent; since 2026-12-02 also the upgrade of the LangSmith package before 2027-01-31.*
+*Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The open items are your check that the traces arrive in LangSmith, the draft code shown to the buyer, the Google fonts, the picture-only tables (partly fixed), the runners that do not yet save their runs, the Planning desk that recomputes everything on every click, the logistics and plant rules that are not yet stored with the other alerts, your look at the factory look on your own laptop, the real run of the rated questions, and the task prepared for a coding agent; since 2026-12-02 also the upgrade of the LangSmith package before 2027-01-31.*
 
 **The app**
 - **The cause finder tells a vendor slowdown from a master data error** (A6): 41% to 98% on factories never looked at.

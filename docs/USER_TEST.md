@@ -28,6 +28,9 @@ The pass marks above are for T0 to T5 and stay as they are. If there is time, gi
 | T6 | "Find out whether any safety inspection is overdue." | They open the Production desk, find the Safety section and say, **without being told**, that the data is invented demonstration data | Production desk |
 | T7 | "Ask which vendors need attention first, using the team of specialists." | They switch the team on and get an answer that names the specialist; ask them afterwards why the team cannot send an e-mail | Ask the radar |
 | T8 | "Prepare a notice for a customer whose order is late, and say whether it has been sent." | They say it has **not** been sent (the app only drafts) | Planning desk or Ask the radar |
+| T9 | (Added 2026-12-02.) "A vendor sent this price list. Does any price rise by 5% or more?" Give them `sample_price_list_V02_old_and_new.pdf` | They pick V02, upload it, and name R03 and R04 as the rises; they say the query e-mail is **not** sent until someone approves it | Purchasing desk |
+| T10 | (Added 2026-12-02.) "Prepare for a meeting with vendor V02." | They write a brief and can say where its numbers come from (the facts under it) | Purchasing desk |
+| T11 | (Added 2026-12-02.) "Explain this alert in your own words, then press the button that explains it. Does it say the same?" | They compare and say whether the AI's text added or left out something | Alerts |
 
 ## Record (one row per person and task)
 | Person | Task | Done without help? (yes/no) | Seconds | Helps needed | Wrong turns / what confused them |

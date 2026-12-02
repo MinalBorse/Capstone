@@ -25,6 +25,10 @@ The only things outside the computer are the model calls to OpenRouter and, **on
 
 **The same checks run automatically on every push.** GitHub starts a fresh Linux machine, installs the packages exactly as pinned in `uv.lock`, creates the practice data and runs the code check, the personal-path check and the whole test suite ([`.github/workflows/tests.yml`](../.github/workflows/tests.yml)). The result is shown next to each commit and under the repository's Actions tab. No secret is stored at GitHub for it, because no test calls a real model.
 
+**Seen working at GitHub:** 14 runs from 2026-11-30 to 2026-12-02, 13 green and one stopped on purpose because a newer push replaced it (the workflow's `cancel-in-progress`).
+
+**One package to upgrade later:** LangSmith warns that the installed LangSmith package calls an endpoint that stops working on 2027-01-31. Upgrading changes `uv.lock`, so it is left until after the review (`uv add langsmith@latest`, then the whole suite and a look at the traces).
+
 **What it does not do.** It does not release anything: it only reports. A red run does not stop a push to `main`, and starting the app is still done by hand. It does not run the browser tests, which need a browser, or any evaluation with a real model, which costs money.
 
 ## What happens when something fails
@@ -32,6 +36,8 @@ The only things outside the computer are the model calls to OpenRouter and, **on
 | What fails | What the app does |
 |---|---|
 | The model key is missing or the model cannot be reached | The sidebar says "AI service not set up". The Ask page answers "The AI service is not available" and does not crash; every page that needs no AI keeps working, which is nine of the eleven |
+| The model fails while reading a vendor's PDF (2026-12-02) | The check runs again with the simpler reader without AI and says so; a value it cannot read is shown as "check by hand", never as fine |
+| The model cannot write a brief, an explanation or a weekly summary, or writes a number that is not in the facts twice (2026-12-02) | The person sees the facts in the system's own words, with a note saying why |
 | The practice data is missing | The sidebar says "Factory data missing"; a page that needs it says so and does not crash |
 | The assistant goes round in circles | It is stopped after 12 steps, and a guard stops the same call being made a third time; the person is told |
 | An answer contains a number that is not in the data | The answer gets a visible warning naming the number, and the event is logged |

@@ -4,7 +4,7 @@ Instructions for an AI coding agent (and for a person) working on **AI ERP Manag
 
 ## What this project is
 
-A Streamlit app that watches made-up factory data, raises alerts, finds their likely cause and drafts the next step; a person approves every action. Detection and cause finding are **plain code**. Only the Ask page and the file upload use a language model.
+A Streamlit app that watches made-up factory data, raises alerts, finds their likely cause and drafts the next step; a person approves every action. Detection and cause finding are **plain code**. The Ask page and the file upload use a language model; since 2026-12-02 so do four buttons: reading a vendor's PDF (an order confirmation or a price list) on the Purchasing desk, a brief for a vendor meeting, an alert explained, and a weekly summary. In each, code checks what the model produced and a person decides.
 
 | Folder | What is in it |
 |---|---|

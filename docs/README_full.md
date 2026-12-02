@@ -17,6 +17,7 @@ cause; an AI agent explains it in words and shows the numbers; and a **person mu
 Each department only sees its own data, personal data is masked, and every claim is measured against an answer key of planted problems.
 A Purchasing user can also **drop in a purchase-order export (CSV) from an ERP**: an AI proposes which column is which, a person checks and
 approves it, and only then do the radar's purchase-order rules run on it (section 12b).
+Since 2026-12-02 a buyer can also **check a vendor's order confirmation or new price list (PDF)** against our own data, and three texts are written for a person (a brief for a vendor meeting, an alert explained for its reader, a weekly summary for a manager); in each the AI reads or writes, code checks every value, and a person decides (sections 12ar to 12au).
 
 ## 2. Situation, Complication, Resolution
 

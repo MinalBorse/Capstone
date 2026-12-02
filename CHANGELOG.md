@@ -12,6 +12,10 @@ Format: newest version first. Each version lists what was **added**,
 
 **Fixed (about 14:05 to 14:15 UTC), each with a test:** (30) the brief says what a ranking place means in words, worked out by code ("the fewest warning signs of all vendors"); (31) every model call of the new features is named and tagged in LangSmith like the assistant's ("AI ERP Manager: price list check", department and role, never the person), and evaluation runs carry the tag `evaluation`; (32) a removed hidden instruction gets its own audit line under "⚠ To check", and "1 instruction line" is singular; (33) once the cause finder has run for an alert, its result goes into the facts of the explanation. New: `trace_config` in `radar/context.py`; 8 tests. **Re-run of the write-ups after the fixes** (the author's laptop, 14:52 UTC): 9 of 9 marks again; the V01 brief now says "the fewest warning signs of all vendors". Whole suite on the author's laptop: 1,988 passed.
 
+**Every document checked against the others (15:05 to 15:20 UTC, documents only):** outdated statements corrected and marked with the date (the team's runs and red team, the tool-selection count, the manual-test count, which pages use a model); today's features added where they were missing (RESULTS, EVALUATION_REVIEW Part 3, ETHICS risk 16, DEPLOYMENT, DESIGN, USER_TEST T9 to T11, AGENTS.md, the summary of README_full). The help page of the app was left alone (a code file, under the freeze).
+
+**The automatic test runs at GitHub seen (15:05 UTC):** 14 runs since 2026-11-30, 13 green, 1 stopped on purpose by a newer push; the open item "not run at GitHub" is closed.
+
 **README brought up to date (15:05 UTC, documents only):** the models, tools and criteria name the new features; three evaluations added to the count; uploaded documents under the safeguards; the team's limitation now names the one question it misses (TM-09), not two; the manual-test row says 29 findings plus the 4 of the second test; two lessons added.
 
 **The author's decision (14:47 UTC): the code is frozen until the review.** Only what is broken or urgent will change; the open items wait, on purpose.

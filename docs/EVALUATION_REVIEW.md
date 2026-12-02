@@ -130,3 +130,24 @@ Still run only with stand-ins: the runner that asks again the questions people r
 ### Not done
 
 The model-settings experiment was run on 2026-12-01: four settings, three times each, and none met the rule written first, so the default stays. The model shortlist was run on 2026-11-30: two models, both good enough by the rule written first, and the app's own model the cheapest by far. The first browser-bot suite has been played by one model only. The 30 attacks were also aimed at the team. In the worst case (obedient stand-in models) nothing gets through the team that the single assistant stops, and five held-out attacks get through both. With the real model playing every role, 0 of 28 succeeded: it refused those five itself. RAGAs is not used, because the app's retrieval is a small keyword search. The five-person user test has not been held.
+
+## Part 3. The evaluations of 2 December 2026
+
+Three new features, each measured the same way: **pass marks written before any code**, a plain alternative to compare with, and the failed marks kept.
+
+| Evaluation | Result | What it found, including my own mistakes |
+|---|---|---|
+| **Order confirmations** (32 made-up PDFs, four layouts, planted differences, 4 attacks) | 10 of 10 marks, twice; 159 of 160 fields; the reader without AI 80 of 160 | The AI is worth its cost here (+49 points). The one miss was shown as "check by hand", the safe failure |
+| **Price lists** (32 made-up PDFs, one layout with an old and a new price) | **First run 7 of 10, failed**; after the fix 10 of 10, 69 of 69 prices | Before any run, the answer key showed that an old-price column could hide a rise; a rule in code stops it. The first real run then showed **my own document check accepted two readings of one number** ("18.950" as 18950): fixed in code, marks unchanged |
+| **Write-ups** (10 briefs, 12 explanations, 10 weekly summaries) | 9 of 9 marks, three times; 64 of 64 planted wrong numbers caught | Before any run: one alert per kind gave 26 cases, under the mark of 30; the cases were widened before any model ran, the mark kept. In the author's hand test, a brief said "10 of 10" for the best vendor: **a number check is not a meaning check**; code now writes the meaning into the facts |
+
+### What this adds up to
+
+- **The same rule held a third time: code where it must be right, AI where flexibility helps.** In all three, the AI reads or writes, and code checks every value against the document or the facts before a person sees it.
+- **A failed first run is the method working.** The price lists failed with the marks written first, the cause was traced to my code, and the same marks passed after the fix.
+- **The hand test found what the evaluations could not:** misleading meaning, unnamed traces, a missed "to check" label and an explanation that ignored a known cause. None was a wrong number.
+
+### A question a reviewer may ask: why did the price lists fail when the confirmations passed?
+
+Both used the same document check. The confirmations had one price per document and the AI read it right; the price lists had many prices with three decimals in English lists, and the AI read some the German way. The flaw was in my check, which accepted both readings, so it was there all along; the price lists were the first test that could show it. The stricter reading now applies to both, and both passed 10 of 10 after it.
+

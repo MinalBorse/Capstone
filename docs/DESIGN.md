@@ -71,6 +71,10 @@ The page `views/radar_delivery.py` (group **Performance**) is **not on the desig
 ## Added after the canvas: the desks, the briefing and the demonstration warnings
 The Production desk (`views/radar_production.py`), the Daily briefing (`views/radar_briefing.py`), the new sections of the Planning desk and the switch "Ask the team of specialists" on the Ask page are **not on the design canvas**. They follow the same rules. Anything built on invented demonstration data (machine downtime, safety) sits under a visible warning box that says "Demonstration data". The team switch sits above the chat box with a visible line under it (not only a hover help, which a bot, a touch screen or a screen reader may never see) that says the team can only read. The menu has **eleven pages** now.
 
+## Added on 2026-12-02: document checks and texts for a person
+
+No new page: three sections on the **Purchasing desk** ("Check a vendor's order confirmation", "Check a vendor's new price list", "Prepare for a meeting with this vendor"), a button inside the alert card on **Alerts** ("Explain what this means for a …") and a section at the bottom of the **Daily briefing** for managers ("This week, in words"). Each follows the same reading order: what the AI did (a caption above), the result in one sentence, a table, then the e-mail written by code with its own approval button. An AI text sits in a bordered box with one line under it saying who wrote it and what was checked, and the facts it came from in a closed expander.
+
 ## What is NOT applied yet
 - **The design's right-hand panels** (the alert detail beside the table, the scenario list beside the what-if). Streamlit shows them below, in the page flow.
 - **A global approvals queue.** A pending approval still lives inside the chat that raised it. The design's "Waiting for you" list needs a small backend change.
