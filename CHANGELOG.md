@@ -12,6 +12,8 @@ Format: newest version first. Each version lists what was **added**,
 
 **Fixed (about 14:05 to 14:15 UTC), each with a test:** (30) the brief says what a ranking place means in words, worked out by code ("the fewest warning signs of all vendors"); (31) every model call of the new features is named and tagged in LangSmith like the assistant's ("AI ERP Manager: price list check", department and role, never the person), and evaluation runs carry the tag `evaluation`; (32) a removed hidden instruction gets its own audit line under "⚠ To check", and "1 instruction line" is singular; (33) once the cause finder has run for an alert, its result goes into the facts of the explanation. New: `trace_config` in `radar/context.py`; 8 tests. **Re-run of the write-ups after the fixes** (the author's laptop, 14:52 UTC): 9 of 9 marks again; the V01 brief now says "the fewest warning signs of all vendors". Whole suite on the author's laptop: 1,988 passed.
 
+**README brought up to date (15:05 UTC, documents only):** the models, tools and criteria name the new features; three evaluations added to the count; uploaded documents under the safeguards; the team's limitation now names the one question it misses (TM-09), not two; the manual-test row says 29 findings plus the 4 of the second test; two lessons added.
+
 **The author's decision (14:47 UTC): the code is frozen until the review.** Only what is broken or urgent will change; the open items wait, on purpose.
 
 ## A vendor's new price list, checked against what we pay now (2026-12-02)
