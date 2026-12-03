@@ -61,7 +61,7 @@ Evaluating or ranking individual people. Sending e-mails without a person readin
 **Honesty about limits** (failed held-out attacks, a failed accuracy target on held-out data, features that have not run with a real model are listed as such).
 
 ## 7. Open items
-- No user test has been done yet (`docs/USER_TEST.md` is the plan).
+- Two real users have tried the app (a supply chain manager and a planner, reported 2026-12-03); three more are still to come, and their tasks, times and ratings were not recorded (`docs/USER_TEST.md`). *(Corrected 2026-12-03: this line had said "No user test has been done yet".)*
 - The team was run five times with a real model (marks 3, 3, 4, 4 and 4 of 4; after a fix of the descriptions on 2026-12-01, 22 and 23 of 24). One question ("What does OTIF mean?") still goes to a wrong specialist, left for after the review. The 30 attacks have been run against the team too: with the real model 0 of 28 succeeded. *(Corrected 2026-12-02: this line had said "three times" and "the red team has not been run against the team".)*
 - The real-model red team ran once, with one model at temperature 0 and attacks I wrote myself. Other models and fresh attacks would add confidence. The tool-calling evaluation (45 of 47 in the latest run, 44 of 46 before, 27 of 27 in the first) and the prompt comparison used easy cases and one model, so they probably hit a ceiling and need harder cases.
 - No analysis of whether vendor groups are treated differently.

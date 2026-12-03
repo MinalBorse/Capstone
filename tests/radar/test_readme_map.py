@@ -256,7 +256,8 @@ def test_the_readme_has_its_lessons_its_limits_and_the_models_it_uses():
     assert (
         "Made-up data only" in limits
         and "Not deployed" in limits
-        and "No real user has tested it" in limits
+        # until 2026-12-03: "No real user has tested it"; then two real users tried the app
+        and "Only two real users have tried it" in limits
     )
     data = README.split("## 3. The data", 1)[1].split("\n## ", 1)[0]
     assert "planted on purpose" in data and "judged once" in data and "read-only" in data
