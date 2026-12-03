@@ -6,6 +6,14 @@ working MVP and was extended one step at a time.
 Format: newest version first. Each version lists what was **added**,
 **changed** or **fixed**, and why.
 
+## The coding-agent task page removed (2026-12-03)
+
+**Removed (about 14:45 UTC, at the author's request; documents and one test file only).** `docs/AGENT_TASK.md`, a task for a coding agent that was never run, with eleven empty answers. Review topic 6 is covered by AGENTS.md and the three skills. The README no longer points to it; the full README and the testing log (A46-4, A65) say when and why; the two tests of the page are replaced by one that checks it stays removed.
+
+## The first real users (2026-12-03)
+
+**Recorded (about 14:40 UTC, documents only; the code stays frozen).** The author tested the app with two people from supply chain, a supply chain manager and a planner (reported 14:28 UTC). Both liked the app and how it is used, and named the document check, the table mapping of the file upload, asking questions, and vendor e-mails ready to send. They said made-up data made it hard to judge the app on real work, that every company has its own KPIs to customise, and that a direct ERP connection would make it far easier. Recorded in docs/USER_TEST.md and as A64 in the testing log; the README's limitations and "What is next", the ethics assessment and the full README were brought up to date, and the two tests that check the README's wording now look for the new sentence. The tasks, times and ratings were not recorded, and this is 2 of the 5 people planned. **Added at about 14:50 UTC:** the sessions were on 2026-12-02 (overall 3.5 of 5) and 2026-12-03 (4 of 5, with a wish for an automatic ERP connection); one overall rating each, not the plan's six.
+
 ## The hand test of the new features, and four fixes (2026-12-02)
 
 **Tested by the author by hand** (about 13:50 to 14:05 UTC, the real model, LangSmith on): both confirmations, both price lists, the brief, an alert explained, the weekly summary, the approvals page, the audit log and the traces. Every number matched its facts; every e-mail was a dry run, approved once, to an address from our own data. Recorded in docs/MANUAL_TEST.md, findings 30 to 33.

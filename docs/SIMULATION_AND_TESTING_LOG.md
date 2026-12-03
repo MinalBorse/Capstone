@@ -1066,7 +1066,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 | A46-1 | **Three reusable skills for a coding agent**, in the open Agent Skills format: `check-change`, `new-evaluation` and `record-finding`, with `CLAUDE.md` as a pointer to `AGENTS.md`. Tests check that an agent can load them (a header on the first line, only standard fields, a description that says when to use the skill) and that they name only real files and the same commands as the automatic run. | design | implemented |
 | A46-2 | **A choice made after reading the agent's documentation:** the check skill is named `check-change`, not `verify`. A project skill named `verify` would replace the agent's own built-in skill of that name, which builds and runs the app and does not fall back to tests. | design | implemented |
 | A46-3 | **One task prepared for a coding agent** (`docs/AGENT_TASK.md`): a section on the Admin page that shows the guest places in use; how to run it on a branch; what a good run looks like; a record with eleven questions. A test keeps the page from claiming a run while any answer is open. | design | implemented |
-| A46-4 | **No coding agent has done the task.** The skills have been read by no agent yet: until the author runs the task, they are instructions that nobody has followed. The project itself was built with an AI assistant in a chat; there is no automated code review. | limitation | **open**: your run |
+| A46-4 | **No coding agent has done the task.** The skills have been read by no agent yet: until the author runs the task, they are instructions that nobody has followed. The project itself was built with an AI assistant in a chat; there is no automated code review. | limitation | closed 2026-12-03: the task page was removed at the author's request (A65) |
 
 - **Improved:** a coding agent that opens this repository finds its rules, its procedures and a task of the right size.
 - **Learned:** instructions are evidence only after somebody has followed them.
@@ -1372,6 +1372,31 @@ Commits you made today, in order (the hash and message are from your terminal; a
 - **Learned:** routing on short descriptions is fragile: words that help one question pull another.
 - **Limits:** two runs of the team after the fix; one run of each setting group's three.
 
+### A64. The first real users: a supply chain manager and a planner (2026-12-03)
+
+- **Window:** held by the author with two people and the made-up factory, one on **2026-12-02** and one on **2026-12-03**; reported on 2026-12-03 at 14:28 UTC (the dates and ratings at 14:44 UTC) and recorded here at about 14:40 and 14:50 UTC. The time of day of each session was not recorded. Documents only; no code changed (the code is frozen until the review).
+- **What:** the first test with people who did not build the app, from `docs/USER_TEST.md`. Full account there.
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| A64-1 | **Two people from supply chain tried the app:** a supply chain manager and a planner. Both liked the app and how it is used. **Overall ratings: 3.5 of 5 (2026-12-02) and 4 of 5 (2026-12-03), average 3.75.** | result | recorded |
+| A64-2 | **What they named as useful:** reading vendor documents (the order confirmation and price list check), mapping an uploaded table to the app's fields, asking questions in plain words, and e-mails to vendors ready to send after approval. | positive | recorded |
+| A64-3 | **Made-up data made it hard for them to judge the functions on practical, real data.** | limitation | recorded |
+| A64-4 | **Every company has its own KPIs;** the app's measures would need to be customised to each company. | limitation | recorded: a next step in the README |
+| A64-5 | **A direct connection to the ERP system** would make it far easier than uploading files; the person of 2026-12-03 asked for an automatic connection. | limitation | recorded: a next step in the README |
+| A64-6 | **Not measured:** 2 of the 5 people planned; one overall rating each instead of the plan's six; the tasks and times were not recorded, so the plan's pass marks are not judged. | limitation | recorded |
+
+- **Learned:** the people who would use it valued the parts that save typing and reading (documents, mapping, e-mail drafts) more than any single number; and the first thing they asked for is what no simulation can give: their own data, their own KPIs, their own system.
+- **Limits:** two people, reported in words and one overall rating each; no task times; made-up data.
+
+### A65. The coding-agent task page removed (2026-12-03)
+
+- **Window:** my sandbox, 2026-12-03, about 14:45 UTC, at the author's request. Documents and one test file only; no app code changed.
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| A65-1 | **`docs/AGENT_TASK.md` removed.** It held a task for a coding agent that was never run and a record of eleven empty answers. Review topic 6 is covered by AGENTS.md and the three skills; the empty record only looked unfinished. The README, the full README and A46-4 say so; the two tests of the page are replaced by one that checks it stays removed and that nothing links to it. | other | done |
+
 ---
 
 ## 4. Part B: the front-end simulation
@@ -1669,9 +1694,9 @@ Commits you made today, in order (the hash and message are from your terminal; a
 
 ## 6. What was improved today
 
-![Figure 4. All 434 findings in the tables of this log by kind, and what became of them: all 42 app bugs fixed, 10 items still open, all on purpose until after the review (redrawn 2026-12-02).](images/findings_by_kind.png)
+![Figure 4. All 441 findings in the tables of this log by kind, and what became of them: all 42 app bugs fixed, 9 items still open, all on purpose until after the review (redrawn 2026-12-03).](images/findings_by_kind.png)
 
-*Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The open items are your check that the traces arrive in LangSmith, the draft code shown to the buyer, the Google fonts, the picture-only tables (partly fixed), the runners that do not yet save their runs, the Planning desk that recomputes everything on every click, the logistics and plant rules that are not yet stored with the other alerts, your look at the factory look on your own laptop, the real run of the rated questions, and the task prepared for a coding agent; since 2026-12-02 also the upgrade of the LangSmith package before 2027-01-31.*
+*Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The open items are your check that the traces arrive in LangSmith, the draft code shown to the buyer, the Google fonts, the picture-only tables (partly fixed), the runners that do not yet save their runs, the Planning desk that recomputes everything on every click, the logistics and plant rules that are not yet stored with the other alerts, your look at the factory look on your own laptop, the real run of the rated questions; since 2026-12-02 also the upgrade of the LangSmith package before 2027-01-31.*
 
 **The app**
 - **The cause finder tells a vendor slowdown from a master data error** (A6): 41% to 98% on factories never looked at.

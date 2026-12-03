@@ -43,4 +43,33 @@ Then ask: **What was confusing? What would you change first? Was there a moment 
 
 ## How to report
 Task success as a number out of 30 (5 people x 6 tasks), the median time, the average of each rating, the three most common problems, and what you changed because of them. Report failures plainly: that is the point of the test.
-Add the results to the README under "User test". **Nothing here has been run yet.**
+Add the results to the README under "User test". **The first two sessions are recorded below (2026-12-03); the plan is not finished.**
+
+## Results so far: the first two people (2026-12-02 and 2026-12-03)
+
+**Who.** Two people who work in supply chain: a **supply chain manager (P1)** and a **planner (P2)**. Neither built the app. Practice data only, as planned. Names are not recorded.
+
+**How it was held.** By the author, with the made-up factory, one person per session:
+
+| Session | Date | Overall rating | Comment |
+|---|---|---|---|
+| 1 | 2026-12-02 | **3.5 of 5** | (the feedback below) |
+| 2 | 2026-12-03 | **4 of 5** | asked for an **automatic connection to the ERP** |
+
+Average **3.75 of 5**. The author gave the dates and ratings on 2026-12-03 at 14:44 UTC; the time of day of each session and which of the two roles came on which day were not recorded. Each person gave **one overall rating**, not the six ratings of the plan, and **the task table and the times were not recorded**. This is **2 of the 5 people** planned, so the pass marks of this plan are **not judged yet**.
+
+**What they liked.** Both liked the app and how it is used, and named four things:
+- **reading documents**: the check of a vendor's order confirmation and price list (PDF)
+- **mapping an uploaded table** to the app's own fields (the file upload)
+- **asking questions** in plain words
+- **e-mails to vendors that are ready to send** once a person approves them
+
+**What they said limits it.**
+1. **Made-up data.** With a practice factory they found it hard to judge whether the functions would hold on a practical, real data set.
+2. **Every company has its own KPIs.** The app's measures would need to be customised to each company.
+3. **A direct connection to the ERP system** would make it far easier than uploading files.
+
+**What changed because of it.** No code (it is frozen until the review). The three points are recorded as next steps in the README ("What is next") and as finding A64 in `docs/SIMULATION_AND_TESTING_LOG.md`.
+
+**Still to do.** Three more people, with every task, time and rating written in the tables above, and the pass marks judged.
+

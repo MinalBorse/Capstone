@@ -301,7 +301,7 @@ The full account is in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). **Where it runs
 
 ### 6. Agentic coding techniques · written up in AGENTS.md
 
-This project was built with an AI coding assistant in a chat, not by an agent with access to the repository. The rules that guided it are the ones a reviewer can check in the history: **plan first** (pass marks before code); **explore before changing** (read the file, never trust memory); **changes applied all or nothing**, with every anchor checked; **verify generated code** (lint, the whole test suite, and a look at the real page in a browser before delivery); **review** (the author applied every package, ran the tests on her own machine and looked at the app before committing). These rules are written down for a coding agent, with the commands and the tests that enforce them, in [AGENTS.md](AGENTS.md). **Three reusable skills** hold the procedures used again and again ([`.claude/skills/`](.claude/skills)): checking a change, adding an evaluation with its pass marks first, and recording a finding. **Not done:** the project was built with an AI assistant in a chat, not by a coding agent inside the repository. One small task is prepared for a coding agent and not run yet ([docs/AGENT_TASK.md](docs/AGENT_TASK.md)); there is no automated code review.
+This project was built with an AI coding assistant in a chat, not by an agent with access to the repository. The rules that guided it are the ones a reviewer can check in the history: **plan first** (pass marks before code); **explore before changing** (read the file, never trust memory); **changes applied all or nothing**, with every anchor checked; **verify generated code** (lint, the whole test suite, and a look at the real page in a browser before delivery); **review** (the author applied every package, ran the tests on her own machine and looked at the app before committing). These rules are written down for a coding agent, with the commands and the tests that enforce them, in [AGENTS.md](AGENTS.md). **Three reusable skills** hold the procedures used again and again ([`.claude/skills/`](.claude/skills)): checking a change, adding an evaluation with its pass marks first, and recording a finding. **Not done:** the project was built with an AI assistant in a chat, not by a coding agent inside the repository. There is no automated code review.
 
 ## Skills from the course, sprint by sprint
 
@@ -361,7 +361,7 @@ The full list of commands (the backtest and every evaluation) is in [docs/README
 
 - **Made-up data only.** The app has never been connected to a real company's systems.
 - **Not deployed.** It runs on one computer, and a browser refresh signs a person out.
-- **No real user has tested it.** The five-person test is planned and not held.
+- **Only two real users have tried it** (a supply chain manager and a planner, on 2026-12-02 and 2026-12-03, rated 3.5 and 4 of 5). They liked it, but on made-up data they could not judge it on real work, and the tasks, times and ratings of the five-person plan were not recorded ([docs/USER_TEST.md](docs/USER_TEST.md)).
 - **Pattern guards do not generalise.** Five attacks in unfamiliar forms pass them; the real model refused all five, but that is the model's doing, not the code's.
 - **No trustworthy faithfulness number.** The AI judge erred in both directions, so I report its runs and claim no single figure.
 - **Search by meaning did not beat keyword search** on this small set of alerts.
@@ -406,8 +406,9 @@ The full list of commands (the backtest and every evaluation) is in [docs/README
 
 **The code is frozen until the review** (the author's decision, 2026-12-02): nothing new is built unless it is broken or urgent. The items below wait for after the review, on purpose; the open findings are listed in [docs/SIMULATION_AND_TESTING_LOG.md](docs/SIMULATION_AND_TESTING_LOG.md).
 
-1. **A test with real users.** Five people, with tasks and pass marks already written ([docs/USER_TEST.md](docs/USER_TEST.md)).
+1. **Finish the test with real users.** Two people have tried it (2026-12-02 and 2026-12-03, rated 3.5 and 4 of 5); three more, with the tasks, times and ratings recorded against the pass marks already written ([docs/USER_TEST.md](docs/USER_TEST.md)).
 2. **A hosted version**, with proper sign-in, a database server and a rule that a red test run blocks a release ([docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)).
-3. **Real data**, with a company's permission. Everything here shows the method works on data I made, not on a real factory.
-4. **Guards that do not rely on patterns.** Five attacks in unfamiliar forms pass my pattern guards; only the model's own refusal stops them today.
-5. **A fair second attempt at search by meaning**, with new questions written first and keyword and meaning scores combined.
+3. **Real data**, with a company's permission. Everything here shows the method works on data I made, not on a real factory. Both real users said this first (2026-12-03).
+4. **A company's own KPIs and a direct ERP connection.** The two users asked for measures that each company can set for itself, and for a read-only connection to the ERP instead of uploading files (2026-12-03).
+5. **Guards that do not rely on patterns.** Five attacks in unfamiliar forms pass my pattern guards; only the model's own refusal stops them today.
+6. **A fair second attempt at search by meaning**, with new questions written first and keyword and meaning scores combined.

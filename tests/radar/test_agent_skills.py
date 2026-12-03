@@ -1,7 +1,8 @@
 # ruff: noqa: E501  (long lines are kept on purpose: every line is explained in plain words)
 """
-Reusable skills for a coding agent, and one prepared task (2026-11-30). The files are instructions, so the tests check two things:
-that an agent can load them (the format of the standard), and that the documents never claim more than happened.
+Reusable skills for a coding agent (2026-11-30). The files are instructions, so the tests check that an agent can load them (the format
+of the standard) and that they name only real files. The prepared task page (docs/AGENT_TASK.md) was removed at the author's request on
+2026-12-03: it had never been run, and the review topic is covered by AGENTS.md and the skills.
 """
 
 import re
@@ -19,7 +20,6 @@ STANDARD_FIELDS = {
     "metadata",
     "allowed-tools",
 }  # the fields of the open Agent Skills standard
-TASK = (ROOT / "docs" / "AGENT_TASK.md").read_text(encoding="utf-8")
 README = (ROOT / "README.md").read_text(encoding="utf-8")
 
 
@@ -101,37 +101,8 @@ def test_a_coding_agent_is_pointed_to_the_rules_and_the_skills():
     assert ".claude/skills" in (ROOT / "AGENTS.md").read_text(encoding="utf-8")
 
 
-def test_the_task_page_never_claims_a_run_that_did_not_happen():
-    """The page starts as NOT RUN YET with an empty record. It may say it was run only when no answer is left empty."""
-    empty = TASK.count("(to fill in)")
-    if "**Status: NOT RUN YET.**" in TASK:
-        assert empty == 11  # every answer of the record is still open
-        assert (
-            "prepared for a coding agent and not run yet" in README
-        )  # and the README says the same
-    else:
-        assert re.search(r"\*\*Status: RUN ON \d{4}-\d{2}-\d{2}", TASK), (
-            "the status line must say NOT RUN YET or RUN ON a date"
-        )
-        assert empty == 0, "the page says the task was run, but part of the record is still empty"
-        assert (
-            "not run yet"
-            not in README.split("### 6. Agentic coding techniques", 1)[1].split("\n## ", 1)[0]
-        )
-
-
-def test_the_task_is_small_names_real_files_and_asks_for_the_rules_to_be_followed():
-    task = TASK.split("## The task", 1)[1].split("## How to run it", 1)[0]
-    for needed in (
-        "Follow AGENTS.md",
-        "tell me your plan",
-        "`check-change`",
-        "`record-finding`",
-        "Do not change a pass mark",
-        "A guest must still not be able to open the Admin page",
-    ):
-        assert needed in task, needed
-    for named in re.findall(r"`((?:radar|views|tests)/[A-Za-z0-9_/.]+\.py)`", task):
-        assert (ROOT / named).exists(), named
-    for target in re.findall(r"\]\((\.\./[^)#]+)\)", TASK):
-        assert (ROOT / "docs" / target).resolve().exists(), target
+def test_the_task_page_is_removed_and_nothing_points_to_it():
+    """Removed 2026-12-03 at the author's request (it was never run). The README must not link to it or say a task is waiting."""
+    assert not (ROOT / "docs" / "AGENT_TASK.md").exists()
+    for doc in (README, (ROOT / "AGENTS.md").read_text(encoding="utf-8")):
+        assert "AGENT_TASK.md" not in doc and "not run yet" not in doc.split("### 6. Agentic coding techniques", 1)[-1].split("\n## ", 1)[0]

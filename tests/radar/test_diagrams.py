@@ -85,9 +85,10 @@ def test_in_the_real_log_every_app_bug_is_fixed_and_exactly_the_known_items_are_
         and counts["App bug"]["open"] == 0
         and counts["App bug"]["recorded"] == 0
     )
+    # 9 since 2026-12-03 14:45 UTC: the coding-agent task page was removed at the author's request, which closes A46-4 (A65-1).
     assert (
-        sum(v["open"] for v in counts.values()) == 10
-    )  # 10 since 2026-12-02 15:05 UTC: the runs at GitHub were seen (A45-3 closed by A62-1); the LangSmith upgrade (A61-7) stays open. The cost display, the draft code, the Google fonts, the picture-only tables: if this changes, the Figure 4 caption must change too
+        sum(v["open"] for v in counts.values()) == 9
+    )  # 10 from 2026-12-02 15:05 UTC: the runs at GitHub were seen (A45-3 closed by A62-1); the LangSmith upgrade (A61-7) stays open. The cost display, the draft code, the Google fonts, the picture-only tables: if this changes, the Figure 4 caption must change too
 
 
 def test_the_figures_can_be_redrawn(tmp_path):

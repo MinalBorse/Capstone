@@ -1567,9 +1567,9 @@ Every alert becomes a short text (the kind in plain words, the message, the subj
 
 **A choice in the names.** The check skill is called `check-change`, not `verify`: a project skill named `verify` would replace the coding agent's own built-in skill of that name, which does something different.
 
-**The prepared task.** `docs/AGENT_TASK.md` holds one small, real task for a coding agent (a section on the Admin page that shows the guest places in use), how to run it on a branch, what a good run looks like, and a record with eleven questions.
+**The prepared task (removed 2026-12-03).** A page `docs/AGENT_TASK.md` held one small task for a coding agent (a section on the Admin page that shows the guest places in use) and an empty record of eleven questions. It was never run, and the author removed it on 2026-12-03: the review topic is covered by AGENTS.md and the three skills, and an empty record only looked unfinished.
 
-**The honest status.** The project was built with an AI assistant in a chat, not by a coding agent inside the repository. **No coding agent has done the task yet**, and the record is empty. A test keeps the page from claiming a run while any answer of the record is open. There is no automated code review.
+**The honest status.** The project was built with an AI assistant in a chat, not by a coding agent inside the repository. No coding agent has worked inside the repository. There is no automated code review.
 
 ## 12am. Two runs with the real model on 2026-11-30
 
@@ -1994,7 +1994,7 @@ and, where it matters, the same SQLite saver the app uses, so they are free and 
 | `test_redteam_team.py` | 17 | the attacks aimed at the team in the worst case: no alert, e-mail, note or query gets out through a specialist, a held-out attack gets through the team exactly as through the single assistant, the marks and the report; and what a trace carries; see 12aj |
 | `test_guests.py` | 15 | the guest entry: off unless switched on, three profiles with the lowest role, at most three at a time, no sending or saving, no way in with a password, no conversation kept; see 12ak |
 | `test_ci.py` | 5 | the automatic test run at GitHub: it starts on every push, runs the same checks in the same order as a person does by hand, needs no secret, and the documents say what it does and does not do |
-| `test_agent_skills.py` | 10 | the three skills for a coding agent can be loaded (header, standard fields, a description that says when), name only real files and the commands of the automatic run; the task page never claims a run that did not happen; see 12al |
+| `test_agent_skills.py` | 9 | the three skills for a coding agent can be loaded (header, standard fields, a description that says when), name only real files and the commands of the automatic run; the removed task page stays removed and nothing links to it; see 12al |
 | `test_upload_removal.py` | 5 | the alerts of a loaded file can be removed again: only that file's, only by a steward or an admin, only after ticking a box, and it is logged; the factory's own alerts cannot be removed this way |
 | `test_manual_test_fixes.py` | 13 | what the author's manual test led to: no cause for an alert from a loaded file, every name in the delivery chart, the Alerts page explains its day, and evaluations on throwaway records |
 | `test_manual_test_round2.py` | 16 | the fixes after the manual test: a dry run is not called sent, the assistant is told not to write an e-mail itself and the case reads the answer, a team answer counts its specialists, plain words on the pages, the help page lists every page; see 12ao |
@@ -2036,7 +2036,7 @@ Course items that only the sales assistant demonstrated (the AI judge, streaming
 Done since this list was first written: the two held-out weaknesses were fixed and the result checked on a third dataset and on many random factories (12m, 12i), and the file-intake, delivery and desk ideas were built.
 
 1. **Finish the real-model checks:** the model shortlist and the settings experiment (the marks are registered; no result yet). The team test (three runs) and the 46 tool-selection cases (44 of 46) have results; improving the two team questions that go wrong every time needs new questions to check any change.
-2. **Run the user test** ([USER_TEST.md](USER_TEST.md)), including its optional tasks for the newer features, and report failures plainly.
+2. **Finish the user test** ([USER_TEST.md](USER_TEST.md)), including its optional tasks for the newer features, and report failures plainly. *(2026-12-03: two people, a supply chain manager and a planner, have tried it; they asked for real data, company-specific KPIs and a direct ERP connection.)*
 3. **Store the logistics and plant rules with the other alerts** and let the cause finder explain them; cache the Planning desk (it recomputes everything on every click, about 2 seconds).
 4. **Re-run the real-model red team** with the team included and with fresh attacks.
 5. Add embeddings (ChromaDB) next to BM25 so glossary search finds meaning, not only words, and build the 8D quality assistant that this needs.
