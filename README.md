@@ -44,6 +44,10 @@ flowchart LR
     H -->|reject| N["Nothing is sent, logged"]
 ```
 
+
+https://github.com/user-attachments/assets/8234be15-8067-4f5a-aaac-fdf4378a1233
+
+
 - **Plain code finds the problems.** Five daily rules (late deliveries, price jumps, scrap spikes, stock below the safe level, missing lead times), plus rules for carriers and customers and, on invented demonstration data, for machines and safety: [`radar/detectors.py`](radar/detectors.py).
 - **A fixed pipeline finds the likely cause** of an alert with no AI cost: [`radar/investigation_graph.py`](radar/investigation_graph.py).
 - **An AI assistant answers questions** and shows its steps: [`radar/agent.py`](radar/agent.py), [`radar/tools.py`](radar/tools.py). An optional **team** (a supervisor and five read-only specialists) can answer the same questions: [`radar/team.py`](radar/team.py).
