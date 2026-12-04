@@ -33,6 +33,15 @@ flowchart LR
 
 <img width="1600" height="1200" alt="ai_erp_manager_workflow_concepts" src="https://github.com/user-attachments/assets/3a3b6e74-0521-4c2e-b99f-4d83899d2c89" />
 
+
+- **Plain code finds the problems.** Five daily rules (late deliveries, price jumps, scrap spikes, stock below the safe level, missing lead times), plus rules for carriers and customers and, on invented demonstration data, for machines and safety: [`radar/detectors.py`](radar/detectors.py).
+- **A fixed pipeline finds the likely cause** of an alert with no AI cost: [`radar/investigation_graph.py`](radar/investigation_graph.py).
+- **An AI assistant answers questions** and shows its steps: [`radar/agent.py`](radar/agent.py), [`radar/tools.py`](radar/tools.py). An optional **team** (a supervisor and five read-only specialists) can answer the same questions: [`radar/team.py`](radar/team.py).
+- **Three texts for a person, on one pattern** (a brief for a vendor meeting, an alert explained for your role, a weekly summary for a manager): code collects the facts, the AI writes, code checks every number and id against the facts. A text that fails is sent back once; if it fails again, the person sees the facts in the system's own words: [`radar/writeups.py`](radar/writeups.py).
+- **A vendor's new price list (PDF) is checked against what we pay now:** the person picks the vendor, the AI reads which material costs what, code checks each price stands in the document and compares it with our last order (a rise of 5% or more, a smaller change, the same, lower, not ours), and the query e-mail about the rises is written by code and approved by a person. A rise in the document is never shown as fine: [`radar/price_list.py`](radar/price_list.py).
+- **A vendor's order confirmation (PDF) is checked against our purchase order:** the AI reads the fields, code checks that each value stands in the document and compares it with our order, and the query e-mail is written by code and approved by a person: [`radar/confirmation.py`](radar/confirmation.py).
+- **Every e-mail, vendor note and file upload waits for a person**, and everything is written to an audit log: [`radar/middleware.py`](radar/middleware.py), [`radar/store.py`](radar/store.py).
+
 ```mermaid
 flowchart LR
     D[("Factory data<br/>made up, DuckDB")] --> R["Daily rules<br/>plain code"]
@@ -46,14 +55,6 @@ flowchart LR
     H -->|approve| S["E-mail or note, logged"]
     H -->|reject| N["Nothing is sent, logged"]
 ```
-
-- **Plain code finds the problems.** Five daily rules (late deliveries, price jumps, scrap spikes, stock below the safe level, missing lead times), plus rules for carriers and customers and, on invented demonstration data, for machines and safety: [`radar/detectors.py`](radar/detectors.py).
-- **A fixed pipeline finds the likely cause** of an alert with no AI cost: [`radar/investigation_graph.py`](radar/investigation_graph.py).
-- **An AI assistant answers questions** and shows its steps: [`radar/agent.py`](radar/agent.py), [`radar/tools.py`](radar/tools.py). An optional **team** (a supervisor and five read-only specialists) can answer the same questions: [`radar/team.py`](radar/team.py).
-- **Three texts for a person, on one pattern** (a brief for a vendor meeting, an alert explained for your role, a weekly summary for a manager): code collects the facts, the AI writes, code checks every number and id against the facts. A text that fails is sent back once; if it fails again, the person sees the facts in the system's own words: [`radar/writeups.py`](radar/writeups.py).
-- **A vendor's new price list (PDF) is checked against what we pay now:** the person picks the vendor, the AI reads which material costs what, code checks each price stands in the document and compares it with our last order (a rise of 5% or more, a smaller change, the same, lower, not ours), and the query e-mail about the rises is written by code and approved by a person. A rise in the document is never shown as fine: [`radar/price_list.py`](radar/price_list.py).
-- **A vendor's order confirmation (PDF) is checked against our purchase order:** the AI reads the fields, code checks that each value stands in the document and compares it with our order, and the query e-mail is written by code and approved by a person: [`radar/confirmation.py`](radar/confirmation.py).
-- **Every e-mail, vendor note and file upload waits for a person**, and everything is written to an audit log: [`radar/middleware.py`](radar/middleware.py), [`radar/store.py`](radar/store.py).
 
 ### What you can do
 
