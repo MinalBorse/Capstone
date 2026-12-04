@@ -14,6 +14,10 @@ In a factory, supply problems are usually noticed too late: a vendor slows down 
 
 **What:** in a factory, supply problems are noticed too late. **Who it is for:** buyers, planners, production managers and the managers above them. **Why it matters:** a late part stops a line, and a stopped line misses customer orders.
 
+
+The warning signs are in the data for weeks: a vendor delivers a little later each month, a price creeps up, a stock level was set too low. Three things keep people from seeing them. The data is split across three departments. Nobody has time to check every vendor, material and order by hand every day. And when stock does run low, finding out why takes hours.
+
+
 ```mermaid
 flowchart LR
     P["Purchasing sees<br/>orders and prices"] --> G{{"Nobody sees<br/>the whole chain"}}
@@ -21,10 +25,6 @@ flowchart LR
     M["Production sees<br/>scrap and orders"] --> G
     G --> X["A line stops.<br/>The cause is found afterwards"]
 ```
-
-
-
-The warning signs are in the data for weeks: a vendor delivers a little later each month, a price creeps up, a stock level was set too low. Three things keep people from seeing them. The data is split across three departments. Nobody has time to check every vendor, material and order by hand every day. And when stock does run low, finding out why takes hours.
 
 ## 2. The solution
 
