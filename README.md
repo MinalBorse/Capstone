@@ -21,6 +21,8 @@ flowchart LR
     M["Production sees<br/>scrap and orders"] --> G
     G --> X["A line stops.<br/>The cause is found afterwards"]
 ```
+<img width="1600" height="1200" alt="ai_erp_manager_workflow_concepts" src="https://github.com/user-attachments/assets/3a3b6e74-0521-4c2e-b99f-4d83899d2c89" />
+
 
 The warning signs are in the data for weeks: a vendor delivers a little later each month, a price creeps up, a stock level was set too low. Three things keep people from seeing them. The data is split across three departments. Nobody has time to check every vendor, material and order by hand every day. And when stock does run low, finding out why takes hours.
 
