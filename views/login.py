@@ -11,6 +11,10 @@ SECURITY
     - The same message for a wrong name AND a wrong password, so nobody can
       find out which usernames exist.
 
+VIDEO TOURS (2026-12-04)
+    A folded section under the card shows two films of the app (app/ui/tour.py). They play only
+    when pressed, and they come from the app's own folder, so nothing is fetched from elsewhere.
+
 KNOWN GAPS (2026-11-04)
     No limit on wrong password attempts, and no automatic sign-out yet.
 """
@@ -22,6 +26,7 @@ import streamlit as st
 
 from app import memory
 from app.config import ADMIN_PASSWORD, ADMIN_USERNAME, APP_TAGLINE
+from app.ui import tour
 from app.ui.components import page_header
 from app.ui.session import sign_in
 from radar import guests, store
@@ -57,6 +62,7 @@ st.markdown(
     f'[data-testid="stForm"] {{ {_card} }} '
     f".login-note {{ color: {NOTE}; font-size: 0.875rem; margin: 0.4rem 0 0 0; }} "
     f"{ALERT_CSS}"
+    f' [data-testid="stExpander"] {{ {_card} }}'  # the folded video tours: a white card too
     "</style>",
     unsafe_allow_html=True,
 )
@@ -112,6 +118,14 @@ with middle:
         "<p class='login-note'>No account yet? Ask your admin to create one for you.</p>",
         unsafe_allow_html=True,
     )
+
+    # THE VIDEO TOURS (app/ui/tour.py, added 2026-12-04 at the author's request): folded, so
+    # the sign-in card stays the main thing; nothing plays until a person presses play, and the
+    # films are served by the app itself, so no video site sees who opens this page.
+    if tour.available("short") or tour.available("full"):
+        st.write("")  # a little space between the note above and the tours
+        with st.expander("New here? See what the app does", icon=":material/play_circle:"):
+            tour.show_both()
 
     # GUESTS (radar/guests.py): look around without a password. Shown only when RADAR_GUESTS=on.
     if st.session_state.pop("guest_ended", False):

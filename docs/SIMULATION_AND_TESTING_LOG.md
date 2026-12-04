@@ -1397,6 +1397,24 @@ Commits you made today, in order (the hash and message are from your terminal; a
 |---|---|---|---|
 | A65-1 | **`docs/AGENT_TASK.md` removed.** It held a task for a coding agent that was never run and a record of eleven empty answers. Review topic 6 is covered by AGENTS.md and the three skills; the empty record only looked unfinished. The README, the full README and A46-4 say so; the two tests of the page are replaced by one that checks it stays removed and that nothing links to it. | other | done |
 
+### A66. Two video tours on the sign-in page, recorded by a bot with the AI on (2026-12-04)
+
+- **Window:** 2026-12-04, about 10:15 to 13:50 UTC, at the author's request ("put both videos only on the sign-in page, not on How it works"). One new helper (`app/ui/tour.py`), the sign-in page, one new test file. The two films and their subtitles go in `assets/tour/`.
+- **How the films were made:** a scripted bot walks through the real app in the safe box (`evaluation/bot_box.py`: a throwaway copy without `.env`, made-up data, e-mail as a dry run, no tracing), signed in as the admin, while Playwright records the screen. Each sentence of the voice is made first by Kokoro, an open voice model run locally (no text sent to a voice service), and the bot stays on each screen as long as its sentence lasts; the subtitles are the same sentences. The final films were recorded **on the author's laptop with the AI on**, with a tour kit kept outside this repository: its launcher hands the real key to the throwaway server only, in memory (checked in my sandbox with a fake key: the server had it, the throwaway copy held no `.env`, and no file contained it).
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| A66-1 | **Two films on the sign-in page, folded:** "In 1 minute" (what the app does for a manager, about 1 minute, 2.3 MB) first, then "The full tour (4 min)" (every page, 3 min 40 s, 6.1 MB). Each with English subtitles. They never play by themselves and come from the app's own folder, so a visitor's browser contacts no video site before signing in. Checked in a real browser: 2 players, 2 subtitle tracks, autoplay off. | result | recorded |
+| A66-2 | **The first takes, in my sandbox, had the AI switched off** (no key there): where the AI would read or write they showed the app's fallback, with a yellow "the AI isn't available" note that a visitor could take for a fault. The author asked for the AI on; the tour kit recorded both films on the author's laptop with the real model, for a few cents. | limitation | fixed |
+| A66-3 | **Takes that were not right:** the PDF checks and the file upload showed no result until the bot also pressed their "Check" buttons; the weekly summary was still loading when the bot moved on; the price-list table sat behind the caption. Each fixed and re-recorded. | finding | fixed |
+| A66-4 | **The kit's launcher split the project folder at the space in "AI app"** (`Start-Process` joins its arguments with spaces): "No module named 'evaluation'". The path is now quoted, and the launcher also joins a split path. | my mistake | fixed |
+| A66-5 | **With the AI on, the full tour's vendor-brief step lost its element** ("Element is not attached to the DOM") while the page redrew after the AI's price-list check. The step now waits until the page is quiet and tries up to three times; the full tour was recorded again with every step working. | finding | fixed |
+| A66-6 | **My test copied the short film from the folder it had just emptied.** Fixed in the test; the app was right. | my mistake | fixed |
+| A66-7 | **The films first went on How it works as well;** the author asked for the sign-in page only, so that page is back exactly as it was, and a test keeps the films off every other page. | finding | fixed |
+
+- **Tests:** `tests/radar/test_tour_videos.py` (6): both films and subtitles present and small; the subtitles carry no personal path or key; the sign-in page shows both, short one first, folded, with the note; nothing plays by itself and nothing comes from a video site; a missing film is left out and the page still works; the films are on the sign-in page only.
+- **Limits:** the films show made-up data; an AI answer differs a little from run to run, so the voice describes what happens rather than reading it; the repository grows by about 8.4 MB.
+
 ---
 
 ## 4. Part B: the front-end simulation
@@ -1694,7 +1712,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 
 ## 6. What was improved today
 
-![Figure 4. All 441 findings in the tables of this log by kind, and what became of them: all 42 app bugs fixed, 9 items still open, all on purpose until after the review (redrawn 2026-12-03).](images/findings_by_kind.png)
+![Figure 4. All 448 findings in the tables of this log by kind, and what became of them: all 42 app bugs fixed, 9 items still open, all on purpose until after the review (redrawn 2026-12-04, with the video tours).](images/findings_by_kind.png)
 
 *Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The open items are your check that the traces arrive in LangSmith, the draft code shown to the buyer, the Google fonts, the picture-only tables (partly fixed), the runners that do not yet save their runs, the Planning desk that recomputes everything on every click, the logistics and plant rules that are not yet stored with the other alerts, your look at the factory look on your own laptop, the real run of the rated questions; since 2026-12-02 also the upgrade of the LangSmith package before 2027-01-31.*
 

@@ -1,0 +1,76 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:09.330
+Welcome to AI ERP Manager, a risk radar for supply chains. In this tour I'm signed in as the admin, so you'll see every page.
+
+00:00:09.743 --> 00:00:16.353
+Each person signs in and sees only the pages and data of their own department. The admin sees everything.
+
+00:00:16.762 --> 00:00:28.562
+Alerts. Every day, five plain rules check the data: late vendors, price jumps, low stock, scrap spikes, and wrong planning data. The tiles show how many alerts there are, and how urgent.
+
+00:00:28.982 --> 00:00:33.842
+Pick one alert to look closer. The numbers behind it show exactly what the rule saw.
+
+00:00:34.247 --> 00:00:42.947
+Find the likely cause runs a cause finder. Several checks look at the data side by side, and the strongest explanation wins, with how sure it is.
+
+00:00:43.364 --> 00:00:48.594
+Seen before searches past alerts by meaning, to find similar cases and what happened then.
+
+00:00:49.005 --> 00:00:55.275
+Explain what this means: the AI writes the alert in plain words for your role, and code checks every number.
+
+00:00:55.683 --> 00:01:02.573
+The daily briefing gives each department its own short list for today: what to act on, what to watch, and what is fine.
+
+00:01:02.976 --> 00:01:08.626
+Managers can also get this week's summary in a few sentences, with every number checked against the facts.
+
+00:01:09.042 --> 00:01:20.182
+Ask the radar. Ask questions in plain words. The AI picks one of thirty tools, code checks every number in the answer, and an action like an e-mail always waits for your approval.
+
+00:01:22.041 --> 00:01:29.831
+Delivery performance shows how often orders arrive on time and in full. Is it getting better or worse, who is worst, and what changed.
+
+00:01:30.236 --> 00:01:33.456
+Switch to customers to see the same for your own deliveries.
+
+00:01:33.862 --> 00:01:43.822
+The purchasing desk is the buyer's home. Late orders are listed, worst first, and a chase e-mail is already drafted by code, to the vendor's address from our own data.
+
+00:01:44.238 --> 00:01:51.068
+Nothing is sent until you approve it. It goes out once, and it is logged. In this demo, e-mails are a dry run.
+
+00:01:51.486 --> 00:02:05.946
+When a vendor sends an order confirmation as a PDF, upload it here. The AI reads the order number, quantity, price and date, and code compares them with our purchase order. Differences are flagged, and a query e-mail is drafted for you.
+
+00:02:06.362 --> 00:02:13.572
+The same works for a new price list. Upload the PDF, and see which prices rise, which fall, and which need a check by hand.
+
+00:02:16.203 --> 00:02:23.093
+You can also keep a short note about a vendor, without personal data, and let the AI write a brief before a vendor meeting.
+
+00:02:23.498 --> 00:02:34.188
+Upload a file loads a purchase order export, even with German column names. The AI proposes which column means what, and you approve the mapping before anything is loaded.
+
+00:02:42.112 --> 00:02:50.922
+The planning desk answers planning questions: which stocks will run low, who depends on a vendor, which customers should hear from us, and what a delay could cost.
+
+00:02:51.334 --> 00:02:56.224
+And a what-if: what happens if a vendor is late by a few days? One click calculates it.
+
+00:02:56.638 --> 00:03:05.598
+The production desk shows which batches look bad, which orders are short of material, and machines, downtime and safety, marked as demonstration data.
+
+00:03:06.010 --> 00:03:15.250
+Approvals and audit keeps a record of everything: every e-mail a person approved, feedback on answers, rules made from feedback, and the full audit log.
+
+00:03:15.654 --> 00:03:25.144
+The admin page manages people and roles, the AI model and its cost, privacy, and the safety log, and it checks how well the radar finds problems.
+
+00:03:27.500 --> 00:03:32.770
+Finally, how it works explains every page in plain words, and what the radar never does.
+
+00:03:33.184 --> 00:03:38.044
+That's AI ERP Manager. Code checks, AI explains, and you decide.

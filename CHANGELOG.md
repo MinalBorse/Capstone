@@ -6,6 +6,10 @@ working MVP and was extended one step at a time.
 Format: newest version first. Each version lists what was **added**,
 **changed** or **fixed**, and why.
 
+## Two video tours on the sign-in page (2026-12-04)
+
+**Added (about 13:50 UTC, at the author's request).** A folded section under the sign-in card, "New here? See what the app does", with two films: a one-minute tour of what the app does for a manager, then a full tour of every page (about 4 minutes), each with English subtitles. A bot recorded them in the safe box (made-up data, e-mail as a dry run), signed in as the admin, **with the AI switched on**, on the author's laptop, with a voice made by an open voice model run locally. They play only when pressed and come from the app's own folder (`assets/tour/`), so nothing is fetched from a video site. They are on the sign-in page only, at the author's request. New: `app/ui/tour.py`, six tests in `tests/radar/test_tour_videos.py`, and finding A66 in the testing log.
+
 ## The coding-agent task page removed (2026-12-03)
 
 **Removed (about 14:45 UTC, at the author's request; documents and one test file only).** `docs/AGENT_TASK.md`, a task for a coding agent that was never run, with eleven empty answers. Review topic 6 is covered by AGENTS.md and the three skills. The README no longer points to it; the full README and the testing log (A46-4, A65) say when and why; the two tests of the page are replaced by one that checks it stays removed.
