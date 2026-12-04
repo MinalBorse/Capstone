@@ -6,6 +6,8 @@ In a factory, supply problems are usually noticed too late: a vendor slows down 
 
 **Find it fast:** the project in five points: [1 the problem](#1-the-problem) · [2 the solution](#2-the-solution) · [3 the data](#3-the-data) · [4 evaluation](#4-evaluation) · [5 challenges](#5-challenges). Against the brief: [the criteria](#the-capstone-criteria-where-each-one-is-met) · [the six review topics](#the-six-review-topics) · [skills from the course](#skills-from-the-course-sprint-by-sprint). Use it: [quick start](#quick-start-windows-powershell-in-the-project-folder) · [what I learned](#what-i-learned) · [limitations](#limitations) · [read more](#read-more) · [what is next](#what-is-next).
 
+![How AI ERP Manager works: the flow, the course concepts and the stack](docs/images/ai_erp_manager_workflow_concepts.gif)
+
 ---
 
 # Part 1. The project in five points
