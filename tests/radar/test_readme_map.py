@@ -71,8 +71,21 @@ def test_what_is_not_done_is_said_in_the_heading_of_its_topic_and_not_hidden():
         "### 4. LLM observability · done, traces seen in LangSmith" in README
         and "The team's traces were seen too" in README
     )
-    # The author's decision of 2026-11-30. Said in the criteria table; the "Notes" list that also said it was removed at her request on 2026-12-02.
-    assert "**Planned for after the review.**" in README
+    # The showcase was planned for after the review (2026-11-30); the author submitted it on 2026-12-04.
+    assert "**Planned for after the review.**" not in README
+
+
+SHOWCASE_URL = "https://showcase.turingcollege.com/project/a0fc5a25-1bc6-435c-a0d9-6528a1ddee3e"
+
+
+def test_the_showcase_link_is_on_the_second_line_in_the_criteria_and_in_the_full_documentation():
+    # Submitted on 2026-12-04. The criteria table promised the link on the second line of the README.
+    lines = README.splitlines()
+    assert lines[0].startswith("# AI ERP Manager") and SHOWCASE_URL in lines[1]
+    row = next(line for line in lines if line.startswith("| Showcase submission (optional)"))
+    assert "**Submitted on 2026-12-04.**" in row and SHOWCASE_URL in row
+    full = (ROOT / "docs" / "README_full.md").read_text(encoding="utf-8")
+    assert SHOWCASE_URL in full and "add your showcase.turingcollege.com link here" not in full
 
 
 def test_the_points_of_the_presentation_are_the_first_part_of_the_readme_in_the_order_of_the_brief():
@@ -266,9 +279,11 @@ def test_the_readme_has_its_lessons_its_limits_and_the_models_it_uses():
 def test_the_readme_opens_with_its_title_and_paragraph_and_ends_with_what_is_next():
     """The author's choice of 2026-12-02: "What is next" is the last section, and the "Notes" list is gone (its points are said in the
     data section, the criteria table and the CHANGELOG). Until then the README ended with four notes."""
+    # Since 2026-12-04 the showcase link sits on the second line, as the criteria table promised.
     assert README.startswith(
-        "# AI ERP Manager: a risk radar for an e-bike component maker\n\n## In one paragraph"
+        "# AI ERP Manager: a risk radar for an e-bike component maker\n**Showcase:** ["
     )
+    assert "(submitted 2026-12-04)\n\n## In one paragraph" in README
     last = README.split("\n## What is next\n", 1)[1]
     assert "\n## " not in last and "docs/USER_TEST.md" in last and "Real data" in last
     assert "## Notes" not in README and "## 6. What is next" not in README

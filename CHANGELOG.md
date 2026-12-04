@@ -6,6 +6,10 @@ working MVP and was extended one step at a time.
 Format: newest version first. Each version lists what was **added**,
 **changed** or **fixed**, and why.
 
+## The showcase link (2026-12-04)
+
+**Changed (about 15:40 UTC, at the author's request).** The project was submitted to the Turing College showcase on 2026-12-04: https://showcase.turingcollege.com/project/a0fc5a25-1bc6-435c-a0d9-6528a1ddee3e. The link is now on the second line of the README, in the criteria table (the row said "Planned for after the review"), under Course references, and at the top of `docs/README_full.md` (which had a placeholder). The test that required "Planned for after the review" now requires the link instead. No code changed.
+
 ## Two video tours on the sign-in page (2026-12-04)
 
 **Added (about 13:50 UTC, at the author's request).** A folded section under the sign-in card, "New here? See what the app does", with two films: a one-minute tour of what the app does for a manager, then a full tour of every page (about 4 minutes), each with English subtitles. A bot recorded them in the safe box (made-up data, e-mail as a dry run), signed in as the admin, **with the AI switched on**, on the author's laptop, with a voice made by an open voice model run locally. They play only when pressed and come from the app's own folder (`assets/tour/`), so nothing is fetched from a video site. They are on the sign-in page only, at the author's request. New: `app/ui/tour.py`, six tests in `tests/radar/test_tour_videos.py`, and finding A66 in the testing log.

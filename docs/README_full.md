@@ -2,7 +2,7 @@
 
 > The short version is the [README](../README.md). This file is the long one: every design decision, table and test.
 
-> **Showcase:** [add your showcase.turingcollege.com link here]
+> **Showcase:** [AI ERP Manager on the Turing College showcase](https://showcase.turingcollege.com/project/a0fc5a25-1bc6-435c-a0d9-6528a1ddee3e) (submitted 2026-12-04)
 > **One name.** The app is called **AI ERP Manager** on every screen. In the code its folder is `radar/`, and older notes call its monitoring part "the radar" or "Risk Radar"; "InsightHub" was the name of the Sprint 3 project it grew from.
 > **Built on:** the Sprint 3 project (a separate repository, then called InsightHub). The sales assistant of that project has been **removed from this app**; its documents are kept with that project, not in this repository.
 > **All data in this project is made up.** Nothing here is connected to SAP, Google or any live system.
@@ -554,7 +554,7 @@ The course updated the capstone (new example Case 5, a Security Assessment, show
 | **Application and functionality** | about 46% | AI ERP Manager: eight working pages and a Help page, alerts and causes, chase e-mails, vendor scorecard and notes, what-if planner, file upload with an AI mapping step. Tested end to end | Real ERP exports untested; the design's side-by-side panels are approximated in Streamlit |
 | **AI engineering techniques** | about 31% | Agent with 30 tools, LangGraph graphs (investigation, intake with a human step), structured output, few-shot prompts, RAG glossary, human-in-the-loop, custom agent state, evaluation (backtest, tool calling, prompt variants, red team) | No embeddings, MCP or local model (see the table at the end of section 13) |
 | **Security and quality** | about 15% | [docs/SECURITY_ASSESSMENT.md](SECURITY_ASSESSMENT.md), about 460 tests, lint, regression tests for every bug | No outside penetration test; login attempts are not limited |
-| **Optional showcase submission** | about 8% | See the showcase table below | Showcase link and deployment still open |
+| **Optional showcase submission** | about 8% | See the showcase table below | Showcase submitted on 2026-12-04, link at the top of this file |
 
 The README also states its purpose in the first paragraph (the updated criteria merge "project purpose" and "README").
 

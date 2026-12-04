@@ -1,4 +1,5 @@
 # AI ERP Manager: a risk radar for an e-bike component maker
+**Showcase:** [AI ERP Manager on the Turing College showcase](https://showcase.turingcollege.com/project/a0fc5a25-1bc6-435c-a0d9-6528a1ddee3e) (submitted 2026-12-04)
 
 ## In one paragraph
 
@@ -215,7 +216,7 @@ Each run saves its report in [`evaluation/results/`](evaluation/results). A scri
 | Best practices | 13% | Detection is plain code; the AI's tools call the same functions the pages use, so a number is the same everywhere; every setting in one place; pass marks written before a run; a person approves every action | [`radar/config.py`](radar/config.py), [`radar/tools.py`](radar/tools.py), [`evaluation/simulation_targets.py`](evaluation/simulation_targets.py) |
 | Evals | 13% | Six evaluations with saved results, and three more on 2026-12-02 (order confirmations, price lists, write-ups), each with pass marks written first and a reader without AI or planted numbers to compare with; a failed mark stays on record; the results changed the app and, twice, my own test setup | [docs/EVALUATION_REVIEW.md](docs/EVALUATION_REVIEW.md), [docs/RESULTS.md](docs/RESULTS.md), [`evaluation/results/`](evaluation/results) |
 | Security, privacy and quality | 13% | Department and role decide which tools and tables a person reaches; personal data is hidden before the model sees it; attacks were run against it; written security and ethics assessments | [docs/SECURITY_ASSESSMENT.md](docs/SECURITY_ASSESSMENT.md), [docs/ETHICS_ASSESSMENT.md](docs/ETHICS_ASSESSMENT.md), [`radar/departments.py`](radar/departments.py), [`radar/privacy.py`](radar/privacy.py) |
-| Showcase submission (optional) | 7% | **Planned for after the review.** The link will go on the second line of this page | [showcase.turingcollege.com](https://showcase.turingcollege.com/) |
+| Showcase submission (optional) | 7% | **Submitted on 2026-12-04.** The link is also on the second line of this page | [the project on the showcase](https://showcase.turingcollege.com/project/a0fc5a25-1bc6-435c-a0d9-6528a1ddee3e) |
 
 ## The six review topics
 
@@ -385,7 +386,7 @@ The full list of commands (the backtest and every evaluation) is in [docs/README
 ## Course references
 
 - The capstone brief: [intra.turingcollege.com](https://intra.turingcollege.com/hardskills/ai-engineering-capstone) (needs a course login)
-- The showcase: [showcase.turingcollege.com](https://showcase.turingcollege.com/)
+- The showcase: [this project on showcase.turingcollege.com](https://showcase.turingcollege.com/project/a0fc5a25-1bc6-435c-a0d9-6528a1ddee3e)
 - The repository: [github.com/MinalBorse/Capstone](https://github.com/MinalBorse/Capstone)
 
 ## Read more
