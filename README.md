@@ -45,8 +45,6 @@ flowchart LR
 ```
 
 
-https://github.com/user-attachments/assets/8234be15-8067-4f5a-aaac-fdf4378a1233
-
 
 - **Plain code finds the problems.** Five daily rules (late deliveries, price jumps, scrap spikes, stock below the safe level, missing lead times), plus rules for carriers and customers and, on invented demonstration data, for machines and safety: [`radar/detectors.py`](radar/detectors.py).
 - **A fixed pipeline finds the likely cause** of an alert with no AI cost: [`radar/investigation_graph.py`](radar/investigation_graph.py).
