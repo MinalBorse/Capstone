@@ -28,9 +28,10 @@ The warning signs are in the data for weeks: a vendor delivers a little later ea
 
 ## 2. The solution
 
-<img width="1600" height="1200" alt="ai_erp_manager_workflow_concepts" src="https://github.com/user-attachments/assets/3a3b6e74-0521-4c2e-b99f-4d83899d2c89" />
 
 ### How it works
+
+<img width="1600" height="1200" alt="ai_erp_manager_workflow_concepts" src="https://github.com/user-attachments/assets/3a3b6e74-0521-4c2e-b99f-4d83899d2c89" />
 
 ```mermaid
 flowchart LR
