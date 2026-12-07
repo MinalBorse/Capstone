@@ -336,21 +336,28 @@ def send_email(alert_id: str, to_addr: str, subject: str, body: str, approved_by
 
     To send for real, set RADAR_SMTP_HOST (and optionally RADAR_SMTP_PORT, RADAR_SMTP_USER,
     RADAR_SMTP_PASSWORD, RADAR_SMTP_FROM) in your .env file. Without them it is a dry run.
+
+    A TEST ADDRESS (added 2026-12-07 at the author's request, to see a real e-mail arrive): with RADAR_TEST_RECIPIENT set as
+    well, every e-mail goes to that one address instead, its subject says who it was meant for, and the mode is 'smtp-test'.
+    The outbox keeps the intended recipient. The address lives only in the person's own .env, never in the code or in git.
     """
     mode = "outbox"  # the safe default
     host = os.getenv("RADAR_SMTP_HOST")  # None if not configured
+    test_to = os.getenv(
+        "RADAR_TEST_RECIPIENT", ""
+    ).strip()  # one address that receives every e-mail instead
     if host:  # real sending
         message = EmailMessage()
         message["From"] = os.getenv("RADAR_SMTP_FROM", "radar@example.test")
-        message["To"] = to_addr
-        message["Subject"] = subject
+        message["To"] = test_to or to_addr
+        message["Subject"] = f"[TEST, meant for {to_addr}] {subject}" if test_to else subject
         message.set_content(body)
         with smtplib.SMTP(host, int(os.getenv("RADAR_SMTP_PORT", "25"))) as server:
             if os.getenv("RADAR_SMTP_USER"):
                 server.starttls()
                 server.login(os.getenv("RADAR_SMTP_USER"), os.getenv("RADAR_SMTP_PASSWORD", ""))
             server.send_message(message)
-        mode = "smtp"
+        mode = "smtp-test" if test_to else "smtp"
     con = _connect()
     con.execute(
         "INSERT INTO outbox (alert_id, to_addr, subject, body, approved_by, sent_at, mode) VALUES (?,?,?,?,?,?,?)",

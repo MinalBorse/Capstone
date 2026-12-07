@@ -73,6 +73,10 @@ def sent_sentence(what: str, recipient: str, mode: str) -> str:
     """
     if mode == "outbox":
         return f"{what} to {recipient} recorded in the outbox as a DRY RUN. It was NOT sent to anyone: no mail server is set up."
+    if (
+        mode == "smtp-test"
+    ):  # RADAR_TEST_RECIPIENT is set: the e-mail went to the test address only (2026-12-07)
+        return f"{what} meant for {recipient} sent by the mail server to the TEST address only, not to {recipient}."
     return f"{what} sent to {recipient} by the mail server."
 
 

@@ -90,7 +90,12 @@ def get_radar_prompt(ctx: RadarContext) -> str:
     # Found in the author's re-test of 2026-12-01: before an approval the assistant said the e-mail "will then be sent". Without a
     # mail server an approved e-mail is only RECORDED. The assistant is told which of the two is true on this computer.
     mail_rule = (
-        "An approved e-mail is sent by the mail server."
+        (
+            "An approved e-mail is sent by the mail server, but only to a TEST address set on this computer, never to the vendor "
+            "or the steward it is meant for. Say so when you report a sent e-mail."
+            if os.getenv("RADAR_TEST_RECIPIENT", "").strip()
+            else "An approved e-mail is sent by the mail server."
+        )
         if os.getenv("RADAR_SMTP_HOST")
         else "No mail server is set up: an approved e-mail is only RECORDED in the outbox as a dry run and goes to nobody. "
         "Never tell the person that an e-mail will be sent or was sent; say it will be, or was, recorded as a dry run."

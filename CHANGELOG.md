@@ -6,6 +6,10 @@ working MVP and was extended one step at a time.
 Format: newest version first. Each version lists what was **added**,
 **changed** or **fixed**, and why.
 
+## A test address for real e-mail (2026-12-07)
+
+**Added (about 15:15 UTC, at the author's request, to see an approved e-mail really arrive).** Every recipient in the practice data is a made-up address on `example.test`, which cannot receive mail, so a mail server alone could not show a real delivery. A new optional setting, `RADAR_TEST_RECIPIENT`, sends **every** e-mail to that one address instead, but only when a mail server (`RADAR_SMTP_HOST`) is set as well. The subject says who the e-mail was meant for ("[TEST, meant for orders@v04.example.test] ..."), the outbox keeps the intended recipient with the mode `smtp-test`, the app says it went to the test address only, and the assistant is told so (without the address). Without a mail server nothing changes: still a dry run. The address lives only in the person's own `.env`, never in the code, in git or in the Secrets of the hosted app; `.env.example` explains the settings with placeholders. Five tests (`tests/radar/test_test_recipient.py`) use a fake mail server. `radar/store.py`, `radar/desk.py`, `radar/prompts.py`.
+
 ## The Turing copy and this repository made the same (2026-12-07)
 
 **Changed (about 10:15 UTC, at the author's request: "both READMEs should be the same").** The Turing submission repository had stopped at 2026-12-02 and had five README edits made on the GitHub website. Their reading order is kept here: in "1. The problem" the paragraph comes before its diagram, and in "How it works" the list comes before its diagram. Their second copy of the workflow picture is not kept, because the README already shows it at the top. The Turing repository's history is joined to this one, so both now hold the same files.
