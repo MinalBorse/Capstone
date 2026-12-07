@@ -17,6 +17,8 @@ In a factory, supply problems are usually noticed too late: a vendor slows down 
 
 **What:** in a factory, supply problems are noticed too late. **Who it is for:** buyers, planners, production managers and the managers above them. **Why it matters:** a late part stops a line, and a stopped line misses customer orders.
 
+The warning signs are in the data for weeks: a vendor delivers a little later each month, a price creeps up, a stock level was set too low. Three things keep people from seeing them. The data is split across three departments. Nobody has time to check every vendor, material and order by hand every day. And when stock does run low, finding out why takes hours.
+
 ```mermaid
 flowchart LR
     P["Purchasing sees<br/>orders and prices"] --> G{{"Nobody sees<br/>the whole chain"}}
@@ -25,11 +27,17 @@ flowchart LR
     G --> X["A line stops.<br/>The cause is found afterwards"]
 ```
 
-The warning signs are in the data for weeks: a vendor delivers a little later each month, a price creeps up, a stock level was set too low. Three things keep people from seeing them. The data is split across three departments. Nobody has time to check every vendor, material and order by hand every day. And when stock does run low, finding out why takes hours.
-
 ## 2. The solution
 
 ### How it works
+
+- **Plain code finds the problems.** Five daily rules (late deliveries, price jumps, scrap spikes, stock below the safe level, missing lead times), plus rules for carriers and customers and, on invented demonstration data, for machines and safety: [`radar/detectors.py`](radar/detectors.py).
+- **A fixed pipeline finds the likely cause** of an alert with no AI cost: [`radar/investigation_graph.py`](radar/investigation_graph.py).
+- **An AI assistant answers questions** and shows its steps: [`radar/agent.py`](radar/agent.py), [`radar/tools.py`](radar/tools.py). An optional **team** (a supervisor and five read-only specialists) can answer the same questions: [`radar/team.py`](radar/team.py).
+- **Three texts for a person, on one pattern** (a brief for a vendor meeting, an alert explained for your role, a weekly summary for a manager): code collects the facts, the AI writes, code checks every number and id against the facts. A text that fails is sent back once; if it fails again, the person sees the facts in the system's own words: [`radar/writeups.py`](radar/writeups.py).
+- **A vendor's new price list (PDF) is checked against what we pay now:** the person picks the vendor, the AI reads which material costs what, code checks each price stands in the document and compares it with our last order (a rise of 5% or more, a smaller change, the same, lower, not ours), and the query e-mail about the rises is written by code and approved by a person. A rise in the document is never shown as fine: [`radar/price_list.py`](radar/price_list.py).
+- **A vendor's order confirmation (PDF) is checked against our purchase order:** the AI reads the fields, code checks that each value stands in the document and compares it with our order, and the query e-mail is written by code and approved by a person: [`radar/confirmation.py`](radar/confirmation.py).
+- **Every e-mail, vendor note and file upload waits for a person**, and everything is written to an audit log: [`radar/middleware.py`](radar/middleware.py), [`radar/store.py`](radar/store.py).
 
 ```mermaid
 flowchart LR
@@ -44,16 +52,6 @@ flowchart LR
     H -->|approve| S["E-mail or note, logged"]
     H -->|reject| N["Nothing is sent, logged"]
 ```
-
-
-
-- **Plain code finds the problems.** Five daily rules (late deliveries, price jumps, scrap spikes, stock below the safe level, missing lead times), plus rules for carriers and customers and, on invented demonstration data, for machines and safety: [`radar/detectors.py`](radar/detectors.py).
-- **A fixed pipeline finds the likely cause** of an alert with no AI cost: [`radar/investigation_graph.py`](radar/investigation_graph.py).
-- **An AI assistant answers questions** and shows its steps: [`radar/agent.py`](radar/agent.py), [`radar/tools.py`](radar/tools.py). An optional **team** (a supervisor and five read-only specialists) can answer the same questions: [`radar/team.py`](radar/team.py).
-- **Three texts for a person, on one pattern** (a brief for a vendor meeting, an alert explained for your role, a weekly summary for a manager): code collects the facts, the AI writes, code checks every number and id against the facts. A text that fails is sent back once; if it fails again, the person sees the facts in the system's own words: [`radar/writeups.py`](radar/writeups.py).
-- **A vendor's new price list (PDF) is checked against what we pay now:** the person picks the vendor, the AI reads which material costs what, code checks each price stands in the document and compares it with our last order (a rise of 5% or more, a smaller change, the same, lower, not ours), and the query e-mail about the rises is written by code and approved by a person. A rise in the document is never shown as fine: [`radar/price_list.py`](radar/price_list.py).
-- **A vendor's order confirmation (PDF) is checked against our purchase order:** the AI reads the fields, code checks that each value stands in the document and compares it with our order, and the query e-mail is written by code and approved by a person: [`radar/confirmation.py`](radar/confirmation.py).
-- **Every e-mail, vendor note and file upload waits for a person**, and everything is written to an audit log: [`radar/middleware.py`](radar/middleware.py), [`radar/store.py`](radar/store.py).
 
 ### What you can do
 

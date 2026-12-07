@@ -6,6 +6,10 @@ working MVP and was extended one step at a time.
 Format: newest version first. Each version lists what was **added**,
 **changed** or **fixed**, and why.
 
+## The Turing copy and this repository made the same (2026-12-07)
+
+**Changed (about 10:15 UTC, at the author's request: "both READMEs should be the same").** The Turing submission repository had stopped at 2026-12-02 and had five README edits made on the GitHub website. Their reading order is kept here: in "1. The problem" the paragraph comes before its diagram, and in "How it works" the list comes before its diagram. Their second copy of the workflow picture is not kept, because the README already shows it at the top. The Turing repository's history is joined to this one, so both now hold the same files.
+
 ## Deployed, and the documents brought up to date (2026-12-07)
 
 **Changed (about 09:50 UTC, at the author's request; documents and tests only, no code).** The app has run on Streamlit Community Cloud since 2026-12-04: https://erpmanager.streamlit.app. The README now says so in review topic 5 (new heading, diagram and text), in the data section (the made-up development factory is committed for the demo host) and in the limitations (a demo, not production: the host's disk is wiped on a restart). `docs/DEPLOYMENT.md` describes both places it runs, Streamlit's Secrets box, and what happens on a restart; `docs/README_full.md` says it is deployed. The limitations are shorter and current, and "What is next" keeps two items, at the author's request: real data, and a company's own KPIs with a direct ERP connection. The tests that held "not deployed" and the old "What is next" now hold the new wording.
