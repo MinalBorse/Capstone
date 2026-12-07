@@ -63,8 +63,11 @@ def test_every_review_topic_has_its_own_section_and_a_diagram(number, topic):
 
 
 def test_what_is_not_done_is_said_in_the_heading_of_its_topic_and_not_hidden():
+    # Until 2026-12-07 the heading said "not deployed"; the app has run on Streamlit Community Cloud since 2026-12-04.
     assert (
-        "### 5. Deployment · not deployed" in README and "**It is not hosted anywhere.**" in README
+        "### 5. Deployment · deployed on Streamlit Community Cloud" in README
+        and "**A demo, not production:**" in README
+        and "https://erpmanager.streamlit.app" in README
     )
     # Until 2026-11-30 the heading said "traces not yet seen by the author". She then switched tracing on and opened them.
     assert (
@@ -163,8 +166,10 @@ def test_the_agent_guide_names_real_commands_real_files_and_the_rules_the_projec
 def test_the_deployment_page_says_plainly_that_the_app_is_not_hosted_and_what_happens_on_a_failure():
     page = (ROOT / "docs" / "DEPLOYMENT.md").read_text(encoding="utf-8")
     assert (
-        "**Status: the app is not hosted anywhere.**" in page
+        "**Status: a demo deployment on Streamlit Community Cloud,**" in page
+        and "https://erpmanager.streamlit.app" in page
         and "Not done, and not claimed" in page
+        and "Streamlit's Secrets box" in page
     )
     for heading in (
         "## Where it runs",
@@ -176,8 +181,9 @@ def test_the_deployment_page_says_plainly_that_the_app_is_not_hosted_and_what_ha
         assert heading in page, heading
     assert page.count("\n| ") >= 9 and "It is sent once" in page  # a row for every kind of failure
     assert (
-        "docs/DEPLOYMENT.md" in README and "### 5. Deployment · not deployed" in README
-    )  # the README still says it is not deployed
+        "docs/DEPLOYMENT.md" in README
+        and "### 5. Deployment · deployed on Streamlit Community Cloud" in README
+    )  # deployed on 2026-12-04; the README said "not deployed" until 2026-12-07
 
 
 @pytest.mark.parametrize("document", ["AGENTS.md", "docs/DEPLOYMENT.md"])
@@ -268,7 +274,7 @@ def test_the_readme_has_its_lessons_its_limits_and_the_models_it_uses():
     limits = README.split("## Limitations", 1)[1].split("\n## ", 1)[0]
     assert (
         "Made-up data only" in limits
-        and "Not deployed" in limits
+        and "A demo deployment, not a production one" in limits
         # until 2026-12-03: "No real user has tested it"; then two real users tried the app
         and "Only two real users have tried it" in limits
     )
@@ -285,7 +291,9 @@ def test_the_readme_opens_with_its_title_and_paragraph_and_ends_with_what_is_nex
     )
     assert "(submitted 2026-12-04)\n\n## In one paragraph" in README
     last = README.split("\n## What is next\n", 1)[1]
-    assert "\n## " not in last and "docs/USER_TEST.md" in last and "Real data" in last
+    # Six items until 2026-12-07; the author then kept two: real data, and a company's own KPIs with a direct ERP connection.
+    assert "\n## " not in last and "Real data" in last and "direct ERP connection" in last
+    assert last.count("\n1. ") == 1 and "\n2. " in last and "\n3. " not in last
     assert "## Notes" not in README and "## 6. What is next" not in README
     assert "](#what-is-next)" in README and "made-up" in README.split("## 3. The data", 1)[1][:400]
 

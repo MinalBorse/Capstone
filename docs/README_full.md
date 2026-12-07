@@ -579,7 +579,7 @@ The radar is built as a harness around a model, not only a prompt:
 | AI safeguards | **Done:** input and file screening, access control in code, approval locks, masking, step limit |
 | Agentic workflows | **Done:** two LangGraph workflows, one with a human step |
 | LLM observability | **Built:** the answer trace, the audit log, and LangSmith tracing behind a switch (section 12ah); the cost display is fixed. **Not yet seen in LangSmith by the author** |
-| Deployment | **Not deployed.** Where it runs, its settings and secrets, how an update is released and what happens when something fails are written in `docs/DEPLOYMENT.md` |
+| Deployment | **Deployed on 2026-12-04** on Streamlit Community Cloud: [erpmanager.streamlit.app](https://erpmanager.streamlit.app), a demo, not production. Where it runs, its settings and secrets, how an update is released and what happens when something fails are written in `docs/DEPLOYMENT.md` |
 | Agentic coding techniques | The working rules are written in `AGENTS.md`: plan first, pass marks first, verify with the whole suite and a look in a browser, record every finding |
 
 ## 12g. Delivery performance: OTIF, schedule compliance (CTS) and volume compliance (VC)

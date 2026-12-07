@@ -6,6 +6,12 @@ working MVP and was extended one step at a time.
 Format: newest version first. Each version lists what was **added**,
 **changed** or **fixed**, and why.
 
+## Deployed, and the documents brought up to date (2026-12-07)
+
+**Changed (about 09:50 UTC, at the author's request; documents and tests only, no code).** The app has run on Streamlit Community Cloud since 2026-12-04: https://erpmanager.streamlit.app. The README now says so in review topic 5 (new heading, diagram and text), in the data section (the made-up development factory is committed for the demo host) and in the limitations (a demo, not production: the host's disk is wiped on a restart). `docs/DEPLOYMENT.md` describes both places it runs, Streamlit's Secrets box, and what happens on a restart; `docs/README_full.md` says it is deployed. The limitations are shorter and current, and "What is next" keeps two items, at the author's request: real data, and a company's own KPIs with a direct ERP connection. The tests that held "not deployed" and the old "What is next" now hold the new wording.
+
+**Found, not fixed (code frozen).** The author's hand test on 2026-12-07 showed that a vendor price list with a change of more than 50% crashes the check (`KeyError` in `radar/price_list.py`, `compare()`), and that the page then blames the AI. Recorded as A67-5 in the testing log, the first app bug left open; Figure 4 is redrawn (455 findings, 10 open) and the test that counts the open items says why.
+
 ## The showcase link (2026-12-04)
 
 **Changed (about 15:40 UTC, at the author's request).** The project was submitted to the Turing College showcase on 2026-12-04: https://showcase.turingcollege.com/project/a0fc5a25-1bc6-435c-a0d9-6528a1ddee3e. The link is now on the second line of the README, in the criteria table (the row said "Planned for after the review"), under Course references, and at the top of `docs/README_full.md` (which had a placeholder). The test that required "Planned for after the review" now requires the link instead. No code changed.

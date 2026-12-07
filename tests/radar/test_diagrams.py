@@ -80,14 +80,16 @@ def test_the_findings_counter_skips_the_overview_table_and_never_counts_an_open_
 
 def test_in_the_real_log_every_app_bug_is_fixed_and_exactly_the_known_items_are_open():
     counts = make_diagrams.classify_findings(LOG)
+    # One app bug open since 2026-12-07: the price-list crash on a change of more than 50% (A67-5), found by the author's hand test and
+    # left while the code is frozen, at her decision. Until then every app bug was fixed. When it is fixed, this goes back to 0.
     assert (
         counts["App bug"]["fixed"] >= 9
-        and counts["App bug"]["open"] == 0
+        and counts["App bug"]["open"] == 1
         and counts["App bug"]["recorded"] == 0
     )
-    # 9 since 2026-12-03 14:45 UTC: the coding-agent task page was removed at the author's request, which closes A46-4 (A65-1).
+    # 10 since 2026-12-07 (A67-5); 9 from 2026-12-03 14:45 UTC: the coding-agent task page was removed at the author's request, which closes A46-4 (A65-1).
     assert (
-        sum(v["open"] for v in counts.values()) == 9
+        sum(v["open"] for v in counts.values()) == 10
     )  # 10 from 2026-12-02 15:05 UTC: the runs at GitHub were seen (A45-3 closed by A62-1); the LangSmith upgrade (A61-7) stays open. The cost display, the draft code, the Google fonts, the picture-only tables: if this changes, the Figure 4 caption must change too
 
 

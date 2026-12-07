@@ -98,7 +98,11 @@ def test_the_readme_is_short_and_points_to_the_full_documentation():
     # The section "What is not done" was removed at the author's request on 2026-12-02; the limitations still say plainly what is missing
     limits = text.split("## Limitations", 1)[1].split("\n## ", 1)[0]
     # Until 2026-12-03 the limitation said "No real user has tested it"; then two real users tried the app
-    assert "Only two real users have tried it" in limits and "Not deployed" in limits
+    # Until 2026-12-07 it said "Not deployed"; the app has run on Streamlit Community Cloud since 2026-12-04, as a demo
+    assert (
+        "Only two real users have tried it" in limits
+        and "A demo deployment, not a production one" in limits
+    )
 
 
 def test_no_document_of_the_sprint_3_project_is_left_in_this_repository():

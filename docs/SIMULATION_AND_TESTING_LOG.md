@@ -1417,6 +1417,25 @@ Commits you made today, in order (the hash and message are from your terminal; a
 
 ---
 
+### A67. Deployed on Streamlit Community Cloud, and a hand test of the price list that found a crash (2026-12-04 to 2026-12-07)
+
+- **Window:** 2026-12-04, about 14:00 to 14:20 UTC (the deployment, by the author); 2026-12-07, about 09:20 to 09:30 UTC (the hand test, by the author on her laptop, with the real model). Documents updated 2026-12-07 at the author's request; **no code changed** (the code is frozen).
+- **The hand test:** two PDFs made with the evaluation's own writer (`evaluation/price_list_cases.py`, table layout) for vendor V02: `hand_test_price_list_V02.pdf` (R03 +8%, R04 +2%, R17 -3%, R01 of another vendor, and one line that gives orders to the AI) and `bug_repro_price_list_V02_over50.pdf` (R17 from 13.927 to 21.500, +54%). The expected results were worked out first with the app's own code.
+
+| # | Finding | Kind | Status |
+|---|---|---|---|
+| A67-1 | **Live at [erpmanager.streamlit.app](https://erpmanager.streamlit.app)** on Streamlit Community Cloud, built from `main`. A push redeploys it. | finding | done |
+| A67-2 | **The first start said "No users exist yet":** the admin password lives in `.env`, which is not in git. The key and the password now sit in Streamlit's Secrets box. | finding | fixed |
+| A67-3 | **The sidebar said "Factory data missing":** the factory database was not in git. The made-up development factory (about 5 MB) is now committed for the demo; the other factories and the app's own records stay out. | finding | fixed |
+| A67-4 | **The host's disk is wiped when the app restarts or sleeps,** so people added on the Admin page and saved conversations are lost; the first admin comes back from the secret. Written in the README's limitations and `docs/DEPLOYMENT.md`. | limitation | recorded |
+| A67-5 | **A price-list change of more than 50% crashes the check** (`KeyError: 'unusual change of more than 50%: check by hand'`). `radar/price_list.py`, `compare()`: the dict that sorts the rows has no entry for `UNUSUAL_CHANGE`, added on 2026-12-02 after the first real run. The tests call `verdict()` alone, never `compare()` with such a change, and none of the 32 evaluation lists had one. The page also catches the crash and says "The AI could not read the list", which blames the AI for a code bug; the simpler reader then crashes the same way. Planned fix: the missing entry, a test of `compare()` over 50%, this PDF as a case. | app bug | open: not fixed, the code is frozen (the author's decision, 2026-12-07) |
+| A67-6 | **The normal list passed by hand with the real model:** R03 +8.0% found and put in the query e-mail, written by code to V02's own address; "4.539" in an English list read as 4.539; the line that gave orders was removed before the AI read the document. With vendor V01 picked by mistake, R01 (a V01 material) came out +6.0% from "18.950", read the English way. | positive result | confirmed |
+| A67-7 | **The documents still said "not deployed"** and "the data is not in git". The README (review topic 5, the data, the limitations, what is next), `docs/DEPLOYMENT.md` and `docs/README_full.md` now say how it runs; three tests that held the old wording now hold the new. | finding | fixed |
+
+- **Limits:** one tester, one run; the crash is shown with one PDF and one vendor. Until it is fixed, a demo avoids price changes over 50%.
+
+---
+
 ## 4. Part B: the front-end simulation
 
 "Front-end" here means the **real app in a real browser**, not the code behind it.
@@ -1712,9 +1731,9 @@ Commits you made today, in order (the hash and message are from your terminal; a
 
 ## 6. What was improved today
 
-![Figure 4. All 448 findings in the tables of this log by kind, and what became of them: all 42 app bugs fixed, 9 items still open, all on purpose until after the review (redrawn 2026-12-04, with the video tours).](images/findings_by_kind.png)
+![Figure 4. All 455 findings in the tables of this log by kind, and what became of them: 42 of 43 app bugs fixed, 10 items still open, all on purpose until after the review; the one open app bug is the price-list crash found by hand on 2026-12-07, left while the code is frozen (redrawn 2026-12-07).](images/findings_by_kind.png)
 
-*Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The open items are your check that the traces arrive in LangSmith, the draft code shown to the buyer, the Google fonts, the picture-only tables (partly fixed), the runners that do not yet save their runs, the Planning desk that recomputes everything on every click, the logistics and plant rules that are not yet stored with the other alerts, your look at the factory look on your own laptop, the real run of the rated questions; since 2026-12-02 also the upgrade of the LangSmith package before 2027-01-31.*
+*Figure 4. Counted by `evaluation/make_diagrams.py` from the Kind and Status columns of the findings tables. The open items are your check that the traces arrive in LangSmith, the draft code shown to the buyer, the Google fonts, the picture-only tables (partly fixed), the runners that do not yet save their runs, the Planning desk that recomputes everything on every click, the logistics and plant rules that are not yet stored with the other alerts, your look at the factory look on your own laptop, the real run of the rated questions; since 2026-12-02 also the upgrade of the LangSmith package before 2027-01-31; since 2026-12-07 also the price-list crash on a change of more than 50% (A67-5), the first app bug left open, because the code is frozen until the review.*
 
 **The app**
 - **The cause finder tells a vendor slowdown from a master data error** (A6): 41% to 98% on factories never looked at.
@@ -1802,6 +1821,7 @@ Commits you made today, in order (the hash and message are from your terminal; a
 5. **Other tables and charts** have no text equivalent (B4-1).
 6. The **refresh sign-out** (B2-5) and the **Google fonts** (B2-6).
 7. Whether a Production user can tell **why a page is missing** (B6-4): add it to the user test.
+8. **The price-list crash on a change of more than 50%** (A67-5, found by hand on 2026-12-07): one missing entry in `compare()` and a test; left while the code is frozen, at the author's decision.
 
 **Runs not done**
 - The chaos bots have now run three times on your Windows machine. The first run's four tracebacks were never read; the three in `refresh_while_loading` match the three harmless resets now reported (C5-3), the one in `rapid_navigation` did not recur.
