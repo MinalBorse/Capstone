@@ -63,12 +63,14 @@ def test_the_full_documentation_says_plainly_which_experiments_have_not_been_run
     text = FULL.read_text(encoding="utf-8")
     section = text.split("## 12h.", 1)[1].split("## 13.", 1)[0]
     for needle in (
-        "not yet run with real models",
+        "all but the local model",  # updated 2026-12-10: the shortlist and the settings experiment have since been run
         "cannot call a real model",
         "First valid measurement on both datasets",  # the agent arm HAS been run: the text says what it showed, and what it did not
         "H1 failed in every run",
         "no local model ever run",
-        "Machinery tested, not run",
+        "Run on 2026-11-30",  # the model shortlist, with its result
+        "Run on 2026-12-01",  # the settings experiment, with its result
+        'said "not run" until 2026-12-10',  # the old status is named, not erased
     ):
         assert needle in section, needle
 
